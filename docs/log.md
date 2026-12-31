@@ -32,3 +32,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - [Practitioner notes](research/practice.md) cover five transcript reviews, editorial examples, social feedback, news quiz experiments and a possible local clue writer. A small quantized model needs a quality and speed pilot before any decision to depend on it.
 - [Sensitivity test](research/stress-test.md) compared 48 choices across six synthetic regimes of 2,048 histories each. A separate in-memory implementation reproduced the distances and selection changes. No score benefit was possible under flat rates, and sampling noise hurt an initially accurate policy. Keep the matched control and report the full results even if the learned version loses.
 - No application code or news corpus was written. No real training, evaluation or final-date article acquisition occurred.
+
+### 03:10–03:13 · Review and integrated design
+
+- Committed archive research, transcript findings and synthetic results at `49d9b82`. Cross-reviewed the contract against all six research notes. A proposed seven-accessible fallback could reward leaving an eighth entry impossible. Removed it. The proposed official run now requires all eight answer tokens available to all three readers. Keep the evidence needed to distinguish answers as a separate diagnostic. This is a design decision, not a new assignment rule.
+- [Integrated design](design.md) records competing ideas, the chosen boundaries and what would actually count as evidence. Added player calibration by task accuracy on practice fixtures and the observed worst-persona penalty to reporting.
+- Link check found a moved university PDF. Replaced it with the author's copy after checking it. Some publishers reject automated HTTP requests despite readable web results. The research pages keep direct publisher and paper links.
