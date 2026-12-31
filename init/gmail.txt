@@ -1,0 +1,12 @@
+Hi Junaid,
+
+Thanks for applying to dubdub. More than 5000 people did, and you're one of the few we have shortlisted to take to the next round.
+
+The next step is a short assignment: build an AI agent that creates news crosswords and improves itself based on how a player agent plays them. It's close to the work you'd do here.
+
+Full brief attached. The two starter files you'll need are here:
+https://drive.google.com/drive/folders/1i8kqR4JnTwrU0dtBC_jwWfH8uXf7mCGX
+
+Due: Sunday, 3 January, 11:59pm IST.
+
+Use any AI tools you like. We care more about how your agent learns, and the choices you made, than about how polished it looks.
