@@ -1,6 +1,6 @@
 {
   "status": "planning_only",
-  "version": 1,
+  "version": 2,
   "as_of": "2027-01-01",
   "frozen": false,
   "timezone": "Asia/Kolkata",
@@ -8,6 +8,13 @@
   "inferred_deadline": "2027-01-03T23:59:00+05:30",
   "dates": {
     "development": [
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
       "2026-12-18",
       "2026-12-19",
       "2026-12-20"
@@ -62,6 +69,15 @@
     ],
     "rounds": 5,
     "final_count": 3
+  },
+  "development_scale_proposal": {
+    "pool_comparisons": ["small_pilot", "up_to_100", "all_qualified"],
+    "consecutive_days_per_block": 5,
+    "rehearsals_per_block_goal": 250,
+    "supported_answer_goal": 100,
+    "layout_goal": 256,
+    "carry_counts_into_official_run": false,
+    "official_pool_budget": null
   },
   "pilot": {
     "news": {
@@ -167,6 +183,7 @@
     }
   },
   "open_before_freeze": [
+    "Compare the small pilot against larger pools and freeze the official budget before training.",
     "Validate full-text extraction, attribution and article coverage on practice days.",
     "Benchmark local clue drafting and template fallback and lock the chosen mode.",
     "Verify useful differences across clue variants and reading views on development data.",

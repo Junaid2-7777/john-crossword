@@ -8,7 +8,7 @@ Assume a 3 January 2027 send in India. The [email](../init/gmail.txt) gives Sund
 
 | Purpose | Dates | Allowed use |
 | --- | --- | --- |
-| Development | 18–20 Dec 2026 | Inspect, debug, compare variants, profile and tune the fixed player for quality. Discard all practice counts. Only these dates were used for the archive probe. |
+| Development | 11–20 Dec 2026 | Start with the 18–20 Dec pilot. Compare larger news pools and repeated five-day sequences under the [scale proposal](research/scale.md). Discard all practice counts. |
 | Training | 21–25 Dec, in order | Five distinct daily puzzles. Single autonomous run and five updates from actual play. No human intervention. |
 | Optional independent comparison | 26–27 Dec | After sealing training, compare initial and fifth states with no updates or tuning. These are distinct from the official finals. Skip if time is tight. |
 | Final | 28 Dec, 29 Dec, 2 Jan 2027 | First use by the final creator after freeze. One puzzle per day, same frozen state, all three submitted. |

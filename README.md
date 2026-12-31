@@ -24,12 +24,13 @@ The creator learns four success rates from committed guesses. A fixed player rea
 | Question | Investigation |
 | --- | --- |
 | Can we get enough dated, full-text news? | [Three archive probes, a clue example and source checks](docs/research/news.md) |
+| How far should we scale development? | [Ten editions, historical corpus screening and a 500-rehearsal proposal](docs/research/scale.md) |
 | Can eight news words fit without generic filler? | [Construction papers, patent claims, projects and two fallback strategies](docs/research/construction.md) |
 | What can a blind player legitimately know? | [Solver research, clue rubric and worked two-story example](docs/research/player-and-clues.md) |
 | How does a play change the next choice? | [Four rates, early stopping, a numerical example and matched controls](docs/research/learning.md) |
 | When would the method fail? | [Six synthetic stress tests with reproducible inputs](docs/research/stress-test.md) |
 | What makes a puzzle worth playing? | [Editorial guides, product examples, five video transcripts and model options](docs/research/practice.md) |
 
-The first planning assumption is a **3 January 2027 IST** submission. Reserve 28 and 29 December plus 2 January for the untouched final run. The mandatory date follows the actual send date. Keep development work on 18–20 December.
+The first planning assumption is a **3 January 2027 IST** submission. Reserve 28 and 29 December plus 2 January for the untouched final run. The mandatory date follows the actual send date. Start with the 18–20 December pilot. The [scale proposal](docs/research/scale.md) uses 11–20 December for broader development.
 
 To check the original fictional example from the repository root, run `python init/check_puzzle.py init/sample_puzzle.json`. A pass verifies only the supplied structural checks. No learning result has been established.
