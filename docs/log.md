@@ -12,3 +12,16 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Ran the official checker on the fictional sample. It passed. In-memory mutations show that passing alone says little about grounding, honest play or improvement. [Contract, probe outcomes and open interpretations](contract.md).
 - Started separate investigations into grid construction and patents, clues and blind solving, and difficulty learning. The companion notes keep source-level findings. The main thread covers news supply, practitioner evidence, integration and delivery.
 - User requested planning only, ongoing logging and Git checkpoints. Use the ChatGPT browser extension in Vivaldi for limited sources as needed. No submission, paid calls, or development on unseen news.
+
+### 03:01–03:05 · Evidence and data risks
+
+- Pushed initial contract checkpoint `6c003ff`. Investigated research papers, construction tools, scoring systems, YouTube transcript sources, dated feeds and reuse terms in parallel. Verified the original [hiring post](https://www.linkedin.com/posts/supanpshah_were-hiring-ai-engineer-intern-content-share-7543687513148706818-luHc/) via the browser extension. The role emphasizes measuring failures and showing improvements. The assignment is authoritative for delivery.
+- Checked the publisher transcriptions of WIRED's David Kwong walkthrough and Harvard's CS50 optimization lecture. A real tournament's multiple clue difficulties for one puzzle give us a useful controlled intervention. Keep the grid fixed when testing changes to clue specificity.
+- AllIndia.news has dated indexes and reusable original text. Checked its policy, robots guidance, archive structure and date fields. On three **research** dates (18–20 Dec 2026), matched 601, 566, 428 distinct index URLs. Ten sampled article pages from 18 Dec returned HTTP 200 with corresponding timestamps, titles and canonical links. A health story was listed as business. Topic assignment needs independent checks. No corpus was saved.
+- Reserve 21–25 Dec for training, 26–27 Dec for an optional frozen audit, and 28 Dec, 29 Dec, 2 Jan for the official run if sending on 3 Jan. No engine exists yet. Discovery pages showing 1 Jan stories are outside these splits. Never use the sample as real 30 Dec news. The dates are a design choice except the required prior day.
+
+### 03:05–03:06 · First design agreement
+
+- [Construction](research/construction.md) compares free placement with finite templates, including a verified synthetic geometry. [Player and clues](research/player-and-clues.md) defines the permission boundary and includes a calculated two-story example. [Learning](research/learning.md) specifies the four state updates, stopping calculation and matched control. These are proposed mechanisms, not corpus results.
+- Chose a transparent frozen span reader. It can only produce answers found in its view or fully supplied by confirmed intersections. Prefer universal visibility and adapt clue support. Count inaccessible, unvisited and blank cases separately.
+- Reviewed five videos through transcripts, including three sets of English automatic captions. Deleted temporary caption files. The numerical learning example changes the selection after invented plays. Requested a failure-oriented sensitivity check. No model downloaded or executed.
