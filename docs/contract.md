@@ -9,7 +9,7 @@ The [assignment](../init/dubdub%20AI%20intern%20assignment%20-%20crossword%20eng
 | p. 1 | One day's real news per 9×9 puzzle. Exactly eight connected words. Every clue and answer grounded in that news | Date-verified article evidence for each entry, grid reconstructed from the JSON, connected crossing graph |
 | p. 1 | Three personas play **the same** puzzle. The player never sees solutions, changes, or remembers earlier puzzles | One masked puzzle hash shared across personas. Separate fresh processes, fixed policy hash, separate restricted reading bundles, raw attempt streams |
 | pp. 1–2 | Each should get **5 or 6 of 8**. Learn from play alone over **five distinct days**. One command with no manual changes between rounds | Before/after creator state and explanation per round, including the fifth. Frozen config, player and code hashes. Report misses of the target honestly |
-| p. 2 | Final creator on **three unseen days**, including the day before actual submission | Split manifest, frozen post-round-five state for all three, no preview, selection after play or learning on finals |
+| p. 2 | Final creator on **three unseen days**, including the day before actual submission | Split manifest, frozen post-round-five state for all three, no preview, no selection after play and no learning on finals |
 | p. 2 | Show how the system works, why those tools, real improvement and enjoyable puzzles | Matched comparison, one trace from evidence to change to next decision, blind human play/readability review separately from the learning loop |
 | pp. 2–4 | Submit repo and run instructions, three checked JSONs with plays, code-written improvement log, one page | Delivery checklist below. The checker is a required gate |
 
