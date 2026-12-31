@@ -50,3 +50,12 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - Re-read the five-round and three-final requirements after the user raised the value of much larger development runs. Ten articles per topic was a pilot assumption. [Scale analysis](research/scale.md) expands development eligibility to 11–20 December and proposes a full-pool benchmark and 500 rehearsals. The small pilot settings in the draft JSON remain the control. Formal training and final dates are unchanged.
 - Checked ten dated indexes in memory, including seven earlier dates. Counted 5,976 links, 2,800 titles across the five relevant sections and 6.47× as many potential title strings as the small sample. Checked CommonsWire's pinned card and streamed metadata to estimate historical coverage. The metadata cannot prove English topic balance. No real training, bulk article download, holdout access or change to the player occurred.
+
+## Build · 1 January 2027 IST
+
+### 04:18–04:22 · Start and repository identity
+
+- Began from the clean scale-research tree. The user authorized implementation through completion, a local dashboard, large experiments and rewriting the existing author history. Eight commits now have the requested repository-local identity. Backed up the previous history in the local Git directory, verified dates, messages and trees, and pushed with an explicit lease. The original signed root cannot retain its signature after rewriting. Old short IDs in the entries above map to the new history in order.
+- New IDs for the original eight are `46c7b1a`, `29c7730`, `e3b3a29`, `955b8e2`, `0dab565`, `a876c8f`, `c415f2d` and `e30abaa`.
+- Confirmed the first view should be a real replay with run controls and learning results. The user delegated the remaining choices. [Product scope](../PRODUCT.md). Keep local cache, model and private logs excluded. Start with 11–20 Dec only. Began the paced single-host acquisition with a one-second interval, title and date filtering, robots check and individual resumable files. Official dates remain sealed.
+- Inspected the original story format, reuse terms, available hardware and local inference options. The official llama.cpp Vulkan release package matched its published SHA256. A local quantized Qwen model is under evaluation. No paid service or third-party deployment.
