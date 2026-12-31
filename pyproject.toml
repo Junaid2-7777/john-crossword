@@ -1,0 +1,19 @@
+[project]
+name = "john-crossword"
+version = "1.0.0"
+description = "A local, evidence-backed crossword engine that learns from three news readers"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 105
+extend-exclude = ["init", ".work", ".local", "runs", "web"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "RUF005", "SIM108", "SIM905", "UP015"]

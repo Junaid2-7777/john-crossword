@@ -3,6 +3,7 @@
 Run from the project root with python -m news.acquire 2026-12-18 [more dates].
 This tool is deliberately separate from the reader. No runtime network dependency.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -16,13 +17,14 @@ import os
 import re
 import time
 import urllib.robotparser
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 
 HOST = "allindia.news"
 BASE = "https://" + HOST
 AGENT = "JohnCrossword/1.0 (+https://github.com/Junaid2-7777/john-crossword)"
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+MONTHS = "January February March April May June July August September October November December".split()
 CACHE = Path(__file__).resolve().parents[1] / ".work" / "archive"
 SECTIONS = ("Entertainment", "India Sport", "World Sport", "Business", "Tech", "India", "World")
 LINK = re.compile(
@@ -33,6 +35,11 @@ LINK = re.compile(
 
 def stamp() -> str:
     return dt.datetime.now(IST).isoformat(timespec="seconds")
+
+
+def english_day(date: dt.date) -> str:
+    """The source's format is independent of the machine's language."""
+    return f"{date.day} {MONTHS[date.month - 1]} {date.year}"
 
 
 def canonical(obj) -> bytes:
@@ -58,9 +65,9 @@ def parse_index(markdown: str, date: str) -> list[dict]:
         if not m:
             continue
         title, link, tag, day, minute = m.groups()
-        if day.lstrip("0") != f"{d.day} {d.strftime('%B %Y')}":
+        if day.lstrip("0") != english_day(d):
             continue
-        rows[link] = dict(title=title, link=link, section=tag, time=minute)
+        rows[link] = {"title": title, "link": link, "section": tag, "time": minute}
     if not rows:
         raise ValueError(f"No dated original story links for {date}")
     return list(rows.values())
@@ -125,14 +132,14 @@ class Site:
 
 def acquire(site: Site, day: str, *, refresh_index=False, cap=0, core=False):
     d = dt.date.fromisoformat(day)
-    if d > dt.datetime.now(IST).date() or d < dt.date(2026, 12, 11):
+    if d.isoformat() != day or d > dt.datetime.now(IST).date() or d < dt.date(2026, 12, 11):
         raise ValueError("Outside the available original-story archive")
     home = CACHE / day
     index = home / "index.json"
     if not index.exists() or refresh_index:
         md = site.get(f"/news/{d:%Y/%m/%d}/index.md")
         rows = parse_index(md, day)
-        save(index, canonical(dict(date=day, retrieved=stamp(), rows=rows)))
+        save(index, canonical({"date": day, "retrieved": stamp(), "rows": rows}))
         save(home / "license.txt", site.license.encode())
     rows = json.loads(index.read_bytes())["rows"]
     targets = [row for row in crawl_order(rows) if not core or row["section"] in SECTIONS[:5]]
@@ -153,7 +160,7 @@ def acquire(site: Site, day: str, *, refresh_index=False, cap=0, core=False):
             errors.append([row["link"], str(err)])
         if i % 50 == 0:
             print(stamp(), day, i, "/", len(targets), "errors", len(errors), flush=True)
-    report = dict(date=day, finished=stamp(), requested=len(targets), errors=errors)
+    report = {"date": day, "finished": stamp(), "requested": len(targets), "errors": errors}
     save(home / "acquisition.json", canonical(report))
     print(stamp(), day, "done", len(targets) - len(errors), flush=True)
 
@@ -161,7 +168,9 @@ def acquire(site: Site, day: str, *, refresh_index=False, cap=0, core=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("dates", nargs="+")
-    p.add_argument("--refresh-index", action="store_true", help="Rescan a growing edition before sealing")
+    p.add_argument(
+        "--refresh-index", action="store_true", help="Rescan a growing edition before sealing"
+    )
     p.add_argument("--core", action="store_true", help="Only the five principal sections")
     p.add_argument("--cap", type=int, default=0)
     p.add_argument("--interval", type=float, default=1.0)
