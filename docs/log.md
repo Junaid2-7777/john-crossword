@@ -637,3 +637,14 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - The production browser suite passed 57 tests. Two require the full rate study or the final puzzles and were skipped. A separate audit matched 64 recorded runs across 44 journal files, including 2,249,646 plays. This total includes test jobs and excludes the standalone studies.
 - That audit held the benchmark lock longer than Windows' first wait. A redundant full clue-order replay stopped after 9,540 of 10,000 recorded trials. The interruption is in the ledger. The [original study](build/order_study.md) and independent count both completed. Only the storage lock changed. The writer retries the specific Windows timeout before starting an append. All 12 ledger tests passed. A real second process waited through an 11.5-second lock and appended exactly once.
 - Paused at the user's request. Repeat `python -B -m tools.order_study --check --replay` for the additional full replay. The optional [32-setting comparison and study index](build/studies.md#where-the-data-come-from) remain pending. Neither changes the frozen decisions. The next required release step is the [live inventory](build/release.md#which-date-counts-as-yesterday) from 04:30 IST on 2 January for a 3 January send. The first two final inputs are prepared locally. No final puzzle choices, email or scheduled action.
+
+### 18:00 · Resume from the published checkpoint
+
+- Restarted the independent clue-order replay from the beginning after the Windows lock fix. The interrupted run stays in the history. The full rate comparison, its replay and the combined study index follow in order. Separate reviews are checking study calculations, the dashboard’s final-file paths and the release procedure.
+- The registered player and creator stay unchanged. The earliest eligible January inventory remains 04:30 IST on 2 January. No new observation from these comparisons can change the final choices.
+
+### 18:04 · Rehearse what the judge can verify
+
+- The [one-page printer](build/report.md) now shows the counts behind the largest preceding rate change and the joint training outcome. The fixed creator put all three readers in range once in the four matched rounds and the learner did so zero times. A marked development rehearsal used a test fixture for the final rows and real training and follow-up records. No final PDF or receipt was written. All nine printer tests passed.
+- Added two browser checks for use with the eventual release. They compare every solution cell and recorded guess with the three downloaded JSONs and check the five ZIP members against the individual downloads and receipts. TypeScript and ESLint passed. The browser checks require the real release.
+- The practice evidence panel can accept earlier, smaller report sets. The release check will require all ten reports, their three source archives and a working example of a decision with at least three choices.

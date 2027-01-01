@@ -62,19 +62,31 @@ def example(training):
     if not difference["changed"]:
         return row, word, "Both creators picked the same puzzle on every training date."
     if changed:
-        what = f"changed the clue for {focus}"
+        what = f"the clue for {focus} changed"
     elif added:
-        what = f"introduced {focus}"
+        what = f"the creator added {focus}"
     else:
-        what = "changed the layout"
-    first = " / ".join(map(str, scores(row["control"])))
-    last = " / ".join(map(str, scores(row)))
+        what = "the layout changed"
+    update = rounds[row["round"] - 2]["update"]
+    before, after = update["rates_before"], update["rates_after"]
+    observed = [k for k in LABELS if sum(update["delta"][k])]
+    key = max(observed, key=lambda k: abs(after[k] - before[k]))
+    hits, misses = update["delta"][key]
+    kind = {
+        "full_direct": "direct full-text clues",
+        "full_indirect": "indirect full-text clues",
+        "headline_direct": "strong headline hints",
+        "headline_partial": "partial headline hints",
+        "headline_indirect": "weak headline hints",
+    }[key]
+    first = "/".join(map(str, scores(row["control"])))
+    last = "/".join(map(str, scores(row)))
     return (
         row,
         word,
-        f"The first different choice came in round {row['round']}. The creator {what}. "
-        f"Scores went from {first} with fixed rates to {last} with learning, "
-        "in sports, entertainment and current affairs order.",
+        f"After {hits}/{hits + misses} hits, the estimate for {kind} went from "
+        f"{before[key]:.0%} to {after[key]:.0%}. In round {row['round']} {what}. "
+        f"Sports, entertainment and affairs scored {first} with fixed rates and {last} with learning.",
     )
 
 
@@ -303,6 +315,15 @@ def cutoff_note(finals, cutoff):
     return f"{day(last)} is a partial edition through {captured:%H:%M:%S} IST."
 
 
+def joint_result(training):
+    matched = training["summary"]["matched"]
+    fixed, learned = matched["control"], matched["adaptive"]
+    return (
+        f"All three hit 5–6 in {fixed['all_in_band']}/{fixed['days']} rounds with fixed rates "
+        f"and {learned['all_in_band']}/{learned['days']} with learning (rounds 2–5)."
+    )
+
+
 def _results(page, training, audit, finals, cutoff):
     left, right = page.left, 305
     page.text(left, 456, "Did it improve?", 15, "Display")
@@ -319,16 +340,16 @@ def _results(page, training, audit, finals, cutoff):
             284, top, f"{values['adaptive']['mean_distance']:.3f}", 10.6, "Strong", BLUE, align="right"
         )
     page.paragraph(
-        "Mean words outside the target per reader. Lower is better. Both started with the same first puzzle.",
+        "Mean words outside 5–6 per reader. Lower is better. " + joint_result(training),
         left,
-        552,
+        550,
         250,
         592,
         9.6,
         12.2,
         color=GRAY,
     )
-    page.paragraph(assessment(training, audit)[0], left, 588, 250, 626, 10.4, 13.2, face="Strong")
+    page.paragraph(assessment(training, audit)[0], left, 591, 250, 626, 10.4, 13.2, face="Strong")
     cols = [385, 457, 531]
     page.text(right, 487, "Day", 9.2, "Strong", GRAY)
     for x, label in zip(cols, ("Sports", "Entertainment", "Affairs"), strict=True):
@@ -480,6 +501,7 @@ def inspect(pdf, training, audit, finals, evidence, *, cutoff=None):
             "83 of 148 practice drafts.",
             "Where people differ",
             "python run.py train",
+            joint_result(training),
             assessment(training, audit)[0],
             "CC BY 4.0",
             *[day(row["date"]) for row in finals["rounds"]],

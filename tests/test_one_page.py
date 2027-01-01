@@ -104,6 +104,29 @@ class OnePageTests(unittest.TestCase):
         self.assertEqual(word, first["puzzle"]["words"][0])
         self.assertIn(word["answer"], text)
 
+    def test_first_difference_shows_the_preceding_observed_update(self):
+        t = deepcopy(self.training)
+        t["rounds"][1]["comparison"]["changed"] = True
+        update = t["rounds"][0]["update"]
+        update["rates_after"] = update["rates_before"].copy()
+        update["rates_before"]["headline_partial"] = 0.5
+        update["rates_after"]["headline_partial"] = 0.7
+        update["delta"]["headline_partial"] = [4, 0]
+        _, _, example = one_page.example(t)
+        self.assertIn("4/4 hits", example)
+        self.assertIn("partial headline hints went from 50% to 70%", example)
+
+    def test_joint_result_uses_matched_days_in_both_directions(self):
+        t = deepcopy(self.training)
+        matched = t["summary"]["matched"]
+        for fixed, learned in [(1, 0), (2, 4)]:
+            matched["control"].update(days=4, all_in_band=fixed)
+            matched["adaptive"].update(days=4, all_in_band=learned)
+            self.assertIn(
+                f"{fixed}/4 rounds with fixed rates and {learned}/4 with learning",
+                one_page.joint_result(t),
+            )
+
     def test_direction_uses_both_averages_including_ties_and_regressions(self):
         choices = {-1: "fell", 0: "held steady", 1: "rose"}
         for t, a in product(choices, repeat=2):
