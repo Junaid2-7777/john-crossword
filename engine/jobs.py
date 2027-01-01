@@ -5,23 +5,27 @@ from __future__ import annotations
 import contextlib
 import copy
 import gzip
+import io
 import json
 import logging
 import threading
 import time
 import uuid
+import zlib
 from pathlib import Path
 
 from creator.policy import initial_state
 from news.acquire import canonical, save
 from news.edition import digest
 
-from . import followup, formal, suite
+from . import followup, formal, history, suite
 from .history import ACTIVE, History, header
 from .library import BUDGETS, DEVELOPMENT, TRAINING, Library
 
-MAX_TRIALS = 100_000
+MAX_TRIALS = history.MAX_PAIRS // 5
 MAX_SEED = 2_147_483_647
+# A full 500,000-pair format 2 index is under 86 MiB before compression.
+_MAX_REFERENCE_BYTES = 96 * 1024**2
 
 
 class Busy(RuntimeError):
@@ -155,18 +159,27 @@ def bundle(store: History, key: str, reference_id: str) -> dict:
         raise ValueError("Only completed jobs can be packaged as references")
     report = meta.pop("report")
     meta.update(id=reference_id, source="reference")
+    items = store.stream(key, headers=True)
+    packed = meta["kind"] == "suite" and meta["total"] >= history.PACK_AT
     output = {
-        "format": 1,
+        "format": 2 if packed else 1,
         "meta": meta,
-        "items": list(store.stream(key, headers=True)),
+        "items": [history.pack_header(item) for item in items] if packed else list(items),
         "report": report,
     }
-    output["digest"] = digest(output)
+    output["digest"] = history.reference_digest(output)
     return output
 
 
 def write_bundle(path: Path, data: dict):
-    save(path, gzip.compress(canonical(data), compresslevel=9, mtime=0))
+    if data["format"] == 1:
+        save(path, gzip.compress(canonical(data), compresslevel=9, mtime=0))
+        return
+    compressed = io.BytesIO()
+    with gzip.GzipFile(fileobj=compressed, mode="wb", compresslevel=9, mtime=0) as target:
+        for chunk in history.reference_chunks(data):
+            target.write(chunk)
+    save(path, compressed.getvalue())
 
 
 def references(library: Library) -> dict:
@@ -186,19 +199,40 @@ def read_bundle(library: Library, key: str) -> dict:
     index = references(library)
     if key not in index:
         raise LookupError(f"No published run named {key}")
-    ref = index[key]
-    data = json.loads(gzip.decompress((library.data / "results" / f"{key}.json.gz").read_bytes()))
-    meta = data["meta"]
-    if (
-        data["digest"] != ref["digest"]
-        or meta["id"] != key
-        or meta["identity"] != ref["identity"]
-        or meta["config"]["days"] != ref["days"]
-        or meta["total"] != len(data["items"])
-        or digest({k: v for k, v in data.items() if k != "digest"}) != ref["digest"]
-    ):
-        raise ValueError("Reference index differs from its data")
-    report = data["report"]
+    return _load_reference(library, key, index[key], installing=False)
+
+
+def _load_reference(library, key, ref, *, installing):
+    path = library.data / "results" / f"{key}.json.gz"
+    try:
+        with gzip.open(path, "rb") as source:
+            text = source.read(_MAX_REFERENCE_BYTES + 1)
+        if len(text) > _MAX_REFERENCE_BYTES:
+            raise ValueError("Reference exceeds the supported size")
+        text = text.decode("utf-8")
+        data = json.loads(text)
+        del text
+        # During import, SQLite validates each compact row inside the transaction.
+        history.check_reference(data, rows=not installing)
+        meta = data["meta"]
+        if (
+            data["digest"] != ref["digest"]
+            or meta["id"] != key
+            or meta["identity"] != ref["identity"]
+            or meta["config"]["days"] != ref["days"]
+        ):
+            raise ValueError("Mismatched reference metadata")
+        report = data["report"]
+    except (
+        EOFError,
+        ValueError,
+        KeyError,
+        TypeError,
+        gzip.BadGzipFile,
+        zlib.error,
+        RecursionError,
+    ) as exc:
+        raise ValueError("Reference index differs from its data") from exc
     if report:
         if report["kind"] in {"training", "finals"}:
             formal.verify(report)
@@ -212,7 +246,7 @@ def read_bundle(library: Library, key: str) -> dict:
 def install_references(store: History, library: Library):
     for name, ref in references(library).items():
         if store.asset(name) != ref["digest"]:
-            store.install(read_bundle(library, name))
+            store.install(_load_reference(library, name, ref, installing=True))
 
 
 class Session:

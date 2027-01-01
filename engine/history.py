@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import base64
 import datetime
+import hashlib
 import json
 import sqlite3
+import struct
 import threading
 import zlib
+from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 
+from creator.policy import distance
 from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS
@@ -54,6 +60,42 @@ CREATE TABLE IF NOT EXISTS assets(
 _METADATA = (
     "id,source,kind,config,identity,status,created,updated,elapsed,total,done,plays,attempts,error"
 )
+
+# Format 2 is only for long practice suites. Keep the rows independently
+# readable, including the full decision ID and the original record digest.
+PACK_AT = 1_000
+MAX_PAIRS = 500_000
+_TAG = b"JH2"
+_HEADER = struct.Struct("<3sI10sBBbBB3s3sBBBqQB32s32sdd")
+_CHECKSUM = struct.Struct("<I")
+_SIZE = _HEADER.size + _CHECKSUM.size
+_TEXT_SIZE = 4 * ((_SIZE + 2) // 3)
+_READERS = ("sports_fan", "entertainment_fan", "current_affairs_fan")
+
+
+class _Fields(NamedTuple):
+    """In the on-disk order of _HEADER. The first fields feed the SQLite index."""
+
+    tag: bytes
+    position: int
+    day: bytes
+    turn: int
+    band: int
+    change: int
+    plays: int
+    attempts: int
+    scores: bytes
+    control: bytes
+    stops: int
+    early: int
+    skipped: int
+    layout: int
+    seed: int
+    changed: int
+    choice: bytes
+    record: bytes
+    mean: float
+    delta: float
 
 
 def utc():
@@ -143,16 +185,235 @@ def _item(run_id, view, payload):
     )
 
 
+def reference_chunks(data):
+    """Yield canonical JSON without a second giant copy of the entire index."""
+    if data.get("format") != 2:
+        yield canonical(data)
+        return
+    yield b"{"
+    for index, key in enumerate(sorted(data)):
+        if index:
+            yield b","
+        yield canonical(key) + b":"
+        if key != "items":
+            yield canonical(data[key])
+            continue
+        items = data[key]
+        yield b"["
+        for start in range(0, len(items), 1024):
+            if start:
+                yield b","
+            yield canonical(items[start : start + 1024])[1:-1]
+        yield b"]"
+    yield b"}"
+
+
+def reference_digest(data):
+    content = hashlib.sha256()
+    for part in reference_chunks({k: v for k, v in data.items() if k != "digest"}):
+        content.update(part)
+    return content.hexdigest()
+
+
+def pack_header(view):
+    """Encode a suite header once at publication. SQLite stores the same bytes."""
+    try:
+        delta = view["delta"]
+        fields = _HEADER.pack(
+            _TAG,
+            view["position"],
+            view["date"].encode("ascii"),
+            view["round"],
+            view["in_band"],
+            (delta > 0) - (delta < 0),
+            view["plays"],
+            view["attempts"],
+            bytes(view["scores"][who] for who in _READERS),
+            bytes(view["control_scores"][who] for who in _READERS),
+            view["gave_up"],
+            view["early_stops"],
+            view["skipped"],
+            view["layout_seed"],
+            view["selection_seed"],
+            view["changed"],
+            bytes.fromhex(view["choice_id"]),
+            bytes.fromhex(view["digest"]),
+            view["distance"],
+            delta,
+        )
+        raw = fields + _CHECKSUM.pack(zlib.crc32(fields))
+        # Reject truncation, unknown fields and incompatible future headers.
+        if canonical(_read_header(raw)) != canonical(view):
+            raise ValueError("Reference header cannot round-trip")
+        return base64.b64encode(raw).decode("ascii")
+    except (AttributeError, KeyError, OverflowError, TypeError, struct.error) as exc:
+        raise ValueError("Invalid practice header") from exc
+
+
+@lru_cache(maxsize=729)
+def _score(values):
+    if max(values) > 8:
+        raise ValueError("Invalid reference scores")
+    return sum(map(distance, values)), sum(n in (5, 6) for n in values)
+
+
+def _intact(raw):
+    return (
+        len(raw) == _SIZE
+        and raw.startswith(_TAG)
+        and zlib.crc32(raw[: _HEADER.size]) == _CHECKSUM.unpack_from(raw, _HEADER.size)[0]
+    )
+
+
+def _checked_fields(raw):
+    if not _intact(raw):
+        raise ValueError("Corrupt reference header checksum")
+    row = _Fields._make(_HEADER.unpack_from(raw))
+    total, hits = _score(row.scores)
+    diff = total - _score(row.control)[0]
+    reached = 24 - row.skipped
+    if (
+        not 1 <= row.position <= MAX_PAIRS
+        or row.turn != (row.position - 1) % 5 + 1
+        or row.band != hits
+        or row.mean != total / 3
+        or row.delta != diff / 3
+        or row.change != (diff > 0) - (diff < 0)
+        or row.changed > 1
+        or (row.turn == 1 and row.changed)
+        or (not row.changed and row.control != row.scores)
+        or row.plays != 3 * (1 + row.changed)
+        or not row.early <= row.stops <= 3
+        or not row.early <= row.skipped <= 8 * row.early
+        or not sum(row.scores) <= reached <= row.attempts <= 8 * row.plays - row.skipped
+        or row.attempts < reached + row.changed * sum(row.control)
+        or row.seed >= 2**52
+    ):
+        raise ValueError("Inconsistent reference header")
+    return row
+
+
+def _read_header(raw):
+    if not raw.startswith(_TAG):
+        try:
+            return _unpack(raw)
+        except zlib.error as exc:
+            raise ValueError("Corrupt stored header") from exc
+    row = _checked_fields(raw)
+    return {
+        "position": row.position,
+        "trial": (row.position - 1) // 5 + 1,
+        "round": row.turn,
+        "date": row.day.decode("ascii"),
+        "scores": dict(zip(_READERS, row.scores, strict=True)),
+        "control_scores": dict(zip(_READERS, row.control, strict=True)),
+        "in_band": row.band,
+        "distance": row.mean,
+        "gave_up": row.stops,
+        "early_stops": row.early,
+        "skipped": row.skipped,
+        "layout_seed": row.layout,
+        "selection_seed": row.seed,
+        "attempts": row.attempts,
+        "plays": row.plays,
+        "delta": row.delta,
+        "changed": bool(row.changed),
+        "choice_id": row.choice.hex(),
+        "digest": row.record.hex(),
+    }
+
+
+def _packed_rows(bundle):
+    meta = bundle["meta"]
+    key, days = meta["id"], meta["config"]["days"]
+    plays = attempts = 0
+    for i, text in enumerate(bundle["items"], 1):
+        if not isinstance(text, str) or len(text) != _TEXT_SIZE:
+            raise ValueError("Invalid packed header size")
+        raw = base64.b64decode(text, validate=True)
+        row = _checked_fields(raw)
+        scheduled = days[(i - 1) % len(days)]
+        if row.position != i or row.day.decode("ascii") != scheduled:
+            raise ValueError("Unexpected practice position or day")
+        plays += row.plays
+        attempts += row.attempts
+        yield key, i, scheduled, row.turn, row.band, row.change, raw, None
+    if plays != meta["plays"] or attempts != meta["attempts"]:
+        raise ValueError("Inconsistent reference counters")
+
+
+def check_reference(bundle, *, rows=False):
+    """Check the portable envelope before allocating rows or changing a journal."""
+    try:
+        meta, items, fmt = bundle["meta"], bundle["items"], bundle["format"]
+        total = meta["total"]
+        if (
+            type(fmt) is not int
+            or fmt not in (1, 2)
+            or not meta["id"].startswith("ref-")
+            or type(total) is not int
+            or not isinstance(items, list)
+            or not 1 <= total <= MAX_PAIRS
+            or len(items) != total
+            or bundle["digest"] != reference_digest(bundle)
+        ):
+            raise ValueError("Invalid reference run")
+        if fmt == 1:
+            if any(row["position"] != n for n, row in enumerate(items, 1)):
+                raise ValueError("Invalid reference index")
+            return
+        cfg = meta["config"]
+        if (
+            set(bundle) != {"format", "meta", "items", "report", "digest"}
+            or bundle["report"] is not None
+            or meta["kind"] != "suite"
+            or cfg["kind"] != "suite"
+            or meta["status"] != "completed"
+            or meta["done"] != total
+            or type(meta["plays"]) is not int
+            or type(meta["attempts"]) is not int
+            or not 3 * total <= meta["plays"] <= 6 * total
+            or not meta["plays"] <= meta["attempts"] <= 8 * meta["plays"]
+            or type(cfg["trials"]) is not int
+            or cfg["trials"] * 5 != total
+            or not isinstance(cfg["days"], list)
+            or not cfg["days"]
+            or any(len(block) != 5 for block in cfg["blocks"])
+            or cfg["days"] != [day for block in cfg["blocks"] for day in block]
+        ):
+            raise ValueError("Invalid packed practice metadata")
+        if rows:
+            for _ in _packed_rows(bundle):
+                pass
+    except (TypeError, AttributeError, KeyError, OverflowError) as exc:
+        raise ValueError("Malformed reference index") from exc
+
+
+def reference_headers(bundle):
+    """Iterate ordinary header dictionaries from either published format."""
+    check_reference(bundle)
+    if bundle["format"] == 1:
+        yield from bundle["items"]
+    else:
+        for item in _packed_rows(bundle):
+            yield _read_header(item[6])
+
+
 class History:
     """One process owns the journal. Concurrent HTTP readers never observe half a pair."""
 
     def __init__(self, path: Path | str):
+        fresh = str(path) == ":memory:" or not Path(path).exists()
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self.db = sqlite3.connect(path, timeout=10, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         with self.db:
+            # WITHOUT ROWID tables spill records over roughly 1/4 page to a
+            # dedicated overflow page. Keep normal suite pairs in one leaf.
+            if fresh:
+                self.db.execute("PRAGMA page_size=16384")
             self.db.execute("PRAGMA foreign_keys=ON")
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=FULL")
@@ -301,7 +562,7 @@ class History:
                 "SELECT header FROM items WHERE " + where + " ORDER BY position LIMIT ? OFFSET ?",
                 (*params, limit, offset),
             ).fetchall()
-        return {"total": total, "offset": offset, "items": [_unpack(r[0]) for r in rows]}
+        return {"total": total, "offset": offset, "items": [_read_header(r[0]) for r in rows]}
 
     def one(self, key, position):
         with self._lock:
@@ -310,8 +571,8 @@ class History:
             ).fetchone()
         if not result:
             raise LookupError("That round has not finished")
-        view, row = map(_unpack, result)
-        if row is not None and header(row) != view:
+        view, row = _read_header(result["header"]), _unpack(result["payload"])
+        if view["position"] != position or (row is not None and header(row) != view):
             raise ValueError("Saved run data changed")
         return view, row
 
@@ -330,7 +591,7 @@ class History:
             if len(batch) != stop - start + 1:
                 raise ValueError("Missing round in journal")
             for i, row in enumerate(batch, start):
-                view = _unpack(row["header"])
+                view = _read_header(row["header"])
                 if i != row["position"] or view["position"] != i:
                     raise ValueError("Missing round in journal")
                 if headers:
@@ -343,23 +604,43 @@ class History:
 
     def asset(self, key):
         with self._lock:
-            row = self.db.execute("SELECT digest FROM assets WHERE run_id=?", (key,)).fetchone()
-            return row[0] if row else None
+            row = self.db.execute(
+                "SELECT digest,kind,done FROM assets JOIN runs ON id=run_id WHERE id=?",
+                (key,),
+            ).fetchone()
+            if not row:
+                return None
+            # A damaged cache can be rebuilt from its published archive at
+            # startup. Never touch a user's local runs during that recovery.
+            count = 0
+            for (raw,) in self.db.execute("SELECT header FROM items WHERE run_id=?", (key,)):
+                count += 1
+                if (
+                    row["kind"] == "suite"
+                    and (len(raw) == _SIZE or raw.startswith(_TAG))
+                    and not _intact(raw)
+                ):
+                    return None
+            return row["digest"] if count == row["done"] else None
 
     def install(self, bundle: dict):
         """Register a portable, read-only reference without any background work."""
+        check_reference(bundle)
         meta = bundle["meta"]
         key = meta["id"]
-        if not key.startswith("ref-") or bundle["digest"] != digest(
-            {k: v for k, v in bundle.items() if k != "digest"}
-        ):
-            raise ValueError("Invalid reference run")
         report = bundle["report"]
         headers = bundle["items"]
-        if meta["total"] != len(headers) or any(
-            row["position"] != n for n, row in enumerate(headers, 1)
-        ):
-            raise ValueError("Invalid reference index")
+        if bundle["format"] == 2:
+            # This iterator checks the counters at exhaustion. Any failed check
+            # rolls back the whole replacement, including the original asset.
+            rows = _packed_rows(bundle)
+            plays, attempts = meta["plays"], meta["attempts"]
+        else:
+            rows = (
+                _item(key, h, report["rounds"][i] if report else None) for i, h in enumerate(headers)
+            )
+            plays = sum(h["plays"] for h in headers)
+            attempts = sum(h["attempts"] for h in headers)
         with self._lock, self.db:
             old = self.db.execute("SELECT source,identity FROM runs WHERE id=?", (key,)).fetchone()
             if old:
@@ -381,15 +662,12 @@ class History:
                     meta["elapsed"],
                     meta["total"],
                     meta["total"],
-                    sum(h["plays"] for h in headers),
-                    sum(h["attempts"] for h in headers),
+                    plays,
+                    attempts,
                     _pack(meta["manifests"]),
                     _pack(meta["summary"]),
                     _pack(report),
                 ),
             )
-            self.db.executemany(
-                "INSERT INTO items VALUES(?,?,?,?,?,?,?,?)",
-                (_item(key, h, report["rounds"][i] if report else None) for i, h in enumerate(headers)),
-            )
+            self.db.executemany("INSERT INTO items VALUES(?,?,?,?,?,?,?,?)", rows)
             self.db.execute("INSERT INTO assets VALUES(?,?)", (key, bundle["digest"]))
