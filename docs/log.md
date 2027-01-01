@@ -687,3 +687,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 ### 04:27 · Enter the recorded guesses through Play
 
 - A new [browser check](../web/tests/challenge-reproduction.spec.ts) replayed the three readers on all five training boards, including blanks and the end of each challenge. The scores and stop flags matched all 15 original sessions. The playing tab never requested a solution or run report. The check switches to all three final boards once available.
+
+### 04:33 · First inventory of 2 January
+
+- The index captured at **04:30:09 IST** listed 67 original stories. The sweep reached all 67 and retained 39. The registered search returned no eligible grid. The second inventory remains due from 04:50. No puzzle has been selected or played.
+- An offline recount of the same immutable local cache identified the constraint without printing any clue or answer. The ten candidates came from seven source articles and seven events. Even with the two-topic fallback, eight different sources were impossible under the registered rule. Both passes rejected the pool before expanding a search node. This is a limitation of this engine’s selection criteria, not a claim that no puzzle can be written from the day’s news.
+- The index hash was `66c7b194544c5d9dce87f730b7dffc4f77d51a11cdaaa329c6902a8c28e7d9e3`. The [benchmark record](../benchmarks.json) preserves the inventory and its independent recount.
