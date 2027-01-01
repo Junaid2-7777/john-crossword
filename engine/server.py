@@ -25,7 +25,18 @@ from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS, project
 
-from . import archive_search, challenge, decision, formal, jobs, results, studies, transfer, verification
+from . import (
+    archive_search,
+    challenge,
+    decision,
+    feedback,
+    formal,
+    jobs,
+    results,
+    studies,
+    transfer,
+    verification,
+)
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -545,6 +556,11 @@ class App:
             )
         if m := re.fullmatch(_ROUND + "/rates", path):
             return Reply(decision.inspect(self.library, self.store, m[1], int(m[2])))
+        if m := re.fullmatch(_ROUND + r"/feedback(\.json)?", path):
+            if query:
+                raise ValueError("Trace the earlier guesses from this trial only")
+            result = feedback.inspect(self.library, self.store, m[1], int(m[2]))
+            return _download(result, f"{m[1]}-{m[2]}-feedback.json") if m[3] else Reply(result)
         if m := re.fullmatch(_ROUND + r"(/control)?/placements", path):
             return self._placements(m[1], int(m[2]), bool(m[3]))
         if m := re.fullmatch(_ROUND + r"(/control)?/order/([a-z_]{1,40})", path):

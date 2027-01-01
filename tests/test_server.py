@@ -99,6 +99,17 @@ class ServerTests(unittest.TestCase):
         for query in ("mode=invalid", "offset=-1", "limit=500", "unexpected=hidden"):
             self.request(search + query, expected=400)
 
+    def test_feedback_and_download_use_only_the_completed_trial(self):
+        base = self.round + "/feedback"
+        self.request(base, expected=404)
+        self.request(base + "?extra=0", expected=400)
+        record = {"trial": 1, "checkpoints": [{"position": 1}]}
+        with patch.object(server.feedback, "inspect", return_value=record) as trace:
+            self.assertEqual(self.request(base), record)
+            self.assertEqual(self.request(base + ".json"), record)
+            trace.assert_called_with(self.library, self.app.store, self.key, 1)
+            self.assertEqual(trace.call_count, 2)
+
     def test_static_assets_are_local_only(self):
         self.assertEqual(self.http.server_address[0], "127.0.0.1")
         self.assertIn(b"local archive", self.request("/"))

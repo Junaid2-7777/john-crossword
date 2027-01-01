@@ -498,3 +498,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - **News → All dates** searches literal terms in story text or answer and clue text. The date chart and topic counts follow the filter. Choose a date to narrow it, open a match at the original text or download the library catalogue. A selected run can limit results to its actual reading list.
 - The first regression pass caught an early search reset that moved page two back to page one. Another caught focus loss on closing a story. Fixed the input timing and shared dialog cleanup. Three new browser tests and seven existing checks passed. Ten drawer triggers returned focus and scroll state without console warnings. Automated accessibility and width checks passed on the two new result views from 968 to 1,440 pixels. Earlier failures are retained in the benchmark history.
+
+### 15:56 · Trace a guess into a later choice
+
+- Added a [feedback check](build/feedback_plan.md) before the training choices. It uses one earlier checkpoint at a time, then tests what changes if one recorded observation is left out of the counts. All other observations stay fixed. The check never plays a hypothetical alternative.
+- The [reader of saved feedback](../engine/feedback.py) verifies the recorded updates and both exact endpoint choices. In the first trial at all three practice budgets, round five had 96 earlier attempts. With ten articles per topic, 27 distinct omissions across the checkpoints still produced one puzzle. The 100 and full budgets each produced two puzzles across 24 distinct omissions and the intact checkpoints.
+- The 25 focused tests passed on both Python 3.11 and 3.14. These include a new grid search on trial two, independent recalculation after each omitted observation, evidence restricted to earlier rounds and rejection of a changed input. The log includes the first requests which used incomplete archive IDs and received a rejection.
