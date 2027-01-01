@@ -187,18 +187,13 @@ def main():
     parser.add_argument("--check", action="store_true", help="Check the published tables as well")
     args = parser.parse_args()
     with StudyLog("subject_review", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args)
+        log.result = _execute(args, log=log)
 
 
-def _execute(args):
+def _execute(args, *, log=None):
     marks = json.loads((DOCS / "subject_marks.json").read_text(encoding="utf-8"))
     verify(marks, args.data, args.original)
     output = tables(marks["items"])
-    if args.check:
-        report = (DOCS / "subject_review.md").read_text(encoding="utf-8")
-        if not all(t in report for t in output):
-            raise ValueError("Different published review totals")
-    print("\n\n".join(output))
 
     def scores(group, version):
         return {
@@ -209,13 +204,21 @@ def _execute(args):
 
     sample = [row for row in marks["items"] if row["sampled"]]
     changed = [row for row in marks["items"] if row["changed"]]
-    return {
+    result = {
         "packet_digest": PACKET,
         "tables_digest": digest(output),
         "sampled": scores(sample, "new"),
         "changed_before": scores(changed, "old"),
         "changed_after": scores(changed, "new"),
     }
+    if log is not None:
+        log.result = result
+    if args.check:
+        report = (DOCS / "subject_review.md").read_text(encoding="utf-8")
+        if not all(t in report for t in output):
+            raise ValueError("Different published review totals")
+    print("\n\n".join(output))
+    return result
 
 
 if __name__ == "__main__":

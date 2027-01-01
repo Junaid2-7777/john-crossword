@@ -65,12 +65,15 @@ def main():
     parser.add_argument("--reveal", action="store_true", help="Show answers and source excerpts")
     args = parser.parse_args()
     with StudyLog("editorial_review", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args)
+        log.result = _execute(args, log=log)
 
 
-def _execute(args):
+def _execute(args, *, log=None):
     rows = sheet(reveal=args.reveal)
     lines = [digest(rows)]
+    result = {"sheet_digest": lines[0], "dates": len({r["date"] for r in rows}), "slots": len(rows)}
+    if log is not None:
+        log.result = result
     for row in rows:
         lines.append(f"{row['date']} {row['id']} ({row['letters']}) {row['clue']}")
         if "answer" in row:
@@ -84,7 +87,7 @@ def _execute(args):
                 )
             )
     sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
-    return {"sheet_digest": lines[0], "dates": len({r["date"] for r in rows}), "slots": len(rows)}
+    return result
 
 
 if __name__ == "__main__":

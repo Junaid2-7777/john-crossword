@@ -166,10 +166,9 @@ class StudyLog:
         self.tool = tool
         self.options = _options(args)
         self.mode = next((k for k in ("check", "write", "fetch") if self.options.get(k)), "run")
-        self.family = "study"
-        if tool in _DERIVED:
-            checking = self.mode == "check" or tool == "editorial_review"
-            self.family = "verification" if checking else "evidence"
+        self.family = "evidence" if tool in _DERIVED else "study"
+        if self.mode == "check" or tool == "editorial_review":
+            self.family = "verification"
         self.run_id = f"{self.family}-{uuid.uuid4().hex}"
         self.result = None
 
@@ -199,7 +198,7 @@ class StudyLog:
     def progress(self, done, total, actual_plays, actual_attempts):
         if self.ledger is not None:
             self._emit(
-                "study-progress",
+                f"{self.family}-progress",
                 done=done,
                 total=total,
                 actual_plays=actual_plays,
@@ -211,10 +210,17 @@ class StudyLog:
             return
         if exc_type is not None:
             # Exception messages can contain paths, article text or request details.
+            fields = {"error_type": exc_type.__name__}
+            if self.result is not None:
+                # A comparison, export or console write can fail after measurement.
+                # Keep the same projection as a successful run, never the raw report.
+                try:
+                    fields.update(_evidence(self.tool, self.result))
+                except Exception as error:
+                    fields["result_error_type"] = type(error).__name__
             try:
-                self._emit(f"{self.family}-failed", error_type=exc_type.__name__)
+                self._emit(f"{self.family}-failed", **fields)
             except Exception:
                 logging.error("Could not record the failure of %s in the benchmark ledger", self.run_id)
             return
-        event = "verification" if self.mode == "check" else self.family
-        self._emit(event, **_evidence(self.tool, self.result))
+        self._emit(self.family, **_evidence(self.tool, self.result))

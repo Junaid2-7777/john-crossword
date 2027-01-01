@@ -401,13 +401,15 @@ def main():
     )
     args = parser.parse_args()
     with StudyLog("history_audit", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute()
+        log.result = _execute(log=log)
 
 
-def _execute():
+def _execute(*, log=None):
     WORK.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=WORK) as home:
         report = audit(Path(home))
+        if log is not None:
+            log.result = report
     REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return report
 

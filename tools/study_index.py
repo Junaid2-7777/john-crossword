@@ -259,14 +259,16 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         with StudyLog("study_index", vars(args), enabled=__name__ == "__main__") as log:
-            log.result = _execute(args)
+            log.result = _execute(args, log=log)
     except studies.INVALID as exc:
         parser.error(str(exc))
 
 
-def _execute(args):
+def _execute(args, *, log=None):
     library = Library(allowed_days=DEVELOPMENT)
     index = build(library)
+    if log is not None:
+        log.result = index
     if args.write:
         path = studies._path(library, "docs", "build", studies.INDEX)
         delivery.write(path, delivery.pretty(index))

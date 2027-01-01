@@ -298,10 +298,10 @@ def practice_probe(repeats=2500):
     from tools.benchmark_study import StudyLog
 
     with StudyLog("practice_probe", {"repeats": repeats}, enabled=True) as log:
-        log.result = _practice_probe(repeats)
+        log.result = _practice_probe(repeats, log=log)
 
 
-def _practice_probe(repeats):
+def _practice_probe(repeats, *, log=None):
     from news.edition import build, load
 
     try:
@@ -353,15 +353,15 @@ def _practice_probe(repeats):
             if prepared.play(puzzle) != expected:
                 raise AssertionError("Prepared play differs from the fresh process")
         seconds[persona] = round(perf_counter() - start, 3)
-        print(persona, repeats, "repeats in", seconds[persona], "s")
+        if persona != PERSONAS[-1]:
+            print(persona, repeats, "repeats in", seconds[persona], "s")
     retrieval = {}
     for group in ("own", "other"):
         retrieval[group] = {}
         for source in ("headline", "sentence"):
             row = {k: results[group, source, k] for k in ("correct", "wrong", "blank")}
             retrieval[group][source] = row
-            print(group, source, row)
-    return {
+    result = {
         "date": "2026-12-18",
         "edition_digest": pack["digest"],
         "articles": len(articles),
@@ -371,6 +371,13 @@ def _practice_probe(repeats):
         "repeats": repeats,
         "seconds": seconds,
     }
+    if log is not None:
+        log.result = result
+    print(PERSONAS[-1], repeats, "repeats in", seconds[PERSONAS[-1]], "s")
+    for group, sources in retrieval.items():
+        for source, row in sources.items():
+            print(group, source, row)
+    return result
 
 
 if __name__ == "__main__":

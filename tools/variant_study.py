@@ -438,10 +438,10 @@ def main():
     mode.add_argument("--check", action="store_true", help="Match the stored measurement")
     args = cli.parse_args()
     with StudyLog("variant_study", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args, cli)
+        log.result = _execute(args, cli, log=log)
 
 
-def _execute(args, cli):
+def _execute(args, cli, *, log=None):
     if args.check and not args.all_development:
         saved = tuple(sorted(json.loads(REPORT.read_bytes())["days"]))
         if saved not in (PRACTICE, DEVELOPMENT):
@@ -449,6 +449,8 @@ def _execute(args, cli):
         args.all_development = saved == DEVELOPMENT
     start = perf_counter()
     result = study(all_development=args.all_development)
+    if log is not None:
+        log.result = result
     data = (json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode()
     if args.check:
         if json.loads(data) != json.loads(REPORT.read_bytes()):

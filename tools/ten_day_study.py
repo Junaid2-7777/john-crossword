@@ -342,11 +342,13 @@ def main():
     action.add_argument("--check", action="store_true", help="replay and compare both reports")
     args = parser.parse_args()
     with StudyLog("ten_day_study", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args, log.progress)
+        log.result = _execute(args, log.progress, log=log)
 
 
-def _execute(args, checkpoint):
+def _execute(args, checkpoint, *, log=None):
     report = study(progress=lambda text: print(text, flush=True), checkpoint=checkpoint)
+    if log is not None:
+        log.result = report
     for name, data in (
         ("ten_day.json", canonical(report) + b"\n"),
         ("ten_day.md", markdown(report).encode()),

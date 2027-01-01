@@ -43,3 +43,5 @@ Acquisition needs the publisher. The later commands stay local. Editions, syntax
 ## Alternatives tried
 
 Testing a small local language model on practice articles produced clues containing the answer or echoing an unrelated demonstration. Hiding the target word reduced direct leaks but some drafts defined the wrong role. A short deterministic transformation gives a reviewer a source interval to inspect, with fewer opportunities for invented facts. It also works without a hosted model or accelerator. The cost is narrower phrasing and coverage.
+
+The [benchmark log](benchmarks.md) retains measurements from both interrupted Qwen3-4B drafts for 18 December. When the prompt showed the answer, 38 of 99 planned requests were saved. The answer appeared as a whole word in 42 of 74 direct clues and 41 of 74 indirect clues, ignoring case. After masking the answer, only four of 17 planned requests survived. None of their eight clues contained the exact answer. That sample is too small to compare the approaches. The string check cannot catch a misleading definition or a factual error. No generated draft entered a puzzle.

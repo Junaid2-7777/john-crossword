@@ -31,6 +31,8 @@ The [access review](subject_review.md), [complete sports scores](score_phrases.m
 
 The engine manifest digest for the bundled run is `f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a`. Use `python -B -m tools.release benchmark --publish` for a fresh maintainer run. This checkout uses `.work/registration` for its private journal. Verify the existing indexes with `python -B -m tools.scale_report registered --check`. JSON content comparisons omit timing and package metadata that change across machines.
 
+The [wording comparison](scale_results.md) is a historical export. Its “released checkout” refers to [b32e5ec](https://github.com/Junaid2-7777/john-crossword/commit/b32e5ec). Use that revision for the wording commands above, regenerating its three indexes and local comparison before `revised --check`. The first schedule used [ac8f1d7](https://github.com/Junaid2-7777/john-crossword/commit/ac8f1d7). The matching original summary and checker are available together at [2fc2c53](https://github.com/Junaid2-7777/john-crossword/commit/2fc2c53).
+
 ## What if the creator keeps learning? · 12:07 IST
 
 The assignment requires exactly five updates. A separate practice study will follow **ten consecutive news days** per trial and use every retained layout, as in formal training. This addresses two limits of the large practice indexes. They reset after five dates and each selection considers up to 16 retained layouts.

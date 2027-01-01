@@ -148,11 +148,64 @@ class StudyLoggingTests(unittest.TestCase):
         rows = self.events()
         self.assertEqual(
             [event for _, event, _ in rows],
-            ["study-start", "verification", "study-start", "study-failed"],
+            ["verification-start", "verification", "verification-start", "verification-failed"],
         )
         self.assertTrue(all(row["mode"] == "check" for _, _, row in rows))
         self.assertEqual(rows[1][2]["report_digest"], digest(report))
         self.assertEqual(rows[1][2]["result"], report)
+        self.assertEqual(rows[3][2]["report_digest"], digest(report))
+        self.assertEqual(rows[3][2]["result"], report)
+
+    def test_file_writes_cannot_discard_completed_measurements(self):
+        report = {"totals": {"pairs": 13}, "examples": {"answer": "PRIVATE"}}
+        for module in (reading_study, variant_study):
+            with (
+                self.subTest(module=module.__name__),
+                patch.object(module, "__name__", "__main__"),
+                patch.object(module, "study", return_value=report),
+                patch.object(reading_study, "available", return_value=list(reading_study.DAYS)),
+                patch.object(module, "REPORT") as target,
+                patch("sys.argv", ["tool", "--write"]),
+            ):
+                target.write_bytes.side_effect = OSError("PRIVATE")
+                with self.assertRaisesRegex(OSError, "PRIVATE"):
+                    module.main()
+                _, event, fields = self.events()[-1]
+                self.assertEqual(event, "study-failed")
+                self.assertEqual(fields["report_digest"], digest(report))
+                self.assertEqual(fields["result"], {"totals": {"pairs": 13}})
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
+
+    def test_second_export_failure_keeps_all_ten_day_counts(self):
+        report = {"actual_plays": 33, "actual_attempts": 244}
+        with (
+            patch.object(ten_day_study, "__name__", "__main__"),
+            patch.object(ten_day_study, "study", return_value=report),
+            patch.object(ten_day_study, "markdown", return_value="PRIVATE"),
+            patch.object(ten_day_study, "save", side_effect=[None, PermissionError]),
+            patch("sys.argv", ["tool", "--write"]),
+            self.assertRaises(PermissionError),
+        ):
+            ten_day_study.main()
+        self.assertEqual(self.events()[-1][2]["result"], report)
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
+
+    def test_audit_keeps_numerical_results_if_temporary_cleanup_fails(self):
+        report = {"counts": {"english": 7}, "path": "PRIVATE"}
+        with (
+            patch.object(history_audit, "__name__", "__main__"),
+            patch.object(history_audit, "WORK"),
+            patch.object(history_audit.tempfile, "TemporaryDirectory") as tmp,
+            patch.object(history_audit, "audit", return_value=report),
+            patch.object(history_audit, "REPORT"),
+            patch("sys.argv", ["tool", "--fetch"]),
+        ):
+            tmp.return_value.__enter__.return_value = "PRIVATE"
+            tmp.return_value.__exit__.side_effect = OSError
+            with self.assertRaises(OSError):
+                history_audit.main()
+        self.assertEqual(self.events()[-1][2]["result"], {"counts": {"english": 7}})
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
 
     def test_failure_and_interrupt_propagate_without_recording_paths_or_error_text(self):
         with (
@@ -167,6 +220,7 @@ class StudyLoggingTests(unittest.TestCase):
         rows = self.events()
         failures = [row for _, event, row in rows if event == "study-failed"]
         self.assertEqual([r["error_type"] for r in failures], ["OSError", "KeyboardInterrupt"])
+        self.assertTrue(all("result" not in r for r in failures))
         self.assertEqual(failures[0]["options"]["block"], "confirmation")
         self.assertNotIn("PRIVATE", json.dumps(rows))
 
@@ -205,7 +259,34 @@ class StudyLoggingTests(unittest.TestCase):
             with self.assertLogs(level="ERROR"), self.assertRaises(KeyboardInterrupt):
                 prefix_study.main()
 
+    def test_a_secondary_projection_or_ledger_failure_preserves_the_original_exception(self):
+        report = {"comparison": {"preferred": "five"}}
+        primary = PermissionError("PRIVATE")
+        with (
+            patch.object(learning_study, "__name__", "__main__"),
+            patch.object(learning_study, "study", return_value=report),
+            patch.object(learning_study, "write", side_effect=primary),
+            patch("sys.argv", ["tool", "design", "--write"]),
+        ):
+            with (
+                patch.object(benchmark_study, "_evidence", side_effect=ValueError("PRIVATE")),
+                self.assertRaises(PermissionError) as raised,
+            ):
+                learning_study.main()
+            self.assertIs(raised.exception, primary)
+            self.assertEqual(self.events()[-1][2]["result_error_type"], "ValueError")
+            self.add.side_effect = [True, OSError("ledger failure")]
+            with self.assertLogs(level="ERROR"), self.assertRaises(PermissionError) as raised:
+                learning_study.main()
+            self.assertIs(raised.exception, primary)
+            self.assertEqual(self.events()[-1][2]["result"], report)
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
+
     def test_manual_probe_logs_counts_and_timing_only(self):
+        def broken_console(first, *args):
+            if first == test_player.PERSONAS[-1]:
+                raise BrokenPipeError
+
         pack = {"articles": [], "digest": "fixture", "counts": {}}
         with (
             patch("news.edition.load", return_value=pack),
@@ -215,9 +296,15 @@ class StudyLoggingTests(unittest.TestCase):
             patch.object(test_player, "play", return_value=True),
         ):
             test_player.practice_probe(repeats=1)
+            with patch("builtins.print", side_effect=broken_console), self.assertRaises(BrokenPipeError):
+                test_player.practice_probe(repeats=1)
         rows = self.events()
-        self.assertEqual([event for _, event, _ in rows], ["study-start", "study"])
-        result = rows[-1][2]["result"]
+        self.assertEqual(
+            [event for _, event, _ in rows], ["study-start", "study", "study-start", "study-failed"]
+        )
+        result = rows[1][2]["result"]
+        self.assertEqual(rows[-1][2]["result"]["retrieval"], result["retrieval"])
+        self.assertEqual(set(rows[-1][2]["result"]["seconds"]), set(test_player.PERSONAS))
         self.assertEqual(result["repeats"], 1)
         self.assertEqual(result["retrieval"]["own"]["headline"]["correct"], 0)
         self.assertEqual(set(result["seconds"]), set(test_player.PERSONAS))
@@ -265,8 +352,38 @@ class StudyLoggingTests(unittest.TestCase):
             write.reset_mock()
             with patch.object(learning_breakdown, "__name__", "__main__"):
                 learning_breakdown.main(["--write"])
-            self.assertEqual(write.call_args_list, expected)
+                self.assertEqual(write.call_args_list, expected)
+                write.side_effect = PermissionError
+                with patch("sys.stderr"), self.assertRaises(SystemExit):
+                    learning_breakdown.main(["--write"])
+        self.assertEqual(self.events()[-1][1], "evidence-failed")
         self.assertEqual(self.events()[-1][2]["report_digest"], digest(report))
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
+
+    def test_scale_comparison_and_index_mismatch_keep_only_public_figures(self):
+        with (
+            patch.object(scale_report, "__name__", "__main__"),
+            patch.object(scale_report, "DOCS") as docs,
+            patch.object(scale_report, "study", return_value=_historical_report()),
+            patch.object(scale_report, "compare", side_effect=ValueError("PRIVATE")),
+            patch("sys.stderr"),
+        ):
+            docs.__truediv__.return_value.read_bytes.return_value = b"{}"
+            with self.assertRaises(SystemExit):
+                scale_report.main(["revised", "--check"])
+        self.assertEqual(self.events()[-1][1], "verification-failed")
+        self.assertEqual(self.events()[-1][2]["result"]["budgets"]["full"]["pairs"], 10)
+        index = {"runs": {"PRIVATE": 1}, "reports": {"PRIVATE": 2}}
+        with (
+            patch.object(study_index, "__name__", "__main__"),
+            patch.object(study_index, "Library"),
+            patch.object(study_index, "build", return_value=index),
+            patch.object(study_index.studies, "_read", return_value={}),
+            patch("sys.stderr"),
+            self.assertRaises(SystemExit),
+        ):
+            study_index.main(["--check"])
+        self.assertEqual(self.events()[-1][2]["result"], {"archives": 1, "reports": 1})
         self.assertNotIn("PRIVATE", json.dumps(self.events()))
 
     def test_review_output_never_copies_source_text_to_the_ledger(self):
@@ -290,6 +407,10 @@ class StudyLoggingTests(unittest.TestCase):
         ):
             editorial_review.main()
             self.assertIn(b"PRIVATE", output.stdout.buffer.write.call_args.args[0])
+            output.stdout.buffer.write.side_effect = BrokenPipeError
+            with self.assertRaises(BrokenPipeError):
+                editorial_review.main()
+        self.assertEqual(self.events()[-1][1], "verification-failed")
         self.assertEqual(self.events()[-1][2]["result"]["slots"], 1)
         self.assertNotIn("PRIVATE", json.dumps(self.events()))
 
@@ -317,12 +438,17 @@ class StudyLoggingTests(unittest.TestCase):
                 patch("sys.argv", ["review", *args]),
                 patch("sys.stdout"),
             ):
-                docs.__truediv__.return_value.read_text.return_value = json.dumps({"items": [item]})
+                saved = json.dumps({"items": [item]})
+                docs.__truediv__.return_value.read_text.side_effect = [saved, saved, "stale"]
                 module.main()
+                with patch("sys.argv", ["review", "--check"]), self.assertRaises(ValueError):
+                    module.main()
+                self.assertEqual(self.events()[-1][1], "verification-failed")
+                self.assertEqual(self.events()[-1][2]["result"], self.events()[-3][2]["result"])
         rows = self.events()
         self.assertEqual(rows[1][2]["result"]["changed_after"]["both_primary"], 1)
         self.assertEqual(rows[1][2]["result"]["changed_before"]["both_primary"], 0)
-        self.assertEqual(rows[3][2]["result"]["revision"]["both_clear"], 1)
+        self.assertEqual(rows[5][2]["result"]["revision"]["both_clear"], 1)
         self.assertNotIn("PRIVATE", json.dumps(rows))
 
     def test_historical_report_import_validates_offline_and_retries_are_idempotent(self):

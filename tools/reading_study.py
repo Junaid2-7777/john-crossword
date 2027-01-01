@@ -358,15 +358,17 @@ def main():
     cli.add_argument("--require-all", action="store_true", help="Require all ten sealed news/bank pairs")
     args = cli.parse_args()
     with StudyLog("reading_study", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args, cli)
+        log.result = _execute(args, cli, log=log)
 
 
-def _execute(args, cli):
+def _execute(args, cli, *, log=None):
     days = sorted(json.loads(REPORT.read_bytes())["days"]) if args.check else available()
     if not days or (args.require_all and tuple(days) != DAYS):
         cli.error("Missing sealed pairs for " + ", ".join(d for d in DAYS if d not in days))
     timings = Counter()
     result = study(days, timings=timings)
+    if log is not None:
+        log.result = result
     data = (json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     if args.check:
         if json.loads(data) != json.loads(REPORT.read_bytes()):

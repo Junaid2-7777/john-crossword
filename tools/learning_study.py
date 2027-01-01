@@ -206,12 +206,14 @@ def main():
     action.add_argument("--check", action="store_true", help="compare saved evidence with a fresh run")
     args = parser.parse_args()
     with StudyLog("learning_study", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args)
+        log.result = _execute(args, log=log)
 
 
-def _execute(args):
+def _execute(args, *, log=None):
     path = ROOT / f"learning_{args.block}.json"
     result = study(args.block)
+    if log is not None:
+        log.result = result
     print(result["comparison"])
     if args.write:
         write(path, pretty(result))

@@ -320,13 +320,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         with StudyLog("learning_breakdown", vars(args), enabled=__name__ == "__main__") as log:
-            log.result = _execute(args)
+            log.result = _execute(args, log=log)
     except (LookupError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
 
 
-def _execute(args):
+def _execute(args, *, log=None):
     report = study()
+    if log is not None:
+        log.result = report
     files = {"breakdown.json": delivery.pretty(report), "breakdown.md": describe(report).encode()}
     for name, data in files.items():
         path = scale.DOCS / name

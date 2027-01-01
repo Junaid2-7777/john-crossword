@@ -692,10 +692,10 @@ def compare_registered(baseline, revised, registered):
 def run(revision, *, write):
     options = {"revision": revision, "write": write, "check": not write}
     with StudyLog("scale_report", options, enabled=__name__ == "__main__") as log:
-        log.result = _execute(revision, write=write)
+        log.result = _execute(revision, write=write, log=log)
 
 
-def _execute(revision, *, write):
+def _execute(revision, *, write, log=None):
     path = DOCS / f"scale_{revision}.json"
     if revision in {"revised", "registered"}:
         original = json.loads((DOCS / "scale_baseline.json").read_bytes())
@@ -704,6 +704,8 @@ def _execute(revision, *, write):
         # A full rebuild can take several minutes. Reject stale history first.
         _wording_changes(original, revised)
     result = study(revision)
+    if log is not None:
+        log.result = result
     outputs = {path: delivery.pretty(result)}
     if revision == "revised":
         outputs[DOCS / "scale_results.md"] = compare(original, result).encode()

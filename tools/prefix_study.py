@@ -175,12 +175,14 @@ def main():
     action.add_argument("--check", action="store_true", help="compare with the published counts")
     args = parser.parse_args()
     with StudyLog("prefix_study", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args)
+        log.result = _execute(args, log=log)
 
 
-def _execute(args):
+def _execute(args, *, log=None):
     start = perf_counter()
     report = study()
+    if log is not None:
+        log.result = report
     for cutoff, counts in report["totals"].items():
         print(cutoff, counts)
     data = (

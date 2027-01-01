@@ -159,30 +159,33 @@ def main():
     parser.add_argument("--check", action="store_true", help="Also compare the tables with the report")
     args = parser.parse_args()
     with StudyLog("wording_review", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args)
+        log.result = _execute(args, log=log)
 
 
-def _execute(args):
+def _execute(args, *, log=None):
     data = json.loads((DOCS / "review_marks.json").read_text(encoding="utf-8"))
     verify_sheets(data)
     output = tables(data["items"])
-    if args.check:
-        report = (DOCS / "wording_review.md").read_text(encoding="utf-8")
-        if not all(table in report for table in output):
-            raise ValueError("Published review totals differ")
-    sys.stdout.buffer.write(("\n\n".join(output) + "\n").encode("utf-8"))
 
     def scores(rows):
         return {"count": len(rows), "both_clear": clear(rows)}
 
     items = data["items"]
-    return {
+    result = {
         "packet_digest": PACKET,
         "tables_digest": digest(output),
         "original": scores([row for row in items if "original" in row]),
         "revision": scores([row for row in items if "revision" in row]),
         "distinct": scores(items),
     }
+    if log is not None:
+        log.result = result
+    if args.check:
+        report = (DOCS / "wording_review.md").read_text(encoding="utf-8")
+        if not all(table in report for table in output):
+            raise ValueError("Published review totals differ")
+    sys.stdout.buffer.write(("\n\n".join(output) + "\n").encode("utf-8"))
+    return result
 
 
 if __name__ == "__main__":

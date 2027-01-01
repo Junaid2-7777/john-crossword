@@ -41,6 +41,8 @@ Ledger().check(show)
 
 Standalone commands also record starts, failures and available progress. The lack of a terminal event is evidence of an unfinished invocation. All ordinary local runs, including those created through the browser, custom home directories and the release command, use the same log in the checkout. Browser test runs have their own origin. Unit-test fixtures use temporary files. Imported reference copies are read-only views of existing executions and contribute no additional plays.
 
+If a calculation finishes but the report export or comparison fails, the failure event retains the measured results and the error type. Commands in check mode are verification throughout. They can repeat the work of a study without adding another experiment to the count.
+
 The file names every column in `round_columns` and orders the readers in `readers`. Positions start at one. Scores are words solved out of eight. The learning and fixed arrays use sports, entertainment and current affairs order. A null fixed score means there was no comparator. Shared outcomes in a practice pair cost three actual plays. Distinct choices cost six. Formal training executes the control independently. Missing fields in older journals remain null. A choice prefix is a display aid. The full source-record digest contributes to the batch fingerprint.
 
 ## Historical coverage
@@ -48,6 +50,7 @@ The file names every column in `round_columns` and orders the readers in `reader
 - Imported saved journals including development, interruption tests, browser checks and the full scheduled runs. A copied journal has the same execution ID. Two runs using the same settings still have separate IDs.
 - Recovered every version of the 12 original tracked JSON reports through `d1ccd57`, including superseded reading, wording and early-edition reports. Imported measured observations from the accompanying development notes. Each tracked source has its commit, path, file digest and line range where applicable. With the full Git history, `python -B -m tools.benchmarks published` verifies and imports these original sources idempotently.
 - Preserved local practice rehearsals, timing records and earlier checks as separate entries. Some early probes saved only aggregate counts. Do not infer missing scores or treat later replays as the original observations.
+- For 13 early probes, the `supplements` field links later evidence to its original key. This includes the topic split for the 256-word probe, missing layout and score counts, and labels for early tables. Each supplement adds zero trials and zero plays. The two [interrupted drafting studies](news.md#alternatives-tried) include only the saved observations.
 - Recovered the original eight-date reading pilot (64 boards, 576 plays), the three-date wording pilot (39 matched pairs, 234 plays) and earlier solver and layout probes from contemporaneous command output. These were separate from later ten-date studies. The original eight-date report had no complete printed fingerprint. Unlabeled values retain their printed order.
 - Results are numerical records, configurations and provenance. Original source articles and full puzzle traces remain in their respective datasets or journals. Personal guesses, raw exception text and machine paths are excluded.
 
