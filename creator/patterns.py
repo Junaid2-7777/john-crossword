@@ -468,6 +468,12 @@ def _extract(title, body, topic):
             continue
         for generate in patterns:
             for word, clue, rule, quality in generate(text):
+                if rule in {"advance_sales", "box_office"} and re.search(
+                    r"\b(?:blocked seats?|exclu(?:ding|des)|revised|disputed|different figures|trackers differ)\b",
+                    body,
+                    re.IGNORECASE,
+                ):
+                    continue
                 if rule == "company_role" and topic != "current_affairs":
                     continue
                 if not 4 <= len(clue.split()) <= 14 or len(clue) >= 100:

@@ -14,10 +14,15 @@ from news.acquire import canonical, save
 from news.topics import SENSITIVE
 from solver.reader import STOP_WORDS, candidate_spans
 
-from . import clips, patterns, phrases, syntax, terms
+from . import brieffacts, clips, events, patterns, phrases, syntax, terms
 
 ROOT = edition.ROOT / "data" / "banks"
 SCRATCH = edition.ROOT / ".work" / "banks"
+_GOSSIP = re.compile(
+    r"\b(?:emoji\w*|streamer|instagram|discord|chatter|social media user|influencer|viral clip|"
+    r"torrent|personal life|feud|relationship|gossip|ex-girlfriend|dating|boyfriend)\b",
+    re.I,
+)
 COMMON = STOP_WORDS | frozenset(
     """
 name last first new source india indian short former known person abbreviation initials letters
@@ -115,19 +120,29 @@ def _choose(variants: list[dict]) -> list[dict]:
 
 def _drafts(pack: dict, analysis: dict, stats: dict):
     pages = pack["articles"]
+    clusters = events.group(pages)
+    stats["related_reports"] = len(pages) - len(set(clusters.values()))
     frequency = Counter(word for a in pages for word in {w for w, _, _ in candidate_spans(a["title"])})
     for article in pages:
+        if _GOSSIP.search(article["title"]):
+            continue
         entries = terms.options(article, frequency)
         if not entries:
             continue
         stats["eligible_stories"] += 1
         stats["eligible_terms"] += len(entries)
         sentences = list(syntax.sentences(article, analysis))
-        events = phrases.proposals(article, sentences)
-        excerpts = clips.proposals(sentences, {w["answer"] for w in entries})
+        phrases_by_word = phrases.proposals(article, sentences)
+        excerpts = clips.proposals(sentences, {w["answer"] for w in entries if w["kind"] == "name"})
         for entry in entries:
+            entry["event_id"] = clusters[entry["article_id"]]
             word = entry["answer"]
-            options = patterns.propose(article, entry) + events.get(word, []) + excerpts.get(word, [])
+            options = (
+                patterns.propose(article, entry)
+                + brieffacts.propose(article, entry)
+                + phrases_by_word.get(word, [])
+                + excerpts.get(word, [])
+            )
             good = []
             for draft in options:
                 stats["drafts"] += 1
@@ -199,11 +214,18 @@ def verify(pack: dict, bank: dict):
     if bank["digest"] != edition.digest({k: v for k, v in bank.items() if k != "digest"}):
         raise ValueError("Modified bank contents")
     pages = {a["id"]: a for a in pack["articles"]}
+    clusters = events.group(pack["articles"])
     seen = set()
     for entry in bank["candidates"]:
         word = entry["answer"]
         article = pages[entry["article_id"]]
-        if word in seen or article["topic"] != entry["topic"] or not terms.allowable(article):
+        if (
+            word in seen
+            or article["topic"] != entry["topic"]
+            or not terms.allowable(article)
+            or _GOSSIP.search(article["title"])
+            or entry["event_id"] != clusters[article["id"]]
+        ):
             raise ValueError("Duplicate or unsupported answer")
         seen.add(word)
         for field in ("title", "body"):

@@ -7,7 +7,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from creator import bank, clips, policy, syntax, terms
+from creator import bank, clips, events, policy, syntax, terms
 from engine.edition import Edition
 from news import edition
 from solver.reader import candidate_spans
@@ -132,6 +132,55 @@ class BankTests(unittest.TestCase):
         self.assertFalse(clips._acceptable("Officials at example.org reported the figure", 6))
         self.assertFalse(clips._acceptable("Apple warns staff amid a severe accident", 7))
         self.assertFalse(clips._acceptable("Before lunch", 2))
+
+    def test_related_event_across_desks_does_not_get_two_slots(self):
+        stories = [
+            {
+                "id": "q",
+                "title": "Meridian actor visits Dubai",
+                "body": "Ravi Kumar praised Meridian during a trailer event at Burj Khalifa.",
+            },
+            {
+                "id": "b",
+                "title": "Dubai hosts Meridian premiere",
+                "body": "The trailer for Meridian played on Burj Khalifa as Ravi Kumar watched.",
+            },
+            {
+                "id": "a",
+                "title": "Dubai hosts football final",
+                "body": "England won the football final in Dubai against France.",
+            },
+        ]
+        mapping = events.group(stories)
+        self.assertEqual(mapping, events.group(stories[::-1]))
+        self.assertEqual(mapping["q"], mapping["b"])
+        self.assertNotEqual(mapping["a"], mapping["b"])
+
+    def test_parser_misread_cases_on_known_practice_text(self):
+        # These labels were once emitted by a fallible generic tagger.
+        wrong = (
+            "City that outskirts",
+            "Country that lost Asa Tribe",
+            "Perth who beat",
+            "Siddaramaiah who advises Siddaramaiah",
+        )
+        for day in ("2026-12-18", "2026-12-19", "2026-12-20"):
+            pack = edition.load(day)
+            book = self.bank if day == self.pack["date"] else bank.compile_bank(pack, syntax.load(pack))
+            for item in book["candidates"]:
+                for v in item["variants"]:
+                    text = v["clue"]
+                    self.assertFalse(text.startswith(wrong))
+                    self.assertFalse(
+                        text.endswith((" price of Rs", " has emerged", " is described", " such"))
+                    )
+                    if v["rule"].endswith("_gap"):
+                        self.assertEqual(item["kind"], "name")
+                    if v["rule"] == "named_subject":
+                        span = v["evidence"]
+                        article = next(a for a in pack["articles"] if a["id"] == item["article_id"])
+                        sentence = article[span["field"]][span["start"] : span["end"]]
+                        self.assertIn(text.split(" who ")[0], sentence)
 
     def test_term_screen_rejects_obscure_unconfirmed_and_sensitive_text(self):
         name = "Meridian"

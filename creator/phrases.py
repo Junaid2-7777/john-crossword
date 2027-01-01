@@ -136,7 +136,7 @@ class Label:
 def _descriptor(sentence: Sentence, i: int, links: dict, topic: str, *, group=False) -> Label | None:
     token = sentence.tokens[i]
     word = token.text.upper()
-    if word in links and (group or token.entity == "PERSON"):
+    if word in links and group and token.tag == "NNP":
         return Label(links[word], "who", 0.92)
     if group:
         return None
@@ -196,6 +196,54 @@ def _tails(sentence: Sentence, subject: int):
     words = sentence.tokens
     root = words[subject].head
     if root <= subject or words[root].dep != "ROOT" or not words[root].tag.startswith("VB"):
+        return
+    if any(
+        t.dep in {"ccomp", "parataxis", "xcomp"} or (t.dep in {"nsubj", "nsubjpass"} and i != subject)
+        for i, t in enumerate(words)
+    ):
+        return
+    if words[root].lemma.lower() not in {
+        "mark",
+        "celebrate",
+        "host",
+        "defeat",
+        "beat",
+        "bowl",
+        "win",
+        "score",
+        "take",
+        "make",
+        "hit",
+        "release",
+        "launch",
+        "develop",
+        "approve",
+        "sign",
+        "acquire",
+        "receive",
+        "open",
+        "unveil",
+        "offer",
+        "sell",
+        "produce",
+        "ship",
+        "build",
+        "pass",
+        "reach",
+        "lead",
+        "visit",
+        "join",
+        "pick",
+        "announce",
+        "retain",
+        "clear",
+        "back",
+        "play",
+        "help",
+        "return",
+        "fix",
+        "publish",
+    }:
         return
     if any(t.dep not in AUX for t in words[subject + 1 : root]):
         return
@@ -321,6 +369,12 @@ def proposals(article: dict, sentences: list[Sentence]):
         for pos, subject, label in _subjects(s, links, article["topic"]):
             target = s.tokens[pos].text.upper()
             for tail, trimmed in _tails(s, subject):
+                if label.relative == "who" and (
+                    re.search(r"\b" + re.escape(label.name) + r"\b", tail, re.IGNORECASE)
+                    or s.tokens[subject].tag == "NNPS"
+                    or s.tokens[subject].text.upper() in CLUBS
+                ):
+                    continue
                 clue = f"{label.name} {label.relative} {tail}"
                 if len(clue.split()) > 11 or target.lower() in re.sub("[^a-z]", "", clue.lower()):
                     continue

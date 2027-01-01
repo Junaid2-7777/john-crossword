@@ -125,6 +125,9 @@ class PatternsTest(unittest.TestCase):
     def test_gross_sales_and_disputed_figures(self):
         text = "Riya Das's film Violet has crossed Rs 8 crore in gross advance bookings in India."
         self.assertIn("over Rs 8 crore in Indian gross", clues(text, "VIOLET", topic="entertainment")[0])
+        self.assertFalse(
+            clues(text + " The figure includes blocked seats.", "VIOLET", topic="entertainment")
+        )
         text = "Two trackers differ on Violet's advance bookings."
         self.assertFalse(clues(text, "VIOLET", topic="entertainment"))
 

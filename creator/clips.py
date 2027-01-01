@@ -35,12 +35,6 @@ LEADING = re.compile(
     r"After|At|Over|Meanwhile|If|There|Both|One|Another|Despite|Only|Of|By|On|Also|From|"
     r"This|That|Earlier|Before|Reports|Speaking|Notably|His|Its|Their|Whether|However)\b"
 )
-_CUT = re.compile(
-    r",\s+(?:(?:according to|after|though|a report|while|where|which|when|saying|as|adding)\b|"
-    r"(?:[A-Z][\w'’/-]+ ){1,5}(?:reported|said)\b)|\s+(?:as|because|before|after|"
-    r"while|although|where|according to|saying|amid)\s+|[;:|]| [–—] ",
-    re.IGNORECASE,
-)
 _MARKS = re.compile(r"[<>_{}\[\]#=;|\\…“”\"~^?!()]|(?:^|\s)[—–-](?:\s|$)|\.\.\.")
 _FINAL = re.compile(
     r"\b(?:before|after|said|says|between|behind|over|under|with|versus|against|which|"
@@ -49,20 +43,6 @@ _FINAL = re.compile(
     r"what|both|can|first|no|next|be|during)$",
     re.I,
 )
-
-
-def _portions(sentence: Sentence):
-    text = sentence.text.strip().rstrip(".")
-    if not text or LEADING.search(text):
-        return
-    if len(text.split()) <= 12:
-        yield text, False
-    # Preserve quoted wording. Only shorten at an independently meaningful break.
-    cuts = [m.start() for m in _CUT.finditer(text)]
-    for cut in reversed(cuts[:2]):
-        excerpt = text[:cut].strip()
-        if len(excerpt.split()) <= 12 and excerpt != text and "," not in excerpt:
-            yield excerpt, True
 
 
 def _acceptable(text: str, count: int) -> bool:
@@ -79,75 +59,73 @@ def proposals(sentences: list[Sentence], words: set[str]):
     out = {word: [] for word in words}
     for s in sentences:
         header = s.field == "title"
-        joins = [t for t in s.tokens if t.tag.startswith("VB") or t.dep in {"ROOT", "acl"}]
-        for excerpt, cut in _portions(s):
-            count = len(excerpt.split())
-            if not _acceptable(excerpt, count):
+        # Use whole parser sentences only. In particular, 'as' or a currency
+        # comma may be essential to the predicate which precedes it.
+        text = s.text.strip().removesuffix(".")
+        count = len(text.split())
+        if not text or LEADING.search(text) or not _acceptable(text, count):
+            continue
+        if re.search(r"\b(?:Rs|USD|INR|about|such|described|emerged|over)$", text, re.I):
+            continue
+        if len(text) < len(s.source) - s.tokens[0].start:
+            suffix = s.source[s.tokens[0].start + len(text) :]
+            if suffix.startswith(".") and len(suffix) > 1 and not suffix[1].isspace():
                 continue
-            start = s.tokens[0].start
-            end = start + len(excerpt)
-            verbs = [t for t in joins if t.end <= end and t.tag.startswith("VB")]
-            if not verbs:
+        if not any(t.tag.startswith("VB") for t in s.tokens):
+            continue
+        if not any(t.dep in {"nsubj", "nsubjpass"} for t in s.tokens):
+            continue
+        concrete = {
+            t.text
+            for t in s.tokens
+            if t.tag in {"NNP", "NNPS"}
+            and t.text.upper() not in BORING
+            and t.text[:1].isupper()
+            and len(t.text) >= 3
+            and t.entity not in {"DATE", "TIME", "MONEY", "QUANTITY", "PERCENT"}
+        }
+        for i, token in enumerate(s.tokens):
+            answer = token.text.upper()
+            if answer not in words or token.tag not in {"NNP", "NNPS"} or token.text.isupper():
                 continue
-            if sum(t.tag == "MD" for t in s.tokens if t.end <= end) > 1:
+            if not (concrete - {token.text}) or token.dep in {
+                "aux",
+                "auxpass",
+                "case",
+                "det",
+                "mark",
+                "advmod",
+            }:
                 continue
-            # Text evidence must be concrete even after the target is removed.
-            span = [t for t in s.tokens if t.end <= end]
-            roots = [t for t in span if t.dep == "ROOT"]
-            if not roots or (cut and not any(t.dep in {"nsubj", "nsubjpass"} for t in span)):
+            a, b = token.start - s.tokens[0].start, token.end - s.tokens[0].start
+            if (a and text[a - 1] not in " ") or (b != len(text) and text[b] not in " .'’"):
                 continue
-            if cut and any(
-                t.dep in {"dobj", "attr", "xcomp", "ccomp", "pobj", "acomp", "conj"}
-                and s.tokens[t.head] in roots
-                and t.start >= end
-                for t in s.tokens
+            clue = text[:a] + GAP + text[b:]
+            if answer.lower() in re.sub("[^a-z]", "", clue.lower()):
+                continue
+            if (
+                len(
+                    {t.text.lower() for t in s.tokens if t.text.isalnum()}
+                    - STOP_WORDS
+                    - {answer.lower()}
+                )
+                < 3
             ):
                 continue
-            concrete = {
-                t.text for t in span if t.tag in {"NNP", "NNPS"} and t.text.upper() not in BORING
-                and t.text[:1].isupper() and len(t.text)>=3
-                and t.entity not in {"DATE","TIME","MONEY","QUANTITY","PERCENT"}
-            }
-            for i, token in enumerate(span):
-                answer = token.text.upper()
-                if answer not in words or token.tag not in {"NN", "NNS", "NNP", "NNPS"}:
-                    continue
-                if not (concrete - {token.text}):
-                    continue
-                if token.dep in {"aux", "auxpass", "case", "det", "mark", "advmod"}:
-                    continue
-                a, b = token.start - start, token.end - start
-                if (a and excerpt[a - 1] not in " ,") or (
-                    b != len(excerpt) and excerpt[b] not in " ,.'’"
-                ):
-                    continue
-                clue = excerpt[:a] + GAP + excerpt[b:]
-                if answer.lower() in re.sub("[^a-z]", "", clue.lower()):
-                    continue
-                if (
-                    len(
-                        {t.text.lower() for t in span if t.text.isalnum()}
-                        - STOP_WORDS
-                        - {answer.lower()}
-                    )
-                    < 3
-                ):
-                    continue
-                quality = (
-                    0.40
-                    + 0.06 * (len(concrete - {token.text}) >= 2)
-                    + 0.08 * (count <= 10)
-                    + 0.05 * (token.dep in {"nsubj", "nsubjpass", "dobj", "pobj"})
-                    - 0.03 * cut
-                    + 0.04 * bool(header)
-                    + 0.02 * (0 < i < len(span) - 1)
-                )
-                out[answer].append(
-                    {
-                        "clue": clue,
-                        "rule": "headline_gap" if header else "detail_gap",
-                        "quality": round(quality, 3),
-                        "evidence": s.text,
-                    }
-                )
+            quality = (
+                0.40
+                + 0.06 * (len(concrete - {token.text}) >= 2)
+                + 0.08 * (count <= 10)
+                + 0.05 * (token.dep in {"nsubj", "nsubjpass", "dobj", "pobj"})
+                + 0.04 * bool(header)
+                + 0.02 * (0 < i < len(s.tokens) - 1)
+            )
+            out[answer].append(
+                {
+                    "clue": clue,
+                    "rule": "headline_gap" if header else "detail_gap",
+                    "quality": round(quality, 3),
+                    "evidence": s.text,
+                }
+            )
     return out
