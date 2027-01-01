@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from functools import lru_cache
+from typing import NamedTuple
 
 from news.topics import SENSITIVE
 
@@ -75,30 +76,43 @@ def _names(name, role, *, rule="role_name", quality=0.82, detail=""):
             yield first, f"{after} {detail}", rule, quality
 
 
+_PLAYER_ROLE = (
+    r"captain|skipper|cricketer|fast bowler|bowler|pacer|spinner|batter|batsman|all-?rounder|wicketkeeper|"
+    r"goalkeeper|striker|midfielder|defender|footballer|quarterback|(?:wide )?receiver|"
+    r"defen[cs]eman|wrestler|boxer|shuttler|grandmaster|sprinter|archer|golfer"
+)
 _ROLE = (
     r"prime minister|chief minister|(?:union )?(?:home|railways?|finance|education|justice|"
-    r"commerce|sports|health|defence|foreign|parliamentary affairs|external affairs) minister|"
+    r"commerce(?: and industry)?|sports|health|defence|foreign|parliamentary affairs|external affairs) minister|"
     r"leader of (?:the )?opposition|minister|(?:district |party |state )?president(?: and COO)?|governor|"
     r"mayor|senator|MP|PM|CM|general secretary|"
     r"chief executive(?: officer)?|CEO|chairman|chairperson|co-?founder|founder|executive|"
     r"director|filmmaker|entrepreneur and producer|producer|actor|actress|singer|composer|author|writer|rapper|"
-    r"head coach|bowling coach|batting coach|coach|captain|skipper|cricketer|"
-    r"fast bowler|bowler|pacer|spinner|batter|batsman|all-?rounder|wicketkeeper|"
-    r"goalkeeper|striker|midfielder|defender|footballer|quarterback|receiver|"
-    r"defen[cs]eman|wrestler|boxer|shuttler|grandmaster|sprinter|archer|golfer|chief"
+    rf"head coach|bowling coach|batting coach|coach|{_PLAYER_ROLE}|chief"
 )
 _BY_ROLE = re.compile(rf"(?<![\w-])(?P<role>(?i:{_ROLE})) (?P<name>{_NAME}){_FINISH}")
+_STATUS = r"(?i:former|acting|interim|deputy|ex|outgoing|incoming|caretaker|departing|retired|retiring)"
+_ROLE_SPORT = r"cricket|football|rugby|tennis|hockey|basketball"
+_ORG = rf"{_CAP}(?: (?!{_STATUS}\b){_CAP}){{0,3}}(?: of (?:the )?{_PROPER})?"
+# Coordination needs a leading status. Otherwise "X and Canadian PM Y"
+# could turn the first guest into part of the second guest's title.
+_AFFILIATES = rf"(?(status)(?:{_PROPER} and (?:the )?)?){_ORG}"
 _QUALIFIER = re.compile(
-    rf"(?:^| )(?P<status>(?i:former|acting|interim|deputy|ex) )?"
-    rf"(?:(?P<org>{_PROPER})(?P<poss>['’]s)? )?(?:(?i:new) )?$"
+    rf"(?:^| )(?:(?P<status>{_STATUS})[ -])?"
+    rf"(?:(?P<org>{_AFFILIATES})(?P<poss>['’]s)? )?(?:(?P<inner>{_STATUS}) )?"
+    rf"(?:(?P<sport>{_ROLE_SPORT}) )?(?:(?i:new) )?$"
 )
 _APPOSITION = re.compile(
-    rf"^(?P<name>{_NAME}), (?:the |a |an )?(?P<former>former )?"
-    rf"(?P<role>(?i:{_ROLE})) (?:of|for|at) (?:the )?(?P<org>{_PROPER}),"
+    rf"^(?P<name>{_NAME}), (?:the |a |an )?(?:(?P<status>{_STATUS})[ -])?"
+    rf"(?P<role>(?i:{_ROLE})) (?:of|for|at) (?:the )?(?P<org>{_AFFILIATES}),"
 )
 _AFFILIATION = re.compile(
-    rf"^(?P<name>{_NAME}), (?:the |a |an )?(?P<former>former )?"
-    rf"(?P<org>{_PROPER})(?:['’]s)? (?P<role>(?i:{_ROLE})),"
+    rf"^(?P<name>{_NAME}), (?:the |a |an )?(?:(?P<status>{_STATUS})[ -])?"
+    rf"(?P<org>{_AFFILIATES})(?:['’]s)? (?P<role>(?i:{_ROLE})),"
+)
+_MEDIUM = re.compile(
+    r"(?:Television|Radio|Film|Stage|Theatre|Theater|Screen|Voice) "
+    r"(?:actor|actress|writer|producer|director|singer|composer)"
 )
 _STOP = set("The A An On In As At His Her They He She It But For After While Since That".split())
 _GENERIC = set(
@@ -167,21 +181,116 @@ _TEAM_LEAD = re.compile(
 )
 
 
-def _roles(text):
-    if visit := _VISIT.search(text):
-        clue = f"Destination on {visit['name']}'s schedule for {visit['date']}"
-        yield visit["place"], clue, "visit", 0.89
-    if lead := _TEAM_LEAD.search(text):
-        detail = f"who led {lead['org']}'s {lead['area']} team"
-        yield from _names(lead["name"], "", detail=detail, rule="team_lead", quality=0.87)
+# The verb must belong to the named holder. Leaving a city, match or room is
+# insufficient, and a resignation need not end a caretaker's term immediately.
+_EXIT_END = (
+    r"(?=$|[.,!]| (?:after|amid|at|by|following|in|on|over|with|effective|"
+    r"to (?:take|pursue|join|start|become|work))\b)"
+)
+_EXIT_OBJECT = (
+    rf"(?:(?:office|(?:the |his |her |their )?(?:company|firm|organi[sz]ation|"
+    rf"post|position|role|job)){_EXIT_END}|(?:the |his |her |their )?(?:club|team)"
+    r"(?=$|[.,!]| by (?:mutual )?(?:agreement|consent)| to join| after \w+ (?:years|seasons))"
+    r"|to (?:take|pursue) (?:a|an) "
+    r"(?:new )?(?:job|role|position|opportunity outside)\b)"
+)
+_EXIT_POST = (
+    rf"(?: as (?:the )?(?P<role>{_ROLE})| from (?:office|(?:the |his |her |their )?"
+    rf"(?:position|post|role|job)))?{_EXIT_END}"
+)
+_LEFT = re.compile(rf"^(?:has |had )?(?:left {_EXIT_OBJECT}|stepped down{_EXIT_POST})", re.I)
+_OUTGOING = re.compile(
+    rf"^(?:(?:has |had )?resign(?:s|ed)?|(?:steps|is stepping|will step|to step) down|"
+    rf"(?:will |to )?(?:quit|resign)|quits){_EXIT_POST}",
+    re.I,
+)
+_LEAVING = re.compile(rf"^(?:leaves|is leaving|will leave|to leave) {_EXIT_OBJECT}", re.I)
+# A batter can retire hurt during one match. A coach can end a playing
+# career and still be the coach. Require both a player and a career ending.
+_RETIREMENT = re.compile(
+    rf"^(?:(?:ends|is ending) (?:his |her |their )?playing career|"
+    rf"(?:retires|is retiring) from all forms of (?:{_ROLE_SPORT})){_EXIT_END}",
+    re.I,
+)
+_RETIRED = re.compile(
+    rf"^(?:has |had )?(?:ended (?:his |her |their )?playing career|"
+    rf"retired from all forms of (?:{_ROLE_SPORT})){_EXIT_END}",
+    re.I,
+)
+_VACATED = re.compile(
+    rf"^(?P<name>{_NAME}) (?:leaves|left|has left|will leave|to leave|quits|vacates) "
+    rf"(?P<org>{_ORG}) (?P<role>(?i:{_ROLE})) (?:role|job|post|position){_EXIT_END}"
+)
+_APPOINT = re.compile(
+    rf"\b(?:(?P<body>{_CAP}['’]s (?:parliament|assembly|senate|congress)) )?"
+    r"(?:chose|selected|elected|appointed|named)$"
+)
+_OFFICE = re.compile(rf"^as (?:the )?((?:vice |deputy |acting |interim )?(?:{_ROLE})){_EXIT_END}", re.I)
+_ABBREVIATIONS = {
+    "chief executive": "ceo",
+    "chief executive officer": "ceo",
+    "prime minister": "pm",
+    "chief minister": "cm",
+}
+
+
+def _job(role):
+    return _ABBREVIATIONS.get(role.lower(), role.lower())
+
+
+def _label(role, status):
+    if status and role.lower() == "chief executive officer":
+        return "CEO"
+    return role if role.isupper() else role.lower().replace(" and coo", " and COO")
+
+
+class _Post(NamedTuple):
+    name: str
+    org: str
+    role: str
+    status: str
+    rule: str
+    chosen: str = ""
+
+    def key(self):
+        return self.name, self.org.removesuffix("'s"), _job(self.role)
+
+
+def _status(explicit, tail, role):
+    explicit = explicit.lower() if explicit else ""
+    if explicit in {"former", "ex", "retired"}:
+        return "former" if explicit == "ex" else explicit
+    if re.fullmatch(_PLAYER_ROLE, role, re.I):
+        if _RETIREMENT.match(tail):
+            return "retiring"
+        if _RETIRED.match(tail):
+            return "retired"
+    if _LEAVING.match(tail):
+        status = "departing"
+    elif change := _LEFT.match(tail) or _OUTGOING.match(tail):
+        if change["role"] and _job(change["role"]) != _job(role):
+            return explicit
+        status = "former" if change.re is _LEFT else "outgoing"
+    else:
+        return explicit
+    if explicit in {"deputy", "acting", "interim", "caretaker"}:
+        return f"{status} {explicit}"
+    return status
+
+
+def _posts(text):
+    boundary = 0
     for match in _BY_ROLE.finditer(text):
         name, role = match["name"], match["role"]
+        prefix = text[boundary : match.start()]
+        boundary = match.end()
         if _NAME_BLOCK.intersection(name.split()):
             continue
-        prefix = text[: match.start()]
         qualifier = _QUALIFIER.search(prefix)
         org = (qualifier["org"] or "") if qualifier else ""
-        status = (qualifier["status"] or "").lower() if qualifier else ""
+        explicit = (qualifier["status"] or qualifier["inner"]) if qualifier else ""
+        tail = text[match.end() :].lstrip()
+        status = _status(explicit, tail, role)
         org = org.removeprefix("The ")
         if org and org.split()[0] in _STOP:
             continue
@@ -189,33 +298,68 @@ def _roles(text):
             continue
         if org in {"Association", "Board", "Group", "Company", "Federation"}:
             continue
-        if org and (qualifier["poss"] or (name.split()[0].endswith(".") and org.upper() in STATES)):
+        if (
+            org
+            and not status
+            and (qualifier["poss"] or (name.split()[0].endswith(".") and org.upper() in STATES))
+        ):
             org += "'s"
-        label = role if role.isupper() else role.lower()
-        label = label.replace(" and coo", " and COO")
+        label = _label(role, status)
+        if text.startswith(f"{org} ") and _MEDIUM.fullmatch(f"{org} {label}"):
+            org = org.lower()
+        if qualifier and qualifier["sport"]:
+            label = f"{qualifier['sport']} {label}"
         if not org and label in _GENERIC:
             continue
         if label.startswith("union "):
             label = label.capitalize()
-        full = " ".join(part for part in (status.strip(), org, label) if part)
+        chosen = ""
+        prior = prefix[: qualifier.start()] if qualifier else prefix.rstrip()
+        if not status and (selection := _APPOINT.search(prior)) and (office := _OFFICE.match(tail)):
+            chosen = office[1] if office[1].isupper() else office[1].lower()
+            if selection["body"]:
+                chosen += f" by {selection['body']}"
+        yield _Post(name, org, label, status, "role_name", chosen)
+    for rule in (_APPOSITION, _AFFILIATION):
+        if match := rule.search(text):
+            status = _status(match["status"], text[match.end() :].lstrip(), match["role"])
+            yield _Post(match["name"], match["org"], _label(match["role"], status), status, "apposition")
+
+
+def _roles(text, posts, qualified, title):
+    if visit := _VISIT.search(text):
+        clue = f"Destination on {visit['name']}'s schedule for {visit['date']}"
+        yield visit["place"], clue, "visit", 0.89
+    if lead := _TEAM_LEAD.search(text):
+        detail = f"who led {lead['org']}'s {lead['area']} team"
+        yield from _names(lead["name"], "", detail=detail, rule="team_lead", quality=0.87)
+    for post in posts:
+        name, org, label, status, rule, chosen = post
+        if chosen:
+            yield from _names(name, "", detail=f"chosen as {chosen}", quality=0.89)
+            continue
+        if not status and post.key() in qualified:
+            continue
+        full = " ".join(part for part in (status, org, label) if part)
+        if rule == "apposition":
+            yield from _names(name, full, rule=rule, quality=0.89)
+            continue
         yield from _names(name, full, quality=0.90 if org else 0.78)
         if org and not status and " " not in org:
             subject = org.removesuffix("'s")
             if label in ("prime minister", "PM") and subject.upper() in COUNTRIES:
                 yield subject, f"Country with {name} as prime minister", "national_office", 0.90
             if label in ("chief minister", "CM") and subject.upper() in STATES:
-                yield subject, f"State with {name} as chief minister", "state_office", 0.89
+                place = re.search(rf"\b{re.escape(subject)} in ({_CAP})", title)
+                country = place[1].upper() if place else ""
+                kind = "Region" if country in COUNTRIES and country != "INDIA" else "State"
+                yield subject, f"{kind} with {name} as chief minister", "state_office", 0.89
             if label in ("chief executive", "CEO", "chief executive officer", "co-founder"):
                 kind = "Company" if subject.upper() in BUSINESSES else "Organisation"
                 if subject.upper() not in _PLACES:
                     yield subject, f"{kind} with {name} as {label}", "company_role", 0.85
         if org and label.endswith("coach") and " " in org and not status and not org.endswith("'s"):
             yield "coach", f"Sideline job held by {name} with the {org}", "coach_job", 0.84
-    for rule in (_APPOSITION, _AFFILIATION):
-        match = rule.search(text)
-        if match:
-            role = f"{match['former'] or ''}{match['org']} {match['role']}"
-            yield from _names(match["name"], role, rule="apposition", quality=0.89)
 
 
 _EXPANSION = re.compile(
@@ -311,12 +455,74 @@ _FINAL = re.compile(
 _LEAGUE = re.compile(
     rf"(?:^ in (?:the )?| on the (?:opening|first|final) day of (?:the )?)(?P<name>{_PROPER} League)\b"
 )
+_MATCH_END = r"(?=$|[.!]| (?:on|at|in|with|as|to|after|before|and)\b)"
+_STAGE = r"(?:quarter-?final|semi-?final|final|qualifier)"
+_TOURNAMENT = rf"(?:{_CAP} ){{1,3}}(?:Cup|Trophy|League|Shield|Championships?)"
+_COMPETITION = re.compile(
+    r"^(?: under the [A-Z]{2,5} method)? in (?:the |an? |their )?(?:Group [A-Z] match of the )?"
+    r"(?P<event>(?:(?:U-?\d{2}|Under-\d{2}) )?(?:(?:Women|Men)['’]s )?"
+    rf"{_TOURNAMENT}(?: {_STAGE})?)"
+    rf"(?: (?:Elite )?Group [A-Z] match| (?:cricket )?match)?{_MATCH_END}"
+)
+_PHASE_END = re.compile(
+    rf"^ to (?:finish|end) the (?P<event>{_TOURNAMENT}) (?:league|group) (?:phase|stage) "
+    r"(?:unbeaten|on top|in [a-z]+ place)\b"
+)
+_GROUND = re.compile(
+    rf"^ at (?:the )?(?:{_CAP} ){{1,4}}(?:Stadium|Arena|Grounds?|Oval|Park){_MATCH_END}"
+)
+_CRICKET_MATCH = re.compile(
+    r"^ in (?:the )?(?P<event>(?:first|second|third|fourth|fifth|only|final)(?: and final)? "
+    rf"(?:(?:women|men)['’]s )?(?:T20 [Ii]nternational|T20I|ODI|Test|one-day international)){_MATCH_END}"
+)
+_SERIES = re.compile(rf"^ to level (?:the )?(?P<event>(?:T20I?|ODI|Test) series){_MATCH_END}")
+_BATTING_DETAIL = re.compile(
+    rf" as (?P<batter>{_PERSON}(?: {_PERSON})?) (?:hits?|made|makes|scores|scored) "
+    r"(?P<total>[1-9]\d{0,2})[.!]?"
+)
+_SPORT_STAGE = re.compile(rf"^ in the (?:(?:women|men)['’]s )?{_SPORT.pattern} {_STAGE}{_MATCH_END}")
+_TEAM_STAGE = re.compile(
+    rf"^ in the (?P<division>(?:(?:women|men)['’]s )?)(?P<stage>{_STAGE}) of the "
+    rf"(?:World )?(?P<sport>team {_SPORT.pattern}) [Cc]hampionships?{_MATCH_END}"
+)
 
 
-def _sides(side, other, result):
+def _match_context(detail, margin):
+    """Read only the phrase immediately attached to this result, never a later fixture."""
+    if event := _COMPETITION.match(detail) or _PHASE_END.match(detail):
+        return f" in the {event['event']}"
+    if match := _GROUND.match(detail) or _SPORT_STAGE.match(detail):
+        return match[0]
+    if team := _TEAM_STAGE.match(detail):
+        return f" in the {team['division']}{team['sport']} {team['stage']}"
+    if not re.search(r" (?:run|wicket)s?$", margin):
+        return ""
+    if cricket := _CRICKET_MATCH.match(detail) or _SERIES.match(detail):
+        return f" in the {cricket['event']}"
+    if innings := _BATTING_DETAIL.fullmatch(detail):
+        return f" as {innings['batter']} scored {innings['total']}"
+    return ""
+
+
+def _result_clue(word, clue, rule, quality, context, fallback=""):
+    # Retain the short wording if the event would reveal the team or exceed print limits.
+    expanded = clue + context
+    if (
+        context
+        and len(expanded.split()) <= 14
+        and len(expanded) < 100
+        and word.upper() not in re.sub("[^A-Z]", "", expanded.upper())
+    ):
+        # Prefer the sentence naming the fixture over an otherwise identical bare headline.
+        yield word, expanded, rule, quality + 0.01
+    else:
+        yield word, clue + fallback, rule, quality
+
+
+def _sides(side, other, result, event, context):
     parts = side.split()
     if len(parts) == 1 and not side.isupper():
-        yield side, f"Side that {result}", "sports_result", 0.94
+        yield from _result_clue(side, f"Side that {result}", "sports_result", 0.94, context, event)
     # A shared city or a plural nickname can distinguish clubs. A place name
     # alone, such as a two-word state, should never be split into two teams.
     elif len(parts) == 2 and (
@@ -324,7 +530,7 @@ def _sides(side, other, result):
         or parts[1].upper() in CLUBS
         or (parts[1].endswith("s") and other.split()[-1].upper() in CLUBS)
     ):
-        yield parts[-1], f"{parts[0]} side that {result}", "team_name", 0.86
+        yield parts[-1], f"{parts[0]} side that {result}{event}", "team_name", 0.86
 
 
 def _sports(text):
@@ -367,11 +573,12 @@ def _sports(text):
             yield winner.split()[-1], f"{label} side that beat {loser} {margin}", "team_name", 0.92
             continue
         event = f" in {sport[0].lower()}" if sport else ""
-        yield from _sides(winner, loser, f"beat {loser} {margin}{event}")
+        context = _match_context(detail, margin)
+        yield from _sides(winner, loser, f"beat {loser} {margin}", event, context)
         if margin.startswith("by "):
-            yield from _sides(loser, winner, f"lost to {winner} {margin}{event}")
+            yield from _sides(loser, winner, f"lost to {winner} {margin}", event, context)
         else:
-            yield from _sides(loser, winner, f"was beaten {margin} by {winner}{event}")
+            yield from _sides(loser, winner, f"was beaten {margin} by {winner}", event, context)
         if sport and " " not in sport[0]:
             city = re.search(rf"\b[Cc]hampionships? in ({_CAP}){_FINISH}", detail)
             where = f" in {city[1]}" if city else ""
@@ -380,7 +587,9 @@ def _sports(text):
             count = margin.split()[1]
             final = _FINAL.match(detail)
             result = f"{winner} won the {final['event']}" if final else f"{winner} beat {loser}"
-            yield "runs", f"{result} by {count} of these", "run_margin", 0.85
+            yield from _result_clue(
+                "runs", f"{result} by {count} of these", "run_margin", 0.85, "" if final else context
+            )
     for match in _BAT.finditer(text):
         runs, end = match["runs"], match["end"]
         detail = f"who was unbeaten on {runs}" if end == "not out" else f"who made {runs} {end}"
@@ -420,6 +629,7 @@ _PART = re.compile(
     rf"(?P<work>{_CAP}): Part (?P<n>{_CAP}|\d+)(?:, directed by (?P<director>{_NAME}),"
     rf"| (?:will be )?on (?P<platform>{_CAP})\b)"
 )
+_RENTAL = re.compile(rf"^(?: from (?P<date>{_DATE}))? as a rental title\b")
 _FESTIVAL = re.compile(
     rf"(?:The |the )?(?P<days>{_NUMBER}-day )?(?P<name>{_CAP}) festival in (?P<city>{_PROPER}){_FINISH}"
 )
@@ -448,6 +658,11 @@ _LANG_FILM = re.compile(
     rf"\b(?P<award>award-winning )?(?P<lang>{_LANGUAGE}) "
     rf"(?P<type>film|movie|family drama|romantic comedy|short film) (?P<work>{_PROPER}){_FINISH}"
 )
+_BILLED = re.compile(rf"^, starring (?P<star>{_NAME})(?: and (?P<also>{_NAME}))?(?=,| as )")
+_KNOWN_FOR = re.compile(
+    rf"^(?P<person>{_NAME}), known for the (?P<medium>television show|film|series) "
+    rf"(?P<work>{_PROPER})(?=[,.])"
+)
 _SHOWING = re.compile(rf"^ will be (?:shown|screened) at (?P<screen>{_PROPER}) in (?P<city>{_CAP})\b")
 _PRAISE = re.compile(
     rf"^(?:Actor )?(?P<actor>{_NAME}) praised (?P<person>{_NAME})['’]s (?:work|performance) "
@@ -472,6 +687,10 @@ def _screenings(text):
         release = re.match(rf" (?:will|to) release (?:in theatres )?on ({_DATE})", rest)
         if release:
             yield lang, f"Language of {work}, due out on {release[1]}", "language", 0.88
+        if billed := _BILLED.match(rest):
+            cast = billed["star"] + (f" and {billed['also']}" if billed["also"] else "")
+            clue = f"Language of the {genre} {work}, starring {cast}"
+            yield lang, clue, "language", 0.90
         if award:
             yield lang, f"Language of the {award}{genre} {work}", "language", 0.86
         if screen := _SHOWING.search(rest):
@@ -502,6 +721,9 @@ def _screenings(text):
 
 def _arts(text):
     yield from _screenings(text)
+    if known := _KNOWN_FOR.search(text):
+        detail = f"known for the {known['medium']} {known['work']}"
+        yield from _names(known["person"], "", detail=detail, rule="cast", quality=0.91)
     if directed := _DIRECTED.search(text):
         clue = f"{directed['director']} film released on {directed['date']}"
         yield directed["work"], clue, "release", 0.91
@@ -541,7 +763,7 @@ def _arts(text):
         yield from _names(person, "", detail=detail, rule="performance", quality=0.90)
         detail = f"who praised {person}'s work in {work}"
         yield from _names(actor, "", detail=detail, rule="performance", quality=0.89)
-        yield work, f"Film that drew {actor}'s praise for {person}", "performance", 0.90
+        yield work, f"Film that earned {person} praise from {actor}", "performance", 0.90
     stream = _STREAM.search(text)
     if stream:
         clue = f"Streaming service set to carry {stream['work']} on {stream['date']}"
@@ -556,11 +778,18 @@ def _arts(text):
         yield sub, f"Subtitle of the {main} film that crossed {amount} in India", "box_office", 0.90
         yield main, f"Word before {sub} in a film crossing {amount} in India", "box_office", 0.89
     for match in _PART.finditer(text):
-        label = f"Title with Part {match['n']}"
-        detail = f"directed by {match['director']}" if match["director"] else f"on {match['platform']}"
-        if match["platform"] and "as a rental title" in text[match.end() :]:
-            detail = "for rent " + detail
-        yield match["work"], f"{label} {detail}", "part_title", 0.86
+        label = f"Word before “Part {match['n']}”"
+        quality = 0.86
+        if match["director"]:
+            detail = f"in the title directed by {match['director']}"
+        elif rental := _RENTAL.match(text[match.end() :]):
+            detail = f"in a rental on {match['platform']}"
+            if rental["date"]:
+                detail += f" from {rental['date']}"
+            quality = 0.89
+        else:
+            detail = f"in a title on {match['platform']}"
+        yield match["work"], f"{label} {detail}", "part_title", quality
     festival = _FESTIVAL.search(text)
     if festival:
         name, city = festival["name"], festival["city"]
@@ -584,17 +813,25 @@ def _arts(text):
 @lru_cache(maxsize=8)
 def _extract(title, body, topic):
     """Process a story once across adjacent calls. Cache only immutable strings and tuples."""
-    patterns = [_roles, _business]
+    patterns = [_business]
     if topic == "sports":
         patterns.append(_sports)
     if topic == "entertainment":
         patterns.append(_arts)
     drafts = []
-    for text in dict.fromkeys((title, *_BREAK.split(body))):
-        if not text or _DOUBT.search(text) or RISK.search(text) or SENSITIVE.search(text):
-            continue
-        for generate in patterns:
-            for word, clue, rule, quality in generate(text):
+    mentions = {
+        text: list(_posts(text))
+        for text in dict.fromkeys((title, *_BREAK.split(body)))
+        if text and not (_DOUBT.search(text) or RISK.search(text) or SENSITIVE.search(text))
+    }
+    # A short headline can omit the departure reported in the body. Suppress
+    # only the matching unqualified role. Never transplant a fact to its span.
+    qualified = {p.key() for group in mentions.values() for p in group if p.status or p.chosen}
+    if title in mentions and (vacated := _VACATED.match(title)):
+        qualified.add((vacated["name"], vacated["org"], _job(vacated["role"])))
+    for text, posts in mentions.items():
+        for rows in (_roles(text, posts, qualified, title), *(generate(text) for generate in patterns)):
+            for word, clue, rule, quality in rows:
                 if rule in {"advance_sales", "box_office"} and _qualified_sales(title, body):
                     continue
                 if rule in _PERSON_RULES and not matches_person(title, body, word.upper(), text):

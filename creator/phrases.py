@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from news.topics import SENSITIVE
 
 from .categories import BUSINESSES, CITIES, CLUBS, COUNTRIES, STATES
-from .patterns import matches_person, omit_amount
+from .patterns import _BREAK, _DOUBT, _PERSON, matches_person, omit_amount
 from .syntax import Sentence
 from .terms import BORING, RISK
 
@@ -360,10 +360,43 @@ def _tails(sentence: Sentence, subject: int):
         yield tail, stop < finish
 
 
+_RIDDEN = re.compile(
+    rf"\b(?P<first>{_PERSON}) (?P<last>{_PERSON}), ridden by "
+    rf"(?P<rider>{_PERSON}(?: {_PERSON})?)(?=[,.]|$)"
+)
+
+
+def _mounts(article, links, out):
+    """A horse may be tagged PERSON. Keep the jockey distinct from the mount."""
+    if article["topic"] != "sports" or not re.search(r"\bhorses?\b", article["body"], re.I):
+        return
+    for text in _BREAK.split(article["body"]):
+        for match in _RIDDEN.finditer(text):
+            left, right, rider = match.groups()
+            # Only accept a complete two-word name also named in the headline.
+            if re.search(rf"\b{_PERSON} $", text[: match.start()]):
+                continue
+            if not re.search(rf"\b{left} {right}\b", article["title"]):
+                continue
+            for target, other, side in ((left, right, "Before"), (right, left, "After")):
+                answer = target.upper()
+                if links.get(answer) == other:
+                    del links[answer]
+                clue = f"{side} {other} in the name of the horse {rider} rode"
+                if (
+                    not _safe(text)
+                    or _DOUBT.search(text)
+                    or target.lower() in re.sub("[^a-z]", "", clue.lower())
+                ):
+                    continue
+                out[answer].append({"rule": "mount", "clue": clue, "evidence": text, "quality": 0.90})
+
+
 def proposals(article: dict, sentences: list[Sentence]):
     """Generate per-spelling alternatives from exactly one English sentence each."""
     links = name_links(sentences, article["topic"])
     out = defaultdict(list)
+    _mounts(article, links, out)
     for s in sentences:
         if not _safe(s.text):
             continue

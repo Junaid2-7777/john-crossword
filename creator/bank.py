@@ -172,7 +172,11 @@ def _drafts(pack: dict, analysis: dict, stats: dict):
         for entry in entries:
             entry["event_id"] = clusters[entry["article_id"]]
             word = entry["answer"]
-            entry["person"] = entry["kind"] == "name" and word in people
+            entry["person"] = (
+                entry["kind"] == "name"
+                and word in people
+                and not any(d["rule"] == "mount" for d in phrases_by_word.get(word, ()))
+            )
             options = (
                 patterns.propose(article, entry)
                 + brieffacts.propose(article, entry)

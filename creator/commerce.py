@@ -154,10 +154,26 @@ def _extract(topic, title, body):
         if not text or any(pattern.search(text) for pattern in (_DOUBT, _SKIP, SENSITIVE, RISK)):
             continue
         if text == title and (m := _PROPOSE.fullmatch(text)) and not _PROPOSAL_STOP.search(m["plan"]):
-            # Undo newspaper title case only where the body shows lower case.
+            # Preserve names and acronyms. A comparative modifying "rules" and
+            # a numerical limit are also unambiguous in a title-cased proposal.
             common = set(re.findall(r"\b[a-z]+\b", body))
             plan = " ".join(
                 w.lower() if w.istitle() and w.lower() in common else w for w in m["plan"].split()
+            )
+            plan = re.sub(
+                r"(?i)^(easier|tighter|stricter|new|simpler) (rules|norms)\b",
+                lambda match: match[0].lower(),
+                plan,
+            )
+            plan = re.sub(
+                r"(?i)^(higher|lower) (?=Rs \d+ (?:lakh|crore) limit\b)",
+                lambda match: "a " + match[0].lower(),
+                plan,
+            )
+            plan = re.sub(
+                r" limit for (?!the |a |an )((?:[a-z]+ ){1,3})[Ll]abel$",
+                r" limit for the \1label",
+                plan,
             )
             drafts.append((m["group"], f"Group proposing {plan} (abbr.)", "proposal", text))
         if topic == "current_affairs":

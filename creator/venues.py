@@ -136,6 +136,10 @@ _RAIN = re.compile(
     rf"in (?P<place>{_PLACE}) with (?P<a>{_SIDE}) at \d+ for \d+ and (?P<b>{_SIDE}) \d+ for \d+\b"
 )
 _HOME = re.compile(rf"^(?P<ground>{_PLACE}) is (?P<team>{_ACRONYM})['’]s home ground{_END}")
+_CHILDHOOD = re.compile(
+    rf"^(?P<player>{_NAME}) grew up (?P<near>in|near|around) "
+    rf"(?P<town>{_PROPER}), (?P<region>{_PLACE})(?=[,.]|$)"
+)
 _ALIAS = re.compile(
     rf"\bat (?P<ground>{_PLACE}), the (?P<venue>{_PROPER} (?:Stadium|Arena)) in (?P<city>{_PLACE}){_END}"
 )
@@ -161,6 +165,9 @@ _RACE = re.compile(
 
 
 def _sport(text):
+    if grew := _CHILDHOOD.search(text):
+        clue = f"Where {grew['player']} grew up {grew['near']} {grew['town']}"
+        yield grew["region"], clue, "childhood", 0.87
     if clubs := _CLUBS.search(text):
         group = f"{clubs['count'].lower()} {clubs['league']} teams"
         yield (

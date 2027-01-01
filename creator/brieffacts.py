@@ -243,6 +243,10 @@ _SESSION = re.compile(
     rf"\b(?P<season>Winter|Monsoon) Session (?:that runs|runs|will run) "
     rf"from (?P<start>\d+) to (?P<end>{_DATE}) with (?P<count>{_NUMBER}) sittings\b"
 )
+_STATE_INTENT = re.compile(
+    rf"^(?P<state>{_CAP}) (?P<plan>plans|considers|to study|to press for) "
+    r"(?P<what>[A-Za-z0-9][A-Za-z0-9' -]{12,72})$"
+)
 _ANNIVERSARY = re.compile(
     rf"^(?P<place>{_CAP}) (?:celebrated|marked) its (?P<n>\d+(?:st|nd|rd|th)) (?P<event>{_PROPER} Day) "
     rf"on (?:[A-Z][a-z]+day, )?(?P<date>{_DATE})"
@@ -290,9 +294,22 @@ def _public(text):
         if old.upper() in _COUNTRIES and new.upper() in _COUNTRIES:
             yield new, f"Country taking over the {group} chair from {old}", "handover", 0.93
             yield group, f"Group whose chair passed from {old} to {new}, in initials", "handover", 0.90
-    if session := _SESSION.search(text):
-        clue = f"Season naming the {session['count']}-sitting session from {session['start']} to {session['end']}"
+    if (session := _SESSION.search(text)) and session["end"][0].isdigit():
+        dates = f"{session['start']}–{session['end']}"
+        clue = f"Season in the name of the {dates} session with {session['count']} sittings"
         yield session["season"], clue, "session", 0.86
+    if (intent := _STATE_INTENT.fullmatch(text)) and intent["state"].upper() in STATES:
+        plan, what = intent["plan"], intent["what"]
+        if not re.search(r"\b(?:says?|amid|warns?|after|will|but|as|claims?)\b", what, re.I):
+            if plan == "plans" and re.match(rf"^{_PROPER} campaign\b", what):
+                label = "planning the"
+            elif plan.startswith("to "):
+                label = "set " + plan
+                if plan == "to study" and what.startswith("plan for "):
+                    what = "a " + what
+            else:
+                label = "that " + plan
+            yield intent["state"], f"State {label} {what}", "state_plan", 0.84
     if (day := _ANNIVERSARY.search(text)) and day["place"].upper() in STATES:
         clue = f"State that marked its {day['n']} {day['event']} on {day['date']}"
         yield day["place"], clue, "anniversary", 0.88
@@ -408,6 +425,8 @@ def _extract(title, body):
             continue
         for grammar in (_products, _markets, _public, _places):
             for word, clue, rule, quality in grammar(text):
+                if rule == "state_plan" and text != title:
+                    continue
                 if not 4 <= len(clue.split()) <= 14 or len(clue) >= 100:
                     continue
                 if word.upper() in re.sub("[^A-Z]", "", clue.upper()):
