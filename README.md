@@ -1,55 +1,54 @@
 # John Crossword
 
-A local news crossword creator that learns from three readers. One puzzle each day, eight connected answers in a 9×9 grid. The aim is for **each** reader to solve five or six.
+One day’s news, eight crossing answers, three readers. Each reader gets the same 9×9 puzzle and a different reading list. The creator tries to get **each reader to five or six correct**. Seven is too easy.
 
-## Open the dashboard
+## Run it locally
 
-From the repository root with Python 3.11 or later, run
+In a writable checkout with Python 3.11 or newer, run
 
 ```sh
 python run.py
 ```
 
-No installation, API key, GPU or external server is needed. The command starts a local Python engine and opens the bundled Next.js interface. Keep the terminal open. Press Ctrl+C to stop. Use `python run.py --no-browser` to print the local address instead.
+The command starts the engine on `127.0.0.1` and opens the bundled Next.js dashboard. Keep the terminal open. Press Ctrl+C to stop. If your browser doesn’t open, follow the printed link or use `python run.py --no-browser`.
 
-- **Replay** follows a reader through a real puzzle. Pick a reader, then a word. Inspect a guess to see the confirmed letters, the text it used and the creator’s estimated hit rate.
-- **Play** opens an empty board with keyboard controls. Check your guesses locally or print a blank puzzle.
-- **Learning** shows which rates changed and how close each score came to the target.
-- **Runs** stores experiments, exports and interrupted jobs in a local journal.
-- **News** lets you search all credited articles and clue drafts. [Attribution and dataset terms](data/README.md) apply separately from the software license.
+The saved editions, linguistic analysis, clue banks, player, icons and fonts are included. **No LLM, API key, GPU, Node installation or network connection is needed.** Only opening a publisher or repository link takes you outside the local app. The publisher’s [article credits and terms](data/README.md) are separate from the software [license](LICENSE).
 
-**Development checkpoint.** Included editions are practice material. The app creates its first replay locally. A benchmark requires a complete five-day practice block. Formal training and finals remain out of the dashboard until their results are published.
-
-Try `python run.py practice 2026-12-18` for an offline command-line puzzle and `python -B -m unittest discover -s tests` for the Python test suite.
-
-## The idea
-
-Make the word accessible to everyone and vary the fact that points to it. For example, two clues can lead to the same cricket team. One mentions a score in the headline. The other refers to the lead at a particular ground, a detail a sports reader can find in the full report. Both must be fair. All three readers get the same chosen clue.
-
-The creator learns [five success rates](docs/build/learning_study.md) from committed guesses. A fixed player reads only the news its persona is entitled to see. An independent referee scores every move. To tell whether learning helps, compare the creator with its original settings on the **same daily candidate pools**.
-
-## Start here
-
-| If you want to… | Read |
+| In the dashboard | Try this |
 | --- | --- |
-| Understand the proposal and rejected approaches | [Design decision](docs/design.md) |
-| See the original implementation plan | [Build sequence and acceptance tests](docs/build-plan.md) · [Draft experiment settings](docs/experiment.json) |
-| Check the exact deliverables or format | [Assignment and checker audit](docs/contract.md) · [Starter materials](init/) |
-| Recover what was done and why | [Chronological research log](docs/log.md) |
-| Inspect every recorded benchmark and check the history | [benchmarks.json](benchmarks.json) · [Format, provenance and recovery](docs/build/benchmarks.md) |
+| **Replay** | Pick a reader. Step through guesses, inspect the evidence behind a miss and see which letters were confirmed. Open Grid search to watch the eight placements. |
+| **Learning** | Pick a round after the first. Turn the learned rates on and off to see which clues and answers change. Open any score in the forecast to inspect how the creator estimated it. |
+| **Play** | Solve on a blank board or use a reader’s article access and miss limit. Personal guesses never train the creator. |
+| **Run tests** | Choose a practice puzzle or up to 100,000 five-day trials. Change the reading budget, layout sample and search interval. Pause, save or resume a job. |
+| **Runs · Results · News** | Compare the saved studies, inspect a paired control, export records or jump to the article behind a clue. |
 
-## Evidence behind the plan
+**Practice release.** The ten December practice editions contain 3,178 complete reports and 884,754 body words. Training, independent follow-up and final results appear only after publication. See the [practice schedule](docs/build/scale.md) for reading budgets and selection rules.
 
-| Question | Investigation |
-| --- | --- |
-| Can we get enough dated, full-text news? | [Three archive probes, a clue example and source checks](docs/research/news.md) |
-| How far should we scale development? | [Ten editions, historical corpus screening and a 500-rehearsal proposal](docs/research/scale.md) |
-| Can eight news words fit without generic filler? | [Construction papers, patent claims, projects and two fallback strategies](docs/research/construction.md) |
-| What can a blind player legitimately know? | [Solver research, clue rubric and worked two-story example](docs/research/player-and-clues.md) |
-| How does a play change the next choice? | [Four rates, early stopping, a numerical example and matched controls](docs/research/learning.md) |
-| When would the method fail? | [Six synthetic stress tests with reproducible inputs](docs/research/stress-test.md) |
-| What makes a puzzle worth playing? | [Editorial guides, product examples, five video transcripts and model options](docs/research/practice.md) |
+## How it learns
 
-The planning assumption was a **3 January 2027 IST** submission. Reserve 28 and 29 December plus 2 January for the untouched final run. The mandatory date follows the actual send date. Start with the 18–20 December pilot. The [scale proposal](docs/research/scale.md) uses 11–20 December for broader development.
+A sports reader can read a match report. A film reader may know only the headline. The word at a crossing can be identical in two candidate puzzles, yet a score from the headline and a detail buried in the report make very different clues.
 
-To check the original fictional example from the repository root, run `python init/check_puzzle.py init/sample_puzzle.json`. A pass verifies only the supplied structural checks. Practice scores are separate from the assignment evaluation.
+1. **Build the candidates.** The [editor](docs/build/news.md) extracts answers and clue variants tied to passages. A small local spaCy model analyzes grammar when importing fresh articles. The [constructor](docs/build/geometry.md) searches for legal connected grids using answers from eight different events.
+2. **Choose before play.** The [creator](docs/build/policy.md) tracks five hit rates. Two describe clues for readers with the full story and three describe clues with different levels of headline support. It computes the distribution of possible scores under each reader’s stopping rule and minimizes expected distance outside 5–6 with extra weight on the worst reader.
+3. **Let the readers try.** The [fixed player](docs/build/player.md) sees the masked grid, clues, all headlines and full stories in its topic. It ranks possible guesses from that text. A separate referee confirms hits. A blank counts as a miss. The sports, entertainment and current affairs readers stop after 3, 4 and 6 consecutive misses.
+4. **Update from attempts.** Add each hit and miss to its group. Untried entries add nothing. The next puzzle uses the updated rates. The control keeps the original rates on the same news and layout pool.
+
+A simulated reader can exploit repeated wording and miss a paraphrase a person would understand. Repeated trials on a date explore more puzzle choices. They do not create more independent dates.
+
+## Repeat a practice run
+
+```sh
+python run.py practice 2026-12-18
+python run.py benchmark --trials 100 --budget full
+python -B -m tools.benchmarks check
+```
+
+A trial contains five matched pairs. The first pair shares the initial state. When learning and control choose the same practice puzzle, they share the same three deterministic plays. Official evaluation launches a fresh Python process for every reader and control.
+
+Experiments save a private journal in `.local/`. Console exports go under `runs/`. Measurements append to [benchmarks.json](benchmarks.json) even with a separate `--home`. This intentionally changes the local working copy. [Recovery](docs/build/local.md) · [Benchmark history](docs/build/benchmarks.md)
+
+## Evidence and development
+
+Use the [documentation index](docs/README.md) for the research, alternatives, controls, limitations and code. The [assignment audit](docs/contract.md) maps the engine to the original requirements. The [release procedure](docs/build/release.md) separates practice, the required five updates and the final dates. See the [chronological log](docs/log.md) for every major change.
+
+`python -B -m unittest discover -s tests` runs the Python tests. The prebuilt web bundle ships with the repository. To edit it, use `npm ci`, `npm run check` and `npm run build` in `web/`.

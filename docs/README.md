@@ -1,0 +1,42 @@
+# How John Crossword works
+
+Start with [one local command](../README.md), then follow the question you want to check. The [brief and starter audit](contract.md) separates the supplied checker’s requirements from the extra checks in this repository.
+
+## Follow one decision
+
+1. **What did each reader know?** Open a replay and inspect a guess. The [topic rules](build/topics.md) determine which articles appear in full. The [player](build/player.md) ranks answers from that reading and can use its own confirmed crossing letters. A separate referee holds the key.
+2. **Where did this clue come from?** Open the article from that guess. The [news pipeline](build/news.md) links each candidate to a passage. The [grid search](build/geometry.md) fits eight connected answers without filler. A [daily edition](build/edition.md) binds the puzzle to the chosen reading budget.
+3. **What changed after play?** Under Learning, check the hit and miss counts before and after that day. The [selection rule](build/policy.md) calculates the risk of landing outside five or six correct for each reader. In [Try the rates](build/decision.md), turn feedback on and off and see which puzzle wins the same search.
+4. **Would you solve it?** [Play or take the reader challenge](build/play.md) with a blank grid and the same reading permissions. Personal guesses stay separate from the creator’s updates.
+
+## Test the learning claim
+
+| Question | Evidence and limits |
+| --- | --- |
+| Does a fifth group of clues help? | [Development and confirmation studies](build/learning_study.md) compare keeping partial hints separate with pooling them. |
+| Could the amount of news explain a change? | [Reading study](build/reading_study.md) changes the news on fixed puzzles. [Practice schedules](build/scale.md) also let the creator choose new puzzles. |
+| How much can changing one clue matter? | [One-clue replacements](build/variant_study.md) keep the grid, answers, reading set and seven clues fixed. |
+| Do better estimates produce better puzzles? | [The studies panel](build/studies.md) separates forecast error on the same attempts from [scores after new selections](build/rate_plan.md). |
+| What happened after five days? | [Training and finals](build/formal.md), the [two-day follow-up](build/followup.md) and [two extra dates](build/transfer_plan.md) serve different purposes. Only five updates enter the final creator. |
+| Can the measurements be checked? | [Benchmark history](build/benchmarks.md) covers current and superseded experiments. [Practice storage](build/storage.md) explains what gets saved and [paired trials](build/suite.md) explains which choices share plays. |
+
+## Inspect the editorial work
+
+The [first practice review](build/editorial_review.md), [second edit](build/writer_revision.md), [blind comparison](build/wording_review.md) and [topic audit](build/subject_review.md) document cases where the system struggled. The [final reading procedure](build/playability_plan.md) keeps ratings separate from puzzle selection.
+
+The writers cover [explicit relationships](build/patterns.md), [current affairs](build/brieffacts.md), [commerce](build/commerce.md), [roles](build/role_guard.md), [match context](build/sports_context.md), [multi-game scores](build/score_phrases.md) and [venues](build/venues.md). The [article credits](../data/README.md) explain what can be reused and where the originals live.
+
+## Verify a release
+
+- [Local operation and recovery](build/local.md) describes the server, journal and browser state.
+- [Collection order](build/release.md) gives the frozen date and fallback rules. [Proof checks](build/proof.md) describe the source, player and output checks. [One-page report](build/report.md) explains how the evidence reaches the PDF.
+- [Chronological log](log.md) records development, measured results, abandoned approaches and corrections. The [original design](design.md) and [build plan](build-plan.md) describe the starting point. Historical studies link to their corresponding code revisions.
+
+## Research trail
+
+| Area | Material |
+| --- | --- |
+| News availability | [Publisher checks and worked clue](research/news.md) · [Scale proposal](research/scale.md) · [Alternate historical archive](build/history.md) · [Early-morning coverage](build/prefix.md) |
+| Construction | [Search papers, patents and prior projects](research/construction.md) |
+| Reader and editor | [Blind solving, clue rubric and worked example](research/player-and-clues.md) · [Editorial guides, videos and model options](research/practice.md) |
+| Learning | [First four-rate proposal and stopping model](research/learning.md) · [Synthetic stress tests](research/stress-test.md) |

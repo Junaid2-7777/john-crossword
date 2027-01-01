@@ -377,3 +377,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - The ten-day recorder now appends all 25 decisions per offset, including the shared five-day prefix and four strategies on each of the next five dates. Each record retains the three scores, board ID, attempts, give-ups and early stops. The validator checks each outcome, deduplicates the same choices within a date and offset and compares the original score table fingerprint with the report.
 - Before expanding the log, 572 Python 3.14 tests passed. Both Python versions then caught a missing stop-count field in a synthetic study fixture. Corrected the fixture. All 54 focused checks passed on 3.11 and 3.14. Both failed and passing runs are retained. The actual ten-day study awaits completion of the third practice archive.
+
+### 14:33 · Judge walkthrough and local model boundary
+
+- Replaced the proposal-first introduction with the [one-command walkthrough](../README.md) and a [question-based documentation index](README.md). Verified 384 local links and five historical code references. No missing targets. The future PDF receipt is named in the printer guide until publication.
+- Clarified which steps use models. Existing articles carry their saved syntax. A small spaCy model is needed to import new text. The creator, readers and dashboard use no LLM, hosted API or key. AI code and editorial reviews happen independently of the puzzle loop.
+- The full Python 3.11 test suite passed 571 checks with two optional printing tests skipped. Created a separate test environment with the pinned document tools to cover those checks. A dedicated interface review now covers slider controls, real comparative charts, consistent reader colors and a desktop-first layout. The practice schedule is unchanged.
