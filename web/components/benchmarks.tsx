@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { duration, human, n, stamp, useData, when } from "@/lib/local";
 import type { Page, Scores } from "@/lib/model";
 import { Disclosure, Empty, Fingerprint, IconButton, Pager, Problem, Remote, ScoreTriplet } from "./ui";
+import { Checkpoints } from "./checkpoints";
 
 const kinds = {
   run: ["Runs", History],
@@ -20,7 +21,7 @@ const origins: Record<string, string> = {
   command: "Terminal", import: "Imported", local: "Local",
 };
 type Entry = {
-  id: string; family: Kind; name: string; latest: number; first: number; state?: number;
+  id: string; family: Kind; name: string; latest: number; first: number; checkpoints: number; state?: number;
   time: string; recorded: string; updated?: string; revision?: string; status: string; origin?: string; journal_id?: string;
   config?: { kind: string; trials: number; budget: string; days: string[]; seed: number };
   through?: number; total?: number; plays?: number; attempts?: number; elapsed?: number;
@@ -147,12 +148,18 @@ function EntryDetails({ entry, close, back }: { entry: Entry; close: () => void;
         <div><dt>{entry.status === "completed" && entry.updated ? "Finished" : "Logged"}</dt>
           <dd>{stamp(entry.status === "completed" && entry.updated ? entry.updated : entry.recorded)}</dd></div>
       </dl>
+      {entry.checkpoints > 1 && <Checkpoints first={entry.first} latest={entry.latest} count={entry.checkpoints} run>
+        {seq => <SavedEvent key={seq} seq={seq} />}
+      </Checkpoints>}
       {entry.through! > 0 && <DailyResults entry={entry} />}
       <Disclosure title="Inputs and run ID"><SavedEvent seq={entry.first} /></Disclosure>
       {entry.state && <Disclosure title={entry.status === "completed" ? "Complete results" : "Last status change"}>
         <SavedEvent seq={entry.state} />
       </Disclosure>}
-    </> : <SavedEvent seq={entry.latest} />}
+    </> : entry.checkpoints > 1 ?
+      <Checkpoints first={entry.first} latest={entry.latest} count={entry.checkpoints} run={false}>
+        {seq => <SavedEvent key={seq} seq={seq} />}
+      </Checkpoints> : <SavedEvent seq={entry.latest} />}
   </div>;
 }
 

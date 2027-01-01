@@ -56,6 +56,64 @@ const test = base.extend<{ offlineGuard: void; saved: Saved }>({
   },
 });
 
+test("checkpoint plots trace one run and one study to their exact saved entries", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  type Entry = { id: string; family: string; name: string; mode: string; first: number; latest: number;
+    checkpoints: number; origin?: string; config?: { budget?: string } };
+  type Sample = { sequence: number; through?: number; plays?: number; attempts?: number };
+  const { items } = await get<{ items: Entry[] }>(request, "/api/benchmarks");
+  const run = items.find(e => e.origin === "registered" && e.config?.budget === "full")!;
+  expect(run.checkpoints).toBeGreaterThan(100);
+  const study = items.find(e => e.family === "study" && e.name === "ten_day_study" && e.mode === "write")!;
+  expect(study.checkpoints).toBeGreaterThan(5);
+  await page.goto("/");
+  await nav(page, "Runs").click();
+  await page.getByRole("button", { name: "Benchmark log" }).click();
+  const panel = page.getByRole("dialog", { name: "Benchmark log" });
+  for (const entry of [run, study]) {
+    if (entry === study) await panel.getByRole("button", { name: /^Studies/ }).click();
+    await panel.getByRole("searchbox").fill(entry.id);
+    await panel.locator(`#logged-${entry.first}`).click();
+    const checkpoints = panel.locator(".checkpoint-panel");
+    await checkpoints.getByText("Saved checkpoints", { exact: false }).first().click();
+    const slider = checkpoints.getByRole("slider", { name: "Saved checkpoint" });
+    const raw = checkpoints.getByRole("link", { name: "Save entry" });
+    const data = await get<{ items: Sample[] }>(request, `/api/benchmarks/${entry.first}/timeline`);
+    const total = checkpoints.getByRole("combobox", { name: "Checkpoint total" });
+    const readout = checkpoints.locator(".checkpoint-bar strong");
+    await slider.press("Home");
+    await expect(raw).toHaveAttribute("href", `/api/benchmarks/${entry.first}.json`);
+    await expect(checkpoints.getByRole("button", { name: "Previous checkpoint" })).toBeDisabled();
+    const index = data.items.findIndex((e, i) => i > 3 && e.plays && e.attempts && e.through);
+    expect(index).toBeGreaterThan(3);
+    for (let i = 0; i < index; i++) await slider.press("ArrowRight");
+    const sample = data.items[index];
+    await expect(raw).toHaveAttribute("href", `/api/benchmarks/${sample.sequence}.json`);
+    await expect(slider).toHaveValue(String(index + 1));
+    const expected = (value: number) => value.toLocaleString("en-US");
+    await expect(readout).toHaveText(expected(sample.through!));
+    await total.selectOption("plays");
+    await expect(readout).toHaveText(expected(sample.plays!));
+    await total.selectOption("attempts");
+    await expect(readout).toHaveText(expected(sample.attempts!));
+    if (entry === run) {
+      await total.selectOption("skipped");
+      await expect(readout).toHaveText(expected(8 * sample.plays! - sample.attempts!));
+    }
+    await checkpoints.getByRole("button", { name: "Previous checkpoint" }).click();
+    await expect(raw).toHaveAttribute("href", `/api/benchmarks/${data.items[index - 1].sequence}.json`);
+    await checkpoints.getByRole("button", { name: "Next checkpoint" }).click();
+    await expect(raw).toHaveAttribute("href", `/api/benchmarks/${sample.sequence}.json`);
+    const a11y = await new AxeBuilder({ page }).include(".checkpoint-panel")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(a11y.violations.map(issue => [issue.id, issue.nodes[0].failureSummary])).toEqual([]);
+    await checkpoints.getByRole("button", { name: "Latest checkpoint" }).click();
+    await expect(checkpoints.getByRole("button", { name: "Next checkpoint" })).toBeDisabled();
+    if (entry === run) await expect(raw).toHaveAttribute("href", `/api/benchmarks/${entry.latest}.json`);
+    await panel.getByRole("button", { name: /^Back to / }).click();
+  }
+});
+
 const nav = (page: Page, name: string) =>
   page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
 const readerNames = { sports_fan: "Sports", entertainment_fan: "Entertainment", current_affairs_fan: "Current affairs" };

@@ -415,3 +415,8 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Learning and Results now link reader and round charts to the corresponding saved plays. The reliability plot uses the initial and updated probabilities for the same attempted clues. Its two series describe forecasts on a common set of attempts. The News chart opens the selected date. Live and archived runs share a cumulative progress view.
 - Corrected the click area for calibration rows after two pointer checks failed. Retested all 14 populated rows in the selected archive. The production bundle passed the file, license and font checks. All 23 offline browser tests and five available analytics tests passed. One analytics test awaits the 32-setting study. The large-run review navigated to puzzle 49,999 of 50,000 and back without external requests.
 - Some early live-status layout checks used isolated browser fixtures. Those figures are separate from player measurements. The dashboard reads actual records. Formal training and release screens still need a pass with the complete editions.
+
+### 15:01 · Inspect the live history
+
+- Runs → Benchmark log now exposes the intervening checkpoints as well as summary results. The slider retains an inspected entry as new measurements arrive and follows the newest entry when requested. Its graph uses the original append order and cumulative counts. The accompanying download always points to that exact event.
+- The build, type and lint checks passed. The two focused browser checks verified pointer and keyboard controls, entry numbers, attempts, reader plays, untried counts and accessible names against a real 50,000-pair execution and the ten-day study. The ten-day result has been produced and a separate full replay has begun.

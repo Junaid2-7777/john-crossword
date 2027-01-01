@@ -6,6 +6,8 @@
 
 In the dashboard open **Runs → Benchmark log**. The first totals count journal results across revisions. The tabs split runs, standalone studies, evidence and checks. Search by name, date, budget or run ID. Open a run to jump to any row and expand its plays, attempts, stops and layout. **JSON** downloads a consistent snapshot while append operations continue. Individual results also have a smaller download.
 
+Open **Saved checkpoints** on any multi-entry result. Move the slider or use the arrow keys to find the original measurement, including entries written between other jobs. **Latest checkpoint** returns to the live end. The horizontal axis follows save order. An equal distance between saves can cover different amounts of work and time. Each step holds the last recorded count until another measurement arrives. A run’s untried count is eight slots per actual play minus attempts. A single puzzle’s interim record never replaces a cumulative count. **Save entry** downloads the full JSON at the selected sequence number.
+
 ```sh
 python -B -m tools.benchmarks check
 python -B -m tools.benchmarks check --archives
