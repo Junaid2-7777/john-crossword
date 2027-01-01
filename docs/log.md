@@ -228,3 +228,7 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Holding all 80 practice puzzles fixed, [full reading](build/reading_study.md) produced 21 more solves but 16 fewer scores in range. Joint successes fell from 14 to nine, and mean distance rose from 0.546 to 0.625. This is a different comparison from letting the learning creator use more data. The 720 plays and their saved daily traces matched on rerun.
 - The refreshed [prefix study](build/prefix.md) matched on rerun across 80 date and cutoff pairs. Three practice dates met the standard constraints at 04:30, six needed a relaxation and one lacked eligible reports. The old counts of two, seven and one refer to the earlier code. Kept the registered inventory times as proposed.
 - Started a rehearsal of all three phases, isolated readers and all source and checker steps on the ten development dates only. Its outputs are private and separate from the registered evaluation.
+
+### 11:58 · Three comparable records
+
+- The report checker now requires the specified engine for each replication, the fixed reader hash, both complete five-day blocks and all pairs across each budget. It preserves the original wording comparison and separates the combined changes in C. Thirteen tests with synthetic records passed. The second full-edition study had passed 41,000 of 50,000 pairs. No training date has been collected.

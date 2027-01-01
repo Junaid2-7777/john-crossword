@@ -1,4 +1,4 @@
-"""Two tiny practice schedules over entirely invented stories, stored in temporary files."""
+"""Three tiny practice schedules over entirely invented stories, stored in temporary files."""
 
 import contextlib
 import hashlib
@@ -30,13 +30,16 @@ class InventedLibrary:
         self.blocks = [list(DEVELOPMENT[:5]), list(DEVELOPMENT[5:])]
         self.settings = {"layout_seed": 0, "max_nodes": 50_000, "layout_limit": 256}
         self.data = data
-        self.code = {"digest": engine, "files": {"solver/reader.py": "a" * 64}}
+        self.code = {"digest": engine, "files": {"solver/reader.py": scale.READER}}
         self.editions = {}
         for day in self.days:
             pack, bank = _fixture(distractors=9)
             pack["date"] = day
             for story in pack["articles"]:
                 story["published_date"] = day
+            if engine == scale.REGISTERED and day == self.days[4]:
+                # A single changed representative can alter every edition digest for this date.
+                pack["articles"][-1]["id"] = "new-report"
             if engine != scale.BASELINE:
                 # Introduce both useful and uninformative variants. Each trial
                 # now includes improvements, regressions, ties and early stops.
@@ -82,8 +85,10 @@ class ScaleTests(unittest.TestCase):
         root = Path(tmp.name)
         cls.source = root / "baseline.sqlite3"
         cls.original = InventedLibrary(root / "original", scale.BASELINE)
-        cls.edited = InventedLibrary(root / "new", "b" * 64)
+        cls.edited = InventedLibrary(root / "new", scale.REVISED)
+        cls.registered = InventedLibrary(root / "registered", scale.REGISTERED)
         cls.edited.data.mkdir()
+        cls.registered.data.mkdir()
         with (
             contextlib.redirect_stdout(io.StringIO()),
             patch.object(history, "PACK_AT", 1),
@@ -91,6 +96,7 @@ class ScaleTests(unittest.TestCase):
         ):
             _schedule(cls.original, cls.source, publish=False)
             _schedule(cls.edited, ":memory:", publish=True)
+            _schedule(cls.registered, ":memory:", publish=True)
 
     def setUp(self):
         self.console = self.enterContext(contextlib.redirect_stdout(io.StringIO()))
@@ -157,6 +163,10 @@ class ScaleTests(unittest.TestCase):
                 self.assertEqual(len(run["records_digest"]), 64)
         path = self.docs / "scale_results.md"
         self.assertEqual(path.read_text(encoding="utf8"), scale.compare(source, updated))
+        self.assertEqual(
+            hashlib.sha256(path.read_bytes()).hexdigest(),
+            "b6d78bdf1be4e1fea1565be4bbe67b26cb13f2fffd51210b936d19822db2bd74",
+        )
         self.assertIn("12–15 Dec", path.read_text(encoding="utf8"))
         self.assertIn(
             "| Full | Revised | +0.25000 | +0.25000 | 12 | 4 | 8 | 4 |", path.read_text(encoding="utf8")
@@ -165,6 +175,90 @@ class ScaleTests(unittest.TestCase):
         self.current = self.edited
         with self.assertRaisesRegex(ValueError, "scale_results.md"):
             scale.run("revised", write=False)
+
+    def save_history(self):
+        scale.run("baseline", write=True)
+        self.current = self.edited
+        scale.run("revised", write=True)
+        self.current = self.registered
+
+    def test_registered_checks_public_indexes_and_keeps_the_historical_reports(self):
+        self.save_history()
+        saved = {p: p.read_bytes() for p in self.docs.iterdir()}
+        with (
+            patch.object(scale, "_journal", side_effect=AssertionError("private journal")),
+            patch.object(release, "check_replays", wraps=release.check_replays) as replays,
+        ):
+            scale.main(["registered", "--write"])
+            scale.main(["registered", "--check"])
+            self.assertEqual(replays.call_count, 6)
+        for path, content in saved.items():
+            self.assertEqual(path.read_bytes(), content)
+        result = json.loads((self.docs / "scale_registered.json").read_bytes())
+        self.assertEqual(result["engine"], scale.REGISTERED)
+        self.assertEqual(result["reader"], scale.READER)
+        path = self.docs / "scale_registered.md"
+        text = path.read_text(encoding="utf8")
+        self.assertIn("**36 five-day trials**, **180 paired choices**, **756 reader plays**", text)
+        self.assertIn("| Full | C | +0.25000 | +0.25000 | 12 | 4 | 8 | 4 |", text)
+        self.assertIn("| Full | C − A | 1 |", text)
+        self.assertIn("| Full | C − B | 1 |", text)
+        adaptive = result["runs"]["full"]["summary"]["matched"]["adaptive"]
+        self.assertIn(f"| {adaptive['brier']:.5f} | {adaptive['frozen_brier']:.5f} |", text)
+        path.write_bytes(b"edited\n")
+        with self.assertRaisesRegex(ValueError, "scale_registered.md"):
+            scale.run("registered", write=False)
+
+    def test_repeat_checks_ignore_bundle_metadata_but_preserve_record_identity(self):
+        self.save_history()
+        scale.run("registered", write=True)
+        for revision, library in (("revised", self.edited), ("registered", self.registered)):
+            self.current = library
+            path = self.docs / f"scale_{revision}.json"
+            original = path.read_bytes()
+            data = json.loads(original)
+            del data["digest"], data["content_digest"]
+            data["runs"]["100"]["bundle_digest"] = "8" * 64
+            path.write_bytes(delivery.pretty(scale._sealed(data)))
+            scale.run(revision, write=False)
+            data["runs"]["100"]["records_digest"] = "9" * 64
+            path.write_bytes(delivery.pretty(scale._sealed(data)))
+            with self.assertRaisesRegex(ValueError, path.name):
+                scale.run(revision, write=False)
+            path.write_bytes(original)
+
+    def test_registered_pins_three_engines_reader_and_historical_schedules(self):
+        original, revised = self.paired_reports()
+        with self.assertRaisesRegex(ValueError, "registered engine"):
+            scale.study("registered")
+        self.current = self.registered
+        with self.assertRaisesRegex(ValueError, "wording revision"):
+            scale.study("revised")
+        with (
+            patch.dict(self.current.code["files"], {"solver/reader.py": "0" * 64}),
+            self.assertRaisesRegex(ValueError, "reading policy"),
+        ):
+            scale.study("registered")
+        registered = scale.study("registered")
+        for report in (original, revised, registered):
+            data = {k: v for k, v in report.items() if k not in {"digest", "content_digest"}}
+            for key in ("engine", "reader"):
+                altered = scale._sealed({**data, key: "f" * 64})
+                with self.assertRaisesRegex(ValueError, "Invalid"):
+                    scale._validate(altered, report["revision"])
+        altered = deepcopy(revised)
+        del altered["digest"], altered["content_digest"]
+        altered["runs"]["100"]["summary"]["blocks"].reverse()
+        with self.assertRaisesRegex(ValueError, "schedule"):
+            scale.compare_registered(original, scale._sealed(altered), registered)
+
+    def test_missing_history_stops_before_measuring_registered(self):
+        with (
+            patch.object(scale, "study", side_effect=AssertionError("unexpected index read")),
+            self.assertRaises(FileNotFoundError),
+        ):
+            scale.run("registered", write=True)
+        self.assertFalse(self.docs.exists())
 
     def test_check_separates_the_content_from_the_elapsed_time(self):
         scale.run("baseline", write=True)

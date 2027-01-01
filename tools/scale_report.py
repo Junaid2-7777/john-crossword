@@ -1,4 +1,4 @@
-"""Verify the two editions of the registered practice study and report both outcomes."""
+"""Verify the original, wording and registered versions of the ten-date practice study."""
 
 from __future__ import annotations
 
@@ -20,6 +20,10 @@ from tools import release
 
 # Fixed independently of the paths and defaults used for subsequent releases.
 BASELINE = "5092a96c7cf1843067fd949ba3e6cc93e82af90061f61df2f0b220767016b6f4"
+REVISED = "ec2017ad0452d830f4ac5da7519a74c58b6d3465f819898f1a3aa3e99304172c"
+REGISTERED = "f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a"
+ENGINES = {"baseline": BASELINE, "revised": REVISED, "registered": REGISTERED}
+READER = "da0b50811114f7e0dd0d07f2347ce80b57c134926fc66cf83fb7f12c473b3e09"
 HOME = ROOT / ".work" / "release"
 DOCS = ROOT / "docs" / "build"
 BUDGETS = ("10", "100", "full")
@@ -253,7 +257,8 @@ def _validate(report, revision):
     if (
         report["format"] != 1
         or report["revision"] != revision
-        or (report["engine"] == BASELINE) != (revision == "baseline")
+        or report["engine"] != ENGINES[revision]
+        or report["reader"] != READER
         or report["search"] != SEARCH
         or set(report["runs"]) != set(BUDGETS)
         or canonical(_sealed(data)) != canonical(report)
@@ -261,7 +266,19 @@ def _validate(report, revision):
         raise ValueError(f"Invalid {revision} evidence")
     full = report["runs"]["full"]["coverage"]["days"]
     for budget, run in report["runs"].items():
-        if canonical(run["config"]) != canonical(_schedule(budget)):
+        s = run["summary"]
+        if (
+            canonical(run["config"]) != canonical(_schedule(budget))
+            or run["id"] != "ref-" + _key(budget)
+            or not run["pairs"] == s["pairs"] == 5 * TRIALS
+            or not s["trials"] == s["completed_trials"] == TRIALS
+            or s["actual_plays"] != run["plays"]
+            or s["matched"]["pairs"] != 4 * TRIALS
+            or s["pairs_by_date"] != dict.fromkeys(DEVELOPMENT, TRIALS // 2)
+            or [b["dates"] for b in s["blocks"]] != BLOCKS
+            or any(b["matched"]["pairs"] != 2 * TRIALS for b in s["blocks"])
+            or set(run["coverage"]["days"]) != set(DEVELOPMENT)
+        ):
             raise ValueError(f"Changed {revision} schedule at budget {budget}")
         for day in DEVELOPMENT:
             item = run["coverage"]["days"][day]
@@ -271,15 +288,18 @@ def _validate(report, revision):
 
 
 def study(revision):
-    if revision not in {"baseline", "revised"}:
+    if revision not in ENGINES:
         raise ValueError("Unknown study revision")
     baseline = revision == "baseline"
     library = Library(allowed_days=DEVELOPMENT)
     engine = library.code["digest"]
-    if (engine == BASELINE) != baseline:
+    if engine != ENGINES[revision]:
         raise ValueError(
-            "Use the registered original engine for baseline and the new engine for revised"
+            "Use the original engine for baseline, the wording revision for revised "
+            "and the registered engine for registered"
         )
+    if library.code["files"]["solver/reader.py"] != READER:
+        raise ValueError("The registered reading policy changed")
     if library.settings != SEARCH:
         raise ValueError("The grid search settings changed")
     for budget in BUDGETS:
@@ -308,19 +328,17 @@ def study(revision):
     return report
 
 
-def _changed_pools(before, after):
+def _changed_pools(before, after, *, same_editions=True):
     old = before["coverage"]["days"]
     new = after["coverage"]["days"]
     if canonical(before["config"]) != canonical(after["config"]):
         raise ValueError("The practice schedules differ")
-    for day in DEVELOPMENT:
-        if old[day]["edition_digest"] != new[day]["edition_digest"]:
-            raise ValueError("The two studies need the same ten news editions")
+    if same_editions and any(old[d]["edition_digest"] != new[d]["edition_digest"] for d in DEVELOPMENT):
+        raise ValueError("The two studies need the same ten news editions")
     return sum(old[d]["article_ids_digest"] != new[d]["article_ids_digest"] for d in DEVELOPMENT)
 
 
-def compare(baseline, revised):
-    """Describe the matched experiment. Count differences across revisions separately."""
+def _wording_changes(baseline, revised):
     _validate(baseline, "baseline")
     _validate(revised, "revised")
     if baseline["reader"] != revised["reader"]:
@@ -329,6 +347,13 @@ def compare(baseline, revised):
     changes = {b: _changed_pools(before[b], after[b]) for b in BUDGETS}
     if changes["full"]:
         raise ValueError("The full reading sets changed")
+    return changes
+
+
+def compare(baseline, revised):
+    """Describe the matched experiment. Count differences across revisions separately."""
+    changes = _wording_changes(baseline, revised)
+    before, after = baseline["runs"], revised["runs"]
     pairs = 4 * TRIALS
     full = after["full"]["summary"]["matched"]
     a, c = full["adaptive"], full["control"]
@@ -480,19 +505,208 @@ def compare(baseline, revised):
     )
 
 
+def _table(headers, rows):
+    def line(cells):
+        return "| " + " | ".join(map(str, cells)) + " |"
+
+    return "\n".join([line(headers), "| --- | --- |" + " ---: |" * (len(headers) - 2), *map(line, rows)])
+
+
+def compare_registered(baseline, revised, registered):
+    """Compare the last schedule to each historical one, retaining the earlier wording check."""
+    _wording_changes(baseline, revised)
+    _validate(registered, "registered")
+    versions = (("A", baseline["runs"]), ("B", revised["runs"]), ("C", registered["runs"]))
+    final = registered["runs"]
+    paired, blocks, errors, effort, differences = [], [], [], [], []
+    plays = attempts = 0
+    for budget in BUDGETS:
+        cap = budget.capitalize()
+        latest = final[budget]["summary"]["matched"]
+        for label, runs in versions:
+            run = runs[budget]
+            s = run["summary"]
+            m = s["matched"]
+            x, y = m["adaptive"], m["control"]
+            paired.append(
+                [
+                    cap,
+                    label,
+                    f"{x['mean_distance']:.5f}",
+                    f"{y['mean_distance']:.5f}",
+                    f"{m['mean_distance_delta']:+.5f}",
+                    f"{x['all_in_band_rate']:.2%}",
+                    f"{y['all_in_band_rate']:.2%}",
+                ]
+            )
+            blocks.append(
+                [
+                    cap,
+                    label,
+                    *(f"{b['matched']['mean_distance_delta']:+.5f}" for b in s["blocks"]),
+                    *(f"{m[k]:,}" for k in ("changed", "improved", "tied", "regressed")),
+                ]
+            )
+            errors.append(
+                [
+                    cap,
+                    label,
+                    f"{_misses(x):,}",
+                    f"{_misses(y):,}",
+                    f"{x['skipped']:,}",
+                    f"{y['skipped']:,}",
+                    f"{x['brier']:.5f}",
+                    f"{x['frozen_brier']:.5f}",
+                ]
+            )
+            effort.append(
+                [
+                    cap,
+                    label,
+                    *(f"{run['coverage'][k]:,}" for k in ("articles", "body_words", "answers")),
+                    f"{s['unique_puzzles']['combined']:,}",
+                    f"{s['unique_answer_sets']:,}",
+                    f"{run['plays']:,}",
+                    f"{run['attempts']:,}",
+                ]
+            )
+            plays += run["plays"]
+            attempts += run["attempts"]
+            if label != "C":
+                changed = _changed_pools(run, final[budget], same_editions=False)
+                differences.append(
+                    [
+                        cap,
+                        f"C − {label}",
+                        changed,
+                        *(
+                            f"{latest[k]['mean_distance'] - m[k]['mean_distance']:+.5f}"
+                            for k in ("adaptive", "control")
+                        ),
+                        *(
+                            f"{100 * (latest[k]['all_in_band_rate'] - m[k]['all_in_band_rate']):+.2f}"
+                            for k in ("adaptive", "control")
+                        ),
+                    ]
+                )
+
+    full = final["full"]["summary"]["matched"]
+    a, c = full["adaptive"], full["control"]
+    n = len(versions) * len(BUDGETS) * TRIALS
+    url = "https://github.com/Junaid2-7777/john-crossword/commit/"
+    return "\n\n".join(
+        [
+            "# Three practice runs on ten news dates",
+            f"With the registered creator and full coverage, all three readers solved five or six entries "
+            f"on **{a['all_in_band']:,} of {full['pairs']:,}** learning puzzles "
+            f"({a['all_in_band_rate']:.2%}) and **{c['all_in_band']:,}** fixed puzzles "
+            f"({c['all_in_band_rate']:.2%}). Mean distance outside that range was "
+            f"**{a['mean_distance']:.5f}** and **{c['mean_distance']:.5f}** words per reader, respectively.",
+            f"- [A · Original]({url}2fc2c53) records the first [practice schedule](scale.md).\n"
+            f"- [B · Wording]({url}b32e5ec) changes [clue writing](wording_review.md) on the original editions.\n"
+            f"- [C · Registered]({url}7394453) changes [subject access](subject_review.md), "
+            "[sports score wording](score_phrases.md) and the "
+            "[spare grid search](edition.md#when-good-grids-leave-no-usable-clues).",
+            "## After the first update",
+            f"Each row covers {TRIALS:,} five-day trials at one cap per topic. The creators start alike. "
+            "The fixed creator keeps the initial probabilities, and the learning creator updates after each "
+            f"puzzle. Excluding the identical first choices leaves {4 * TRIALS:,} pairs in rounds 2–5. "
+            "Four or seven solves is one word outside the target. Δ is learning minus fixed, in words "
+            "per reader. A negative value favours learning. Joint success "
+            "requires all three readers in range on one puzzle.",
+            _table(
+                ["Cap", "Run", "Learning", "Fixed", "Δ distance", "Joint learning", "Joint fixed"],
+                paired,
+            ),
+            "## How C differed from A and B",
+            "Each row subtracts an earlier run from C. Joint changes are percentage points. "
+            "The Lists column counts dates where the ordered article IDs changed. A different topic can reorder "
+            "reports even when the same IDs remain. In the [subject review](subject_review.md), B and C "
+            "used the same index captures and shared 3,176 reports. Of these, 27 changed topic. "
+            "Two duplicate groups had different representatives. These comparisons combine changes "
+            "to reader access, the clues and the grids available to each creator.",
+            _table(
+                ["Cap", "Change", "Lists", "Learning Δ", "Fixed Δ", "Joint learning Δ", "Joint fixed Δ"],
+                differences,
+            ),
+            "## The two date blocks",
+            f"Learning starts fresh on 11 and 16 December 2026. Each block has {2 * TRIALS:,} pairs "
+            "after round one. The two date columns give learning minus fixed distance. "
+            "The Changed column counts different puzzle choices. Closer, tied and farther compare total distance "
+            "across the three readers in both blocks.",
+            _table(
+                ["Cap", "Run", "12–15 Dec Δ", "17–20 Dec Δ", "Changed", "Closer", "Tied", "Farther"],
+                blocks,
+            ),
+            "## Attempts and prediction error",
+            "Misses include blanks. Stopping early leaves skipped clues. Both Brier scores use **the same "
+            "attempted entries on the learning creator’s puzzles** in rounds 2–5. They measure mean squared "
+            "error with updated and initial probabilities. Lower is better.",
+            _table(
+                [
+                    "Cap",
+                    "Run",
+                    "Misses learning",
+                    "Misses fixed",
+                    "Skips learning",
+                    "Skips fixed",
+                    "Brier updated",
+                    "Brier initial",
+                ],
+                errors,
+            ),
+            "## Inputs and work across all five rounds",
+            f"The nine rows total **{n:,} five-day trials**, **{5 * n:,} paired choices**, "
+            f"**{plays:,} reader plays** and **{attempts:,} attempts** on **ten dates**. "
+            "Within each row the inputs count each day once. Puzzles count distinct dated choices "
+            "across both creators. Sets ignore clue wording and placement. Matching choices share "
+            "three plays. Repeated trials reuse news and puzzles, limiting conclusions about other "
+            "dates or human solvers.",
+            _table(
+                [
+                    "Cap",
+                    "Run",
+                    "Reports",
+                    "Body words",
+                    "Answers",
+                    "Puzzles",
+                    "Sets",
+                    "Plays",
+                    "Attempts",
+                ],
+                effort,
+            ),
+            "## Check the evidence",
+            "Run `python -B -m tools.scale_report registered --check` to check C’s three [indexes](storage.md), "
+            "all paired scores and selected replays against the [C record](scale_registered.json). "
+            "The comparison also checks the sealed reports for [A](scale_baseline.json) and [B](scale_revised.json). "
+            "Full-journal statistics, including distinct sets, come from the verified exports. "
+            "For the [earlier comparison](scale_results.md), follow the [historical schedules](scale.md). "
+            "The same stateless reader code ran throughout. Formal training starts from fresh counts.\n",
+        ]
+    )
+
+
 def run(revision, *, write):
     path = DOCS / f"scale_{revision}.json"
+    if revision in {"revised", "registered"}:
+        original = json.loads((DOCS / "scale_baseline.json").read_bytes())
+    if revision == "registered":
+        revised = json.loads((DOCS / "scale_revised.json").read_bytes())
+        # A full rebuild can take several minutes. Reject stale history first.
+        _wording_changes(original, revised)
     result = study(revision)
     outputs = {path: delivery.pretty(result)}
     if revision == "revised":
-        original = json.loads((DOCS / "scale_baseline.json").read_bytes())
         outputs[DOCS / "scale_results.md"] = compare(original, result).encode()
+    elif revision == "registered":
+        outputs[DOCS / "scale_registered.md"] = compare_registered(original, revised, result).encode()
     for file, expected in outputs.items():
         if write:
             delivery.write(file, expected)
             print("Saved", file.name)
         elif file.read_bytes().replace(b"\r\n", b"\n") != expected:
-            if revision == "baseline":
+            if file == path:
                 saved = json.loads(path.read_bytes())
                 _validate(saved, revision)
                 if result["content_digest"] == saved["content_digest"]:
@@ -504,7 +718,7 @@ def run(revision, *, write):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("revision", choices=("baseline", "revised"))
+    parser.add_argument("revision", choices=tuple(ENGINES))
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="Save immutable local evidence")
     mode.add_argument("--check", action="store_true", help="Compare with the saved evidence")
