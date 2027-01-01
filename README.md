@@ -47,6 +47,8 @@ The [three practice runs](docs/build/scale_registered.md) cover 90,000 five-day 
 
 Learning moved the average closer and more than doubled the number of untried clues. The [reader breakdown](docs/build/breakdown.md) shows a particular risk for entertainment fans. Their scores fell below five on 5,287 more occasions. The [practice schedule](docs/build/scale.md) explains the reading budgets, repeated news dates and when matching choices share a play.
 
+**Do extra rounds help?** In [256 ten-day trials](docs/build/ten_day.md), the creator that kept learning got all three readers in range on 686 of 1,024 puzzles on days seven to ten. Freezing after five updates got 671, restarting got 679 and keeping the original estimates got 13. Continuing made a small difference on these dates. The assignment uses exactly five updates.
+
 ## Repeat a practice run
 
 ```sh

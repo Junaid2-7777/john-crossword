@@ -432,3 +432,14 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - Open Clue order below the recorded attempts. Pick a score and move through the example with the slider or arrow keys. The chart gives exact counts and the walkthrough contrasts evidence, crossing letters, guesses and stopping on both paths. It opens on request, pauses playback and stays separate from Play.
 - Corrected a lint error in a new test fixture. Type and lint checks, the export and two dedicated browser tests passed. An additional desktop check covered all eight slider positions, reader and control switches, no requests before expansion and automatic accessibility checks.
+
+### 15:14 · Replay the ten-day comparison
+
+- [Ten days of full reading](build/ten_day.md) produced 12,822 actual plays and 102,339 attempts across 256 trials. All 2,560 searches were retained, including 12 fallback pools. Replaying every choice, score and update from scratch reproduced `c5b5c418f5b1ed72c393aacccc6369088b73c698d52d213e4cb216ae54f71cbc`.
+- For days seven through ten, continuing gave 686 joint successes in 1,024 pairs. Freezing after day five gave 671, restarting on day six gave 679 and keeping the original estimates gave 13. Continued learning changed the choice on 189 pairs compared with freezing. It came closer on 39, tied on 954 and did worse on 31. The mean gain was 0.0055 words per reader. The first five updates made a much larger difference on these reused dates.
+- The fresh practice dashboard passed 31 browser tests. The five-rate plot test correctly waited for its underlying study. The 429 local documentation links resolved. All six historical code references checked against this branch.
+
+### 15:14 · Reconcile all measurements before registration
+
+- Checked the file through event 6,166 against 32 private journal files. Every one of the 50 executions matched. The [portable check](build/benchmarks.md) verified all 150,000 published rows and 13 measured reports. Logged this verification as the next entry.
+- The journals contain 453,751 puzzle rows, 2,247,159 actual reader plays and 17,929,315 attempts. They include other local tests as well as the three main schedules. Standalone studies, independent checks and browser verifications have separate records. These counts are not additional unique dates.
