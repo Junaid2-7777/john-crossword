@@ -24,7 +24,7 @@ Start with [one local command](../README.md), then follow the question you want 
 | Which readers had a harder puzzle? | [Scores by reader and date](build/breakdown.md) show undershoots, overshoots and how the result changes when one date is omitted from scoring. |
 | Could the first clue change the outcome? | [All 40,320 orders](build/order_study.md) give the attainable scores under the original evidence and stopping rules. [Compare each puzzle's most and least favorable orders](build/studies.md#could-the-choice-of-first-clue-reverse-the-result). In Replay, select a score to inspect an order that reaches it. |
 | How much can changing one clue matter? | [One-clue replacements](build/variant_study.md) keep the grid, answers, reading set and seven clues fixed. |
-| Do better estimates produce better puzzles? | [The studies panel](build/studies.md) separates forecast error on the same attempts from [scores after new selections](build/rate_plan.md). |
+| Do better estimates produce better puzzles? | [The studies panel](build/studies.md) separates forecast error on the same attempts from [scores after new selections](build/rate_study.md). The [comparison plan](build/rate_plan.md) sets out all 32 combinations. |
 | What happened after five days? | [Training and finals](build/formal.md), the [two-day follow-up](build/followup.md) and [two extra dates](build/transfer.md) serve different purposes. Only five updates enter the final creator. |
 | Can the measurements be checked? | [Benchmark history](build/benchmarks.md) covers current and superseded experiments. [Practice storage](build/storage.md) explains what gets saved and [paired trials](build/suite.md) explains which choices share plays. |
 

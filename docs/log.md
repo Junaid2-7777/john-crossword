@@ -653,3 +653,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - The new invocation ran from trial 1 through 10,000, rebuilt all 15,742 distinct practice boards and reproduced the original [clue-order report](build/order_study.md) byte for byte. The report digest matched the writer and recount, `6f13047d5e3056361b8def47f134156f212f2f1121840713d1245f105cca6943`. The earlier interrupted attempt remains visible.
 - Started the [five-rate comparison](build/rate_plan.md). This is a separate analysis of already measured practice decisions. A repeated board within a decision is played only once per reader.
+
+### 20:30 · Measure how the five learned rates changed actual scores
+
+- The [five-rate study](build/rate_study.md) covered all 1,280,000 settings on 40,000 decisions after the shared start. Counting repeated choices once within each decision, the study needed 538,224 additional reader sessions. With the replay of the original decisions this was 792,018 plays and 6,311,543 attempts.
+- Strong headline hints accounted for 0.37079 of the 0.49410 word reduction in average distance from five or six. Weak headline hints moved scores 0.00613 words farther away when averaged across all 120 orders. These contributions describe choices on fixed histories. They do not show how an independently retrained system would behave.
+- The score recount returned the same digest, `3d844ea42b4a14181e93fbcbfc344afa195f75eb853cbe9dff3bee1f6bdcad5b`. A second calculation using only standard-library readers checked all 80,000 endpoints against the clue-order table, the guess counts and the 384 setting totals across 12 groups. Explicitly enumerating all 120 orders gave the same unrounded contributions as the factorial weights.
