@@ -1,0 +1,51 @@
+{
+  "dates": [
+    "2026-12-30",
+    "2026-12-31"
+  ],
+  "digest": "5a33c380d2adfd8408ac264234e6026e728dbcc760593aceb188cbfecc02ba45",
+  "engine": "f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a",
+  "format": 1,
+  "rates": {
+    "access": {
+      "full_direct": 0.9395833333333333,
+      "full_indirect": 0.9089285714285714,
+      "headline_direct": 0.63125,
+      "headline_indirect": 0.5625,
+      "headline_partial": 0.6
+    },
+    "fixed": {
+      "full_direct": 0.8333333333333334,
+      "full_indirect": 0.6666666666666666,
+      "headline_direct": 0.6666666666666666,
+      "headline_indirect": 0.3333333333333333,
+      "headline_partial": 0.5
+    },
+    "groups": {
+      "full_direct": 0.9583333333333334,
+      "full_indirect": 0.8928571428571429,
+      "headline_direct": 0.925,
+      "headline_indirect": 0.14285714285714285,
+      "headline_partial": 0.6
+    },
+    "overall": {
+      "full_direct": 0.7645833333333333,
+      "full_indirect": 0.7255952380952381,
+      "headline_direct": 0.7304166666666667,
+      "headline_indirect": 0.6541666666666667,
+      "headline_partial": 0.6933333333333334
+    }
+  },
+  "registered_at_ist": "2027-01-01T17:05:46+05:30",
+  "registration": "2941cb6e64af56d38a5973b4d306fd13543bf0b9db44bacb89e01cd972390b5d",
+  "settings": {
+    "budget": "full",
+    "layout_limit": 256,
+    "layout_seed": 0,
+    "max_nodes": 50000,
+    "sample_size": null,
+    "seed": 0
+  },
+  "training": "eb20c600b6920d5f203902a390d4d298f5d18ec3dbb2339bb1bbdf8b5fdd3f68",
+  "trials": 256
+}
