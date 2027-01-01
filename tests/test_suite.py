@@ -185,6 +185,36 @@ class SuiteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 suite.run(self.blocks, trials=1, refresh=invalid)
 
+    def test_empty_refresh_reuses_the_prevalidated_pool_before_play(self):
+        block = _first_block()
+        rows = []
+        failure = None, {"nodes": 400}, {"reason": "layout_search", "total_nodes": 500}
+        with patch("engine.edition._construct", return_value=failure) as build:
+            report = suite.run([block], trials=3, sample_size=1, refresh=1, on_pair=rows.append)
+            self.assertEqual(build.call_count, 10)
+            manifest = block[-1].for_search(2).manifest
+            self.assertEqual(manifest["reuse"]["source_seed"], 11)
+            self.assertEqual(manifest["reuse"]["source_manifest"], block[-1].manifest["digest"])
+            self.assertEqual(manifest["reuse"]["attempt"], {"nodes": 400})
+            self.assertEqual(manifest["layout_seed"], 13)
+            self.assertEqual(_replay(block, rows[-1], offset=2)["record"], rows[-1])
+        self.assertEqual(report["construction"]["reused_pools"], 10)
+        self.assertEqual(report["construction"]["pools"], 15)
+        for i, row in enumerate(rows[5:]):
+            self.assertEqual(row["search"]["reused_seed"], 11)
+            self.assertEqual(row["pool_digest"], rows[i % 5]["pool_digest"])
+            self.assertNotEqual(row["manifest_digest"], rows[i % 5]["manifest_digest"])
+            self.assertEqual(row["search"]["nodes"], 500)
+        for pos, field in ((0, "reuse"), (5, "seed"), (5, "pool")):
+            bad = deepcopy(rows)
+            if field == "pool":
+                bad[pos]["pool_digest"] = "substitute"
+            else:
+                bad[pos]["search"]["reused_seed"] = 11 if field == "reuse" else 22
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                suite.summarize(bad)
+        self.assertNotIn("reuse", block[-1].for_search(3).manifest)
+
     def test_fresh_serialized_replay_seals_both_choices_and_audits(self):
         block = _first_block()
         for row in json.loads(json.dumps(self.rows[:5], sort_keys=True)):

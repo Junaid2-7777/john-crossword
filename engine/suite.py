@@ -160,6 +160,9 @@ def _pair(
         "exposure": {"adaptive": _exposure(choice, plays), "control": _exposure(frozen, control_plays)},
         **comparison,
     }
+    if reuse := manifest.get("reuse"):
+        record["search"]["reused_seed"] = reuse["source_seed"]
+        record["search"]["nodes"] = reuse["failure"]["total_nodes"]
     if not detailed:
         return record
     if same:
@@ -697,6 +700,7 @@ class SuiteSummary:
         self._overall = _Block()
         self._blocks = {}
         self._editions = {}
+        self._base_pools = {}
         self._search_totals = Counter()
         self._sets = set()
         self._generation = None
@@ -741,6 +745,13 @@ class SuiteSummary:
         generation = search["offset"]
         _integer(generation, "construction offset", 0)
         _integer(search["seed"], "construction seed")
+        if "reused_seed" in search:
+            _integer(search["reused_seed"], "reused seed")
+            if generation == 0 or search["reused_seed"] != search["seed"] - generation:
+                raise ValueError("Invalid base search reuse")
+            base = self._base_pools.get((block, step))
+            if base and base != row["pool_digest"]:
+                raise ValueError("Reused pool differs from its base search")
         for field in ("layouts", "combinations", "nodes"):
             _integer(search[field], field, 1)
         for field in ("edition_digest", "bank_digest", "budget"):
@@ -837,8 +848,12 @@ class SuiteSummary:
         self._dates[row["date"]] += 1
         self._plays += row["actual_plays"]
         previous = self._editions.get((block, step))
+        if edition[2] == 0:
+            self._base_pools[block, step] = row["pool_digest"]
         if not previous or previous[2] != edition[2]:
             self._search_totals["pools"] += 1
+            if "reused_seed" in row["search"]:
+                self._search_totals["reused_pools"] += 1
             for name in ("layouts", "combinations", "nodes"):
                 self._search_totals[name] += row["search"][name]
         if self._generation != edition[2]:
@@ -875,7 +890,8 @@ class SuiteSummary:
             "unique_answer_sets": len(self._sets),
             "construction": {
                 k: self._search_totals[k]
-                for k in ("cycles", "pools", "layouts", "combinations", "nodes")
+                for k in ("cycles", "pools", "layouts", "combinations", "nodes", "reused_pools")
+                if k != "reused_pools" or self._search_totals[k]
             },
             "unique_plays": _N * self._unique,
             "rounds": [{"round": i, **group.report()} for i, group in enumerate(self._rounds, 1)],

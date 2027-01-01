@@ -4,7 +4,7 @@
 bank to the [layout search](geometry.md), [selection policy](policy.md) and
 [blind players](player.md). It owns one day's article set and its fixed pool of boards.
 The caller schedules dates, stores results and decides when a learning update is allowed.
-Playing a puzzle alone leaves all four learned rates unchanged.
+Playing a puzzle alone leaves all five learned rates unchanged.
 
 ## Reproduce a choice
 

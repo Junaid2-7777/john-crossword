@@ -24,3 +24,31 @@ An anchor is a distinct informative term present in the source title and the clu
 ## Decision · 07:30 IST, 1 January 2027
 
 **Use five rates.** The [16–20 December study](learning_design.json) met all five criteria before running the confirmation block. The two conditions have matching geometry and selection fingerprints. On sampled trials, mean distance fell from 0.4657 to 0.2587 and prediction error from 0.0945 to 0.0592. All three readers landed in range together on 46.0% of boards, up from 25.9%. Early exits fell from 1.6% to 1.4%. With a fresh pool and no layout sampling, mean distance fell from 0.4367 to 0.1600. Retain this grouping regardless of the next practice block. No counts carry over from either study.
+
+## Confirmation and limitations
+
+The [11–15 December block](learning_confirmation.json) did **not** confirm the overall improvement. On 1,000 sampled boards the new group produced 23 extra joint successes and 11 fewer early stops. But individual scores in range fell by 20 out of 3,000, average distance rose by 0.014 and prediction error increased. Full searches showed a similar split. The second block by itself would favor four rates under the original rule. We retained the five rates selected at [the design checkpoint](https://github.com/Junaid2-7777/john-crossword/commit/be1e6d8).
+
+| Dates, December | Layouts per selection | Rates | Plays in range | All three | Early stops | Mean distance | Prediction error | Control distance |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16–20 | Up to 16 | 4 | 1,823 / 3,000 | 259 / 1,000 | 49 | 0.4657 | 0.0945 | 1.0747 |
+| 16–20 | Up to 16 | 5 | 2,277 / 3,000 | 460 / 1,000 | 41 | 0.2587 | 0.0592 | 1.0770 |
+| 16–20 | All | 4 | 183 / 300 | 23 / 100 | 7 | 0.4367 | 0.0990 | 1.1333 |
+| 16–20 | All | 5 | 255 / 300 | 65 / 100 | 2 | 0.1600 | 0.0467 | 1.1267 |
+| 11–15 | Up to 16 | 4 | 1,927 / 3,000 | 133 / 1,000 | 153 | 0.4110 | 0.0911 | 0.4797 |
+| 11–15 | Up to 16 | 5 | 1,907 / 3,000 | 156 / 1,000 | 142 | 0.4250 | 0.0926 | 0.5117 |
+| 11–15 | All | 4 | 193 / 300 | 14 / 100 | 17 | 0.4133 | 0.0915 | 0.4900 |
+| 11–15 | All | 5 | 188 / 300 | 16 / 100 | 14 | 0.4333 | 0.0917 | 0.5267 |
+
+The table covers rounds 2–5. Prediction error is the mean squared difference between the pre-play hit probability and the outcome on reached slots. An early stop leaves an entry untried. Each control chooses with its own fixed initial rates. Adding the group can change that choice even before learning. All rows used the full reading edition. “All” means evaluating every retained layout up to the 256-layout cap.
+
+Across both blocks, including round one and the control when its board differed, the measurements required 26,967 actual reader plays and 215,194 attempts. Puzzles can repeat, and the same articles, dates and fixed readers recur throughout. The two arms include the same available clues. The prepared banks differ only in which clues have a partial headline tag.
+
+## Reproduce
+
+Run these separately in order from a checkout with the included practice inputs. The scripts recompile the practice clues, check identical layouts, draws and search counts, then compare with the saved evidence. They never open the formal dates.
+
+```sh
+python -B -m tools.learning_study design --check
+python -B -m tools.learning_study confirmation --check
+```

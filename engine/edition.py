@@ -186,20 +186,36 @@ class Edition:
         self._prepared = {}
         self._alternate = None
 
-    def _search(self, seed):
+    def _search(self, seed, *, refreshing=False):
         m = self._manifest
         pool, stats, fallback = _construct(
             self._candidates, seed=seed, limit=m["layout_limit"], max_nodes=m["max_nodes"]
         )
-        if pool is None:
+        if pool is None and not refreshing:
             raise ValueError(
                 f"No valid layout for {m['date']} with budget {m['budget']}, "
                 f"{len(self._candidates)} answers and {fallback['total_nodes']} search nodes"
             )
+        if pool is None:
+            # A refresh uses the same immutable articles and candidate bank as
+            # its base. A failed search can reuse that already validated pool.
+            # Never change the news, retry a score or skip a difficult date.
+            prior = m.get("reuse", {})
+            m["reuse"] = {
+                "source_seed": prior.get("source_seed", m["layout_seed"]),
+                "source_manifest": prior.get("source_manifest", m["digest"]),
+                "attempt": stats,
+                "failure": fallback,
+            }
+            m["layout_seed"] = seed
+            del m["digest"]
+            m["digest"] = news.digest(m)
+            return
         self.pool = pool
         m.update(layout_seed=seed, pool_digest=pool.digest, pool=dict(pool.stats), layout=stats)
         m.pop("digest", None)
         m.pop("fallback", None)
+        m.pop("reuse", None)
         if fallback is not None:
             m["fallback"] = fallback
         m["digest"] = news.digest(m)
@@ -220,7 +236,7 @@ class Edition:
         other = copy(self)
         other._alternate = None
         other._manifest = dict(self._manifest)
-        other._search(self._manifest["layout_seed"] + offset)
+        other._search(self._manifest["layout_seed"] + offset, refreshing=True)
         self._alternate = (offset, other)
         return other
 

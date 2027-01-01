@@ -1,9 +1,25 @@
 # Choosing a shared crossword and learning from attempts
 
-[The creator](../../creator/policy.py) implements the [four-rate design](../research/learning.md).
-The only learned state is a round number and four pairs of hit and miss counts. Each new
-sequence starts with full direct 5/1, full indirect 4/2, headline direct 4/2 and headline
-indirect 2/4. These are explicit smoothing assumptions. Shared clues, crossing letters
+[The creator](../../creator/policy.py) keeps a round number and five pairs of hit and
+miss counts. A [matched practice study](learning_study.md) split one more group out
+of the [original design](../research/learning.md). The only new signal is how much of
+the clue appears in the story's title. The reader never sees these labels.
+
+| Reading access | Clue group | Starting hits / misses |
+| --- | --- | ---: |
+| Full story | Direct | 5 / 1 |
+| Full story | Indirect | 4 / 2 |
+| Headline | Strong | 4 / 2 |
+| Headline | Partial | 3 / 3 |
+| Headline | Low | 2 / 4 |
+
+For word counts use distinct informative terms after removing common filler.
+For a reader with the full story, a direct clue uses a blank in the title or
+shares at least two terms covering at least 40% of the clue. Other clues are
+indirect. For a headline reader, strong support raises the fraction to 50%
+with the same two-term minimum. A title blank is always strong. Of the rest,
+those with at least 20% overlap are partial. All others have low support.
+These priors smooth the initial estimates. Shared clues, crossing letters
 and early exits make independent-trial uncertainty estimates unreliable.
 
 ## Before the first guess
@@ -17,7 +33,7 @@ and early exits make independent-trial uncertainty estimates unreliable.
    with more than two fill-in excerpts, two explicit first or last name requests,
    or four role, name, batting, bowling or cast clues combined. These editorial limits
    apply before forecasting.
-   A reader's four clue counts determine its sorted sequence of probabilities at
+   A reader's five clue counts determine its sorted sequence of probabilities at
    every checkpoint. Identical count vectors for all three readers always imply
    identical predicted loss. The pool can keep just the editorial winner for each
    such group per layout. It still counts all eligible combinations.
@@ -50,7 +66,7 @@ distance, stop probability and probability of reaching the band.
 the key and every previously revealed letter. A wrong answer and a blank each add one
 miss. Unreached entries add nothing. Only the selected board's attempts enter
 `update`. A stale checkpoint or altered word fails before counts change. The caller
-persists dates and ensures a date is used once. The four updated ratios come directly
+persists dates and ensures a date is used once. The five updated ratios come directly
 from integer counts. The record reports changed counts, per-attempt labels and the
 largest movement in estimated rate.
 

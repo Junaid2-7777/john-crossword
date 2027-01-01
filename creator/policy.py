@@ -605,7 +605,13 @@ def explain_update(before: dict, after: dict, delta: dict) -> str:
     if after[biggest] == before[biggest]:
         explanation += "All estimated rates held steady."
     else:
-        name = biggest.replace("_", " + ").capitalize()
+        name = {
+            "full_direct": "The direct clue rate with full text",
+            "full_indirect": "The indirect clue rate with full text",
+            "headline_direct": "The strong headline hint rate",
+            "headline_partial": "The partial headline hint rate",
+            "headline_indirect": "The low headline hint rate",
+        }[biggest]
         direction = "rose" if after[biggest] > before[biggest] else "fell"
         explanation += (
             f"{name} {direction} from {before[biggest]:.1%} to {after[biggest]:.1%} "

@@ -13,7 +13,7 @@ python run.py
 No installation, API key, GPU or external server is needed. The command starts a local Python engine and opens the bundled Next.js interface. Keep the terminal open. Press Ctrl+C to stop. Use `python run.py --no-browser` to print the local address instead.
 
 - **Replay** follows a reader through a real puzzle. Pick a reader, then a word. Inspect a guess to see the confirmed letters, the text it used and the creator’s estimated hit rate.
-- **Play** opens an empty board with keyboard controls. Check your guesses locally.
+- **Play** opens an empty board with keyboard controls. Check your guesses locally or print a blank puzzle.
 - **Learning** shows which rates changed and how close each score came to the target.
 - **Runs** stores experiments, exports and interrupted jobs in a local journal.
 - **News** lets you search all credited articles and clue drafts. [Attribution and dataset terms](data/README.md) apply separately from the software license.
@@ -26,7 +26,7 @@ Try `python run.py practice 2026-12-18` for an offline command-line puzzle and `
 
 Make the word accessible to everyone and vary the fact that points to it. For example, two clues can lead to the same cricket team. One mentions a score in the headline. The other refers to the lead at a particular ground, a detail a sports reader can find in the full report. Both must be fair. All three readers get the same chosen clue.
 
-The creator learns four success rates from committed guesses. A fixed player reads only the news its persona is entitled to see. An independent referee scores every move. To tell whether learning helps, compare the creator with its original settings on the **same daily candidate pools**.
+The creator learns [five success rates](docs/build/learning_study.md) from committed guesses. A fixed player reads only the news its persona is entitled to see. An independent referee scores every move. To tell whether learning helps, compare the creator with its original settings on the **same daily candidate pools**.
 
 ## Start here
 

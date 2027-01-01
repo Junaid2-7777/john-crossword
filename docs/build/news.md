@@ -15,6 +15,8 @@ One story passes through four records. The dashboard uses the same records as th
 - [Fill-in clues](../../creator/clips.py) use short stand-alone clauses with one missing noun. A distinctive name must remain in the clause. These get a lower quality score than a well-formed definition.
 - Reject unclear source pointers, printable defects, number mismatches, overly long drafts, identical clues that also target a different spelling, and clues that include their own answer, including through punctuation. The selector also checks for other answers in the clue.
 - A **direct** clue either comes straight from the title or shares at least two informative terms with the title covering at least 40% of its informative vocabulary. An **indirect** clue uses less headline wording. The label is a hypothesis. The creator learns how well each clue type works from observed attempts. We keep the strongest of each type per spelling and choose one source per spelling.
+- This distinction also groups the estimates for readers who have the full story. For other readers the [selection policy](policy.md) uses three levels of headline support after a [practice comparison](learning_study.md). The clue options are identical between conditions.
+- [Venue](venues.md) and [business](commerce.md) definitions extend the short factual patterns. They keep an outcome separate from a plan or proposal and require an exact supporting sentence.
 
 These safeguards help keep a word accessible, but a unique string does not prove that a reader could think of only one answer. A name may be tagged incorrectly, a shortened phrase may lack context and a source can be wrong. The evidence view connects the exact draft to the full credited report for review.
 

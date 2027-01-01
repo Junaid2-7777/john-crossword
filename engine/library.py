@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import re
@@ -79,7 +80,11 @@ def code_manifest() -> dict:
 def excerpt(article: dict, variant: dict) -> dict:
     field = variant["evidence"]["field"]
     start, end = variant["evidence"]["start"], variant["evidence"]["end"]
-    return {**variant, "excerpt": article[field][start:end]}
+    return {
+        **variant,
+        "excerpt": article[field][start:end],
+        "terms": len(bank.tokens(variant["clue"])),
+    }
 
 
 class Day:
@@ -173,6 +178,7 @@ class Day:
                 entry["article_id"] != article["id"]
                 or option["clue"] != w["clue"]
                 or option["cue"] != w["cue"]
+                or option.get("partial", False) != w.get("partial", False)
             ):
                 raise ValueError("Choice does not match the saved clue bank")
             out[w["id"]] = {
@@ -231,16 +237,45 @@ class Library:
             if set(DEVELOPMENT[k : k + 5]).issubset(self.days)
         ]
         self.code = code_manifest()
+        self._snapshot = lru_cache(maxsize=24)(self._open)
         self._day = lru_cache(maxsize=24)(self._read)
         self._edition = lru_cache(maxsize=12)(self._construct)
         self._lock = threading.RLock()
 
-    def _read(self, day):
+    def _open(self, day):
+        """Pin both files and check their content hashes before listing totals.
+
+        Only the catalogue and the input fingerprint can use this fast path.
+        Every reader, editor and article request goes through day() below.
+        """
         if day not in self.days:
             raise LookupError(f"No complete edition for {day}")
-        pack = news.load(day, self.data / "news")
-        clues = bank.load(pack, self.data / "banks")
+
+        def unpack(kind):
+            path = self.data / kind / f"{day}.json.gz"
+            data = json.loads(gzip.decompress(path.read_bytes()))
+            if data["date"] != day or data["digest"] != news.digest(
+                {k: v for k, v in data.items() if k != "digest"}
+            ):
+                raise ValueError(f"Invalid {kind} date or digest for {day}")
+            return data
+
+        pack, clues = unpack("news"), unpack("banks")
+        if (
+            pack["credit"] != news.ATTRIBUTION
+            or pack["schema"] != 1
+            or pack["excluded"].get("missing")
+            or clues["format"] != 1
+            or clues["edition_digest"] != pack["digest"]
+        ):
+            raise ValueError(f"Invalid or mismatched inputs for {day}")
         return Day(pack, clues)
+
+    def _read(self, day):
+        snapshot = self._snapshot(day)
+        news.verify(snapshot.pack)
+        bank.verify(snapshot.pack, snapshot.bank)
+        return snapshot
 
     def day(self, day) -> Day:
         with self._lock:
@@ -273,16 +308,18 @@ class Library:
                 raise ValueError(f"Changed clue bank for {day}")
 
     def identity(self, days) -> str:
-        return news.digest(
-            [
-                self.code["digest"],
-                self.settings,
-                [(d, self.day(d).bank["digest"]) for d in sorted(set(days))],
-            ]
-        )
+        with self._lock:
+            return news.digest(
+                [
+                    self.code["digest"],
+                    self.settings,
+                    [(d, self._snapshot(d).bank["digest"]) for d in sorted(set(days))],
+                ]
+            )
 
     def list(self):
-        rows = [self.day(day).summary for day in self.days]
+        with self._lock:
+            rows = [self._snapshot(day).summary for day in self.days]
         return {
             "editions": rows,
             "blocks": self.blocks,

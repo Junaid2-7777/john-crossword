@@ -1,0 +1,669 @@
+{
+  "block": "confirmation",
+  "comparison": {
+    "criteria": {
+      "all_three_guard": true,
+      "early_stop_guard": true,
+      "full_search_guard": false,
+      "lower_brier": false,
+      "lower_mean_distance": false
+    },
+    "preferred": "four"
+  },
+  "days": [
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-15"
+  ],
+  "five": {
+    "complete": {
+      "actual_attempts": 4492,
+      "actual_plays": 564,
+      "adaptive": {
+        "all_in_band": 16,
+        "all_in_band_rate": 0.16,
+        "attempts": 2382,
+        "blanks": 664,
+        "brier": 0.09169488840140277,
+        "early_stop_rate": 0.04666666666666667,
+        "early_stops": 14,
+        "frozen_brier": 0.1359968280623192,
+        "gave_up": 59,
+        "in_band": 188,
+        "in_band_rate": 0.6266666666666667,
+        "loss": 0.9433333333333334,
+        "mean_distance": 0.43333333333333335,
+        "mean_solved": 5.64,
+        "mean_worst_distance": 1.02,
+        "plays": 300,
+        "skipped": 18,
+        "solved_histogram": [
+          0,
+          0,
+          3,
+          8,
+          34,
+          75,
+          113,
+          63,
+          4
+        ]
+      },
+      "answer_sets": 159,
+      "calibration_all_rounds": {
+        "full_direct": {
+          "attempts": 529,
+          "brier": 0.01572508863569822,
+          "hit_rate": 0.994328922495274,
+          "hits": 526,
+          "mean_probability": 0.9057117148108743
+        },
+        "full_indirect": {
+          "attempts": 470,
+          "brier": 0.0962041534939497,
+          "hit_rate": 0.9234042553191489,
+          "hits": 434,
+          "mean_probability": 0.7706270644645948
+        },
+        "headline_direct": {
+          "attempts": 1002,
+          "brier": 0.04446218112357763,
+          "hit_rate": 0.9920159680638723,
+          "hits": 994,
+          "mean_probability": 0.8416598356687642
+        },
+        "headline_indirect": {
+          "attempts": 491,
+          "brier": 0.11402656078556127,
+          "hit_rate": 0.09775967413441955,
+          "hits": 48,
+          "mean_probability": 0.1807495209148991
+        },
+        "headline_partial": {
+          "attempts": 490,
+          "brier": 0.2619843491590676,
+          "hit_rate": 0.4714285714285714,
+          "hits": 231,
+          "mean_probability": 0.5111556871242947
+        }
+      },
+      "changed": 63,
+      "construction": {
+        "combinations": 8467,
+        "cycles": 25,
+        "layouts": 2397,
+        "nodes": 145488,
+        "pools": 125
+      },
+      "control": {
+        "all_in_band": 10,
+        "all_in_band_rate": 0.1,
+        "attempts": 2393,
+        "blanks": 543,
+        "brier": 0.13252774295398612,
+        "early_stop_rate": 0.02,
+        "early_stops": 6,
+        "frozen_brier": 0.13252774295398612,
+        "gave_up": 38,
+        "in_band": 160,
+        "in_band_rate": 0.5333333333333333,
+        "loss": 1.0666666666666667,
+        "mean_distance": 0.5266666666666666,
+        "mean_solved": 6.07,
+        "mean_worst_distance": 1.08,
+        "plays": 300,
+        "skipped": 7,
+        "solved_histogram": [
+          0,
+          0,
+          0,
+          4,
+          20,
+          57,
+          103,
+          102,
+          14
+        ]
+      },
+      "geometry_and_draws": "ba22965eb8ca06f1afcb6dd735f14bcb408fb72664817d2a80edb3daa43eb525",
+      "improved": 29,
+      "matched_pairs": 100,
+      "mean_distance_delta": -0.09333333333333334,
+      "pairs": 125,
+      "puzzles": {
+        "adaptive": 116,
+        "combined": 174,
+        "control": 113
+      },
+      "regressed": 13,
+      "rounds": [
+        {
+          "all_in_band": 0,
+          "days": 25,
+          "in_band": 11,
+          "mean_distance": 1.2133333333333334
+        },
+        {
+          "all_in_band": 6,
+          "days": 25,
+          "in_band": 53,
+          "mean_distance": 0.4266666666666667
+        },
+        {
+          "all_in_band": 6,
+          "days": 25,
+          "in_band": 45,
+          "mean_distance": 0.4533333333333333
+        },
+        {
+          "all_in_band": 3,
+          "days": 25,
+          "in_band": 49,
+          "mean_distance": 0.37333333333333335
+        },
+        {
+          "all_in_band": 1,
+          "days": 25,
+          "in_band": 41,
+          "mean_distance": 0.48
+        }
+      ],
+      "tied": 58
+    },
+    "sampled": {
+      "actual_attempts": 44828,
+      "actual_plays": 5628,
+      "adaptive": {
+        "all_in_band": 156,
+        "all_in_band_rate": 0.156,
+        "attempts": 23821,
+        "blanks": 6643,
+        "brier": 0.09263040936615227,
+        "early_stop_rate": 0.04733333333333333,
+        "early_stops": 142,
+        "frozen_brier": 0.13645639468442886,
+        "gave_up": 591,
+        "in_band": 1907,
+        "in_band_rate": 0.6356666666666667,
+        "loss": 0.9375,
+        "mean_distance": 0.425,
+        "mean_solved": 5.621,
+        "mean_worst_distance": 1.025,
+        "plays": 3000,
+        "skipped": 179,
+        "solved_histogram": [
+          0,
+          0,
+          27,
+          85,
+          333,
+          799,
+          1108,
+          605,
+          43
+        ]
+      },
+      "answer_sets": 347,
+      "calibration_all_rounds": {
+        "full_direct": {
+          "attempts": 5208,
+          "brier": 0.01509832958989233,
+          "hit_rate": 0.9950076804915514,
+          "hits": 5182,
+          "mean_probability": 0.9065194462284626
+        },
+        "full_indirect": {
+          "attempts": 4780,
+          "brier": 0.09843532052541674,
+          "hit_rate": 0.9196652719665271,
+          "hits": 4396,
+          "mean_probability": 0.7729785608270949
+        },
+        "headline_direct": {
+          "attempts": 9875,
+          "brier": 0.0439935966483414,
+          "hit_rate": 0.9916962025316456,
+          "hits": 9793,
+          "mean_probability": 0.8419289683732182
+        },
+        "headline_indirect": {
+          "attempts": 4913,
+          "brier": 0.11132736337179143,
+          "hit_rate": 0.09362914716059434,
+          "hits": 460,
+          "mean_probability": 0.17933875330292834
+        },
+        "headline_partial": {
+          "attempts": 5045,
+          "brier": 0.26394827687980005,
+          "hit_rate": 0.46878097125867196,
+          "hits": 2365,
+          "mean_probability": 0.5138172880904499
+        }
+      },
+      "changed": 626,
+      "construction": {
+        "combinations": 8467,
+        "cycles": 25,
+        "layouts": 2397,
+        "nodes": 145488,
+        "pools": 125
+      },
+      "control": {
+        "all_in_band": 97,
+        "all_in_band_rate": 0.097,
+        "attempts": 23932,
+        "blanks": 5537,
+        "brier": 0.13349049157798934,
+        "early_stop_rate": 0.019333333333333334,
+        "early_stops": 58,
+        "frozen_brier": 0.13349049157798934,
+        "gave_up": 408,
+        "in_band": 1638,
+        "in_band_rate": 0.546,
+        "loss": 1.0496666666666667,
+        "mean_distance": 0.5116666666666667,
+        "mean_solved": 6.022666666666667,
+        "mean_worst_distance": 1.076,
+        "plays": 3000,
+        "skipped": 68,
+        "solved_histogram": [
+          0,
+          0,
+          0,
+          36,
+          230,
+          597,
+          1041,
+          959,
+          137
+        ]
+      },
+      "geometry_and_draws": "a1c65785cba65e8764d207e68376b7442aeec3850150f94604c4cc5adc8401f6",
+      "improved": 284,
+      "matched_pairs": 1000,
+      "mean_distance_delta": -0.08666666666666667,
+      "pairs": 1250,
+      "puzzles": {
+        "adaptive": 273,
+        "combined": 391,
+        "control": 245
+      },
+      "regressed": 115,
+      "rounds": [
+        {
+          "all_in_band": 5,
+          "days": 250,
+          "in_band": 135,
+          "mean_distance": 1.1266666666666667
+        },
+        {
+          "all_in_band": 52,
+          "days": 250,
+          "in_band": 526,
+          "mean_distance": 0.42933333333333334
+        },
+        {
+          "all_in_band": 61,
+          "days": 250,
+          "in_band": 455,
+          "mean_distance": 0.452
+        },
+        {
+          "all_in_band": 29,
+          "days": 250,
+          "in_band": 486,
+          "mean_distance": 0.372
+        },
+        {
+          "all_in_band": 14,
+          "days": 250,
+          "in_band": 440,
+          "mean_distance": 0.44666666666666666
+        }
+      ],
+      "tied": 601
+    }
+  },
+  "five_rate_banks": {
+    "2026-12-11": "41b0c8732d9efae292c5f40c7c5c4d8f422700a116866c77fb0b81ca778dfb7e",
+    "2026-12-12": "9642543c9ca9c55912644bb489798dc0325c8c926ef0a6e609f4d54faf78be37",
+    "2026-12-13": "f7cac1aaeb3140d3256273684038dc76f23712654f483599b1256838ec68367a",
+    "2026-12-14": "3ec552b7aa9503d53f9381f400c2ee3f962fc4b4df6cbedbc5f63014fbd859e0",
+    "2026-12-15": "5336475d2cdbbbdd5c74ac4fc5d735cef07feea571e48a27f5d611a2fae2a6df"
+  },
+  "four": {
+    "complete": {
+      "actual_attempts": 4468,
+      "actual_plays": 561,
+      "adaptive": {
+        "all_in_band": 14,
+        "all_in_band_rate": 0.14,
+        "attempts": 2380,
+        "blanks": 701,
+        "brier": 0.0915206642232072,
+        "early_stop_rate": 0.056666666666666664,
+        "early_stops": 17,
+        "frozen_brier": 0.12802287581699348,
+        "gave_up": 72,
+        "in_band": 193,
+        "in_band_rate": 0.6433333333333333,
+        "loss": 0.9283333333333333,
+        "mean_distance": 0.41333333333333333,
+        "mean_solved": 5.48,
+        "mean_worst_distance": 1.03,
+        "plays": 300,
+        "skipped": 20,
+        "solved_histogram": [
+          0,
+          0,
+          2,
+          10,
+          43,
+          87,
+          106,
+          49,
+          3
+        ]
+      },
+      "answer_sets": 160,
+      "calibration_all_rounds": {
+        "full_direct": {
+          "attempts": 528,
+          "brier": 0.012201746698698328,
+          "hit_rate": 0.9981060606060606,
+          "hits": 527,
+          "mean_probability": 0.9078899721189055
+        },
+        "full_indirect": {
+          "attempts": 468,
+          "brier": 0.10115569618348165,
+          "hit_rate": 0.9166666666666666,
+          "hits": 429,
+          "mean_probability": 0.7759987341917649
+        },
+        "headline_direct": {
+          "attempts": 1050,
+          "brier": 0.05644088124586255,
+          "hit_rate": 0.9771428571428571,
+          "hits": 1026,
+          "mean_probability": 0.8438601810678472
+        },
+        "headline_indirect": {
+          "attempts": 934,
+          "brier": 0.18863975817876016,
+          "hit_rate": 0.21627408993576017,
+          "hits": 202,
+          "mean_probability": 0.2829212802355435
+        },
+        "headline_partial": {
+          "attempts": 0,
+          "brier": null,
+          "hit_rate": null,
+          "hits": 0,
+          "mean_probability": null
+        }
+      },
+      "changed": 62,
+      "construction": {
+        "combinations": 8467,
+        "cycles": 25,
+        "layouts": 2397,
+        "nodes": 145488,
+        "pools": 125
+      },
+      "control": {
+        "all_in_band": 11,
+        "all_in_band_rate": 0.11,
+        "attempts": 2396,
+        "blanks": 564,
+        "brier": 0.12324939714338715,
+        "early_stop_rate": 0.01,
+        "early_stops": 3,
+        "frozen_brier": 0.12324939714338715,
+        "gave_up": 40,
+        "in_band": 171,
+        "in_band_rate": 0.57,
+        "loss": 1.025,
+        "mean_distance": 0.49,
+        "mean_solved": 6.023333333333333,
+        "mean_worst_distance": 1.07,
+        "plays": 300,
+        "skipped": 4,
+        "solved_histogram": [
+          0,
+          0,
+          0,
+          2,
+          20,
+          70,
+          101,
+          91,
+          16
+        ]
+      },
+      "geometry_and_draws": "ba22965eb8ca06f1afcb6dd735f14bcb408fb72664817d2a80edb3daa43eb525",
+      "improved": 31,
+      "matched_pairs": 100,
+      "mean_distance_delta": -0.07666666666666666,
+      "pairs": 125,
+      "puzzles": {
+        "adaptive": 117,
+        "combined": 174,
+        "control": 117
+      },
+      "regressed": 14,
+      "rounds": [
+        {
+          "all_in_band": 0,
+          "days": 25,
+          "in_band": 12,
+          "mean_distance": 1.2
+        },
+        {
+          "all_in_band": 3,
+          "days": 25,
+          "in_band": 50,
+          "mean_distance": 0.49333333333333335
+        },
+        {
+          "all_in_band": 4,
+          "days": 25,
+          "in_band": 44,
+          "mean_distance": 0.4533333333333333
+        },
+        {
+          "all_in_band": 3,
+          "days": 25,
+          "in_band": 52,
+          "mean_distance": 0.30666666666666664
+        },
+        {
+          "all_in_band": 4,
+          "days": 25,
+          "in_band": 47,
+          "mean_distance": 0.4
+        }
+      ],
+      "tied": 55
+    },
+    "sampled": {
+      "actual_attempts": 43478,
+      "actual_plays": 5457,
+      "adaptive": {
+        "all_in_band": 133,
+        "all_in_band_rate": 0.133,
+        "attempts": 23822,
+        "blanks": 6946,
+        "brier": 0.09105396824095068,
+        "early_stop_rate": 0.051,
+        "early_stops": 153,
+        "frozen_brier": 0.1284200412317279,
+        "gave_up": 687,
+        "in_band": 1927,
+        "in_band_rate": 0.6423333333333333,
+        "loss": 0.9245,
+        "mean_distance": 0.411,
+        "mean_solved": 5.509333333333333,
+        "mean_worst_distance": 1.027,
+        "plays": 3000,
+        "skipped": 178,
+        "solved_histogram": [
+          0,
+          0,
+          15,
+          97,
+          413,
+          876,
+          1051,
+          515,
+          33
+        ]
+      },
+      "answer_sets": 333,
+      "calibration_all_rounds": {
+        "full_direct": {
+          "attempts": 5233,
+          "brier": 0.011295850155326189,
+          "hit_rate": 0.9990445251289891,
+          "hits": 5228,
+          "mean_probability": 0.9090129443547172
+        },
+        "full_indirect": {
+          "attempts": 4732,
+          "brier": 0.09959780838019797,
+          "hit_rate": 0.9188503803888419,
+          "hits": 4348,
+          "mean_probability": 0.7791663524555195
+        },
+        "headline_direct": {
+          "attempts": 10414,
+          "brier": 0.05559243713290942,
+          "hit_rate": 0.9768580756673708,
+          "hits": 10173,
+          "mean_probability": 0.8445498004379072
+        },
+        "headline_indirect": {
+          "attempts": 9443,
+          "brier": 0.1886042547935919,
+          "hit_rate": 0.21963359101980304,
+          "hits": 2074,
+          "mean_probability": 0.28351785288244163
+        },
+        "headline_partial": {
+          "attempts": 0,
+          "brier": null,
+          "hit_rate": null,
+          "hits": 0,
+          "mean_probability": null
+        }
+      },
+      "changed": 569,
+      "construction": {
+        "combinations": 8467,
+        "cycles": 25,
+        "layouts": 2397,
+        "nodes": 145488,
+        "pools": 125
+      },
+      "control": {
+        "all_in_band": 120,
+        "all_in_band_rate": 0.12,
+        "attempts": 23958,
+        "blanks": 5739,
+        "brier": 0.12355650165567507,
+        "early_stop_rate": 0.010666666666666666,
+        "early_stops": 32,
+        "frozen_brier": 0.12355650165567507,
+        "gave_up": 427,
+        "in_band": 1737,
+        "in_band_rate": 0.579,
+        "loss": 1.0076666666666667,
+        "mean_distance": 0.4796666666666667,
+        "mean_solved": 5.984,
+        "mean_worst_distance": 1.056,
+        "plays": 3000,
+        "skipped": 42,
+        "solved_histogram": [
+          0,
+          0,
+          0,
+          22,
+          210,
+          747,
+          990,
+          877,
+          154
+        ]
+      },
+      "geometry_and_draws": "a1c65785cba65e8764d207e68376b7442aeec3850150f94604c4cc5adc8401f6",
+      "improved": 278,
+      "matched_pairs": 1000,
+      "mean_distance_delta": -0.06866666666666667,
+      "pairs": 1250,
+      "puzzles": {
+        "adaptive": 281,
+        "combined": 383,
+        "control": 249
+      },
+      "regressed": 126,
+      "rounds": [
+        {
+          "all_in_band": 0,
+          "days": 250,
+          "in_band": 154,
+          "mean_distance": 1.0826666666666667
+        },
+        {
+          "all_in_band": 40,
+          "days": 250,
+          "in_band": 514,
+          "mean_distance": 0.4573333333333333
+        },
+        {
+          "all_in_band": 40,
+          "days": 250,
+          "in_band": 440,
+          "mean_distance": 0.4533333333333333
+        },
+        {
+          "all_in_band": 24,
+          "days": 250,
+          "in_band": 507,
+          "mean_distance": 0.324
+        },
+        {
+          "all_in_band": 29,
+          "days": 250,
+          "in_band": 466,
+          "mean_distance": 0.4093333333333333
+        }
+      ],
+      "tied": 596
+    }
+  },
+  "four_rate_banks": {
+    "2026-12-11": "259537e77e40213ad86d56a3d5a01df2229b7b9813829cb3e6bb34608d533b60",
+    "2026-12-12": "74a133ae6d151cadd1e60e768a671099a89e998dee03286f14c2b793fa0888a7",
+    "2026-12-13": "17b989b648094675e3e7a6517a8e1a8a4a0603071a1791a5c038453861577ddc",
+    "2026-12-14": "be85e07950e9f8eac522b2a5c84ce69d54c65f89b405c79d211b33b05e05646b",
+    "2026-12-15": "b8d0c3d9dcfd0493eb16352ee0a71ebbdeb1f47e6c2bc878abee4297f79d4721"
+  },
+  "prior_decision": "five",
+  "schedules": {
+    "complete": {
+      "refresh": 1,
+      "sample_size": 256,
+      "seed": 0,
+      "trials": 25
+    },
+    "sampled": {
+      "refresh": 10,
+      "sample_size": 16,
+      "seed": 0,
+      "trials": 250
+    }
+  }
+}

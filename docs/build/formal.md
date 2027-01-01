@@ -42,7 +42,7 @@ independent replays of identical choices. Finals take nine. The tests compare al
    Each choice uses the current counts, the supplied seed and either the full layout
    pool or the specified maximum sample size. The [policy](policy.md) sees only the
    current edition's pool. After all three plays, it adds hits and misses to the
-   four count pairs. Skips add nothing. The fifth update is part of the frozen state.
+   five count pairs. Skips add nothing. The fifth update is part of the frozen state.
 2. **Compare.** The same call automatically selects and plays one control per day
    after freezing. Every control starts at the initial counts with the original
    edition, pool, sample and seed. Round one must reproduce the original decision.

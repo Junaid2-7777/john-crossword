@@ -101,7 +101,7 @@ def _variant(article: dict, entry: dict, draft: dict) -> dict:
     quality = float(draft["quality"])
     if not 0 <= quality <= 1:
         raise ValueError("quality")
-    return {
+    variant = {
         "clue": text,
         "rule": draft["rule"],
         "cue": cue,
@@ -109,6 +109,9 @@ def _variant(article: dict, entry: dict, draft: dict) -> dict:
         "anchors": anchors,
         "evidence": {"field": field, "start": start, "end": start + len(excerpt)},
     }
+    if partial_hint(variant):
+        variant["partial"] = True
+    return variant
 
 
 def _choose(variants: list[dict]) -> list[dict]:

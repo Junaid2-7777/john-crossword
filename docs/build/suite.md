@@ -3,7 +3,7 @@
 [The suite](../../engine/suite.py) measures whether the [creator](policy.md) picks
 better puzzles after observing play. It accepts prepared [editions](edition.md)
 dated **11–20 December 2026** only. It opens no news files and writes no checkpoints.
-Every sequence starts at the same four prior count pairs. Keep these measurements
+Every sequence starts at the same five prior count pairs. Keep these measurements
 separate from the official learning log.
 
 ## Try it offline
@@ -20,6 +20,10 @@ rows = []
 report = suite.run(blocks, trials=1, seed=77, sample_size=1, on_pair=rows.append)
 print(report["matched"]["delta_histogram"])
 ```
+
+## If a refreshed search has no grid
+
+The first search on each date must produce a valid pool. If a later seed exhausts the budget with no eligible grid, the two creators use that date's original, validated pool. They still use the scheduled selection seed. The requested grid seed stays in the CSV. The search manifest carries the failed search, source seed and source manifest. The suite reports a nonzero `construction.reused_pools` count and the dashboard flags reuse. Nodes count the unsuccessful search once. The layout and clue totals include the repeated pool. This decision uses only construction feasibility. It occurs before selection or play. Formal runs never refresh their pool.
 
 Each block contains five consecutive editions, earliest first. The zero-based trial
 `index` selects `blocks[index % len(blocks)]`. The `round` runs from 1 through 5.
