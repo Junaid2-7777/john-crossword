@@ -4,6 +4,8 @@
 
 ## Read or check the file
 
+In the dashboard open **Runs → Benchmark log**. The first totals count journal results across revisions. The tabs split runs, standalone studies, evidence and checks. Search by name, date, budget or run ID. Open a run to jump to any row and expand its plays, attempts, stops and layout. **JSON** downloads a consistent snapshot while append operations continue. Individual results also have a smaller download.
+
 ```sh
 python -B -m tools.benchmarks check
 python -B -m tools.benchmarks check --journal .local/history.sqlite3
@@ -46,6 +48,7 @@ The file names every column in `round_columns` and orders the readers in `reader
 - Imported saved journals including development, interruption tests, browser checks and the full scheduled runs. A copied journal has the same execution ID. Two runs using the same settings still have separate IDs.
 - Recovered every version of the 12 original tracked JSON reports through `d1ccd57`, including superseded reading, wording and early-edition reports. Imported measured observations from the accompanying development notes. Each tracked source has its commit, path, file digest and line range where applicable. With the full Git history, `python -B -m tools.benchmarks published` verifies and imports these original sources idempotently.
 - Preserved local practice rehearsals, timing records and earlier checks as separate entries. Some early probes saved only aggregate counts. Do not infer missing scores or treat later replays as the original observations.
+- Recovered the original eight-date reading pilot (64 boards, 576 plays), the three-date wording pilot (39 matched pairs, 234 plays) and earlier solver and layout probes from contemporaneous command output. These were separate from later ten-date studies. The original eight-date report had no complete printed fingerprint. Unlabeled values retain their printed order.
 - Results are numerical records, configurations and provenance. Original source articles and full puzzle traces remain in their respective datasets or journals. Personal guesses, raw exception text and machine paths are excluded.
 
 ## Durability

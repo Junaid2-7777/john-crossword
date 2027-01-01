@@ -11,6 +11,7 @@ from time import monotonic
 from engine import delivery, followup, formal, history, jobs, local, proof, suite
 from engine.history import History
 from engine.library import AUDIT, DEVELOPMENT, TRAINING, Library, final_dates
+from engine.verification import record_check
 from news.acquire import save
 from tools import protocol
 
@@ -282,9 +283,12 @@ def official(store: History, kind: str):
         report = _evaluation(library, store, key, config, parent)
     fresh = Library(allowed_days=library.days)
     ensure_job(fresh, store, key, config)
-    receipt = proof.verify_sources(
-        report, fresh, training=parent, replay=True, recompile=True, check_wire=True
-    )
+    with record_check(getattr(store, "ledger", None), "prove_" + kind) as checks:
+        receipt = proof.verify_sources(
+            report, fresh, training=parent, replay=True, recompile=True, check_wire=True
+        )
+        fields = ("digest", "report_digest", "wire_checks", "replayed_plays", "attempts")
+        checks.append({k: receipt[k] for k in fields if k in receipt})
     if registration["digest"] != protocol.verify()["digest"]:
         raise ValueError("Registered procedure changed during evaluation")
     package_job(fresh, store, key, "ref-" + kind)

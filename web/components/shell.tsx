@@ -13,6 +13,7 @@ import { PlayView } from "./play";
 import { ReplayView } from "./replay";
 import { Learning } from "./learning";
 import { Results } from "./results";
+import { Benchmarks } from "./benchmarks";
 
 const destinations = [
   { id: "replay", icon: StepForward, label: "Replay", page: ReplayView },
@@ -184,7 +185,7 @@ function Dashboard({ boot }: { boot: Boot }) {
     if (o === "live" || o === null) markStale(false);
     show(o);
   }
-  const titles = { start: "Run tests", help: "How it works", engine: "About this engine", live: "Run progress", pick: "Choose a puzzle", results: "Study results" };
+  const titles = { start: "Run tests", help: "How it works", engine: "About this engine", live: "Run progress", pick: "Choose a puzzle", results: "Study results", benchmarks: "Benchmark log" };
   return <Workspace.Provider value={{ ...route, boot, runs, live, run, busy, show: panel, offline, open, start, control }}>
     <Header />
     <Viewport view={view} key={view}>
@@ -194,9 +195,9 @@ function Dashboard({ boot }: { boot: Boot }) {
       </Problem> : <Page key={view === "news" ? day || "library" : view === "runs" ? mark.run : `${mark.run}/${mark.position}`} />}
       <Footer />
     </Viewport>
-    {overlay && <Drawer key={overlay} close={() => panel(null)} title={titles[overlay]} wide={overlay === "results"}>
+    {overlay && <Drawer key={overlay} close={() => panel(null)} title={titles[overlay]} wide={overlay === "results" || overlay === "benchmarks"}>
       {overlay === "start" ? <Start /> : overlay === "help" ? <Help /> : overlay === "engine" ? <EngineInfo /> :
-        overlay === "results" ? <Results /> :
+        overlay === "results" ? <Results /> : overlay === "benchmarks" ? <Benchmarks /> :
         overlay === "pick" ? <Picker /> : live ? <LivePanel live={live} /> : <Loading />}
     </Drawer>}
     {source && <Article source={source} close={() => open(null)} />}

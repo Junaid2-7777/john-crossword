@@ -391,6 +391,22 @@ class App:
             return Reply(self.bootstrap())
         if path == "/api/verification":
             return Reply(self.verification.state())
+        if path.startswith("/api/benchmarks"):
+            if self.ledger is None:
+                raise LookupError("No benchmark history is attached to this journal")
+            if path == "/api/benchmarks":
+                return Reply({**self.ledger.overview(), "warning": self.store.recording_error})
+            if path == "/api/benchmarks.json":
+                return Reply(self.ledger.snapshot(), name="benchmarks.json", stream=True)
+            if m := re.fullmatch(r"/api/benchmarks/([a-f0-9]{24})/rounds", path):
+                return Reply(self.ledger.rounds(m[1], **_paging(query)))
+            if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})(\.json)?", path):
+                entries = self.ledger.inspect(int(m[1]))
+                if not entries:
+                    raise LookupError("Unknown benchmark event")
+                if m[2]:
+                    return _download(entries[0], f"benchmark-{m[1]}.json")
+                return Reply(entries[0])
         if path in {"/api/results", "/api/results/studies.json"}:
             public = (
                 {"experiments": [], "files": []}

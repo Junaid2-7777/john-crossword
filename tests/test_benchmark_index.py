@@ -1,0 +1,101 @@
+"""Reader views of the same append-only file, including a second process's updates."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from engine import jobs, server
+from engine.ledger import Ledger
+from engine.recording import RecordingHistory
+from tests.test_history import FixtureLibrary
+
+
+class CatalogueTest(unittest.TestCase):
+    def setUp(self):
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.log = Ledger(home / "benchmarks.json")
+        self.lib = FixtureLibrary()
+        self.store = RecordingHistory(home / "journal", ledger=self.log, origin="browser-smoke")
+        self.app = server.App(self.lib, self.store)
+        self.addCleanup(self.app.close)
+
+    def _get(self, route="", **params):
+        return json.loads(self.app.get("/api/benchmarks" + route, params).body)
+
+    def _run(self):
+        cfg = jobs.configure({"trials": 2, "sample_size": 1}, self.lib)
+        self.store.create("run", cfg, self.lib.fingerprint, jobs.count(cfg))
+        return jobs.Session(self.lib, self.store, "run").execute()
+
+    def test_checkpoints_and_rechecks_never_inflate_counts(self):
+        self.log.add("a", "study-start", {"tool": "probe", "run_id": "s"})
+        self.log.add("b", "study-progress", {"done": 5, "total": 10, "run_id": "s"})
+        self.log.add("c", "study", {"run_id": "s", "result": {"plays": 100}})
+        self.log.add("d", "verification", {"check": "smoke", "failed": 1})
+        self.log.add("e", "evidence", {"study": "published", "source": {"commit": "abcdefgh"}})
+        self.assertEqual(self._run()["status"], "completed")
+        result = self._get()
+        self.assertEqual(result["counts"], {"study": 1, "verification": 1, "evidence": 1, "run": 1})
+        self.assertEqual(result["bytes"], self.log.path.stat().st_size)
+        run, evidence, check, study = result["items"]
+        self.assertEqual(run["status"], "completed")
+        self.assertEqual(result["totals"]["through"], 10)
+        self.assertEqual(result["totals"]["plays"], self.store.get("run")["plays"])
+        self.assertEqual(result["browser"], result["totals"]["plays"])
+        self.assertEqual(check["status"], "failed")
+        self.assertEqual(evidence["revision"], "abcdefg")
+        self.assertEqual((study["first"], study["latest"]), (1, 3))
+        self.assertEqual(self._get("/3")["data"]["result"], {"plays": 100})
+        self.assertEqual(self._get("/3.json"), self._get("/3"))
+        with self.assertRaises(LookupError):
+            self._get("/999999")
+
+    def test_page_crosses_batches_without_gaps_or_repeats(self):
+        self._run()
+        entry = self._get()["items"][0]
+        url = "/" + entry["id"] + "/rounds"
+        full = self._get(url, offset="0", limit="10")["items"]
+        self.assertEqual(len(full), 10)
+        self.assertEqual(self._get(url, offset="3", limit="4")["items"], full[3:7])
+        self.assertEqual(self._get(url, offset="7", limit="10")["items"], full[7:])
+        self.assertEqual(self._get(url, offset="10")["items"], [])
+        self.assertEqual([tuple(row[:2]) for row in full], [(i // 5 + 1, i % 5 + 1) for i in range(10)])
+        for params in ({"limit": "101"}, {"limit": "0"}, {"offset": "-1"}):
+            with self.assertRaises(ValueError):
+                self._get(url, **params)
+        with self.assertRaises(LookupError):
+            self._get("/" + "f" * 24 + "/rounds")
+
+    def test_snapshot_stream_follows_the_original_download_size(self):
+        self.log.add("a", "study", {"value": 1})
+        expected = self.log.path.read_bytes()
+        response = self.app.get("/api/benchmarks.json", {})
+        self.assertTrue(response.stream)
+        self.assertEqual(response.name, "benchmarks.json")
+        self.log.add("b", "study", {"value": 2})
+        self.assertEqual(b"".join(response.body), expected)
+
+    def test_only_new_events_need_parsing_after_a_concurrent_append(self):
+        self.log.add("a", "study", {"value": 1})
+        other = Ledger(self.log.path)
+        other.add("b", "study", {"value": 2})
+        with patch.object(self.log, "_remember", wraps=self.log._remember) as added:
+            self.assertEqual(self._get()["events"], 2)
+            self.assertEqual(added.call_count, 1)
+            self.assertEqual(self._get()["events"], 2)
+            self.assertEqual(added.call_count, 1)
+        other.add("c", "study", {"value": 3})
+        self.log.path.write_bytes(self.log.path.read_bytes().replace(b'"value":1', b'"value":9'))
+        with self.assertRaisesRegex(ValueError, "Prior benchmark bytes changed"):
+            self.log.overview()
+
+    def test_in_memory_views_cannot_mutate_checked_history(self):
+        self._run()
+        visible = self.log.overview()
+        visible["items"][0]["config"]["trials"] = 10000
+        self.assertEqual(self._get()["items"][0]["config"]["trials"], 2)
+        self.assertEqual(self.log.check()["digest"], visible["digest"])

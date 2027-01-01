@@ -1,6 +1,6 @@
 import {
   ArrowRight, ArrowUpRight, BookOpen, ChartNoAxesCombined, ChevronDown, Download, FileCheck2,
-  FileJson, FileSpreadsheet, History, ListFilter, Play, Plus, RefreshCcw, SearchX, SquarePen, ClipboardCheck,
+  FileJson, FileSpreadsheet, History, ListFilter, Play, Plus, RefreshCcw, SearchX, SquarePen, ClipboardCheck, Database,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Manifest, Page, Row, Run, RunDetail } from "@/lib/model";
@@ -241,6 +241,7 @@ export function Runs() {
     <div className="section-head">
       <h1>Run history</h1>
       <div className="run-totals">
+        <button className="text-action" onClick={() => show("benchmarks")}><Database />Benchmark log</button>
         {local.length > 0 && <span className="quiet">{total(local, "done")} local {total(local, "done") === "1" ? "puzzle" : "puzzles"} · {total(local, "plays")} local plays</span>}
         {trials > 0 && <button className="text-action" onClick={() => show("results")}>
           <ClipboardCheck />Results from {n(trials)} included trials

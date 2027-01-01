@@ -8,6 +8,7 @@ import type { Config, Kind, Row, Summary, View } from "@/lib/model";
 import { PEOPLE } from "@/lib/model";
 import type { Studies } from "@/lib/studies";
 import { StudyExplorer } from "./studies";
+import { VerifyResults } from "./verification";
 import { href, KIND, n, pct, PERSON, target, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Empty, Fingerprint, ReaderIcon, Remote } from "./ui";
 
@@ -171,6 +172,7 @@ function Files({ data }: { data: Overview }) {
         label={`final-${r.position}.json · ${when(r.date)}`}
         path={`/api/runs/${finals.id}/rounds/${r.position}/puzzle.json`} />)}
     </section>}
+    {available.has("submission.zip") && <VerifyResults />}
     {!!receipts.length && <section className="study-block">
       <h3><ShieldCheck />Verification records</h3>
       <p>Saved when generated. Every checked board includes all three plays.</p>

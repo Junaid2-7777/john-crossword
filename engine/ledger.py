@@ -8,8 +8,11 @@ import os
 import threading
 from collections.abc import Iterable
 from contextlib import contextmanager
+from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
+
+from .benchmark_index import Catalogue
 
 DEFAULT = Path(__file__).resolve().parents[1] / "benchmarks.json"
 COLUMNS = (
@@ -96,14 +99,16 @@ class Ledger:
         self._head = _START
         self._runs = {}
         self._records = []
+        self._catalogue = Catalogue()
         self._length = len(_PREFIX)
+        self._content = hashlib.sha256(_PREFIX)
         self._stat = None
 
     def _marker(self):
         st = self.path.stat()
         return st.st_ino, st.st_size, st.st_mtime_ns
 
-    def _remember(self, item, size):
+    def _remember(self, item, payload):
         key, event, data = item["key"], item["event"], item["data"]
         if not isinstance(data, dict) or not isinstance(key, str) or not key:
             raise ValueError("Invalid benchmark event")
@@ -113,21 +118,43 @@ class Ledger:
         self._head = item["digest"]
         if self._records:
             self._length += 2  # comma and LF
-        self._records.append((self._length, size))
-        self._length += size
+            self._content.update(b",\n")
+        self._content.update(payload)
+        self._records.append((self._length, len(payload)))
+        self._length += len(payload)
+        self._catalogue.remember(item)
         if event in {"run", "rounds", "state"}:
             cursor = self._runs.setdefault(data["run"], {})
             for field in ("status", "through", "plays", "attempts", "updated", "elapsed", "total"):
                 if field in data:
                     cursor[field] = data[field]
 
-    def _scan(self, visitor=None):
-        self._reset()
+    def _consume_prefix(self, file):
+        """A separate writer extended the file. Verify old bytes before parsing the suffix."""
+        count = self._length
+        prefix = hashlib.sha256()
+        while count:
+            block = file.read(min(count, 1024 * 1024))
+            if not block:
+                raise ValueError("Existing benchmark history has been shortened")
+            prefix.update(block)
+            count -= len(block)
+        if prefix.digest() != self._content.digest() or file.read(2) != b",\n":
+            raise ValueError("Prior benchmark bytes changed during append")
+
+    def _scan(self, visitor=None, *, incremental=False):
         tip = json.loads(self.tip.read_bytes()) if self.tip.exists() else None
         with self.path.open("rb") as file:
-            if file.read(len(_PREFIX)) != _PREFIX:
-                raise ValueError("Unrecognised benchmarks.json. No history was changed.")
+            if incremental and self._keys and self._stat and self._marker()[1] > self._stat[1]:
+                self._consume_prefix(file)
+                self._stat = None
+            else:
+                self._reset()
+                if file.read(len(_PREFIX)) != _PREFIX:
+                    raise ValueError("Unrecognised benchmarks.json. No history was changed.")
             line = file.readline()
+            if self._keys and line == b"\n":
+                raise ValueError("Unexpected trailing comma in benchmarks.json")
             while line != b"\n":
                 if not line.endswith(b"\n"):
                     raise ValueError("Incomplete benchmark event")
@@ -146,7 +173,7 @@ class Ledger:
                 row["digest"] = expected
                 if _encode(row) != payload:
                     raise ValueError("Unexpected benchmark encoding")
-                self._remember(row, len(payload))
+                self._remember(row, payload)
                 if tip and row["sequence"] == tip["sequence"] and expected != tip["digest"]:
                     raise ValueError("Existing benchmark history has diverged")
                 if visitor is not None:
@@ -210,7 +237,7 @@ class Ledger:
                     file.flush()
                     os.fsync(file.fileno())
             if force or self._stat != self._marker():
-                self._scan(visitor)
+                self._scan(visitor, incremental=not force)
             yield
 
     def check(self, visitor=None):
@@ -250,6 +277,25 @@ class Ledger:
                     file.seek(offset)
                     result.append(json.loads(file.read(size)))
             return result
+
+    def overview(self):
+        with self._locked():
+            return {
+                "events": len(self._keys),
+                "digest": self._head,
+                "bytes": self._length + len(_END),
+                **deepcopy(self._catalogue.overview()),
+            }
+
+    def rounds(self, key, *, offset=0, limit=10):
+        with self._locked(), self.path.open("rb") as file:
+
+            def read(seq):
+                start, size = self._records[seq - 1]
+                file.seek(start)
+                return json.loads(file.read(size))
+
+            return self._catalogue.page(key, offset, limit, read)
 
     def add(self, key: str, event: str, data: dict) -> bool:
         return self.add_many([(key, event, data)]) == 1
@@ -310,7 +356,7 @@ class Ledger:
                 _write_sidecar(self.pending, _encode(tag) + b"\n" + extra)
                 self._write_tail(file, offset, extra)
             for item, payload in zip(items, payloads, strict=True):
-                self._remember(item, len(payload))
+                self._remember(item, payload)
             self._stat = self._marker()
             self._save_tip()
             self.pending.unlink()

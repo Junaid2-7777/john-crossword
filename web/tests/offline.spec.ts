@@ -28,7 +28,8 @@ const test = base.extend<{ offlineGuard: void; saved: Saved }>({
     await context.route("**/*", async route => {
       const url = new URL(route.request().url());
       const method = route.request().method();
-      const check = method === "POST" && /^\/api\/play\/[a-z0-9-]+\/\d+\/check$/.test(url.pathname);
+      const check = method === "POST" && (/^\/api\/play\/[a-z0-9-]+\/\d+\/check$/.test(url.pathname)
+        || url.pathname === "/api/verification");
       if (url.origin === origin && (check || method === "GET" || method === "HEAD")) return route.continue();
       problems.push(`Blocked ${method} ${url}`);
       await route.abort("blockedbyclient");
@@ -348,6 +349,51 @@ test("run history filters the saved run, downloads its rows and returns to repla
   await expect(page.getByRole("heading", { name: "Puzzle replay" })).toBeVisible();
 });
 
+test("benchmark log searches every revision, opens both scores and drills into previous studies", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const log = await get<{ counts: Record<string, number>; items: {
+    id: string; journal_id?: string; origin?: string; through?: number; config?: { budget: string }
+  }[] }>(request, "/api/benchmarks");
+  const entry = log.items.find(e => e.origin === "baseline" && e.config?.budget === "full");
+  expect(entry?.through).toEqual(50000);
+  await page.goto("/");
+  await nav(page, "Runs").click();
+  await page.getByRole("button", { name: "Benchmark log" }).click();
+  const panel = page.getByRole("dialog", { name: "Benchmark log" });
+  await expect(panel.getByRole("link", { name: /JSON ·/ })).toHaveAttribute("href", "/api/benchmarks.json");
+  await panel.getByRole("searchbox").fill(entry!.id);
+  await panel.getByRole("button", { name: /10,000 trials · all news/ }).click();
+  await panel.getByRole("spinbutton", { name: "Jump to puzzle" }).fill("49999");
+  await panel.getByRole("button", { name: "Go", exact: true }).click();
+  const scores = panel.locator(".archive-scores");
+  await expect(scores.getByText(/^#49,999/)).toBeVisible();
+  await expect(scores.locator("details")).toHaveCount(2);
+  const results = await get<{ items: (number | number[])[][] }>(request, `/api/benchmarks/${entry!.id}/rounds?offset=49998&limit=2`);
+  await expect(scores.locator("details").first().locator(".triplet > span"))
+    .toHaveText(results.items[0].slice(3, 5).flat().map(String));
+  await scores.locator("summary").first().click();
+  await expect(scores.locator("details[open]").getByText("Trial · round")).toBeVisible();
+  const fit = async () => {
+    const width = await panel.locator(".sheet-body").evaluate(el => el.scrollWidth - el.clientWidth);
+    expect(width).toBeLessThanOrEqual(1);
+  };
+  await page.setViewportSize({ width: 320, height: 720 });
+  await fit();
+  await panel.getByRole("button", { name: "Back to runs" }).click();
+  await panel.getByRole("button", { name: /^Studies/ }).click();
+  await panel.getByRole("searchbox").fill("reading_counts");
+  await expect(panel.locator(".archive-list li")).toHaveCount(2);
+  await panel.getByRole("button", { name: /Reading counts.*1f09a9d/ }).click();
+  await panel.getByText("Result", { exact: true }).click();
+  await expect(panel.getByRole("link", { name: "Save entry" })).toBeVisible();
+  await fit();
+  await panel.getByRole("button", { name: "Back to studies" }).click();
+  await panel.getByRole("button", { name: /^Checks/ }).click();
+  await fit();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+});
+
 for (const [view, width, height] of [
   ["replay", 1366, 900], ["replay", 375, 812], ["play", 1366, 900], ["play", 375, 812],
 ] as const) {
@@ -489,6 +535,16 @@ test("included results match the saved experiments, metrics and verified files",
       expect(response.status()).toBe(200);
       expect(response.headers()["content-disposition"]).toContain(file);
       expect((await response.body()).length).toBeGreaterThan(1);
+    }
+    if (overview.files.includes("submission.zip")) {
+      test.setTimeout(300_000);
+      const before = await get<{ items: Run[] }>(request, "/api/runs");
+      await sheet.getByRole("button", { name: "Run local check" }).click();
+      await expect(sheet.getByRole("heading", { name: "All checks passed" })).toBeVisible({ timeout: 240_000 });
+      await expect(sheet.getByRole("list", { name: "Verification steps" }).getByRole("listitem")).toHaveCount(5);
+      const after = await get<{ items: Run[] }>(request, "/api/runs");
+      expect(after.items).toEqual(before.items);
+      await expect(sheet.getByRole("button", { name: "Check again" })).toBeEnabled();
     }
     await fit();
   }
