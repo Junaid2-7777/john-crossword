@@ -142,6 +142,73 @@ class RecordingTest(unittest.TestCase):
             recording.sync_file(fresh, self.path)
         self.assertEqual(fresh.check()["runs"], 0)
 
+    def test_copied_journal_cannot_attach_a_suffix_to_a_different_prefix(self):
+        pairs = []
+        report = suite.run(
+            [list(self.lib.editions.values())], trials=2, sample_size=1, on_pair=pairs.append
+        )
+        with closing(History(self.path)) as store:
+            store.create("run", self.cfg, self.lib.fingerprint, 10)
+            for index, pair in enumerate(pairs, 1):
+                store.add("run", pair, 0.1)
+                if index in (2, 5):
+                    recording.sync_file(self.log, self.path)
+            store.finish("run", elapsed=1.2, summary=report)
+            view = store.one("run", 1)[0]
+        original = self.log.path.read_bytes()
+        copy = self.home / "copy.sqlite3"
+        modified = dict(view["scores"])
+        modified["sports_fan"] = (modified["sports_fan"] + 1) % 9
+        for field, value in (("scores", modified), ("digest", "0" * 64)):
+            with self.subTest(field=field):
+                copy.write_bytes(self.path.read_bytes())
+                with closing(sqlite3.connect(copy)) as db, db:
+                    db.execute(
+                        "UPDATE items SET header=? WHERE position=1", (_pack({**view, field: value}),)
+                    )
+                with self.assertRaisesRegex(ValueError, "journal prefix"):
+                    recording.sync_file(self.log, copy)
+                self.assertEqual(self.log.path.read_bytes(), original)
+                with self.assertLogs(level="WARNING"), closing(self.run_store(copy)) as store:
+                    self.assertIsNotNone(store.recording_error)
+                self.assertEqual(self.log.path.read_bytes(), original)
+        self.assertGreater(recording.sync_file(self.log, self.path), 0)
+        self.assertEqual(benchmarks.check(self.log, [self.path])["status"], {"completed": 1})
+
+    def test_completed_duplicate_must_match_the_saved_summary_and_rows(self):
+        with closing(self.run_store()) as store:
+            self.play(store)
+            data = store.get("run", detail=True)
+            view = store.one("run", 5)[0]
+        original = self.log.path.read_bytes()
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("UPDATE runs SET summary=?", (_pack({"different": 1}),))
+        with self.assertRaisesRegex(ValueError, "Completed summary"):
+            recording.sync_file(self.log, self.path)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("UPDATE runs SET summary=?", (_pack(data["summary"]),))
+            db.execute(
+                "UPDATE items SET header=? WHERE position=5", (_pack({**view, "digest": "0" * 64}),)
+            )
+        with self.assertRaisesRegex(ValueError, "journal prefix"):
+            recording.sync_file(self.log, self.path)
+        self.assertEqual(self.log.path.read_bytes(), original)
+
+    def test_restart_checks_the_prefix_once_before_continuing(self):
+        pairs = []
+        suite.run([list(self.lib.editions.values())], trials=2, sample_size=1, on_pair=pairs.append)
+        with closing(self.run_store()) as store:
+            store.create("run", self.cfg, self.lib.fingerprint, 10)
+            store.state("run", "running", elapsed=0)
+            for row in pairs[:3]:
+                store.add("run", row, 0.1)
+        with patch.object(self.log, "run_prefix", wraps=self.log.run_prefix) as check:
+            with closing(self.run_store()) as store:
+                self.assertIsNone(store.recording_error)
+                self.assertEqual(jobs.Session(self.lib, store, "run").execute()["status"], "completed")
+            check.assert_called_once()
+        self.assertEqual(benchmarks.check(self.log, [self.path])["journal_totals"]["rounds"], 10)
+
     def test_completed_status_survives_an_older_backup_or_a_clock_change(self):
         with closing(History(self.path)) as store:
             self.play(store)

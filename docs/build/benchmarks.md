@@ -14,6 +14,8 @@ python -B -m tools.benchmarks sync --journal path/to/history.sqlite3
 
 The first command streams the file and checks the chain, row order, scores, paired controls and counts. The second also compares every local row, original record fingerprint and final summary against a saved journal. Use it on a **stopped** experiment for an exact match. Repeat `--journal` for additional journals. The final command imports any missing results from an older journal in read-only mode. It never starts or cancels an experiment.
 
+Use `sync` with trusted John Crossword journals. Completed summaries are retained, including frequently chosen answers and article identifiers. A modified database could include extra fields. Before extending an execution, the importer verifies every earlier batch at its original boundary. A conflicting prefix or completed summary stops the import. During a run the writer remembers which rows it has verified and checks again on restart.
+
 For example, this prints all completed journal runs without allocating one giant JSON object.
 
 ```python

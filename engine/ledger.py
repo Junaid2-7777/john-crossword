@@ -254,6 +254,27 @@ class Ledger:
         with self._locked():
             return dict(self._runs.get(run_id, {}))
 
+    def run_prefix(self, uid, expected):
+        """Snapshot immutable batch fingerprints before comparing a journal outside the lock."""
+        with self._locked():
+            if expected != self._runs.get(uid):
+                raise ConcurrentUpdate("Benchmark advanced during prefix verification")
+            first = 1
+            batches = []
+            for through, _ in self._catalogue.batches.get(uid, ()):
+                batches.append((through, self._keys[f"{uid}:from:{first}"]))
+                first = through + 1
+            if first != expected["through"] + 1:
+                raise ValueError("Incomplete benchmark prefix")
+            summary = None
+            if expected.get("status") == "completed":
+                seq = self._catalogue.items[uid]["state"]
+                start, size = self._records[seq - 1]
+                with self.path.open("rb") as file:
+                    file.seek(start)
+                    summary = json.loads(file.read(size))["data"]["summary"]
+            return batches, summary
+
     def snapshot(self):
         """Return a consistent, bounded stream, even if a worker appends mid-download."""
         with self._locked():

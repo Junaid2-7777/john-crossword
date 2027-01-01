@@ -182,6 +182,31 @@ def _stages(db, key, uid):
             yield f"{uid}:{puzzle}:{event['event']}", "stage", data
 
 
+def _read_batch(db, key, current, last):
+    first = current["through"] + 1
+    rows, played, tried, source = _batch(db, key, first, last)
+    return {
+        "first": first,
+        "through": last,
+        "rows": rows,
+        "source_digest": source,
+        "plays": current["plays"] + played,
+        "attempts": current["attempts"] + tried,
+    }
+
+
+def _verify_prefix(ledger, db, meta, uid, cursor):
+    """A copied journal must agree with every saved batch before it can extend the log."""
+    batches, summary = ledger.run_prefix(uid, cursor)
+    current = {"through": 0, "plays": 0, "attempts": 0}
+    for last, signature in batches:
+        current = _read_batch(db, meta["id"], current, last)
+        if digest(["rounds", {"run": uid, **current}]) != signature:
+            raise ValueError("Saved rounds differ from the journal prefix")
+    if cursor.get("status") == meta["status"] == "completed" and summary != _unpack(meta["summary"]):
+        raise ValueError("Completed summary differs from the journal")
+
+
 def _validated_batches(db, meta, cfg, cursor):
     current = {
         "through": 0,
@@ -193,24 +218,15 @@ def _validated_batches(db, meta, cfg, cursor):
         "total": meta["total"],
     }
     while current["through"] < meta["done"]:
-        first = current["through"] + 1
-        last = min(meta["done"], first + _BATCH_SIZE - 1)
-        rows, played, tried, source = _batch(db, meta["id"], first, last)
-        batch = {
-            "first": first,
-            "through": last,
-            "rows": rows,
-            "source_digest": source,
-            "plays": current["plays"] + played,
-            "attempts": current["attempts"] + tried,
-        }
+        last = min(meta["done"], current["through"] + _BATCH_SIZE)
+        batch = _read_batch(db, meta["id"], current, last)
         validate_rounds(batch, current)
         yield batch
     if (current["plays"], current["attempts"]) != (meta["plays"], meta["attempts"]):
         raise ValueError("Benchmark counts disagree with the journal")
 
 
-def _sync(ledger, db, key, origin):
+def _sync(ledger, db, key, origin, verified):
     """Take a high-water mark and only read those already committed result rows."""
     meta = db.execute(
         "SELECT id,kind,config,identity,status,created,updated,elapsed,total,done,"
@@ -240,6 +256,11 @@ def _sync(ledger, db, key, origin):
         cursor["total"] != meta["total"] or (cursor.get("status") == "completed" and through != done)
     ):
         raise ValueError("Incompatible benchmark journal")
+    # One RecordingHistory owns its SQLite file. Verify again on restart, after
+    # another publisher advances the cursor, and on every explicit import.
+    completed = cursor.get("status") == "completed"
+    if through and (verified is None or verified.get(uid) != (through, completed)):
+        _verify_prefix(ledger, db, meta, uid, cursor)
     events = []
     if not cursor:
         events.append(
@@ -279,7 +300,9 @@ def _sync(ledger, db, key, origin):
             events, held = [], 0
     # A backup taken between the final add and finish can reopen as interrupted
     # with a *later* timestamp. A completed execution is permanently terminal.
-    if cursor.get("status") == "completed":
+    if completed:
+        if verified is not None and meta["status"] == "completed":
+            verified[uid] = (done, True)
         return 0
     if cursor.get("status") != meta["status"] and (
         not cursor or meta["status"] == "completed" or cursor.get("updated", "") <= meta["updated"]
@@ -296,24 +319,28 @@ def _sync(ledger, db, key, origin):
         if meta["status"] == "completed":
             data["summary"] = _unpack(meta["summary"])
         events.append((f"{uid}:state:{digest(data)[:24]}", "state", data))
-    return added + (ledger.add_many(events, expected=(uid, cursor)) if events else 0)
+    if events:
+        added += ledger.add_many(events, expected=(uid, cursor))
+    if verified is not None:
+        verified[uid] = (done, meta["status"] == "completed")
+    return added
 
 
-def sync_job(ledger: Ledger, db, key: str, origin: str) -> int:
+def sync_job(ledger: Ledger, db, key: str, origin: str, *, verified=None) -> int:
     for _ in range(3):
         try:
-            return _sync(ledger, db, key, origin)
+            return _sync(ledger, db, key, origin, verified)
         except ConcurrentUpdate:
             continue
     raise ConcurrentUpdate("The worker is already publishing this execution")
 
 
-def sync_all(ledger, db, origin):
+def sync_all(ledger, db, origin, *, verified=None):
     keys = db.execute("SELECT id FROM runs WHERE source='local' ORDER BY created,id").fetchall()
     added, failure = 0, None
     for (key,) in keys:
         try:
-            added += sync_job(ledger, db, key, origin)
+            added += sync_job(ledger, db, key, origin, verified=verified)
         except Exception as exc:
             # One damaged historical job must not suppress the current experiment.
             if failure is None:
@@ -339,6 +366,7 @@ class RecordingHistory(History):
         self.origin = origin
         self.recording_error = None
         self._checkpoint = 0.0
+        self._verified = {}
         super().__init__(path)
         self._publish()
 
@@ -346,9 +374,9 @@ class RecordingHistory(History):
         with self._lock:
             try:
                 if key is None or self.recording_error:
-                    sync_all(self.ledger, self.db, self.origin)
+                    sync_all(self.ledger, self.db, self.origin, verified=self._verified)
                 else:
-                    sync_job(self.ledger, self.db, key, self.origin)
+                    sync_job(self.ledger, self.db, key, self.origin, verified=self._verified)
             except Exception as exc:
                 # Do not turn an already committed run into a failed run or lose the
                 # original result. Retry from SQLite at the next checkpoint / launch.

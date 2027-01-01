@@ -297,3 +297,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Two independent source reviews checked the assignment and collection order. A 410 response for the live index now follows the same recorded absence path as 404. A denial still stops. A successful first command can require the later inventory. The date lock alone is insufficient if the backup collection has not finished.
 - Each print or comparison of the one-page assessment now logs the verified boards, proof identifiers and inspected PDF digest. A test deliberately changes a copy to check that the comparison fails with the measurements intact. The first test fixture omitted its date decision digest, which the implementation rejected. After fixing the fixture, 43 checks passed on Python 3.14 and 41 passed with two optional printing checks skipped on 3.11.
 - Scoped the trial count on the page to that version and added the intended send date beside the dashboard files. The static bundle compiled and all 14 preview tests passed. The specific date and file assertions await actual publication. No new reserved data was acquired.
+
+### 13:17 · Protecting previous measurements
+
+- The [next study](build/rate_plan.md) will compare every switch setting at every post-update decision in the full-reading practice archive. This adds no dates. The integer implementation matched a second calculation that visits all 120 orders on synthetic examples.
+- Identified a copied-journal edge case. Preserving counters while changing an old score could previously extend an execution before the separate check detected the mismatch. Import and restart now validate every earlier batch fingerprint and completed summary before appending. A continuing writer can reuse its own prior validation.
+- All 12 targeted recording tests passed, including preservation of the exact file on conflict. Thirty combined recording, history, statistics and decision checks passed on Python 3.11.
