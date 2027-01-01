@@ -24,7 +24,7 @@ const destinations = [
 
 function Header() {
   const { mark, view, run, busy, show, boot } = useApp();
-  const chosen = run && !run.done ? { run: boot.default_run || "", position: boot.position || 1 } : mark;
+  const chosen = run && (!run.done || run.unavailable) ? { run: boot.default_run || "", position: boot.position || 1 } : mark;
   return <>
     <a href="#main-content" className="skip" onClick={event => {
       event.preventDefault(); document.getElementById("main-content")?.focus();
@@ -77,7 +77,7 @@ function Help() {
     <section>
       <h3><ScanSearch />Step through a decision</h3>
       <p>Select a reader, then a word on the grid. A correct guess confirms letters for future crossings. A blank counts as a miss. Open <b>Inspect guess</b> to compare all three readers on one clue and see the text they matched.</p>
-      <p>Playback starts partway through a saved puzzle. Use the restart button to begin with an empty grid. Choose Play in the navigation to solve a puzzle yourself.</p>
+      <p>Playback starts partway through a saved puzzle. Restart to begin with an empty grid. In <b>Play</b>, choose <b>Reader’s news</b> to solve the same clues with a reader’s headlines and articles.</p>
     </section>
     <section>
       <h3><GraduationCap />Only the creator learns</h3>
@@ -188,7 +188,10 @@ function Dashboard({ boot }: { boot: Boot }) {
   return <Workspace.Provider value={{ ...route, boot, runs, live, run, busy, show: panel, offline, open, start, control }}>
     <Header />
     <Viewport view={view} key={view}>
-      <Page key={view === "news" ? day || "library" : view === "runs" ? mark.run : `${mark.run}/${mark.position}`} />
+      {boot.warnings?.map(item => <Problem key={item}>{item}</Problem>)}
+      {run?.unavailable && view !== "runs" ? <Problem>This run requires its original engine and news.
+        {" "}<a className="text-action" href={href("runs", mark)}>Open saved records</a>
+      </Problem> : <Page key={view === "news" ? day || "library" : view === "runs" ? mark.run : `${mark.run}/${mark.position}`} />}
       <Footer />
     </Viewport>
     {overlay && <Drawer key={overlay} close={() => panel(null)} title={titles[overlay]} wide={overlay === "results"}>

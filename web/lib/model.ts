@@ -30,7 +30,7 @@ export type Config = {
 export type Run = {
   id: string; kind: Kind; config: Config; identity: string; status: Status; source: "reference" | "local";
   created: string; updated: string; elapsed: number; plays: number; attempts: number; done: number;
-  total: number; error: string | null;
+  total: number; error: string | null; unavailable?: boolean;
 };
 export type Side = {
   days: number; plays: number; mean_solved: number; solved_histogram: number[]; mean_distance: number;
@@ -154,7 +154,7 @@ export type Library = {
   answers: number; variants: number;
 };
 export type Boot = {
-  token: string; python: string; library: Library; runs: Run[]; live: Live | null;
+  token: string; python: string; library: Library; runs: Run[]; live: Live | null; warnings?: string[];
   default_run: string | null; position: number | null; rules: { limits: Scores; training_available: boolean;
     max_trials: number; max_seed: number; target: [number, number]; prior: Policy };
 };

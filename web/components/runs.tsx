@@ -15,7 +15,7 @@ function choosePosition(run: Run) {
 
 export function Picker() {
   const { runs, mark, show, view } = useApp();
-  const completed = runs.filter(r => r.done > 0);
+  const completed = runs.filter(r => r.done > 0 && !r.unavailable);
   const [id, select] = useState(completed.find(x => x.id === mark.run)?.id || completed[0]?.id || "");
   const run = completed.find(x => x.id === id);
   const play = view === "play";
@@ -82,7 +82,7 @@ function Index({ runs, selected }: { runs: Run[]; selected: string }) {
         aria-current={selected === r.id ? "true" : undefined}>
         <span className="run-origin">{r.source === "reference" ? "Included" : stamp(r.created)}
           <span className={`status ${r.status}`}>{STATUS[r.status]}</span></span>
-        <strong>{label(r)}</strong>
+        <strong>{label(r)}{r.unavailable && " · Earlier revision"}</strong>
         <span>{n(r.done)} / {n(r.total)} {r.total === 1 ? "puzzle" : "puzzles"} · {n(r.plays)} plays</span>
       </a>)}
     </div>
@@ -185,10 +185,12 @@ function RunBody({ run }: { run: RunDetail }) {
       <span><b>{n(now?.attempts ?? run.attempts)}</b> attempts</span>
     </div>
     {(error || run.error) && <Problem>{error || run.error}</Problem>}
+    {run.unavailable && <p className="notice">This run used a different engine or news edition. Its records are still here.
+      To replay or continue, open the repository revision that made it.</p>}
     <div className="button-row">
       {now && <button className="primary" onClick={() => show("live")}>Live progress<ArrowRight /></button>}
       {canResume(run) && <button className="secondary" disabled={busy} onClick={resume}><RefreshCcw />Resume</button>}
-      {run.done > 0 && <>
+      {run.done > 0 && !run.unavailable && <>
         <a className="secondary" href={href("replay", m)}><Play />Replay puzzle</a>
         <a className="text-action" href={href("learning", m)}><ChartNoAxesCombined />Learning results</a>
       </>}
@@ -209,8 +211,8 @@ function RunBody({ run }: { run: RunDetail }) {
       <Fingerprint label="Engine and inputs" text={run.identity} />
       {run.digest && <Fingerprint label="Report" text={run.digest} />}
       {(summary?.construction?.cycles || 0) > 1 && <p className="quiet">These are the first searches for each date. Open Learning to see the exact search for a selected puzzle.</p>}
-      {run.manifests && Object.values(run.manifests).map(d => <Inputs key={d.date} run={run.id} item={d} />)}
-      {run.manifests && <a href={href("news", m, run.config.days[0])} className="text-action"><BookOpen />Explore the first date</a>}
+      {run.manifests && !run.unavailable && Object.values(run.manifests).map(d => <Inputs key={d.date} run={run.id} item={d} />)}
+      {run.manifests && !run.unavailable && <a href={href("news", m, run.config.days[0])} className="text-action"><BookOpen />Explore the first date</a>}
     </Disclosure>
     {run.done > 0 && <>
       <Disclosure title="Export results">
@@ -223,7 +225,7 @@ function RunBody({ run }: { run: RunDetail }) {
             <a key={i} href={base + `rounds/${i}/puzzle.json`} download><FileJson />final-{i}.json</a>)}
         </div>
       </Disclosure>
-      <RunRows run={run} />
+      {!run.unavailable && <RunRows run={run} />}
     </>}
   </div>;
 }

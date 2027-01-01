@@ -167,6 +167,27 @@ def _accepts_gzip(header):
     return False
 
 
+def current_runs(library: Library, store: History, included: set[str] | None = None):
+    """Hide obsolete bundled runs. Keep the user's earlier local work exportable."""
+    if included is None:
+        included = set(jobs.references(library))
+    identities = {}
+    result = []
+    for row in store.runs():
+        reference = row["source"] == "reference"
+        if reference and row["id"] not in included:
+            continue
+        dates = tuple(row["config"]["days"])
+        if dates not in identities:
+            identities[dates] = library.identity(dates) if set(dates) <= set(library.days) else None
+        if identities[dates] != row["identity"]:
+            if reference:
+                continue
+            row["unavailable"] = True
+        result.append(row)
+    return result
+
+
 class App:
     def __init__(self, library: Library, store: History, *, assets: Path = ASSETS):
         self.library = library
@@ -178,6 +199,33 @@ class App:
         self._archive_lock = threading.Lock()
         self._archive = None
         self._catalogue = None
+        self.warnings = []
+        self.included = None
+
+    def validate_assets(self):
+        """Read the same in-memory export the HTTP server will use."""
+        try:
+            home = self.static("/").body.decode("utf-8")
+            paths = re.findall(r'(?:src|href)="(/_next/static/[^"]+)"', home)
+            available = set(self._archive.namelist())
+            if (
+                not all(any(p.endswith(suffix) for p in paths) for suffix in (".css", ".js"))
+                or any(p[1:] not in available for p in paths)
+                or self._archive.testzip()
+            ):
+                raise ValueError("Missing or corrupt asset")
+        except (
+            LookupError,
+            ValueError,
+            OSError,
+            EOFError,
+            RuntimeError,
+            zipfile.BadZipFile,
+            zlib.error,
+        ) as exc:
+            raise ValueError(
+                "Damaged web/dashboard.zip. Restore the bundled dashboard or rebuild it in web/."
+            ) from exc
 
     def static(self, path):
         if path == "/":
@@ -212,16 +260,21 @@ class App:
             self._catalogue = self.library.list()
         return self._catalogue
 
+    def runs(self):
+        return current_runs(self.library, self.store, self.included)
+
     def bootstrap(self):
-        runs = self.store.runs()
-        default = next((r for r in runs if r["id"] == "ref-training"), None)
+        runs = self.runs()
+        playable = [r for r in runs if r["done"] and not r.get("unavailable")]
+        default = next((r for r in playable if r["id"] == "ref-training"), None)
         if default is None:
-            default = next((r for r in runs if r["done"]), None)
+            default = next(iter(playable), None)
         return {
             "token": self.token,
             "app": APP_ID,
             "python": platform.python_version(),
             "library": self.catalogue(),
+            "warnings": self.warnings,
             "runs": runs,
             "live": _progress(self.manager.live()),
             "default_run": default["id"] if default else None,
@@ -237,7 +290,12 @@ class App:
         }
 
     def _meta(self, key):
+        if self.included is not None and key.startswith("ref-") and key not in self.included:
+            raise LookupError("This reference is unavailable in the current revision")
         meta = self.store.get(key, detail=True)
+        days = meta["config"]["days"]
+        if not set(days) <= set(self.library.days) or self.library.identity(days) != meta["identity"]:
+            meta["unavailable"] = True
         report = meta.pop("report")
         if report:
             meta.update(
@@ -317,11 +375,18 @@ class App:
             return self.static(path)
         if path == "/api/info":
             return Reply(
-                {"app": APP_ID, "engine": self.library.code["digest"], "instance": self.instance}
+                {
+                    "app": APP_ID,
+                    "engine": self.library.code["digest"],
+                    "library": self.library.identity(self.library.days),
+                    "instance": self.instance,
+                }
             )
         if path == "/api/bootstrap":
             return Reply(self.bootstrap())
         if path == "/api/results":
+            if self.included == set():
+                return Reply({"experiments": [], "files": []})
             return Reply(results.overview(self.library, self.store))
         if m := re.fullmatch(r"/api/results/([a-zA-Z0-9_-]+\.[a-z]+)", path):
             content, mime = results.download(self.library, self.store, m[1])
@@ -329,7 +394,13 @@ class App:
         if path == "/api/live":
             return Reply({"live": _progress(self.manager.live())})
         if path == "/api/runs":
-            return Reply({"items": self.store.runs(), "live": _progress(self.manager.live())})
+            return Reply({"items": self.runs(), "live": _progress(self.manager.live())})
+        if (
+            self.included is not None
+            and (m := re.match(r"/api/(?:runs|play)/(ref-[a-z0-9-]+)(?:/|$)", path))
+            and m[1] not in self.included
+        ):
+            raise LookupError("This reference is unavailable in the current revision")
         if m := re.fullmatch(_PREFIX, path):
             return Reply(self._meta(m[1]))
         if m := re.fullmatch(

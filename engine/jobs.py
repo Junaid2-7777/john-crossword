@@ -8,6 +8,7 @@ import gzip
 import io
 import json
 import logging
+import sqlite3
 import threading
 import time
 import uuid
@@ -321,14 +322,17 @@ class Session:
             if self._live["status"] not in ACTIVE:
                 raise Busy("The run has finished")
             if name == "pause" and not self._pause and not self._stop:
-                self._pause = True
                 self._state("pausing")
+                self._pause = True
             elif name == "resume" and self._pause and not self._stop:
                 self._pause = False
             elif name in {"cancel", "close"}:
                 self._closing = name == "close"
                 self._stop = True
+                # Even a full disk must not strand a paused worker during shutdown.
+                self._condition.notify_all()
                 self._state("stopping")
+                return
             else:
                 raise Busy("That control does not apply to this run")
             self._condition.notify_all()
@@ -535,13 +539,34 @@ class Manager:
         with self._lock:
             return self._session.live() if self._session else None
 
+    @staticmethod
+    def _execute(session: Session):
+        try:
+            session.execute()
+        except Exception:
+            # Normal failures are written and published by Session.execute.
+            # If recording that failure itself failed, the UI and CLI still need
+            # a terminal state. On reopen, History marks unfinished rows interrupted.
+            logging.exception("Unable to finish saving %s", session.key)
+            if session.live()["status"] not in ACTIVE:
+                return
+            session._publish(
+                status="failed",
+                error=(
+                    "The worker stopped before it could save its status. "
+                    "Keep the journal, check disk space and permissions, then restart and resume."
+                ),
+            )
+
     def _check_idle(self):
         if self._thread and self._thread.is_alive():
             raise Busy("Finish or stop the active run first")
 
     def _launch(self, key):
         self._session = Session(self.library, self.store, key)
-        self._thread = threading.Thread(target=self._session.execute, name="crossword-job", daemon=False)
+        self._thread = threading.Thread(
+            target=self._execute, args=(self._session,), name="crossword-job", daemon=False
+        )
         self._thread.start()
         return key
 
@@ -576,7 +601,7 @@ class Manager:
         with self._lock:
             worker = self._thread
             if self._session and worker and worker.is_alive():
-                with contextlib.suppress(Busy):
+                with contextlib.suppress(Busy, sqlite3.Error, OSError):
                     self._session.action("close")
         if worker:
             worker.join()

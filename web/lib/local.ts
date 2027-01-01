@@ -45,7 +45,7 @@ export function duration(sec: number) {
   return (h ? h + "h " : "") + m + "m " + Math.floor(sec % 60) + "s";
 }
 export const active = (status?: Status) => !!status && ["preparing", "running", "pausing", "paused", "stopping"].includes(status);
-export const canResume = (r: Run) => r.source === "local" && ["interrupted", "failed", "cancelled"].includes(r.status);
+export const canResume = (r: Run) => r.source === "local" && !r.unavailable && ["interrupted", "failed", "cancelled"].includes(r.status);
 export function label(r: Run) {
   const prefix = KIND[r.kind];
   if (r.kind === "suite") return `${n(r.config.trials)} trials · ${r.config.budget === "full" ? "all news" : r.config.budget + " per topic"}`;

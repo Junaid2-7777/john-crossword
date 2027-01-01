@@ -7,6 +7,8 @@ import http.client
 import json
 import os
 import secrets
+import sys
+import threading
 import webbrowser
 from pathlib import Path
 
@@ -14,7 +16,7 @@ from news.acquire import canonical, save
 
 from . import jobs, server
 from .history import History
-from .library import DEVELOPMENT, ROOT, Library
+from .library import DEVELOPMENT, ROOT, Library, code_manifest
 
 DEFAULT_HOME = ROOT / ".local"
 
@@ -54,7 +56,7 @@ def owner(home: Path):
 class Client:
     """Join the dashboard for console commands without opening a second writer."""
 
-    def __init__(self, home: Path):
+    def __init__(self, home: Path, library: Library | None = None):
         try:
             record = json.loads((home / "instance.json").read_bytes())
             self.port = int(record["port"])
@@ -65,8 +67,23 @@ class Client:
             info = self.request("/api/info")
             if info.get("app") != server.APP_ID or info.get("instance") != record["instance"]:
                 raise ValueError
-        except (KeyError, ValueError, OSError, http.client.HTTPException, AttributeError) as exc:
+        except (
+            LookupError,
+            TypeError,
+            ValueError,
+            OSError,
+            http.client.HTTPException,
+            AttributeError,
+        ) as exc:
             raise InUse("The local worker is busy or still starting. Please try again shortly.") from exc
+        engine = library.code if library else code_manifest()
+        if info.get("engine") != engine["digest"] or (
+            library and info.get("library") != library.identity(library.days)
+        ):
+            raise InUse(
+                "The open dashboard uses a different engine or news library. "
+                "Stop it with Ctrl+C in its terminal before using this checkout."
+            )
 
     def request(self, path, body=None):
         if body is not None and not self._token:
@@ -91,9 +108,10 @@ class Client:
             conn.close()
 
 
-def launch(url: str, browser: bool):
+def launch(url: str, browser: bool, *, serving=False):
     print(f"John Crossword   {url}", flush=True)
-    if browser:
+
+    def open_tab():
         try:
             if webbrowser.open(url, new=2):
                 return
@@ -101,10 +119,52 @@ def launch(url: str, browser: bool):
             pass
         print("Open the local address above in a browser.", flush=True)
 
+    if not browser:
+        return
+    if serving:
+        # Some browser helpers wait for a visible or even closed window before
+        # returning. The HTTP loop must be free to serve the very first page.
+        threading.Thread(target=open_tab, name="open-dashboard", daemon=True).start()
+    else:
+        # A second launcher exits as soon as this call returns.
+        open_tab()
 
-def first_puzzle(library: Library, store: History):
+
+def open_library():
+    """Recover only practice dates if the list of published runs is unreadable."""
+    try:
+        library = Library()
+        refs = jobs.references(library)
+        return library, refs, []
+    except (LookupError, AttributeError, TypeError, ValueError, OSError):
+        warning = "Restore data/results/index.json from this revision to open the included studies."
+        return Library(allowed_days=DEVELOPMENT), {}, [warning]
+
+
+def install(app: server.App, refs: dict):
+    """Treat each included study separately. Verification and release remain strict."""
+    app.included = set()
+    for key, ref in refs.items():
+        try:
+            if app.library.identity(ref["days"]) != ref["identity"]:
+                raise ValueError("The recorded engine or editions differ")
+            if app.store.asset(key) != ref["digest"]:
+                print(f"Opening {key} ...", flush=True)
+                data = jobs._load_reference(app.library, key, ref, installing=True)
+                app.store.install(data)
+            app.included.add(key)
+        except (LookupError, AttributeError, TypeError, ValueError, OSError) as exc:
+            print(f"Skipped {key}. {exc}", file=sys.stderr)
+            app.warnings.append(
+                f"Restore data/results/{key}.json.gz and its matching inputs to open this study."
+            )
+
+
+def first_puzzle(library: Library, store: History, *, runs=None):
     """Use a real, fresh practice game in a checkout without published results."""
-    if any(run["done"] for run in store.runs()):
+    if runs is None:
+        runs = server.current_runs(library, store)
+    if any(run["done"] and not run.get("unavailable") for run in runs):
         return
     day = next((d for d in reversed(DEVELOPMENT) if d in library.days), None)
     if not day:
@@ -126,13 +186,15 @@ def serve(home: Path, *, port=None, browser=True):
         )
     try:
         with owner(home) as address:
-            library = Library()
+            library, refs, warnings = open_library()
             store = History(home / "history.sqlite3")
-            app = server.App(library, store)
+            app = server.App(library, store, assets=server.ASSETS)
             try:
                 print("Opening local editions and saved puzzles...", flush=True)
-                jobs.install_references(store, library)
-                first_puzzle(library, store)
+                app.validate_assets()
+                app.warnings.extend(warnings)
+                install(app, refs)
+                first_puzzle(library, store, runs=app.runs())
                 app.catalogue()
                 if port is None:
                     try:
@@ -145,7 +207,7 @@ def serve(home: Path, *, port=None, browser=True):
                     http = server.LocalServer(app, port)
                 with http:
                     save(address, canonical({"port": http.server_port, "instance": app.instance}))
-                    launch(http.url, browser)
+                    launch(http.url, browser, serving=True)
                     print("Local only. Leave this window open. Press Ctrl+C to stop.", flush=True)
                     try:
                         http.serve_forever(poll_interval=0.2)

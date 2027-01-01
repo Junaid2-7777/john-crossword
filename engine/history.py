@@ -408,6 +408,15 @@ class History:
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self.db = sqlite3.connect(path, timeout=10, check_same_thread=False)
+        try:
+            self._initialize(fresh)
+        except BaseException:
+            # sqlite3's transaction context rolls back but leaves the connection
+            # open. Release the file even if startup fails before History returns.
+            self.db.close()
+            raise
+
+    def _initialize(self, fresh: bool):
         self.db.row_factory = sqlite3.Row
         with self.db:
             # WITHOUT ROWID tables spill records over roughly 1/4 page to a

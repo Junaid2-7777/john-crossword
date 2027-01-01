@@ -253,3 +253,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - Added two separate, offline studies without changing a player or a selection. [Per-date results](../tools/learning_breakdown.py) will use the full-reading practice index to separate undershoots, overshoots and contributions to the change in forecast error. Dropping a date in that table changes only how scores are averaged. It retains the original learning history.
 - The [ten-day continuation](../tools/ten_day_study.py) will check the full practice inputs, compare four strategies and commit every day’s choices before play. Twelve focused tests using invented cases passed across the two studies on Python 3.11 and 3.14. Both real reports await the last practice run.
+
+### 12:13 · Local recovery after interruption
+
+- An independent static review identified a blocking browser helper, stale references, unavailable archives, mismatched clients, a broken dashboard bundle and a worker that could fail to record a disk write error. The [local launcher](build/local.md) now checks its bundle before startup, imports references independently and makes a usable replay the default. Earlier local results remain exportable. A second command checks the open engine and editions before submitting work.
+- Simulated a blocked browser, a missing script, a broken archive, different editions and a full disk. A temporary corrupt journal exposed an open file handle on Windows. Closed the SQLite connection on initialization failure and confirmed that the original bytes survived untouched. A paused worker wakes on shutdown even if saving its status fails. These changes affect local startup, control and error handling. The solver, generator, data, selection rules and engine digest are unchanged. All changes precede registration.
+- Python 3.14 ran 443 tests in 80 seconds. TypeScript, lint, packaging and all 14 browser checks passed again. Python 3.11 is running separately.

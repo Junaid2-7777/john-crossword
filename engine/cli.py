@@ -8,6 +8,7 @@ import http.client
 import os
 import re
 import shlex
+import sqlite3
 import sys
 import time
 from pathlib import Path
@@ -167,8 +168,8 @@ def _run_here(args, spec, library):
             manager.close()
 
 
-def _run_there(args, spec):
-    client = local.Client(args.home)
+def _run_there(args, spec, library):
+    client = local.Client(args.home, library)
     if spec:
         key = client.request("/api/runs", spec)["id"]
     else:
@@ -210,7 +211,7 @@ def dispatch(args):
         try:
             meta, report = _run_here(args, spec, library)
         except local.InUse:
-            meta, report = _run_there(args, spec)
+            meta, report = _run_there(args, spec, library)
         folder = args.out or ROOT / "runs" / meta["id"]
         if report:
             delivery.export(report, folder)
@@ -228,6 +229,14 @@ def main(argv=None):
         sys.stdout.reconfigure(errors="replace")
     try:
         dispatch(parser().parse_args(argv))
+    except sqlite3.Error as exc:
+        print(
+            "John Crossword could not access the local journal.",
+            str(exc),
+            "Keep the journal, check free space and write access, then restart.",
+            file=sys.stderr,
+        )
+        return 1
     except (LookupError, ValueError, RuntimeError, OSError, http.client.HTTPException) as exc:
         print("John Crossword:", str(exc), file=sys.stderr)
         return 1
