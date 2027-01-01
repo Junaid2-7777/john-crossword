@@ -468,14 +468,10 @@ def _check_update(row):
     _same(update["round"], expected["round"], "update number")
     _same(update["observations"], observed, "observed labels")
     _same(update["delta"], delta, "count increments")
-    _same(update["rates_before"], policy.rates(before), "old rates")
-    _same(update["rates_after"], policy.rates(after), "new rates")
-    _require(
-        isinstance(update["explanation"], str)
-        and update["explanation"].strip()
-        and len(update["explanation"].splitlines()) == 1,
-        "Expected a single update explanation",
-    )
+    old, new = policy.rates(before), policy.rates(after)
+    _same(update["rates_before"], old, "old rates")
+    _same(update["rates_after"], new, "new rates")
+    _same(update["explanation"], policy.explain_update(old, new, delta), "update explanation")
 
 
 def _check_comparison(row):

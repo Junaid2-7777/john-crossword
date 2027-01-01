@@ -515,6 +515,27 @@ def _observations(choice: dict, plays: list[dict]) -> list[dict]:
     return observations
 
 
+def explain_update(before: dict, after: dict, delta: dict) -> str:
+    """Describe verified count increments without applying a learning update."""
+    biggest = max(CELLS, key=lambda name: abs(after[name] - before[name]))
+    attempts = sum(sum(pair) for pair in delta.values())
+    hits = sum(pair[0] for pair in delta.values())
+    skipped = len(_READERS) * WORD_COUNT - attempts
+    explanation = f"{hits} correct in {attempts} attempts. "
+    if skipped:
+        explanation += f"Excluded {skipped} unplayed {'slot' if skipped == 1 else 'slots'}. "
+    if after[biggest] == before[biggest]:
+        explanation += "All four estimated rates held steady."
+    else:
+        name = biggest.replace("_", " + ").capitalize()
+        direction = "rose" if after[biggest] > before[biggest] else "fell"
+        explanation += (
+            f"{name} {direction} from {before[biggest]:.1%} to {after[biggest]:.1%} "
+            f"after {delta[biggest][0]} hits in {sum(delta[biggest])} attempts."
+        )
+    return explanation
+
+
 def update(state: dict, choice: dict, plays: list[dict]) -> tuple[dict, dict]:
     """Advance by a single full round without mutating the checkpoint or traces."""
     before = rates(state)
@@ -530,29 +551,13 @@ def update(state: dict, choice: dict, plays: list[dict]) -> tuple[dict, dict]:
     }
     new_state = {"round": state["round"] + 1, "counts": counts}
     after = rates(new_state)
-    biggest = max(CELLS, key=lambda name: abs(after[name] - before[name]))
-    attempts = len(observations)
-    hits = sum(obs["hit"] for obs in observations)
-    skipped = len(_READERS) * WORD_COUNT - attempts
-    explanation = f"{hits} correct in {attempts} attempts. "
-    if skipped:
-        explanation += f"Excluded {skipped} unplayed {'slot' if skipped == 1 else 'slots'}. "
-    if after[biggest] == before[biggest]:
-        explanation += "All four estimated rates held steady."
-    else:
-        name = biggest.replace("_", " + ").capitalize()
-        direction = "rose" if after[biggest] > before[biggest] else "fell"
-        explanation += (
-            f"{name} {direction} from {before[biggest]:.1%} to {after[biggest]:.1%} "
-            f"after {delta[biggest][0]} hits in {sum(delta[biggest])} attempts."
-        )
     return new_state, {
         "round": new_state["round"],
         "rates_before": before,
         "rates_after": after,
         "delta": delta,
         "observations": observations,
-        "explanation": explanation,
+        "explanation": explain_update(before, after, delta),
     }
 
 

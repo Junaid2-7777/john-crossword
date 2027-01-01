@@ -55,7 +55,9 @@ final_proof = verify_sources(results, library, training=training, **checks)
 ```
 
 1. `formal.verify` checks the report digest, boards, committed attempts, count
-   changes and metrics. A final report also requires the original verified training
+   changes and metrics. It regenerates each update explanation from the observed
+   counts and rate changes, so a false explanation fails even after the report
+   digest is recalculated. A final report also requires the original verified training
    report. Its digest, dates, fifth checkpoint, seed and sample size must agree.
    The final dates must exclude training and include the calendar day before the
    declared send date. A final verification checks the three final boards. The

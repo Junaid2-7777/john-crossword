@@ -1,0 +1,121 @@
+"""Generate, export and independently verify the assignment's five plus three days."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from news.acquire import save
+
+from . import formal, jobs, proof
+from .library import ROOT, TRAINING, Library, final_dates
+
+SUBMISSION = ROOT / "submission"
+
+
+def pretty(obj) -> bytes:
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode() + b"\n"
+
+
+def write(path: Path, content: bytes):
+    """Keep previous runs intact even when a caller reuses an export directory."""
+    if path.exists():
+        if path.read_bytes().replace(b"\r\n", b"\n") != content:
+            raise FileExistsError(f"Refusing to overwrite a different result at {path}")
+    else:
+        save(path, content)
+
+
+def small_files(training: dict, finals: dict | None = None):
+    result = {"improvement.md": formal.improvement_log(training).encode()}
+    if finals is not None:
+        formal.verify(finals)
+        if finals["kind"] != "finals" or finals["training_digest"] != training["digest"]:
+            raise ValueError("The final choices belong to a different training run")
+        for row in finals["rounds"]:
+            puzzle = row["puzzle"]
+            result[puzzle["puzzle_id"] + ".json"] = pretty(puzzle)
+    return result
+
+
+def export(report: dict, folder: Path, *, finals=None):
+    if report["kind"] == "training":
+        for name, content in small_files(report, finals).items():
+            write(folder / name, content)
+        if finals:
+            write(folder / "finals.report.json", pretty(finals))
+    write(folder / (report["kind"] + ".report.json"), pretty(report))
+    if report["kind"] != "finals":
+        for row in report["rounds"]:
+            puzzle = row["puzzle"]
+            write(folder / (puzzle["puzzle_id"] + ".json"), pretty(puzzle))
+
+
+def _reference(library: Library, kind: str):
+    bundle = jobs.read_bundle(library, "ref-" + kind)
+    meta, report = bundle["meta"], bundle["report"]
+    if (
+        meta["kind"] != kind
+        or report["kind"] != kind
+        or library.identity(report["days"]) != meta["identity"]
+        or report["days"] != meta["config"]["days"]
+        or not report["settings"]["isolated"]
+    ):
+        raise ValueError("Published engine, dates or reader settings have changed")
+    return report
+
+
+def originals(library: Library):
+    training = _reference(library, "training")
+    finals = _reference(library, "finals")
+    if (
+        tuple(training["days"]) != TRAINING
+        or tuple(finals["days"]) != final_dates(finals["send_date"])
+        or training["digest"] != finals["training_digest"]
+    ):
+        raise ValueError("Published reports do not match the evaluation schedule")
+    return training, finals
+
+
+def compare_files(training, finals, folder=SUBMISSION):
+    for name, content in small_files(training, finals).items():
+        if (folder / name).read_bytes().replace(b"\r\n", b"\n") != content:
+            raise ValueError(f"{name} differs from the engine output")
+
+
+def verify(library: Library, *, folder=SUBMISSION, progress=print):
+    """Rebuild the editor and reader evidence as well as the checked wire files."""
+    training, finals = originals(library)
+    compare_files(training, finals, folder)
+    results = {}
+    for report, parent in ((training, None), (finals, training)):
+        kind = report["kind"]
+        progress(f"Checking {kind} against the articles, blind readers and original checker...")
+        results[kind] = proof.verify_sources(
+            report, library, training=parent, replay=True, recompile=True, check_wire=True
+        )
+        result = results[kind]
+        progress(
+            f"PASS  {result['wire_checks']} boards, {result['replayed_plays']} plays, "
+            f"{result['attempts']} attempts. Proof {result['digest']}"
+        )
+    return results
+
+
+def reproduce(library: Library, *, on_event=None):
+    """Run from initial counts, then require exact equality with both reports."""
+    training, finals = originals(library)
+    rerun = formal.train([library.edition(day) for day in TRAINING], on_event=on_event)
+    if rerun["digest"] != training["digest"]:
+        raise ValueError("Replayed training run differs from the published run")
+    last = formal.finals(
+        rerun,
+        [library.edition(day) for day in finals["days"]],
+        send_date=finals["send_date"],
+        on_event=on_event,
+    )
+    if last["digest"] != finals["digest"]:
+        raise ValueError("Replayed final run differs from the published run")
+    for row in last["rounds"]:
+        proof.wire_check(row["puzzle"])
+    return rerun, last

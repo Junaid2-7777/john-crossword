@@ -12,7 +12,7 @@ from pathlib import Path
 
 from engine import server
 from engine.history import History
-from engine.library import Library
+from engine.library import DEVELOPMENT, Library
 from init.check_puzzle import check
 
 
@@ -25,7 +25,7 @@ class ServerTests(unittest.TestCase):
         with zipfile.ZipFile(static, mode="w") as dst:
             dst.writestr("index.html", b"<html>local archive</html>")
             dst.writestr("_next/a.js", b"void 0")
-        cls.library = Library(layout_limit=64)
+        cls.library = Library(layout_limit=64, allowed_days=DEVELOPMENT)
         cls.app = server.App(cls.library, History(":memory:"), assets=static)
         cls.addClassCleanup(cls.app.close)
         cls.http = server.LocalServer(cls.app)
@@ -105,6 +105,8 @@ class ServerTests(unittest.TestCase):
             )
         self.request("/api/runs", body={"command": "shell"}, expected=400)
         self.request("/api/runs", body={"kind": "practice", "day": "2026-12-26"}, expected=400)
+        self.request("/api/news/2026-12-28", expected=404)
+        self.request("/api/bank/2026-12-21", expected=404)
         self.request("/api/runs", body={"trials": -1}, expected=400)
         self.request("/api/runs", body={"a": "x" * 33000}, expected=400)
         self.request("/api/runs", body={}, headers={"Content-Type": "text/plain"}, expected=400)

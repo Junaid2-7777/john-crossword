@@ -24,3 +24,6 @@ test-results/
 *.gguf
 .DS_Store
 Thumbs.db
+
+web/next-env.d.ts
+web/dashboard.part

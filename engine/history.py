@@ -313,12 +313,15 @@ class History:
         """Bounded reads leave the worker free to append during a large export."""
         end = self.get(key)["done"]
         for start in range(1, end + 1, 128):
+            stop = min(start + 127, end)
             with self._lock:
                 batch = self.db.execute(
                     "SELECT position,header,payload FROM items WHERE run_id=? AND position BETWEEN ? AND ? "
                     "ORDER BY position",
-                    (key, start, min(start + 127, end)),
+                    (key, start, stop),
                 ).fetchall()
+            if len(batch) != stop - start + 1:
+                raise ValueError("Missing round in journal")
             for i, row in enumerate(batch, start):
                 view = _unpack(row["header"])
                 if i != row["position"] or view["position"] != i:

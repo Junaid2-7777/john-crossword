@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import threading
 from collections import defaultdict
@@ -188,7 +189,13 @@ class Library:
     """One library per app process. Never refresh a reading while a run is live."""
 
     def __init__(
-        self, data: Path = DATA, *, layout_limit=LAYOUTS, layout_seed=LAYOUT_SEED, max_nodes=SEARCH_NODES
+        self,
+        data: Path = DATA,
+        *,
+        layout_limit=LAYOUTS,
+        layout_seed=LAYOUT_SEED,
+        max_nodes=SEARCH_NODES,
+        allowed_days=None,
     ):
         self.data = data
         self.settings = {
@@ -196,11 +203,23 @@ class Library:
             "layout_seed": layout_seed,
             "max_nodes": max_nodes,
         }
+        # Building a future edition on disk must not expose it through the
+        # dashboard, search, practice runs or tests. Only the release tool
+        # explicitly opens additional days before publishing their results.
+        if allowed_days is None:
+            available = set(DEVELOPMENT)
+            index = data / "results" / "index.json"
+            if index.is_file():
+                for entry in json.loads(index.read_bytes())["runs"]:
+                    available.update(entry["days"])
+        else:
+            available = set(allowed_days)
         self.days = tuple(
             sorted(
                 p.name[:10]
                 for p in (data / "news").glob("*.json.gz")
                 if re.fullmatch(r"\d{4}-\d\d-\d\d\.json\.gz", p.name)
+                and p.name[:10] in available
                 and (data / "banks" / p.name).is_file()
             )
         )

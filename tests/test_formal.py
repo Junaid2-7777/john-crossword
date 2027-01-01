@@ -388,6 +388,21 @@ class FormalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             formal.improvement_log(self.final)
 
+    def test_resealed_false_explanation_is_rejected_without_another_update(self):
+        report = deepcopy(self.training)
+        report["rounds"][-1]["update"]["explanation"] = "All 24 attempts were correct."
+        _reseal(report)
+        with (
+            patch.object(policy, "update", side_effect=AssertionError("unexpected learning")),
+            patch.object(Edition, "select", side_effect=AssertionError("unexpected selection")),
+        ):
+            with self.assertRaisesRegex(ValueError, "update explanation"):
+                formal.verify(report)
+            with self.assertRaisesRegex(ValueError, "update explanation"):
+                formal.improvement_log(report)
+            with self.assertRaisesRegex(ValueError, "update explanation"):
+                formal.finals(report, self.final_days, send_date=_SEND)
+
     def test_recomputed_digest_cannot_mask_inconsistent_training(self):
         changes = (
             ("format", True),

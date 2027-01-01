@@ -6,6 +6,7 @@ import threading
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 
 from engine import jobs, suite
 from engine.history import History
@@ -48,6 +49,17 @@ class HistoryTests(unittest.TestCase):
     def _run(self, key="test", on_progress=None):
         return jobs.Session(self.library, self.store, key, on_progress).execute()
 
+    def _single_tick(self):
+        # The first pair is published normally. No periodic update is due after it.
+        clock = self.enterContext(patch.object(jobs, "time"))
+        clock.monotonic.return_value = 100.0
+
+    def _assert_current(self, key, expected):
+        saved = self.store.get(key, detail=True)
+        self.assertEqual(saved["done"], expected)
+        self.assertEqual(saved["summary"], suite.summarize(self.store.stream(key)))
+        return saved["summary"]
+
     def test_abrupt_exit_preserves_prefix_without_double_counting(self):
         cfg = self._create()
         full = []
@@ -68,6 +80,7 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(actual["config"], cfg)
 
     def test_cancel_and_resume_reproduce_the_same_records(self):
+        self._single_tick()
         self._create("partial")
         self._create("baseline")
 
@@ -78,6 +91,7 @@ class HistoryTests(unittest.TestCase):
         session = jobs.Session(self.library, self.store, "partial", stop_at_seven)
         first = session.execute()
         self.assertEqual((first["done"], first["status"]), (7, "cancelled"))
+        self._assert_current("partial", 7)
         self.assertEqual(self._run("partial")["status"], "completed")
         self.assertEqual(self._run("baseline")["status"], "completed")
         self.assertEqual(list(self.store.stream("baseline")), list(self.store.stream("partial")))
@@ -92,6 +106,7 @@ class HistoryTests(unittest.TestCase):
         self.assertIn("changed", result["error"])
 
     def test_pause_resume_cancel_with_concurrent_observer(self):
+        self._single_tick()
         self._create()
         paused = threading.Event()
 
@@ -107,7 +122,12 @@ class HistoryTests(unittest.TestCase):
         try:
             self.assertTrue(paused.wait(10))
             self.assertEqual(session.live()["status"], "paused")
-            self.assertEqual(self.store.get("test")["done"], 2)
+            current = self._assert_current("test", 2)
+            for side in ("adaptive", "control"):
+                observed = session.live()[side]
+                self.assertEqual(observed, current[side])
+                observed.clear()
+                self.assertEqual(session.live()[side], current[side])
             session.action("resume")
             worker.join(timeout=10)
             self.assertEqual(self.store.get("test")["status"], "completed")
@@ -115,6 +135,56 @@ class HistoryTests(unittest.TestCase):
             if worker.is_alive():
                 session.action("close")
                 worker.join(timeout=10)
+
+    def test_close_during_recovery_rebuilds_the_last_committed_prefix(self):
+        self._single_tick()
+        self._create(trials=2)
+        rows = []
+        suite.run([list(self.library.editions.values())], trials=2, sample_size=1, on_pair=rows.append)
+        for row in rows[:7]:
+            self.store.add("test", row, 0.1)
+
+        def close_during_preparation(event):
+            if event["status"] == "preparing":
+                session.action("close")
+
+        session = jobs.Session(self.library, self.store, "test", close_during_preparation)
+        self.assertEqual(session.execute()["status"], "interrupted")
+        self._assert_current("test", 7)
+        self.assertEqual(self._run()["status"], "completed")
+        self.assertEqual(list(self.store.stream("test")), rows)
+
+    def test_failed_insert_excludes_uncommitted_pair_from_summary(self):
+        self._single_tick()
+        self._create(trials=1)
+        write = self.store.add
+
+        def fail_third(key, row, elapsed, summary=None):
+            if row["round"] == 3:
+                raise RuntimeError("simulated write failure")
+            return write(key, row, elapsed, summary)
+
+        with patch.object(self.store, "add", side_effect=fail_third), self.assertLogs(level="ERROR"):
+            result = self._run()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("simulated write failure", result["error"])
+        self._assert_current("test", 2)
+
+    def test_missing_final_row_invalidates_stream_and_recovery(self):
+        self._create(trials=1)
+        rows = []
+        suite.run([list(self.library.editions.values())], trials=1, sample_size=1, on_pair=rows.append)
+        for row in rows:
+            self.store.add("test", row, 0.1)
+        with self.store.db:
+            self.store.db.execute("DELETE FROM items WHERE run_id='test' AND position=5")
+        for headers in (True, False):
+            with self.subTest(headers=headers), self.assertRaisesRegex(ValueError, "Missing round"):
+                list(self.store.stream("test", headers=headers))
+        with self.assertLogs(level="ERROR"):
+            result = self._run()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("Missing round", result["error"])
 
     def test_read_only_reference_requires_checked_reconstruction(self):
         self._create(trials=2)

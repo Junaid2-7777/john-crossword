@@ -120,6 +120,7 @@ class App:
         self.library = library
         self.store = store
         self.manager = jobs.Manager(library, store)
+        self.instance = secrets.token_hex(16)
         self.token = secrets.token_urlsafe(32)
         self.assets = assets
         self._archive_lock = threading.Lock()
@@ -235,7 +236,7 @@ class App:
         if not path.startswith("/api/"):
             return self.static(path)
         if path == "/api/info":
-            return Reply({"app": APP_ID, "engine": self.library.code["digest"]})
+            return Reply({"app": APP_ID, "engine": self.library.code["digest"], "instance": self.instance})
         if path == "/api/bootstrap":
             return Reply(self.bootstrap())
         if path == "/api/live":

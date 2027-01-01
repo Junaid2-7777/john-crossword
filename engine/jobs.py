@@ -167,27 +167,48 @@ def write_bundle(path: Path, data: dict):
     save(path, gzip.compress(canonical(data), compresslevel=9, mtime=0))
 
 
-def install_references(store: History, library: Library):
-    folder = library.data / "results"
-    index = folder / "index.json"
+def references(library: Library) -> dict:
+    index = library.data / "results" / "index.json"
     if not index.is_file():
-        return
+        return {}
+    result = {}
     for ref in json.loads(index.read_bytes())["runs"]:
         name = ref["id"]
-        if not name.startswith("ref-") or not name.replace("-", "").isalnum():
-            raise ValueError("Invalid reference identifier")
-        if store.asset(name) == ref["digest"]:
-            continue
-        data = json.loads(gzip.decompress((folder / f"{name}.json.gz").read_bytes()))
-        if (
-            data["digest"] != ref["digest"]
-            or data["meta"]["id"] != name
-            or data["meta"]["identity"] != ref["identity"]
-        ):
-            raise ValueError("Reference index differs from its data")
-        if data["report"] and data["report"]["kind"] in {"training", "finals"}:
-            formal.verify(data["report"])
-        store.install(data)
+        if not name.startswith("ref-") or not name.replace("-", "").isalnum() or name in result:
+            raise ValueError("Invalid or duplicate reference identifier")
+        result[name] = ref
+    return result
+
+
+def read_bundle(library: Library, key: str) -> dict:
+    index = references(library)
+    if key not in index:
+        raise LookupError(f"No published run named {key}")
+    ref = index[key]
+    data = json.loads(gzip.decompress((library.data / "results" / f"{key}.json.gz").read_bytes()))
+    meta = data["meta"]
+    if (
+        data["digest"] != ref["digest"]
+        or meta["id"] != key
+        or meta["identity"] != ref["identity"]
+        or meta["config"]["days"] != ref["days"]
+        or meta["total"] != len(data["items"])
+        or digest({k: v for k, v in data.items() if k != "digest"}) != ref["digest"]
+    ):
+        raise ValueError("Reference index differs from its data")
+    report = data["report"]
+    if report:
+        if report["kind"] in {"training", "finals"}:
+            formal.verify(report)
+        if data["items"] != [header(row) for row in report["rounds"]]:
+            raise ValueError("Reference index differs from its saved puzzles")
+    return data
+
+
+def install_references(store: History, library: Library):
+    for name, ref in references(library).items():
+        if store.asset(name) != ref["digest"]:
+            store.install(read_bundle(library, name))
 
 
 class Session:
@@ -206,6 +227,7 @@ class Session:
         self._paused_at = None
         self._callback = on_progress
         self._summary = None
+        self._suite_totals = None
         self._last_time = 0.0
         self._finished = None
         self._live = {
@@ -228,12 +250,14 @@ class Session:
     def live(self):
         with self._condition:
             summary = self._summary or {}
-            return {
-                **copy.deepcopy(self._live),
-                "elapsed": self.elapsed(),
-                "adaptive": summary.get("adaptive"),
-                "control": summary.get("control"),
-            }
+            return copy.deepcopy(
+                {
+                    **self._live,
+                    "elapsed": self.elapsed(),
+                    "adaptive": summary.get("adaptive"),
+                    "control": summary.get("control"),
+                }
+            )
 
     def _publish(self, **fields):
         with self._condition:
@@ -243,6 +267,14 @@ class Session:
                 self._callback(self.live())
 
     def _state(self, status, error=None):
+        # Only the worker reaches these boundaries. UI requests set transitional
+        # states while an in-flight row may still be waiting for SQLite to commit.
+        if self._suite_totals is not None and status in {"paused", "cancelled", "interrupted", "failed"}:
+            snapshot = self._suite_totals.report()
+            if snapshot["pairs"] != self.store.get(self.key)["done"]:
+                # A failed insert may have left the in-memory counters one row ahead.
+                snapshot = suite.summarize(self.store.stream(self.key))
+            self._summary = snapshot
         self.store.state(self.key, status, elapsed=self.elapsed(), error=error, summary=self._summary)
         self._publish(status=status, error=error)
 
@@ -280,6 +312,8 @@ class Session:
     def _formal_event(self, event):
         flag = event["event"]
         base = {k: event[k] for k in ("event", "phase", "round", "date", "puzzle_id")}
+        if self.config["kind"] == "practice":
+            base["phase"] = "practice"
         if flag == "sealed":
             self._gate()
             self.store.seal(self.key, event)
@@ -345,34 +379,43 @@ class Session:
                 self.store.add(self.key, row, self.elapsed())
         return report["summary"], report
 
-    def _suite(self, lookup):
-        cfg = self.config
+    def _restore_suite(self):
+        # Recover before the first pause or stop, even if it arrives during preparation.
         summary = suite.SuiteSummary()
         stored = self._job["done"]
         start, partial = divmod(stored, 5)
         resume = {}
         for old in self.store.stream(self.key):
-            if old["index"] < start:
-                summary.add(old)
-            else:
+            summary.add(old)
+            if old["index"] >= start:
                 resume[old["round"]] = old
         if len(resume) != partial:
             raise ValueError("Incomplete journal has a gap")
+        self._suite_totals = summary
+        if stored:
+            self._summary = summary.report()
+        return resume
+
+    def _suite(self, lookup, resume):
+        cfg = self.config
+        summary = self._suite_totals
+        seen = self._job["done"]
+        start, partial = divmod(seen, 5)
         self._gate()
-        seen = stored
 
         def accept(row):
             nonlocal seen
-            summary.add(row)
             if row["index"] == start and row["round"] <= partial:
                 if row != resume[row["round"]]:
                     raise ValueError("Saved prefix changed while resuming")
                 return
+            summary.add(row)
             due = time.monotonic() - self._last_time >= 0.5
+            snapshot = summary.report() if due else None
+            view = self.store.add(self.key, row, self.elapsed(), snapshot)
             if due:
                 self._last_time = time.monotonic()
-                self._summary = summary.report()
-            view = self.store.add(self.key, row, self.elapsed(), self._summary if due else None)
+                self._summary = snapshot
             seen += 1
             self._publish(
                 phase="practice",
@@ -407,6 +450,7 @@ class Session:
             if self._job["identity"] != self.library.identity(cfg["days"]):
                 raise ValueError("Engine or input data changed. Start a new run with this revision.")
             self._state("preparing")
+            resume = self._restore_suite() if cfg["kind"] == "suite" else None
             editions = {}
             for n, day in enumerate(cfg["days"]):
                 self._gate()
@@ -416,7 +460,7 @@ class Session:
             self._gate()
             self._state("running")
             if cfg["kind"] == "suite":
-                summary, report = self._suite(editions)
+                summary, report = self._suite(editions, resume)
             else:
                 summary, report = self._formal(list(editions.values()))
             self._finished = self.elapsed()
@@ -433,6 +477,8 @@ class Session:
             self._finished = self.elapsed()
             logging.exception("Run %s failed", self.key)
             self._state("failed", str(exc)[:320] or "Experiment failed")
+        finally:
+            self._suite_totals = None
         return self.store.get(self.key)
 
 
