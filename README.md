@@ -25,7 +25,11 @@ The saved editions, grammar analysis, clue banks, player, icons and fonts are in
 | **Results** | Inspect a paired control or compare studies. In **Wording**, read each clue before revealing the answer, both saved AI reviews and the source passage. |
 | **Runs · News** | Export a run, browse the benchmark log, search across dates or open any credited article. |
 
-**Practice release.** The ten December practice editions contain 3,178 complete reports and 884,754 body words. Training, independent follow-up and final results appear only after publication.
+## Start with one real decision
+
+The dashboard opens on the fifth training puzzle. Switch to **Learning → round 2 → Trace feedback**. Four correct guesses on the first day raised the estimate for partial headline hints from 50% to 70%. This changed one clue, **VOYAGER**. Two readers then left it blank. Omit any one of the four earlier hits and the original clue returns.
+
+The [five-day run](docs/build/training.md) used 1,617 full articles. After the shared start, prediction error improved from **0.1400 to 0.0984** on the same 96 attempted clues. Both creators averaged **0.583 words outside the target**. Learning helped on one day, tied on one and hurt on two. See the [code-written log](submission/improvement.md) or repeat the five updates and controls with `python run.py train`.
 
 ## How it learns
 
@@ -40,7 +44,7 @@ A simulated reader can exploit repeated wording and miss a paraphrase a person w
 
 ## What changed in practice
 
-The [three practice runs](docs/build/scale_registered.md) cover 90,000 five-day trials and 2,229,804 reader plays. The table uses only the final engine with full reading. Both creators started with the same puzzle in each trial. In rounds two through five they chose from the same options on the same dates.
+The [three practice runs](docs/build/scale_registered.md) cover 90,000 five-day trials and 2,229,804 reader plays on ten earlier dates with 3,178 articles. The table uses only the final engine with full reading. Both creators started with the same puzzle in each trial. In rounds two through five they chose from the same options on the same dates.
 
 | After the first update | Learning | Fixed |
 | --- | ---: | ---: |

@@ -50,6 +50,18 @@
       "digest": "0808591bf9da029ab44dc629f72147cb0fce502386b7b1419c8ba361f8ee1cdf",
       "id": "ref-practice-100-10000",
       "identity": "355d58c602029cdb1d62a4ab1dd4d9ae88cd35d2909df0baec72031991134ea1"
+    },
+    {
+      "days": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "digest": "55beb34837eee917db30ae0e88e6703e9d41832eaf79d8d4bf5543cf3aa3205f",
+      "id": "ref-training",
+      "identity": "9d8b20175b18dba74f2a167b7fb1668f094ed6b6f67fbecdb31f77d062f12255"
     }
   ]
 }

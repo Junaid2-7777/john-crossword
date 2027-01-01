@@ -1,0 +1,785 @@
+{
+  "decisions": [
+    {
+      "back_to_control": 4,
+      "changed": 5,
+      "date": "2026-12-22",
+      "grid_changed": 1,
+      "omissions": [
+        {
+          "back_to_control": false,
+          "cell": "full_direct",
+          "changed": false,
+          "count": 6,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.087262077331543,
+              "entertainment_fan": 5.174554776278408,
+              "sports_fan": 5.232096703899793
+            },
+            "id": "004cd02c451077d6de90292cb6c11f062175230e515c168e3f733785a4997e76",
+            "loss": 0.8576676310389495
+          },
+          "rate": 0.9090909090909091
+        },
+        {
+          "back_to_control": false,
+          "cell": "full_indirect",
+          "changed": false,
+          "count": 2,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.980001992984694,
+              "entertainment_fan": 5.145171130952381,
+              "sports_fan": 5.20877685546875
+            },
+            "id": "004cd02c451077d6de90292cb6c11f062175230e515c168e3f733785a4997e76",
+            "loss": 0.8427421701141086
+          },
+          "rate": 0.7142857142857143
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": false,
+          "count": 9,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.04972,
+              "entertainment_fan": 5.156608333333334,
+              "sports_fan": 5.234257161458333
+            },
+            "id": "004cd02c451077d6de90292cb6c11f062175230e515c168e3f733785a4997e76",
+            "loss": 0.8530587818287039
+          },
+          "rate": 0.8
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": true,
+          "count": 1,
+          "grid_changed": true,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.249896944444445,
+              "entertainment_fan": 5.343925347222222,
+              "sports_fan": 5.255545833333334
+            },
+            "id": "37468c03c8334db6bd6af75707ce738707ff420099deae8c622b3659d8339b09",
+            "loss": 0.8639143711419752
+          },
+          "rate": 0.8666666666666667
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_indirect",
+          "changed": false,
+          "count": 2,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.087262077331543,
+              "entertainment_fan": 5.2528887150563355,
+              "sports_fan": 5.316065715348638
+            },
+            "id": "004cd02c451077d6de90292cb6c11f062175230e515c168e3f733785a4997e76",
+            "loss": 0.857824090105606
+          },
+          "rate": 0.2857142857142857
+        },
+        {
+          "back_to_control": true,
+          "cell": "headline_partial",
+          "changed": true,
+          "count": 4,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.187370300292969,
+              "entertainment_fan": 5.264447530110677,
+              "sports_fan": 5.337873246934678
+            },
+            "id": "6dbd10e4c19e4eb2eba4e8df236e85af0492e07a6486e491234f3952188f5646",
+            "loss": 0.8469120543680073
+          },
+          "rate": 0.6666666666666666
+        }
+      ],
+      "path_changes": 1,
+      "round": 2,
+      "sample_digest": "48bd2d608a0e175914cf69d5fa4cad64b84bc9826bc5ff7beaf64fee4cb679d2",
+      "selections": [
+        {
+          "expected": {
+            "current_affairs_fan": 5.165123456790124,
+            "entertainment_fan": 4.626886145404665,
+            "sports_fan": 4.696730681298583
+          },
+          "id": "6dbd10e4c19e4eb2eba4e8df236e85af0492e07a6486e491234f3952188f5646",
+          "loss": 1.1522443225118124
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 6.087262077331543,
+            "entertainment_fan": 5.182233072916667,
+            "sports_fan": 5.24833028157552
+          },
+          "id": "004cd02c451077d6de90292cb6c11f062175230e515c168e3f733785a4997e76",
+          "loss": 0.8542234180591726
+        }
+      ],
+      "smallest": [
+        [
+          "headline_partial"
+        ]
+      ],
+      "tested": 24
+    },
+    {
+      "back_to_control": 0,
+      "changed": 0,
+      "date": "2026-12-23",
+      "grid_changed": 0,
+      "omissions": [
+        {
+          "back_to_control": false,
+          "cell": "full_direct",
+          "changed": false,
+          "count": 9,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.9210263315262335,
+              "entertainment_fan": 4.385412823445494,
+              "sports_fan": 5.354862599625649
+            },
+            "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+            "loss": 0.9469182090432311
+          },
+          "rate": 0.9285714285714286
+        },
+        {
+          "back_to_control": false,
+          "cell": "full_indirect",
+          "changed": false,
+          "count": 7,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.882561817164413,
+              "entertainment_fan": 4.390205858298898,
+              "sports_fan": 5.337562254489338
+            },
+            "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+            "loss": 0.9445712743424214
+          },
+          "rate": 0.8333333333333334
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": false,
+          "count": 15,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.901544391083698,
+              "entertainment_fan": 4.376971726190477,
+              "sports_fan": 5.357963902194673
+            },
+            "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+            "loss": 0.951580435221715
+          },
+          "rate": 0.8571428571428571
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": false,
+          "count": 1,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.044409561562281,
+              "entertainment_fan": 4.473914930555556,
+              "sports_fan": 5.407832279306639
+            },
+            "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+            "loss": 0.8853601238561095
+          },
+          "rate": 0.9047619047619048
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_indirect",
+          "changed": false,
+          "count": 6,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.93617737452177,
+              "entertainment_fan": 4.434476046860413,
+              "sports_fan": 5.394204076808971
+            },
+            "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+            "loss": 0.9300173039138162
+          },
+          "rate": 0.18181818181818182
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_partial",
+          "changed": false,
+          "count": 7,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.896026318702244,
+              "entertainment_fan": 4.337444750535659,
+              "sports_fan": 5.339265156495926
+            },
+            "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+            "loss": 0.9753690101155503
+          },
+          "rate": 0.6
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_partial",
+          "changed": false,
+          "count": 3,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.962693019566217,
+              "entertainment_fan": 4.477751845049825,
+              "sports_fan": 5.407262433672691
+            },
+            "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+            "loss": 0.8882274976989455
+          },
+          "rate": 0.6666666666666666
+        }
+      ],
+      "path_changes": 1,
+      "round": 3,
+      "sample_digest": "a9cf401a0468eb9f3e07804f2cff7be433854f1b92bbd51c3d05543aa1467a3e",
+      "selections": [
+        {
+          "expected": {
+            "current_affairs_fan": 4.9979423868312765,
+            "entertainment_fan": 4.080246913580248,
+            "sports_fan": 4.720317024843775
+          },
+          "id": "ec5898d3f3b0ac6ca3ade8f42c6c2d95f48d936ff9365769fa87f3ed4f4d9e80",
+          "loss": 1.4386113651374286
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 5.637368679046631,
+            "entertainment_fan": 4.672792154947916,
+            "sports_fan": 5.304294331868489
+          },
+          "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+          "loss": 0.8930368140891747
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 5.9210263315262335,
+            "entertainment_fan": 4.390205858298898,
+            "sports_fan": 5.3647641354372135
+          },
+          "id": "4f5339f3dc6aadce2ac6d444d36cfc8ed444fcddd3252c65caf78279aa62ba29",
+          "loss": 0.9423000666474534
+        }
+      ],
+      "smallest": [
+        [
+          "full_indirect"
+        ]
+      ],
+      "tested": 48
+    },
+    {
+      "back_to_control": 0,
+      "changed": 0,
+      "date": "2026-12-24",
+      "grid_changed": 0,
+      "omissions": [
+        {
+          "back_to_control": false,
+          "cell": "full_direct",
+          "changed": false,
+          "count": 12,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.934019685652039,
+              "entertainment_fan": 5.405292352537722,
+              "sports_fan": 5.91000228239444
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.7055611851889055
+          },
+          "rate": 0.9411764705882353
+        },
+        {
+          "back_to_control": false,
+          "cell": "full_indirect",
+          "changed": false,
+          "count": 12,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.924214450486077,
+              "entertainment_fan": 5.392007881584006,
+              "sports_fan": 5.898812681935519
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.7072788476320085
+          },
+          "rate": 0.8823529411764706
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": false,
+          "count": 21,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.933319234872733,
+              "entertainment_fan": 5.397324933529781,
+              "sports_fan": 5.909254551304849
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.7062721584647528
+          },
+          "rate": 0.8888888888888888
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": false,
+          "count": 1,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.970360971396636,
+              "entertainment_fan": 5.47166481321539,
+              "sports_fan": 5.947804817467978
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.7000869439393537
+          },
+          "rate": 0.9259259259259259
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_indirect",
+          "changed": false,
+          "count": 2,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.891538204170557,
+              "entertainment_fan": 5.314169790465205,
+              "sports_fan": 5.869376007193
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.6720485910353006
+          },
+          "rate": 0.17647058823529413
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_indirect",
+          "changed": false,
+          "count": 10,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.95035936041083,
+              "entertainment_fan": 5.431334205250726,
+              "sports_fan": 5.925958916900092
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.7153257364109202
+          },
+          "rate": 0.23529411764705882
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_partial",
+          "changed": false,
+          "count": 11,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 5.88991778118392,
+              "entertainment_fan": 5.373488817343336,
+              "sports_fan": 5.864317892451606
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.6982531617022149
+          },
+          "rate": 0.6842105263157895
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_partial",
+          "changed": false,
+          "count": 3,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.0478179630343405,
+              "entertainment_fan": 5.479460290982069,
+              "sports_fan": 6.027515279331402
+            },
+            "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+            "loss": 0.7288291502125821
+          },
+          "rate": 0.7368421052631579
+        }
+      ],
+      "path_changes": 2,
+      "round": 4,
+      "sample_digest": "6dfdf159647fc1a429bfabc8658fc1c4ebe6257945a3e70d5953ca79ffd7d1d9",
+      "selections": [
+        {
+          "expected": {
+            "current_affairs_fan": 5.166095107453133,
+            "entertainment_fan": 4.78326474622771,
+            "sports_fan": 5.393089849108367
+          },
+          "id": "a6532cb7cadd5b7fd3470d435c6abe37bd084866e5299b69349e9d06190ad869",
+          "loss": 1.0508116140832193
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 5.804105726877848,
+            "entertainment_fan": 5.192769622802734,
+            "sports_fan": 5.93505436650029
+          },
+          "id": "1d4fa2adf7de4ebe318e83fd23fea38a6d2928ab3f2dd46a6cba9ca640f0dc57",
+          "loss": 0.763633433389075
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 6.008210114742219,
+            "entertainment_fan": 5.256833322497062,
+            "sports_fan": 5.913475189933523
+          },
+          "id": "1d4fa2adf7de4ebe318e83fd23fea38a6d2928ab3f2dd46a6cba9ca640f0dc57",
+          "loss": 0.6701919950716744
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 5.937287992357437,
+            "entertainment_fan": 5.405292352537722,
+            "sports_fan": 5.913384936965184
+          },
+          "id": "57f4c76c36e3ea291f8d6cda9db8470e786a4ea451d1e1609e1b5e20681356b4",
+          "loss": 0.7055847943734725
+        }
+      ],
+      "smallest": [
+        [
+          "full_indirect",
+          "headline_partial"
+        ]
+      ],
+      "tested": 72
+    },
+    {
+      "back_to_control": 0,
+      "changed": 0,
+      "date": "2026-12-25",
+      "grid_changed": 0,
+      "omissions": [
+        {
+          "back_to_control": false,
+          "cell": "full_direct",
+          "changed": false,
+          "count": 14,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.365245163066883,
+              "entertainment_fan": 4.808534917547887,
+              "sports_fan": 5.900513477486078
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.7472270485535606
+          },
+          "rate": 0.9473684210526315
+        },
+        {
+          "back_to_control": false,
+          "cell": "full_indirect",
+          "changed": false,
+          "count": 18,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.363261939197602,
+              "entertainment_fan": 4.808534917547887,
+              "sports_fan": 5.898467707086357
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.7464398279584785
+          },
+          "rate": 0.9130434782608695
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": false,
+          "count": 25,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.364459936227707,
+              "entertainment_fan": 4.7962528240913045,
+              "sports_fan": 5.899716633360135
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.7496519041008163
+          },
+          "rate": 0.9032258064516129
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_direct",
+          "changed": false,
+          "count": 1,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.42897625119562,
+              "entertainment_fan": 4.9271403880132825,
+              "sports_fan": 5.965457295617226
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.741462144610911
+          },
+          "rate": 0.9354838709677419
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_indirect",
+          "changed": false,
+          "count": 2,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.331547351240301,
+              "entertainment_fan": 4.692350148062367,
+              "sports_fan": 5.828312035385444
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.718354581493678
+          },
+          "rate": 0.14285714285714285
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_indirect",
+          "changed": false,
+          "count": 14,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.379166342287649,
+              "entertainment_fan": 4.834374676419792,
+              "sports_fan": 5.923120315563291
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.7558740774029558
+          },
+          "rate": 0.19047619047619047
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_partial",
+          "changed": false,
+          "count": 15,
+          "grid_changed": false,
+          "hit": true,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.357280825733738,
+              "entertainment_fan": 4.795134908465599,
+              "sports_fan": 5.905879729299834
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.7446526707258136
+          },
+          "rate": 0.6296296296296297
+        },
+        {
+          "back_to_control": false,
+          "cell": "headline_partial",
+          "changed": false,
+          "count": 7,
+          "grid_changed": false,
+          "hit": false,
+          "pick": {
+            "expected": {
+              "current_affairs_fan": 6.3943178766424005,
+              "entertainment_fan": 4.832654933896005,
+              "sports_fan": 5.905879729299834
+            },
+            "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+            "loss": 0.7561168486612164
+          },
+          "rate": 0.6666666666666666
+        }
+      ],
+      "path_changes": 3,
+      "round": 5,
+      "sample_digest": "dae7928f643d183bb69f875a95a9e6b85d155d9e563a8a6142fce702d0e88039",
+      "selections": [
+        {
+          "expected": {
+            "current_affairs_fan": 5.666323731138546,
+            "entertainment_fan": 4.78326474622771,
+            "sports_fan": 5.403330285017528
+          },
+          "id": "53355f096e7380d49445728050f2b832f4f1eaa5f3abd54f1ee512a9c2542437",
+          "loss": 1.0292892343646804
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 5.858300832112629,
+            "entertainment_fan": 5.1418673706054685,
+            "sports_fan": 5.92051601409912
+          },
+          "id": "53da5c23e37c92b752794044b5ba2c381b2989037634d08640af7587e9a49b3b",
+          "loss": 0.7851163443812617
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 6.316547738127523,
+            "entertainment_fan": 4.815093963506384,
+            "sports_fan": 5.699972545972546
+          },
+          "id": "825f79fa2a959066f5eb5ae54ebfa2b00436b8bea4ab48ddddc17012334ceae8",
+          "loss": 0.7407328428562057
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 6.374602275466657,
+            "entertainment_fan": 4.93277455244664,
+            "sports_fan": 5.890421112919249
+          },
+          "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+          "loss": 0.7804807644788792
+        },
+        {
+          "expected": {
+            "current_affairs_fan": 6.370508343915404,
+            "entertainment_fan": 4.808534917547887,
+            "sports_fan": 5.905879729299834
+          },
+          "id": "300eaac799086f91cad5635d2bac2613bc21450b17878e7653ec9afffd854fac",
+          "loss": 0.7487470199884576
+        }
+      ],
+      "smallest": [
+        [
+          "full_direct",
+          "headline_direct"
+        ]
+      ],
+      "tested": 96
+    }
+  ],
+  "digest": "22d3bf7bd0337677f522a2917c55ce7138ff5b3963dc1d759a4214ddfa7932d9",
+  "first_changed": 2,
+  "groups": {
+    "full_direct": {
+      "back_to_control": 0,
+      "changed": 0,
+      "grid_changed": 0,
+      "tested": 41
+    },
+    "full_indirect": {
+      "back_to_control": 0,
+      "changed": 0,
+      "grid_changed": 0,
+      "tested": 39
+    },
+    "headline_direct": {
+      "back_to_control": 0,
+      "changed": 1,
+      "grid_changed": 1,
+      "tested": 74
+    },
+    "headline_indirect": {
+      "back_to_control": 0,
+      "changed": 0,
+      "grid_changed": 0,
+      "tested": 36
+    },
+    "headline_partial": {
+      "back_to_control": 4,
+      "changed": 4,
+      "grid_changed": 0,
+      "tested": 50
+    }
+  },
+  "outcomes": {
+    "hit": {
+      "back_to_control": 4,
+      "changed": 4,
+      "grid_changed": 0,
+      "tested": 191
+    },
+    "miss": {
+      "back_to_control": 0,
+      "changed": 1,
+      "grid_changed": 1,
+      "tested": 49
+    }
+  },
+  "overall": {
+    "back_to_control": 4,
+    "changed": 5,
+    "grid_changed": 1,
+    "tested": 240
+  },
+  "training_digest": "eb20c600b6920d5f203902a390d4d298f5d18ec3dbb2339bb1bbdf8b5fdd3f68"
+}
