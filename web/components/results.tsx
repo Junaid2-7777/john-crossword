@@ -4,13 +4,14 @@ import {
   Newspaper, Play, ShieldCheck, Target, type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
-import type { Config, Kind, Row, Summary, View } from "@/lib/model";
+import type { Config, Kind, Pairs, Row, Summary, View } from "@/lib/model";
 import { PEOPLE } from "@/lib/model";
 import type { Studies } from "@/lib/studies";
 import { StudyExplorer } from "./studies";
+import { comparison, ComparisonRounds, recordedRounds, type RoundScope } from "./comparison-rounds";
 import { Transfer, type TransferResult } from "./transfer";
 import { VerifyResults } from "./verification";
-import { href, KIND, n, pct, PERSON, stamp, target, useApp, useData, when } from "@/lib/local";
+import { href, KIND, n, pct, PERSON, signed, stamp, target, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Empty, Fingerprint, ReaderIcon, Remote } from "./ui";
 
 type Receipt = { digest: string; wire_checks: number; replayed_plays: number; attempts: number };
@@ -20,9 +21,9 @@ export type Experiment = {
 };
 export type Overview = { experiments: Experiment[]; files: string[]; studies?: Studies; transfer?: TransferResult };
 
-function Visit({ exp, view, name }: { exp: Experiment; view: View; name: string }) {
+function Visit({ exp, view, name, round }: { exp: Experiment; view: View; name: string; round?: number }) {
   const { show } = useApp();
-  return <a href={href(view, { run: exp.id, position: Math.min(5, exp.total) })}
+  return <a href={href(view, { run: exp.id, position: Math.min(round ?? 5, exp.total) })}
     className="text-action" onClick={() => show(null)}>{name}<ArrowUpRight /></a>;
 }
 
@@ -107,17 +108,23 @@ const budget = (exp: Experiment) => exp.config.budget === "full" ? "All articles
 
 function Budgets({ suites }: { suites: Experiment[] }) {
   const [metric, change] = useState<Metric>("distance");
+  const rounds = recordedRounds(suites[0].summary).filter(round =>
+    suites.every(exp => recordedRounds(exp.summary).includes(round)));
+  const [scope, set] = useState<RoundScope>({ mode: "matched", round: rounds.at(-1) || 1 });
   const trials = suites.reduce((a, e) => a + e.config.trials, 0);
   const plays = suites.reduce((a, e) => a + e.plays, 0);
   const attempts = suites.reduce((a, e) => a + e.attempts, 0);
   const dates = new Set(suites.flatMap(e => e.config.days));
-  const series = suites.map(exp => {
-    const pair = exp.summary.matched!;
+  function measure(pair: Pick<Pairs, "adaptive" | "control" | "pairs">) {
     const read = (side: "adaptive" | "control") => metric === "together" ? pair[side].all_in_band / pair.pairs :
       metric === "distance" ? pair[side].mean_distance : side === "adaptive" ? pair.adaptive.brier : pair.adaptive.frozen_brier!;
-    return { exp, values: [read("adaptive"), read("control")] };
-  });
-  const max = metric === "together" ? 1 : Math.max(0.001, ...series.flatMap(s => s.values));
+    return [read("adaptive"), read("control")];
+  }
+  const series = suites.map(exp => ({ exp, values: measure(comparison(exp.summary, scope)!) }));
+  const range = scope.mode === "round" ? suites.flatMap(exp =>
+    rounds.flatMap(round => measure(comparison(exp.summary, { mode: "round", round })!))) : series.flatMap(s => s.values);
+  const max = metric === "together" ? 1 : Math.max(0.001, ...range);
+  const context = scope.mode === "matched" ? "Rounds 2–5 only" : scope.mode === "all" ? "All rounds" : `Round ${scope.round} only`;
   return <section className="study-block">
     <h3><FlaskConical />Reading budgets</h3>
     <div className="study-lead"><b>{n(trials)}</b> five-day trials</div>
@@ -126,14 +133,20 @@ function Budgets({ suites }: { suites: Experiment[] }) {
       {(Object.keys(metrics) as Metric[]).map(m => <button key={m} aria-pressed={metric === m}
         onClick={() => change(m)}>{metrics[m].label}</button>)}
     </div>
-    <p className="quiet">{metrics[metric].note} Rounds 2–5 only.</p>
+    <ComparisonRounds label="Reading budget" rounds={rounds} scope={scope} set={set} />
+    <p className="quiet">{metrics[metric].note} {context}.</p>
     <div aria-live="polite">
       {series.map(({ exp, values }) => <div className="budget-group" key={exp.id}>
         <div className="between">
           <strong>{budget(exp)}</strong>
-          <Visit exp={exp} view="learning" name={n(exp.config.trials) + " trials"} />
+          <Visit exp={exp} view="learning" name={n(exp.config.trials) + " trials"}
+            round={scope.mode === "round" ? scope.round : undefined} />
         </div>
-        <p className="quiet">{n(exp.articles)} reports · {n(exp.summary.unique_puzzles!.combined)} distinct puzzles</p>
+        <p className="quiet">{n(exp.articles)} reports · {n(exp.summary.unique_puzzles!.combined)} distinct puzzles
+          <span className="budget-change"> · {metric === "together"
+            ? signed((values[0] - values[1]) * 100, 1) + " percentage points"
+            : signed(values[0] - values[1], 4)} vs {metric === "error" ? "initial" : "control"}</span>
+        </p>
         {values.map((value, i) => <div key={i} className="budget-row">
           <span>{metric === "error" ? (i ? "Initial" : "Updated") : (i ? "Control" : "Learning")}</span>
           <div aria-hidden="true"><i style={{ width: pct(value / max, 4) }} /></div>

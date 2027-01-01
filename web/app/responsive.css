@@ -103,6 +103,7 @@ footer a { display: inline-flex; align-items: center; }
   .reader-tabs button { padding: 12px 10px; }
   .reader-title { gap: 6px; }
   .in-range { font-size: 0; }
+  .out-of-range { font-size: .765rem; }
   .in-range svg.lucide { height: 16px; width: 16px; }
   .insights { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .two-col { gap: 34px; }
@@ -128,17 +129,21 @@ footer a { display: inline-flex; align-items: center; }
   .reader-result { margin: 5px 0 9px; }
   .reader-result strong { font-size: 1.45rem; }
   .reader-column { gap: 18px; }
-  .reader-facts { margin-top: 9px; }
+  .reader-facts { padding-block: 7px; }
   .attempt-focus { padding: 17px 0; }
   .clue-title { font-size: 1.63rem; margin: 9px 0 11px; }
   .move-actions { margin-top: 12px; }
   .change .shift { margin-top: 10px; }
-  .playback, .transport { margin-top: 12px; }
+  .transport { margin-top: 10px; }
+  .entry-range { margin-block: 0; }
   .playback .play-button { width: 42px; height: 42px; }
   .chapter { min-height: 32px; }
   .current-clue { min-height: 65px; }
   .clue-row { padding-block: 8px; }
   .clues .quiet { margin-top: 14px; }
+}
+@media (max-height: 830px) and (min-width: 1191px) {
+  body:has(.page-play, .page-replay) .app-inner { max-width: 1100px; }
 }
 @media (max-width: 1030px) {
   .app-inner { gap: 15px; padding: 0 24px; }
@@ -156,13 +161,12 @@ footer a { display: inline-flex; align-items: center; }
   .reader-title { font-size: .82rem; }
   .reader-title .reader-icon svg { width: 17px; height: 17px; }
   .chapter svg.lucide { width: 11px; }
-  .reader-facts { font-size: .82rem; }
+  .reader-facts { font-size: .82rem; padding-inline: 10px; }
   .reader-column { gap: 18px; }
   .attempt-focus { padding: 17px 0; }
   .move-actions { margin-top: 12px; }
   .move-head, .move-row > button:first-child { grid-template-columns: 44px 50px 1fr 104px 97px; }
   .split-view { gap: 23px; }
-  .score-dist { gap: 1px; }
   .forecast-buttons button { padding: 8px 5px; font-size: .83rem; }
 }
 @media (max-width: 930px) {
@@ -178,6 +182,7 @@ footer a { display: inline-flex; align-items: center; }
   .reader-tabs button { padding: 10px 8px; }
   .reader-title { display: grid; gap: 7px; justify-items: start; font-size: .81rem; }
   .reader-result { min-height: 24px; }
+  .out-of-range { display: none; }
   .reader-result strong { font-size: 1.25rem; }
   .reader-result small { font-size: .9rem; }
   .reader-facts { font-size: .8rem; gap: 6px; }
@@ -192,6 +197,7 @@ footer a { display: inline-flex; align-items: center; }
   .playback > div { gap: 5px; }
   .playback > div:last-child { gap: 0; }
   .playback .icon-button:not(.play-button) { width: 34px; }
+  .solution-switch span { display: none; }
   .move-actions { gap: 17px; }
   .change p { font-size: .875rem; }
   .game-tools { flex-wrap: wrap; gap: 5px; }
@@ -209,8 +215,6 @@ footer a { display: inline-flex; align-items: center; }
   .forecast-buttons { justify-content: flex-start; gap: 12px; }
   .forecast-buttons button { font-size: .9rem; padding: 8px; }
   .rate { grid-template-columns: 1fr 1fr auto; }
-  .score-dist { gap: 6px; }
-  .score-dist strong { font-size: .87rem; }
 }
 @media (max-width: 780px) {
   html { scroll-padding-top: 12px; }
@@ -342,7 +346,6 @@ footer a { display: inline-flex; align-items: center; }
   .sheet-title h2 { font-size: 1.45rem; }
   .form-stack { gap: 17px; }
   .run-type button { display: grid; justify-items: center; padding-inline: 5px; font-size: .81rem; }
-  .quick .small-button { padding-inline: 8px; }
   .learning-body, .insights { gap: 15px; }
   .timeline .between { align-items: start; }
   .learning-plot text { font-size: 21px; }
@@ -358,8 +361,6 @@ footer a { display: inline-flex; align-items: center; }
   .rate-track i { height: 12px; }
   .choice-lines li { font-size: .85rem; }
   .two-col { gap: 26px; }
-  .score-dist { gap: 2px; }
-  .score-dist strong { font-size: .69rem; }
   table { font-size: .8rem; }
   thead { font-size: .76rem; }
 }

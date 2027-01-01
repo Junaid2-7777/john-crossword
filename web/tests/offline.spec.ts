@@ -7,7 +7,7 @@ import { path as slotPath } from "../components/board";
 import type { Reading } from "../components/reading";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { CELLS, PEOPLE, type Boot, type Game, type Replay, type Run, type Story } from "../lib/model";
+import { CELLS, PEOPLE, TOPICS, type Boot, type Game, type Replay, type Run, type RunDetail, type Story } from "../lib/model";
 
 type Saved = { run: Run; position: number; mark: string; trace: Replay };
 
@@ -67,8 +67,9 @@ test("replay follows each reader and steps through the saved attempts", async ({
   for (const who of PEOPLE) {
     const label = readerNames[who];
     const correct = saved.trace.metrics.solved[who];
+    const standing = correct < 5 ? `${5 - correct} short` : correct > 6 ? `${correct - 6} over` : "In range";
     const pick = readers.getByRole("button", {
-      name: new RegExp(`^${label} ${correct} / 8( In range)?$`),
+      name: `${label} ${correct} / 8 ${standing}`, exact: true,
     });
     await pick.click();
     await expect(pick).toHaveAttribute("aria-pressed", "true");
@@ -93,6 +94,57 @@ test("replay follows each reader and steps through the saved attempts", async ({
     await expect(page.getByRole("heading", { name: "Current affairs attempts" })).toBeVisible();
     await versions.getByRole("button", { name: "Learning" }).click();
     await expect(page.getByRole("heading", { name: "Creator update" })).toBeVisible();
+  }
+});
+
+test("scrubbing the replay keeps the board, crossings and solved count on the same entry", async ({ page, saved }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const position = page.getByRole("slider", { name: "Replay position" });
+  const pace = page.getByRole("slider", { name: "Adjust replay speed" });
+  const speed = page.getByRole("combobox", { name: "Playback speed" });
+  const active = page.getByRole("region", { name: "Current attempt" });
+  const chapters = page.getByRole("group", { name: "Jump to an entry" });
+  await expect(position).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "Final scores" })).toBeVisible();
+  await pace.press("ArrowRight");
+  await expect(speed).toHaveValue("1.25");
+  await speed.selectOption("0.75");
+  await expect(pace).toHaveValue("0.75");
+  await position.press("Home");
+  await expect(page.locator(".board .letter")).toHaveCount(0);
+  let solved = 0;
+  const attempts = saved.trace.audits.sports_fan.attempts;
+  for (const [index, move] of attempts.entries()) {
+    await position.press("ArrowRight");
+    await expect(position).toHaveValue(String(index + 1));
+    await expect(chapters.locator('[aria-current="step"]')).toContainText(move.word);
+    await expect(page.locator(".board .selected")).toHaveCount(move.pattern.length);
+    const letters = await active.locator(".guess-tiles > span").allTextContents();
+    expect(letters.map(c => c || ".").join("")).toEqual(move.guess || move.pattern);
+    await expect(active.locator(".crossed")).toHaveCount(move.pattern.replaceAll(".", "").length);
+    if (move.hit) solved++;
+    await expect(active).toContainText(`${solved} solved so far`);
+    await expect(page.locator(".move-row.current .forecast-column")).toContainText(
+      (100 * saved.trace.choice.forecast.sports_fan.word_probs[move.word]).toFixed(1) + "%");
+  }
+  await position.press("End");
+  await expect(position).toHaveValue("8");
+  if (attempts.length < 8) await expect(active).toContainText("Skipped after stopping");
+  await page.getByRole("button", { name: "Show solution" }).click();
+  await expect(page.locator(".board .letter")).toHaveCount(saved.trace.puzzle.grid.join("").replaceAll("#", "").length);
+  await position.press("Home");
+  await expect(page.getByRole("button", { name: "Show solution" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".board .letter")).toHaveCount(0);
+  if (saved.trace.control) {
+    await position.press("ArrowRight");
+    await page.getByRole("button", { name: "Show solution" }).click();
+    await page.getByRole("group", { name: "Creator version" }).getByRole("button", { name: "Control" }).click();
+    await expect(page.getByRole("heading", { name: "Fixed control" })).toBeVisible();
+    await expect(position).toHaveValue("1");
+    await expect(speed).toHaveValue("0.75");
+    await expect(page.getByRole("button", { name: "Show solution" })).toHaveAttribute("aria-pressed", "false");
+    await expect(chapters.locator('[aria-current="step"]')).toContainText(saved.trace.control.audits.sports_fan.attempts[0].word);
   }
 });
 
@@ -160,6 +212,14 @@ test("grid construction puts each word on the exact saved squares in search orde
     await expect(drawer.locator(".connection-ok")).toContainText(result.choice.crossings + " crossings");
     await page.keyboard.press("ArrowLeft");
     await expect(visits.nth(6)).toHaveAttribute("aria-current", "step");
+    const seek = drawer.getByRole("slider", { name: "Placement step" });
+    await expect(seek).toHaveValue("7");
+    await seek.press("Home");
+    await expect(visits.first()).toHaveAttribute("aria-current", "step");
+    await seek.press("End");
+    await expect(visits.last()).toHaveAttribute("aria-current", "step");
+    await drawer.getByRole("slider", { name: "Adjust placement speed" }).press("End");
+    await expect(drawer.getByRole("combobox", { name: "Construction speed" })).toHaveValue("3");
     await drawer.getByText("How the search worked").click();
     const audit = await new AxeBuilder({ page }).include("dialog")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
@@ -659,6 +719,93 @@ test("learning shows the recorded counts and per-reader forecast", async ({ page
   const audit = await new AxeBuilder({ page }).include(".forecast")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+});
+
+test("benchmark sliders preserve exact counts, article budgets and safe input boundaries", async ({ page, request }) => {
+  const { rules, library } = await get<Boot>(request, "/api/bootstrap");
+  test.skip(!library.blocks.length, "Requires a five-date practice block");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Run tests" }).click();
+  const panel = page.getByRole("dialog", { name: "Run tests" });
+  const press = (name: string) => panel.getByRole("button", { name, exact: true }).click();
+  const slider = (name: string) => panel.getByRole("slider", { name, exact: true });
+  const input = (name: string) => panel.getByRole("spinbutton", { name, exact: true });
+  const run = panel.getByRole("button", { name: "Run benchmark" });
+  await press("Benchmark");
+  const trials = input("Five-round trials");
+  await slider("Trial count").press("End");
+  await expect(trials).toHaveValue(String(rules.max_trials));
+  await slider("Trial count").press("ArrowLeft");
+  await expect(trials).toHaveValue(String(rules.max_trials - 1));
+  await trials.fill(String(rules.max_trials + 1));
+  await expect(run).toBeDisabled();
+  await trials.fill("2345");
+  await expect(slider("Trial count")).toHaveAttribute("aria-valuetext", "2,345 trials");
+  await expect(panel.getByText("11,725 puzzles + 11,725 controls")).toBeVisible();
+  await slider("Trial count").press("PageUp");
+  await expect(trials).toHaveValue("5000");
+  await slider("Trial count").press("PageDown");
+  await expect(trials).toHaveValue("1000");
+  await slider("Trial count").press("Home");
+  await expect(trials).toHaveValue("1");
+  await press("Up to 10");
+  const days = library.editions.filter(day => library.blocks[0].includes(day.date));
+  const counts = TOPICS.map(topic => days.reduce((sum, d) => sum + Math.min(10, d.counts[topic]), 0));
+  await expect(panel.locator(".topic-counts b")).toHaveText(counts.map(String));
+  await panel.getByText("Sampling settings", { exact: true }).click();
+  await slider("Layouts per puzzle").press("End");
+  await expect(input("Layout sample")).toHaveValue(String(library.settings.layout_limit));
+  await input("Layout sample").fill("0");
+  await expect(run).toBeDisabled();
+  await slider("Layouts per puzzle").press("End");
+  await slider("Search interval").press("Home");
+  await expect(input("Trials per grid search")).toHaveValue("0");
+  await expect(panel.getByText(/Keep the first set of layouts/)).toBeVisible();
+  await input("Trials per grid search").fill("874");
+  await slider("Search interval").press("ArrowRight");
+  await expect(input("Trials per grid search")).toHaveValue("875");
+  await input("Seed").fill(String(rules.max_seed + 1));
+  await expect(run).toBeDisabled();
+  await input("Seed").fill(String(rules.max_seed));
+  await expect(run).toBeEnabled();
+  await expect(run).toBeInViewport({ ratio: 1 });
+  const audit = await new AxeBuilder({ page }).include("dialog[open]")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(audit.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+});
+
+test("run history compares the recorded score bands and jumps to the exact selected puzzle", async ({ page, request }) => {
+  const boot = await get<Boot>(request, "/api/bootstrap");
+  const suite = boot.runs.find(r => r.kind === "suite" && r.done > 15 && !r.unavailable && r.source === "reference");
+  test.skip(!suite, "Requires a saved benchmark of at least 16 puzzles");
+  const run = await get<RunDetail>(request, `/api/runs/${suite!.id}`);
+  await page.goto(`/#runs/${run.id}/1`);
+  const chart = page.getByRole("region", { name: "Plays by score" });
+  for (const [i, [low, high]] of [[0, 4], [5, 6], [7, 8]].entries()) {
+    await chart.getByRole("button").nth(i).click();
+    const expected = PEOPLE.flatMap(who => {
+      const pair = run.summary!.personas![who]!;
+      return [pair.adaptive, pair.control].map(side => {
+        const count = side.solved_histogram.slice(low, high + 1).reduce((sum, v) => sum + v, 0);
+        return (count / side.plays * 100).toFixed(1) + "%";
+      });
+    });
+    await expect(chart.locator(".score-share b")).toHaveText(expected);
+  }
+  const position = page.getByRole("slider", { name: "Saved puzzle number" });
+  const input = page.getByRole("spinbutton", { name: "Jump to puzzle" });
+  await position.press("End");
+  await expect(input).toHaveValue(String(run.done));
+  await input.fill("13");
+  await expect(position).toHaveValue("13");
+  await position.press("ArrowLeft");
+  await expect(input).toHaveValue("12");
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`#replay/${run.id}/12$`));
+  await expect(page.locator(".choose")).toContainText("Trial 3 · Round 2");
 });
 
 test("run history filters the saved run, downloads its rows and returns to replay", async ({ page, saved }) => {

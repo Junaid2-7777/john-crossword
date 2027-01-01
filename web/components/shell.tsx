@@ -79,13 +79,15 @@ function Help() {
     <section>
       <h3><ScanSearch />Step through a decision</h3>
       <p>Select a reader, then a word on the grid. A correct guess confirms letters for future crossings. A blank counts as a miss. Open <b>Inspect guess</b> to compare all three readers on one clue and see the text they matched.</p>
-      <p>Playback starts partway through a saved puzzle. Restart to begin with an empty grid.</p>
+      <p>The tabs show final scores. Drag the slider below the grid to follow each attempt, or restart with an empty grid. Green tiles in a guess mark letters supplied by earlier crossings.</p>
+      <p>The smaller slider changes playback speed. Switching between Learning and Control keeps the same step and speed. Each creator may have chosen a different puzzle.</p>
       <p>Open <b>Play → Reader challenge</b> for one attempt per clue with a single reader’s news and miss limit. Compare your guesses when you finish. Free play lets you retry, reveal answers or print a blank grid.</p>
     </section>
     <section>
       <h3><GraduationCap />Only the creator learns</h3>
       <p>After each of five puzzles the creator updates five hit rates for different levels of access and headline support. These shape the next grid and clues. The control keeps its initial rates. The final three days use the fifth update without further learning.</p>
       <p>A benchmark repeats five-day practice trials. It uses the same reader logic and reuses identical control plays. Every trial starts over. Repeated dates do not create new evidence about other days.</p>
+      <p>In <b>Run tests → Benchmark</b>, type an exact trial count or drag to a preset. Arrow keys change the count by one. Page Up and Page Down jump between presets. Open <b>Sampling settings</b> to adjust layouts, seed and search interval.</p>
       {boot.runs.some(r => r.source === "reference") &&
         <button className="text-action" onClick={() => show("results")}><ClipboardCheck />Study results and files</button>}
       <button className="text-action" onClick={() => show("engine")}><Monitor />Engine details</button>
@@ -130,7 +132,7 @@ type Updates = { live: Live | null; items?: Run[] };
 
 function Dashboard({ boot }: { boot: Boot }) {
   const route = useLocation(boot);
-  const { mark, view, day } = route;
+  const { mark, view } = route;
   const [{ live, runs }, set] = useState({ live: boot.live, runs: boot.runs });
   const [overlay, show] = useState<Overlay>(null);
   const [source, open] = useState<SourceRef | null>(null);
@@ -146,7 +148,7 @@ function Dashboard({ boot }: { boot: Boot }) {
     const handler = () => { show(null); open(null); };
     window.addEventListener("hashchange", handler);
     return () => window.removeEventListener("hashchange", handler);
-  }, [view, mark.run, mark.position, day]);
+  }, [view, mark.run, mark.position]);
   useEffect(() => {
     const abort = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -199,7 +201,7 @@ function Dashboard({ boot }: { boot: Boot }) {
       {boot.warnings?.map(item => <Problem key={item}>{item}</Problem>)}
       {run?.unavailable && view !== "runs" ? <Problem>This run requires its original engine and news.
         {" "}<a className="text-action" href={href("runs", mark)}>Open saved records</a>
-      </Problem> : <Page key={view === "runs" ? mark.run : `${mark.run}/${mark.position}/${day || ""}`} />}
+      </Problem> : <Page key={view === "runs" ? mark.run : `${mark.run}/${mark.position}`} />}
       <Footer />
     </Viewport>
     {overlay && <Drawer key={overlay} close={() => panel(null)} title={titles[overlay]} wide={overlay === "results" || overlay === "benchmarks"}>

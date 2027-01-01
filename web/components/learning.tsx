@@ -1,21 +1,28 @@
 import {
-  ArrowRight, ArrowUpRight, ChartNoAxesCombined, Check, Download, Equal, Info,
+  ArrowRight, ArrowUpRight, ChartNoAxesCombined, Check, Download, Equal,
   ListChecks, MousePointerClick, X,
 } from "lucide-react";
 import { useState } from "react";
-import type { Page, Pairs, Policy, Replay, Row, RunDetail, Side, Summary } from "@/lib/model";
+import type { Page, Pairs, Policy, Replay, Row, RunDetail, Summary } from "@/lib/model";
 import { CELLS, PEOPLE } from "@/lib/model";
 import { CELL, go, href, n, pct, PERSON, signed, useApp, useData, when } from "@/lib/local";
 import { PuzzleTitle } from "./puzzle";
 import { ExploreRates } from "./decision";
 import { ScoreForecast } from "./forecast";
+import { ScoreComparison } from "./score-comparison";
+import { PairedScores, type RoundCursor } from "./paired-scores";
+import { Calibration } from "./calibration";
 import { Inputs } from "./runs";
 import { Disclosure, Fingerprint, OpenLink, ReaderIcon, Remote } from "./ui";
 
-function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace: Replay }) {
+type LearningData = { rounds: Row[]; run: RunDetail; trace: Replay };
+
+function Timeline({ rounds, run, trace, cursor, preview, inspect }: LearningData & {
+  cursor?: RoundCursor; preview: number | null; inspect: (index: number | null) => void;
+}) {
   const [scores, show] = useState(!trace.control);
   const { mark } = useApp();
-  const avg = run.kind === "suite" && !scores && run.summary?.rounds?.length
+  const avg = run.kind === "suite" && !scores && !cursor && run.summary?.rounds?.length
     ? run.summary.rounds.filter(group => group.pairs > 0) : undefined;
   const lines = scores ? PEOPLE.map(who => ({
     color: `var(--${who})`, label: PERSON[who].label, values: rounds.map(row => row.scores[who]),
@@ -25,10 +32,17 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
   ];
   const length = lines[0].values.length;
   if (length < 2) return null;
-  const maximum = scores ? 8 : Math.max(1, Math.ceil(Math.max(...lines.flatMap(line => line.values))));
+  const peak = Math.max(...lines.flatMap(line => line.values));
+  const step = peak <= .5 ? .1 : peak <= 1.25 ? .25 : peak <= 2.5 ? .5 : 1;
+  const intervals = Math.max(2, Math.ceil(peak / step));
+  const maximum = scores ? 8 : step * intervals;
   const x = (i: number) => 46 + i * (538 / (length - 1));
   const y = (value: number) => 204 - value * 180 / maximum;
-  const grid = scores ? [8, 6, 5, 4, 2, 0] : Array.from({ length: 5 }, (_, i) => maximum * (1 - i / 4));
+  const grid = scores ? [8, 6, 5, 4, 2, 0] : Array.from({ length: intervals + 1 }, (_, i) => i * step);
+  const selected = cursor?.index ?? Math.max(0, rounds.findIndex(row => row.position === mark.position));
+  const active = Math.min(length - 1, preview ?? selected);
+  const valueAt = (values: number[], index: number) => scores ? values[index] : values[index].toFixed(3);
+  const byRound = avg && (run.config.blocks?.length ?? 0) > 1;
   return <section className="timeline panel-section">
     <div className="between">
       <h2>{scores ? "Reader scores" : "Distance from 5–6"}</h2>
@@ -37,10 +51,13 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
         <button onClick={() => show(true)} aria-pressed={scores}>Scores</button>
       </div>}
     </div>
-    <p className="quiet">{scores ?
-      (run.kind === "suite" ? `Trial ${n(trace.header.trial)}. ` : "") + "The shaded band marks the target." :
+    <p className="quiet">{run.kind === "suite" && !avg && `Trial ${n(trace.header.trial)}. `}
+      {scores ? "The shaded band marks the target." :
       (avg ? "Averages across recorded trials. " : "Average across three readers. ") + "Closer to zero is better."}</p>
-    <div className="legend">{lines.map(l => <span key={l.label}><i style={{ background: l.color }} />{l.label}</span>)}</div>
+    <div className="legend">{lines.map(l => <span key={l.label}>
+      <i style={{ background: l.color }} />{l.label} <b>{valueAt(l.values, active)}</b>
+    </span>)}<small>{byRound || !rounds[active] ? `Round ${active + 1}` : when(rounds[active].date, "tiny")}</small></div>
+    <div className="timeline-figure">
     <svg className="learning-plot" role="img" viewBox="0 0 630 224"
       aria-label={lines.map(l => l.label + " by round, " + l.values.map(v => +v.toFixed(2)).join(", ")).join(". ")}>
       {scores && <rect x="31" y={y(6.28)} width="566" height={y(4.72) - y(6.28)} rx="5" className="aim" />}
@@ -48,11 +65,11 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
         <text x="24" y={y(k)} textAnchor="end" dominantBaseline="central">{Number(k.toFixed(2))}</text>
         <line x1="36" y1={y(k)} x2="595" y2={y(k)} className="guide" />
       </g>)}
-      <line x1={x(trace.round - 1)} x2={x(trace.round - 1)} y1="10" y2="216" className="marker" />
+      <line x1={x(active)} x2={x(active)} y1="10" y2="216" className="marker" />
       {lines.map((l, li) => <g key={l.label}>
         <polyline points={l.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")}
           stroke={l.color} fill="none" strokeDasharray={!scores && li ? "7 6" : undefined} strokeWidth={3.3} strokeLinejoin="round" />
-        {l.values.map((v, i) => <circle cx={x(i)} cy={y(v)} r={8 - li * 1.6}
+        {l.values.map((v, i) => <circle cx={x(i)} cy={y(v)} r={(active === i ? 10 : 8) - li * 2.3}
           fill={l.color} stroke="var(--paper)" strokeWidth={1.5} key={i}>
           <title>{l.label} · Round {i+1} · {+v.toFixed(3)}</title>
         </circle>)}
@@ -60,13 +77,23 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
     </svg>
     <div className="plot-axis">{lines[0].values.map((_, i) => {
       const row = rounds[i];
-      const byRound = avg && (run.config.blocks?.length ?? 0) > 1;
-      return <button key={i} disabled={!row} aria-pressed={row?.position === mark.position}
-        onClick={() => row && go("learning", { run: run.id, position: row.position })}>
-        {byRound || !row ? "R" + (i + 1) : when(row.date, "tiny")}</button>;
+      // Each date owns the plot up to the midpoint on either side of its data point.
+      const left = i === 0 ? 0 : (x(i - 1) + x(i)) / 2;
+      const right = i === length - 1 ? 630 : (x(i + 1) + x(i)) / 2;
+      return <button key={i} type="button" disabled={!row} aria-pressed={i === selected}
+        style={{ left: pct(left / 630, 4), width: pct((right - left) / 630, 4) }}
+        onMouseEnter={() => inspect(i)} onMouseLeave={() => inspect(null)}
+        onFocus={() => inspect(i)} onBlur={() => inspect(null)}
+        onClick={() => cursor ? cursor.choose(i) : row && go("learning", { run: run.id, position: row.position })}>
+        <span style={{ left: pct((x(i) - left) / (right - left), 4) }}>
+          {byRound || !row ? "R" + (i + 1) : when(row.date, "tiny")}
+        </span>
+        <span className="sr-only">{lines.map(l => `${l.label} ${valueAt(l.values, i)}`).join(", ")}</span>
+      </button>;
     })}</div>
+    </div>
     <Disclosure title="Read exact values">
-      <table><thead><tr><th>Date</th>{lines.map(l => <th key={l.label}>{l.label}</th>)}</tr></thead>
+      <table><thead><tr><th>{avg ? "Round" : "Date"}</th>{lines.map(l => <th key={l.label}>{l.label}</th>)}</tr></thead>
         <tbody>{lines[0].values.map((_, i) => <tr key={i}><th>{avg ? "Round " + (i + 1) : when(rounds[i].date, "tiny")}</th>
           {lines.map(l => <td key={l.label}>{scores ? l.values[i] : l.values[i].toFixed(3)}</td>)}</tr>)}</tbody>
       </table>
@@ -77,8 +104,7 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
 function Paired({ matched: m, audit }: { matched: Pairs; audit: boolean }) {
   const a = m.adaptive, c = m.control;
   const diff = m.mean_distance_delta;
-  return <section className="compare panel-section">
-    <h2>Did learning help?</h2>
+  return <>
     <p className="quiet">{audit
       ? "Both follow-up dates. Each creator chose with fixed rates before either saw the results."
       : "Rounds 2–5 only. Both creators started with the same puzzle."}</p>
@@ -106,42 +132,58 @@ function Paired({ matched: m, audit }: { matched: Pairs; audit: boolean }) {
       </tbody></table>
       <p className="quiet">On the same {n(a.attempts)} attempted entries, initial rates would have had a mean squared error of {a.frozen_brier?.toFixed(4)}. The control column describes the control’s own boards.</p>
     </Disclosure>
-  </section>;
+  </>;
 }
 
-function Dist({ side }: { side: Side }) {
-  const peak = Math.max(1, ...side.solved_histogram);
-  return <div className="score-dist" aria-label="Solved entries per play">
-    {side.solved_histogram.map((v, i) => <div key={i} className={i === 5 || i === 6 ? "within" : ""}
-      title={`${n(v)} plays solved ${i} entries`}>
-      <strong>{n(v)}</strong><span style={{ height: pct(v / peak, 2) }} /><small>{i}</small>
-    </div>)}
+function Insights({ trace, run, rounds }: LearningData) {
+  const { mark } = useApp();
+  const { summary } = run;
+  const row = trace.header;
+  const matched = summary?.matched;
+  const canInspect = rounds.length > 1 && rounds.every(item => item.control_scores);
+  const [byReader, show] = useState(false);
+  const [preview, inspect] = useState<number | null>(null);
+  const [index, choose] = useState(Math.max(0, rounds.findIndex(item => item.position === mark.position)));
+  const cursor = canInspect && byReader ? { index, choose: (i: number) => { inspect(null); choose(i); } } : undefined;
+  return <div className={rounds.length > 1 ? "insights" : ""}>
+    <Timeline trace={trace} run={run} rounds={rounds} cursor={cursor} preview={preview} inspect={inspect} />
+    {matched && matched.pairs > 0 ? <section className="compare panel-section">
+      <div className="between">
+        <h2>Did learning help?</h2>
+        {canInspect && <div className="segment" role="group" aria-label="Learning comparison">
+          <button type="button" aria-pressed={!byReader} onClick={() => show(false)}>Overall</button>
+          <button type="button" aria-pressed={byReader} onClick={() => show(true)}>By reader</button>
+        </div>}
+      </div>
+      {cursor ? <PairedScores cursor={{ ...cursor, index: preview ?? cursor.index }} run={run} rounds={rounds} /> :
+        <Paired matched={matched} audit={run.kind === "audit"} />}
+    </section> :
+    <section className="panel-section overview">
+      <h2>{run.kind === "finals" ? "Frozen evaluation" : "One puzzle"}</h2>
+      <p>{summary?.explanation || "The creator used its initial rates for this puzzle. Training updates the rates after each day."}</p>
+      <p>{row.in_band} of 3 readers reached the target on {when(trace.date)}. Mean distance was {row.distance.toFixed(2)} words.</p>
+      <OpenLink href={href("replay", mark)}>Inspect the plays</OpenLink>
+    </section>}
   </div>;
 }
-function Breadth({ summary }: { summary: Summary }) {
-  const cal = summary.calibration?.adaptive;
+
+function Breadth({ summary, round }: { summary: Summary; round: number }) {
+  const cal = summary.calibration;
   return <section className="breadth panel-section">
-    <h2>What the trials covered</h2>
-    <p>{n(summary.pairs!)} pairs across {summary.dates!.length} news dates produced <b>{n(summary.unique_puzzles!.combined)} distinct puzzles</b> across both creators.
-      {" "}{n(summary.actual_plays!)} reader plays ran and {n(summary.reused_plays!)} identical control plays were reused.</p>
-    <p className="quiet">Each trial starts from the same rates. Repetition tests different layout samples on these dates. It cannot establish performance on fresh news.</p>
+    <ScoreComparison summary={summary} round={round} />
+    <Disclosure title="What the trials covered">
+      <p>{n(summary.pairs!)} pairs across {summary.dates!.length} news dates produced <b>{n(summary.unique_puzzles!.combined)} distinct puzzles</b> across both creators.
+        {" "}{n(summary.actual_plays!)} reader plays ran and {n(summary.reused_plays!)} identical control plays were reused.</p>
+      <p className="quiet">Each trial starts from the same rates. Repetition tests different layout samples on these dates. It cannot establish performance on fresh news.</p>
+    </Disclosure>
     {summary.construction && <Disclosure title="Grid searches and variety">
       <p>Across {n(summary.construction.pools)} daily searches, the creator kept {n(summary.construction.layouts)} layouts with {n(summary.construction.combinations)} eligible clue combinations. Totals include repeats across searches.</p>
       {!!summary.construction.reused_pools && <p>In {n(summary.construction.reused_pools)} searches, no new valid layouts were available. Both creators used the original pool for that date.</p>}
       <p>Both creators together chose {n(summary.unique_answer_sets!)} distinct sets of eight answers. Changing only the grid or a clue counts as a different puzzle with the same answer set.</p>
       {summary.exposure && <p>Learning draws on {n(summary.exposure.adaptive.unique_answers)} distinct answers from {n(summary.exposure.adaptive.unique_articles)} articles.</p>}
     </Disclosure>}
-    <div className="two-col">
-      <div><h3>Learning · all rounds</h3><Dist side={summary.adaptive!} /></div>
-      <div><h3>Control · all rounds</h3><Dist side={summary.control!} /></div>
-    </div>
-    <p className="quiet">Number of plays by solved entries, from 0 to 8.</p>
     {cal && <Disclosure title="Calibration of attempted entries">
-      <p>Of {n(cal.attempts)} attempts, these groups compare average predicted chance with observed hits. The average absolute gap weighted by group size was {pct(cal.expected_calibration_error, 1)}.</p>
-      <table><thead><tr><th>Range</th><th>Attempts</th><th>Predicted</th><th>Observed</th></tr></thead>
-        <tbody>{cal.bins.filter(b => b.attempts).map(b => <tr key={b.lower}>
-          <th>{pct(b.lower)}–{pct(b.upper)}</th><td>{n(b.attempts)}</td><td>{pct(b.mean_probability!, 1)}</td><td>{pct(b.hit_rate!, 1)}</td>
-        </tr>)}</tbody></table>
+      <Calibration data={cal} />
     </Disclosure>}
     {!!summary.blocks?.length && <Disclosure title="Results by group of dates">
       {summary.blocks.map(b => <p key={b.dates[0]}>{b.dates.length > 1 && when(b.dates[0], "tiny") + " – "}{when(b.dates[b.dates.length - 1])} · {n(b.pairs)} {b.pairs === 1 ? "pair" : "pairs"}.
@@ -215,31 +257,26 @@ function Prediction({ trace }: { trace: Replay }) {
   </div>;
 }
 
-function LearningBody({ trace, run, rounds }: { trace: Replay; run: RunDetail; rounds: Row[] }) {
+function LearningBody({ trace, run, rounds }: LearningData) {
   const { mark } = useApp();
   const { choice, header: row, comparison } = trace;
   const selection = choice.selection;
   const summary = run.summary;
   const manifest = trace.search_manifest || run.manifests?.[trace.date];
-  const comparisonReady = summary?.matched && summary.matched.pairs > 0;
   return <>
-    <PuzzleTitle title="Learning" date={trace.date} />
+    <PuzzleTitle title="Learning" date={trace.date}>
+      {summary?.unique_puzzles && <span className="quiet learning-scope">
+        {n(summary.pairs!)} puzzle pairs · {summary.dates!.length} dates · {run.config.budget === "full"
+          ? "All articles" : `Up to ${run.config.budget} per topic`}
+      </span>}
+    </PuzzleTitle>
     <div className="learning-body">
-      {summary?.unique_puzzles && <div className="context-note"><Info />Run-wide comparisons include every saved trial. The selected puzzle is trial {n(row.trial)}, round {row.round}.</div>}
-      <div className={rounds.length > 1 ? "insights" : ""}>
-        <Timeline trace={trace} run={run} rounds={rounds} />
-        {comparisonReady ? <Paired matched={summary!.matched!} audit={run.kind === "audit"} /> :
-        <section className="panel-section overview">
-          <h2>{run.kind === "finals" ? "Frozen evaluation" : "One puzzle"}</h2>
-          <p>{summary?.explanation || "The creator used its initial rates for this puzzle. Training updates the rates after each day."}</p>
-          <p>{row.in_band} of 3 readers reached the target on {when(trace.date)}. Mean distance was {row.distance.toFixed(2)} words.</p>
-          <OpenLink href={href("replay", mark)}>Inspect the plays</OpenLink>
-        </section>}
-      </div>
-      {summary?.unique_puzzles && <Breadth summary={summary} />}
+      <Insights trace={trace} run={run} rounds={rounds} />
+      {summary?.unique_puzzles && <Breadth summary={summary} round={trace.round} />}
       <section className="panel-section checkpoint">
         <div className="between">
-          <h2><ChartNoAxesCombined />{trace.update ? `Round ${trace.round}` : "Puzzle"} · {when(trace.date)}</h2>
+          <h2><ChartNoAxesCombined />{summary?.unique_puzzles && `Trial ${n(row.trial)} · `}
+            {trace.update ? `Round ${trace.round}` : "Puzzle"} · {when(trace.date)}</h2>
           <OpenLink href={href("replay", mark)}>Replay</OpenLink>
         </div>
         {comparison && <div className="compare-note">

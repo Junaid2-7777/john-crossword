@@ -3,7 +3,7 @@ import {
   CircleCheck, CircleX, CornerDownRight, Download, Eye, EyeOff, FileDown, FileSearch,
   Grid2X2Plus, ListChecks, Pause, Play, RotateCcw, SkipBack, SkipForward, X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { CELL, href, n, pathFor, pct, PERSON, target, useApp, useData, usePageVisible } from "@/lib/local";
 import { CELLS, PEOPLE, type Move, type Person, type Replay, type Result, type Word } from "@/lib/model";
 import { Board, cells, directionFocus, longId, path, type BoardCell } from "./board";
@@ -11,18 +11,20 @@ import { ExploreRates } from "./decision";
 import { Inspect } from "./inspect";
 import { Construction } from "./placement";
 import { PuzzleTitle } from "./puzzle";
-import { IconButton, OpenLink, ReaderIcon, Remote, Select } from "./ui";
+import { PlaybackSpeed, Slider } from "./range";
+import { IconButton, OpenLink, ReaderIcon, Remote } from "./ui";
 
 function Readers({ who, select, result }: { who: Person; select: (id: Person) => void; result: Result }) {
   return <div className="reader-tabs" role="group" aria-label="Choose a reader to replay">
     {PEOPLE.map(id => {
       const score = result.metrics.solved[id];
+      const standing = target(score) ? "In range" : score < 5 ? `${5 - score} short` : `${score - 6} over`;
       return <button key={id} className={id} aria-pressed={who === id} type="button" onClick={() => select(id)}
-        aria-label={`${PERSON[id].label} ${score} / 8${target(score) ? " In range" : ""}`}
+        aria-label={`${PERSON[id].label} ${score} / 8 ${standing}`}
         title={`${PERSON[id].name} solved ${score} of 8`}>
         <span className="reader-title"><ReaderIcon who={id} /><span>{PERSON[id].label}</span></span>{" "}
         <span className="reader-result"><strong>{score}<small> / 8</small></strong>{" "}
-          {target(score) && <span className="in-range"><Check />In range</span>}
+          <span className={target(score) ? "in-range" : "out-of-range"}>{target(score) && <Check />}{standing}</span>
         </span>
         <span className="reader-meter" aria-hidden="true">{Array.from({ length: 8 }, (_, i) =>
           <i className={i < score ? "filled" : ""} key={i} />)}</span>
@@ -47,7 +49,18 @@ function Change({ trace, control, pause }: { trace: Replay; control: boolean; pa
       </div>
     </div>
     {update && top && !control
-      ? <><div className="shift"><span>{CELL[top]}</span><strong>{pct(update.rates_before[top])}<ArrowRight />{pct(update.rates_after[top])}</strong></div>
+      ? <><div className="shift">
+          <span>{CELL[top]}</span>
+          <span className="shift-plot" aria-hidden="true">
+            <span><i style={{ width: `${update.rates_before[top] * 100}%` }} /></span>
+            <span><i style={{ width: `${update.rates_after[top] * 100}%` }} /></span>
+          </span>
+          <strong className="rate-change" title={`Before ${update.rates_before[top]} · After ${update.rates_after[top]}`}>
+            <span><span className="sr-only">Before </span>{pct(update.rates_before[top], 1)}</span>
+            <ArrowRight />
+            <span><span className="sr-only">After </span>{pct(update.rates_after[top], 1)}</span>
+          </strong>
+        </div>
         <p>{update.delta[top][0]} of {update.delta[top][0] + update.delta[top][1]} attempts in this group were correct. {trace.round === 5 ? "The creator froze its rates." : "This group changed most."}</p></>
       : <><div className="shift"><span>Readers in the 5–6 target</span><strong>{scores.in_band} of 3</strong></div>
         <p>{control ? "The control always chooses from the initial rates." : run?.kind === "practice"
@@ -63,9 +76,10 @@ export function Verdict({ move }: { move?: Move }) {
     <span className="verdict wrong"><CircleX />{move.guess ? "Miss" : "Blank"}</span>;
 }
 
-function AttemptList({ ordered, moves, index, pick, inspect, who, control }: {
+function AttemptList({ ordered, moves, index, pick, inspect, who, control, forecast }: {
   ordered: Word[]; moves: Move[]; index: number; pick: (i: number) => void;
   inspect: (i: number) => void; who: Person; control: boolean;
+  forecast: Record<string, number>;
 }) {
   const { mark } = useApp();
   return <section className="attempts">
@@ -77,7 +91,8 @@ function AttemptList({ ordered, moves, index, pick, inspect, who, control }: {
       </div>
     </div>
     <div className="move-list">
-      <div className="move-head"><span>Step</span><span>Entry</span><span>Clue</span><span>Guess</span><span>Result</span></div>
+      <div className="move-head"><span>Step</span><span>Entry</span><span>Clue</span>
+        <span className="forecast-column">Hit forecast</span><span>Guess</span><span>Result</span></div>
       {ordered.map((word, i) => {
         const move = moves[i];
         return <div className={`move-row ${i === index ? "current" : ""}`} key={word.id}>
@@ -85,6 +100,11 @@ function AttemptList({ ordered, moves, index, pick, inspect, who, control }: {
             <span>{move ? i + 1 : "—"}</span>
             <strong>{word.id}</strong>
             <span className="move-clue">{word.clue} ({word.answer.length})</span>
+            <span className="forecast-column" title={`Predicted hit probability · ${forecast[word.id]}`}>
+              <span className="sr-only">Predicted chance of a hit </span>
+              <span className="forecast-rule" aria-hidden="true"><i style={{ width: `${forecast[word.id] * 100}%` }} /></span>
+              {pct(forecast[word.id], 1)}
+            </span>
             <span className="move-guess">{move?.guess || "—"}</span>
             <Verdict move={move} />
           </button>
@@ -95,17 +115,72 @@ function AttemptList({ ordered, moves, index, pick, inspect, who, control }: {
   </section>;
 }
 
-function Stage({ trace, control, who, setWho, blocked }: {
+function Guess({ word, move, solution }: { word: Word; move?: Move; solution: boolean }) {
+  if (!move && !solution) return <strong className="muted-guess">No attempt</strong>;
+  const text = solution ? word.answer : move!.guess || move!.pattern;
+  const known = solution ? [] : [...move!.pattern].flatMap((letter, i) =>
+    letter === "." ? [] : [`${letter} at position ${i + 1}`]);
+  const description = solution ? `Solution · ${text}` :
+    `${move!.guess || "No guess"} · ${known.length ? "From crossings, " + known.join(", ") : "No letters from crossings"}`;
+  return <strong className="guess-tiles" role="img" aria-label={description} title={description}>
+    {[...text].map((letter, i) => <span aria-hidden="true" key={i}
+      className={letter === "." ? "unknown" : !solution && move?.pattern[i] !== "." ? "crossed" : ""}>
+      {letter !== "." && letter}
+    </span>)}
+  </strong>;
+}
+
+function Transport({ ordered, moves, index, jump, running, toggle, speed, setSpeed, solution, toggleSolution }: {
+  ordered: Word[]; moves: Move[]; index: number; jump: (value: number) => void;
+  running: boolean; toggle: () => void; speed: number; setSpeed: (value: number) => void;
+  solution: boolean; toggleSolution: () => void;
+}) {
+  const atStart = index < 0;
+  const last = index >= moves.length - 1;
+  const step = atStart ? "Before the first attempt" :
+    `${index + 1} of ${ordered.length} entries · ${longId(ordered[index].id)}${moves[index] ? "" : " · Skipped"}`;
+  return <div className="transport" role="group" aria-label="Replay controls">
+    <div className="chapters" role="group" aria-label="Jump to an entry">
+      <IconButton icon={RotateCcw} label="Restart replay" className="chapter reset"
+        aria-current={atStart ? "step" : undefined} onClick={() => jump(-1)} />
+      {ordered.map((entry, i) => <button type="button" key={entry.id}
+        onClick={() => jump(i)}
+        aria-current={i === index ? "step" : undefined} aria-label={`${moves[i] ? "Attempt " + (i + 1) : "Skipped"} · ${entry.id} (${longId(entry.id)})`}
+        className={`chapter ${i <= index ? (moves[i]?.hit ? "hit" : moves[i] ? "miss" : "") : ""}`}
+        title={`${longId(entry.id)} · ${entry.clue}${moves[i] ? "" : " · Skipped"}`}>
+        {entry.id}{i <= index && moves[i] && (moves[i].hit ? <Check /> : <X />)}
+      </button>)}
+    </div>
+    <Slider label="Replay position" min={0} max={ordered.length} value={index + 1}
+      valueText={step} className="entry-range" onChange={v => jump(v - 1)} />
+    <div className="playback">
+      <div>
+        <button className="solution-switch" type="button" aria-label={solution ? "Hide solution" : "Show solution"}
+          aria-pressed={solution} onClick={toggleSolution}>
+          {solution ? <EyeOff /> : <Eye />}<span>Solution</span>
+        </button>
+      </div>
+      <div>
+        <IconButton icon={SkipBack} label="Previous attempt" onClick={() => jump(index - 1)} disabled={atStart} />
+        <IconButton className="play-button" icon={running ? Pause : Play}
+          label={running ? "Pause replay" : last ? "Replay from start" : "Play replay"} onClick={toggle} />
+        <IconButton icon={SkipForward} label="Next attempt" onClick={() => jump(index + 1)} disabled={last} />
+      </div>
+      <PlaybackSpeed speed={speed} setSpeed={setSpeed} />
+    </div>
+  </div>;
+}
+
+function Stage({ trace, control, who, setWho, blocked, index, setIndex, speed, setSpeed }: {
   trace: Replay; control: boolean; who: Person; setWho: (who: Person) => void;
-  blocked: boolean;
+  blocked: boolean; index: number; setIndex: Dispatch<SetStateAction<number>>;
+  speed: number; setSpeed: (v: number) => void;
 }) {
   const { mark, boot, open } = useApp();
   const result = control && trace.control ? trace.control : trace;
   const { choice, audits, puzzle } = result;
   const moves = audits[who].attempts;
-  const [index, setIndex] = useState(Math.min(4, moves.length - 1));
   const [running, run] = useState(false);
-  const [speed, setSpeed] = useState(1);
   const [solution, reveal] = useState(false);
   const [inspecting, inspect] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -149,7 +224,7 @@ function Stage({ trace, control, who, setWho, blocked }: {
       else setIndex(i => i + 1);
     }, (last ? 700 : 2050) / speed);
     return () => clearTimeout(timer);
-  }, [running, last, index, speed, blocked]);
+  }, [running, last, index, speed, blocked, setIndex]);
   function jump(i: number) {
     run(false); reveal(false); setIndex(Math.min(ordered.length - 1, Math.max(-1, i)));
   }
@@ -182,62 +257,35 @@ function Stage({ trace, control, who, setWho, blocked }: {
   }
   const description = atStart ? "Before the first attempt" : move ?
     `Attempt ${index + 1} of ${moves.length}` : "Skipped after stopping";
-  const lettersKnown = move?.pattern.split("").filter(c => c !== ".").length || 0;
   return <>
     <div className="studio" ref={root} tabIndex={-1}>
       <div className="board-column">
         <Board info={info} word={word.id} letters={letters} bad={bad} revealed={shown}
           last={!solution && !atStart} description={`${person.name} · ${description}. Select a word to see its attempt.`}
           onPick={pickCell} onKey={e => directionFocus(e, info, pickCell)} />
-        <div className="transport">
-          <div className="chapters" role="group" aria-label="Jump to an entry">
-            {ordered.map((entry, i) => <button type="button" key={entry.id}
-              onClick={() => jump(i)}
-              aria-current={i === index ? "step" : undefined} aria-label={`${moves[i] ? "Attempt " + (i + 1) : "Skipped"} · ${entry.id} (${longId(entry.id)})`}
-              className={`chapter ${i <= index ? (moves[i]?.hit ? "hit" : moves[i] ? "miss" : "") : ""}`}
-              title={`${longId(entry.id)} · ${entry.clue}`}>
-              {entry.id}{i <= index && moves[i] && (moves[i].hit ? <Check /> : <X />)}
-            </button>)}
-          </div>
-          <div className="playback">
-            <div><IconButton icon={RotateCcw} label="Restart replay" onClick={() => jump(-1)} /></div>
-            <div>
-              <IconButton icon={SkipBack} label="Previous attempt" onClick={() => jump(index - 1)} disabled={atStart} />
-              <IconButton className="play-button" icon={running ? Pause : Play}
-                label={running ? "Pause replay" : last ? "Replay from start" : "Play replay"} onClick={toggle} />
-              <IconButton icon={SkipForward} label="Next attempt" onClick={() => jump(index + 1)} disabled={last} />
-            </div>
-            <div>
-              <Select className="speed" aria-label="Playback speed" value={speed} onChange={e => setSpeed(Number(e.target.value))}>
-                {[0.5, 1, 1.5, 2, 3].map(v => <option value={v} key={v}>{v}×</option>)}
-              </Select>
-              <IconButton icon={solution ? EyeOff : Eye} label={solution ? "Hide solution" : "Show solution"}
-                aria-pressed={solution} onClick={() => { run(false); reveal(!solution); }} />
-            </div>
-          </div>
-        </div>
+        <Transport ordered={ordered} moves={moves} index={index} jump={jump} running={running}
+          toggle={toggle} speed={speed} setSpeed={setSpeed} solution={solution}
+          toggleSolution={() => { run(false); reveal(!solution); }} />
       </div>
       <div className="reader-column">
         <div>
-          <div className="between reader-heading"><h2>Reader scores</h2><span>Target <b>5–6</b> of 8</span></div>
+          <div className="between reader-heading"><h2>Final scores</h2><span>Target <b>5–6</b> of 8</span></div>
           <Readers result={result} who={who} select={select} />
-          <div className="reader-facts"><span><BookOpen />{n(reading.headlines)} headlines · {n(reading.full_articles)} full articles</span>
-            <span>{play.gave_up ? "Stopped at" : "Stops at"} {boot.rules.limits[who]} misses in a row</span></div>
+          <div className={`reader-facts ${who}`}><span><BookOpen />{n(reading.headlines)} headlines · {n(reading.full_articles)} full articles</span>
+            <span>{play.gave_up ? "Stopped after" : "Limit of"} {boot.rules.limits[who]} misses in a row</span></div>
         </div>
-        <section className="attempt-focus" aria-label="Current attempt">
-          <div key={who + index} className="move-in" aria-live={running ? "off" : "polite"} aria-atomic>
+        <section className="attempt-focus" aria-label="Current attempt" aria-live={running ? "off" : "polite"} aria-atomic="true">
+          <div key={who + index} className="move-in">
             <div className="between step-heading">
               <span className="entry-tag">{word.id.slice(0, -1)} {word.direction === "down" ? <ArrowDown /> : <ArrowRight />}{word.direction}</span>
               <span>{description}</span>
             </div>
             <h2 className="clue-title">{word.clue} <span>({word.answer.length})</span></h2>
             <div className="answer-line">
-              {atStart ? <span className="quiet">No letters confirmed yet.</span> : <>
-                <strong className={!move?.guess && !solution ? "muted-guess" : ""}>
-                  {solution ? word.answer : move?.guess || (move ? "No guess" : "No attempt")}
-                </strong>
+              {atStart && !solution ? <span className="quiet">No letters confirmed yet.</span> : <>
+                <Guess word={word} move={move} solution={solution} />
                 {solution ? <span className="verdict"><Eye />Solution</span> : <Verdict move={move} />}
-                {!solution && <span className="hit-count">{hitCount} solved</span>}
+                {!solution && <span className="hit-count">{hitCount} solved so far</span>}
               </>}
             </div>
           </div>
@@ -253,12 +301,11 @@ function Stage({ trace, control, who, setWho, blocked }: {
             </button>
             <button className="text-action" onClick={openSource}><BookOpen />Source article<ArrowUpRight /></button>
           </div>
-          <span className="sr-only">{lettersKnown} letters from previous hits</span>
         </section>
         <Change trace={trace} control={control} pause={() => run(false)} />
       </div>
     </div>
-    <AttemptList ordered={ordered} moves={moves} index={index} who={who} control={control}
+    <AttemptList ordered={ordered} moves={moves} index={index} who={who} control={control} forecast={choice.forecast[who].word_probs}
       pick={i => show(i, true)} inspect={i => show(i, false)} />
     {inspecting && <Inspect result={result} who={who} word={word} close={() => inspect(false)} />}
     <div className="below-links"><a href={href("play", mark)}>Play this puzzle <ArrowRight /></a></div>
@@ -271,6 +318,11 @@ function Round({ trace }: { trace: Replay }) {
   const [who, setWho] = useState<Person>(reader ?? "sports_fan");
   const [building, build] = useState(false);
   const control = !!mark.control;
+  // Keep the playhead and pace when comparing the same step on the other board.
+  // Stage remounts to pause playback, close inspectors and clear revealed answers.
+  const [index, setIndex] = useState(() =>
+    Math.min(4, (control && trace.control ? trace.control : trace).audits[who].attempts.length - 1));
+  const [speed, setSpeed] = useState(1);
   if (control && !trace.control) return <p>This puzzle has no control.{" "}
     <a href={href("replay", { ...mark, control: false })}>Open the saved puzzle</a></p>;
   return <>
@@ -280,7 +332,7 @@ function Round({ trace }: { trace: Replay }) {
       </button>
     </PuzzleTitle>
     <Stage key={control ? "control" : "adaptive"} trace={trace} control={control} who={who} setWho={setWho}
-      blocked={building || covered || !visible} />
+      blocked={building || covered || !visible} index={index} setIndex={setIndex} speed={speed} setSpeed={setSpeed} />
     {building && <Construction result={control ? trace.control! : trace} close={() => build(false)} />}
   </>;
 }

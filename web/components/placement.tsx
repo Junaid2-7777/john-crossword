@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { human, n, pathFor, useApp, useData, usePageVisible, when } from "@/lib/local";
 import type { Result } from "@/lib/model";
 import { cells, longId, path } from "./board";
+import { PlaybackSpeed, Slider } from "./range";
 import { Disclosure, Drawer, Fingerprint, IconButton, Problem, Remote, TopicName } from "./ui";
 
 export type Placement = {
@@ -34,6 +35,7 @@ function PlacementPlayer({ trace, result, close }: { trace: Placement; result: R
   const { steps } = trace;
   const [animate, play] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [at, step] = useState(animate ? 0 : 3);
+  const [speed, setSpeed] = useState(1);
   const last = at === steps.length - 1;
   const order = steps.map(item => choice.words.find(w => w.id === item.word)!);
   const word = order[at];
@@ -53,9 +55,9 @@ function PlacementPlayer({ trace, result, close }: { trace: Placement; result: R
     const timer = setTimeout(() => {
       if (last) play(false);
       else step(i => i + 1);
-    }, last ? 450 : 1850);
+    }, (last ? 450 : 1850) / speed);
     return () => clearTimeout(timer);
-  }, [animate, at, last, visible]);
+  }, [animate, at, last, speed, visible]);
 
   function jump(next: number) {
     play(false); step(Math.max(0, Math.min(steps.length - 1, next)));
@@ -100,16 +102,23 @@ function PlacementPlayer({ trace, result, close }: { trace: Placement; result: R
         </button>)}
       </div>
     </div>
-    <div className="between placement-transport">
-      <IconButton label="First placement" icon={RotateCcw} onClick={() => jump(0)} />
-      <div>
-        <IconButton icon={SkipBack} disabled={at === 0} label="Previous placement" onClick={() => jump(at - 1)} />
-        <IconButton icon={animate ? Pause : Play} className="play-button"
-          label={animate ? "Pause construction" : last ? "Replay construction" : "Play construction"}
-          onClick={() => { if (!animate && last) step(0); play(!animate); }} />
-        <IconButton icon={SkipForward} disabled={last} label="Next placement" onClick={() => jump(at + 1)} />
+    <div className="placement-transport">
+      <Slider label="Placement step" min={1} max={steps.length} value={at + 1}
+        valueText={`${at + 1} of ${steps.length} · ${word.answer}`} onChange={v => jump(v - 1)} />
+      <div className="playback">
+        <div>
+          <IconButton label="First placement" icon={RotateCcw} onClick={() => jump(0)} />
+          <span>{at + 1} / {steps.length}</span>
+        </div>
+        <div>
+          <IconButton icon={SkipBack} disabled={at === 0} label="Previous placement" onClick={() => jump(at - 1)} />
+          <IconButton icon={animate ? Pause : Play} className="play-button"
+            label={animate ? "Pause construction" : last ? "Replay construction" : "Play construction"}
+            onClick={() => { if (!animate && last) step(0); play(!animate); }} />
+          <IconButton icon={SkipForward} disabled={last} label="Next placement" onClick={() => jump(at + 1)} />
+        </div>
+        <PlaybackSpeed speed={speed} setSpeed={setSpeed} construction />
       </div>
-      <span>{at + 1} / {steps.length}</span>
     </div>
     <div className="placement-detail" key={word.id} aria-live={animate ? "off" : "polite"}>
       <div className="between">

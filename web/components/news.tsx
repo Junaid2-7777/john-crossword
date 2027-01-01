@@ -8,6 +8,7 @@ import { TOPICS } from "@/lib/model";
 import { go, human, KIND, n, PERSON, runDate, stamp, TOPIC, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Drawer, Empty, External, Fingerprint, IconButton, Pager, Problem, Remote, Select, TopicName } from "./ui";
 import { Passage } from "./inspect";
+import { EditionVolume } from "./edition-volume";
 
 function Highlight({ text, span, answer }: { text: string; span?: Span; answer?: string }) {
   if (!span) return text;
@@ -157,8 +158,8 @@ export function News() {
   const { editions, totals, answers } = boot.library;
   const data = useData<RunDetail>(run ? `/api/runs/${run.id}` : null, run?.status);
   const selectedDate = day || runDate(run, mark.position);
-  const [edition, choose] = useState(editions.find(e => e.date === selectedDate)?.date || editions[0].date);
-  const selected = editions.find(e => e.date === edition)!;
+  const selected = editions.find(e => e.date === selectedDate) || editions[0];
+  const edition = selected.date;
   const [tab, setTab] = useState<"reports" | "words">("reports");
   const [scope, setScope] = useState(Boolean(day));
   const [search, type] = useState("");
@@ -174,8 +175,9 @@ export function News() {
   const counts = usingRun ? manifest.counts : selected.counts;
   const key = [edition, term, topic, usingRun, tab].join("|");
   function select(d: string) {
-    if (day) go("news", mark, d);
-    else { choose(d); clear(); }
+    if (d === edition) return;
+    clear();
+    go("news", mark, d);
   }
   return <>
     <div className="section-head"><h1>News library</h1>
@@ -184,6 +186,7 @@ export function News() {
     <div className="split-view">
       <aside className="run-list editions">
         <div className="between"><h2>Editions <span>{editions.length}</span></h2></div>
+        <EditionVolume editions={editions} selected={selected} select={select} />
         <Select className="mobile-dates" aria-label="Edition" value={edition} onChange={e => select(e.target.value)}>
           {editions.map(e => <option key={e.date} value={e.date}>{when(e.date)} · {n(e.articles)} articles</option>)}
         </Select>

@@ -49,15 +49,17 @@ export type Calibration = {
 };
 export type Summary = Partial<Side> & {
   adaptive?: Side; control?: Side; matched?: Pairs; explanation?: string; actual_plays?: number;
+  personas?: Partial<PerReader<ScorePair>>;
   reused_plays?: number; trials?: number; completed_trials?: number; pairs?: number;
   dates?: string[]; rounds?: (Pairs & { round: number })[];
   unique_puzzles?: { adaptive: number; control: number; combined: number }; unique_plays?: number;
   unique_answer_sets?: number;
   construction?: { cycles: number; pools: number; layouts: number; combinations: number; nodes: number; reused_pools?: number };
-  calibration?: { adaptive: Calibration; control: Calibration };
+  calibration?: { adaptive: Calibration; frozen?: Calibration };
   blocks?: { dates: string[]; pairs: number; matched: Pairs }[];
   exposure?: { adaptive: { unique_answers: number; unique_articles: number; repeated_puzzles: number } };
 };
+export type ScorePair = Record<"adaptive" | "control", Pick<Side, "plays" | "solved_histogram">>;
 export type Manifest = {
   date: string; budget: Budget; edition_digest: string; bank_digest: string; digest: string;
   article_ids: string[]; counts: Record<Topic, number>; answers: string[]; pool_digest: string;

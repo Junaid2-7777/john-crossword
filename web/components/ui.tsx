@@ -106,6 +106,13 @@ export function Pager({ offset, limit, total, onChange }: { offset: number; limi
 export function OpenLink({ href, children }: { href: string; children: ReactNode }) {
   return <a className="text-action" href={href}>{children}<ArrowUpRight /></a>;
 }
-export function Disclosure({ title, children, open }: { title: string; children: ReactNode; open?: boolean }) {
-  return <details className="disclosure" open={open}><summary>{title}<ChevronDown /></summary><div>{children}</div></details>;
+export function Disclosure({ title, children, open, detail, reveal }: {
+  title: string; children: ReactNode; open?: boolean; detail?: string; reveal?: boolean;
+}) {
+  return <details className="disclosure" open={open} onToggle={event => {
+    if (reveal && event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "nearest" });
+  }}>
+    <summary>{detail ? <><span>{title}</span><small>{detail}</small></> : title}<ChevronDown /></summary>
+    <div>{children}</div>
+  </details>;
 }

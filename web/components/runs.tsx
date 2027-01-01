@@ -4,7 +4,9 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Manifest, Page, Row, Run, RunDetail } from "@/lib/model";
-import { active, canResume, duration, go, hasControl, href, label, message, n, pct, runTitle, signed, stamp, STATUS, useApp, useData, when } from "@/lib/local";
+import { active, canResume, duration, go, hasControl, href, label, message, n, pct, runDate, runTitle, signed, stamp, STATUS, useApp, useData, when } from "@/lib/local";
+import { Slider, validInteger } from "./range";
+import { ScoreBands } from "./run-profile";
 import {
   Disclosure, Empty, Fingerprint, OpenLink, Pager, Problem, Remote, ScoreTriplet, Select,
 } from "./ui";
@@ -37,9 +39,22 @@ export function Picker() {
 function Jump({ run, pick }: { run: Run; pick: (p: number) => void }) {
   const { mark } = useApp();
   const [value, set] = useState(String(run.id === mark.run ? Math.min(mark.position, run.done) : 1));
-  return <form className="jump" onSubmit={(e: FormEvent) => { e.preventDefault(); pick(Number(value)); }}>
-    <label>Jump to puzzle<input type="number" min={1} max={run.done} required value={value} onChange={e => set(e.target.value)} /></label>
-    <span>of {n(run.done)}</span><button type="submit" className="small-button">Go<ArrowRight /></button>
+  const at = Number(value);
+  const valid = validInteger(value, 1, run.done);
+  const date = valid && runDate(run, at);
+  const context = [date && when(date, "tiny"),
+    run.kind === "suite" && valid && `Trial ${n(Math.ceil(at / 5))} · Round ${(at - 1) % 5 + 1}`].filter(Boolean).join(" · ");
+  return <form className="puzzle-jump" onSubmit={(e: FormEvent) => { e.preventDefault(); if (valid) pick(at); }}>
+    <div className="jump">
+      <label>Jump to puzzle<input type="number" min={1} max={run.done} required value={value}
+        aria-invalid={!valid} onChange={e => set(e.target.value)} /></label>
+      <span>of {n(run.done)}</span><button type="submit" disabled={!valid} className="small-button">Go<ArrowRight /></button>
+    </div>
+    <div className="jump-preview">
+      <Slider label="Saved puzzle number" min={1} max={run.done} value={at}
+        valueText={valid ? `Puzzle ${n(at)} of ${n(run.done)} · ${context}` : undefined} onChange={v => set(String(v))} />
+      <span className={!valid ? "wrong" : ""}>{valid ? context : `Enter 1 to ${n(run.done)}`}</span>
+    </div>
   </form>;
 }
 function PickerRows({ run, pick, hideScores }: { run: Run; pick: (a: number) => void; hideScores: boolean }) {
@@ -201,6 +216,7 @@ function RunBody({ run }: { run: RunDetail }) {
       {n(summary.unique_puzzles.combined)} distinct puzzles on {summary.dates?.length} dates. {n(summary.reused_plays || 0)} identical control plays reused.
       {summary.adaptive && ` ${pct(summary.adaptive.in_band_rate, 1)} of learning plays reached the target.`}
     </p>}
+    {run.kind === "suite" && summary?.personas && <ScoreBands readers={summary.personas} />}
     <Disclosure title="Run settings and data">
       <dl className="facts">
         <div><dt>Budget per topic</dt><dd>{run.config.budget === "full" ? "All articles" : run.config.budget}</dd></div>

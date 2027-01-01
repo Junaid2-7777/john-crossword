@@ -6,6 +6,7 @@ import { CELL, href, n, pct, PERSON, signed, useApp, when } from "@/lib/local";
 import { PEOPLE, type Budget, type Cell, type Person } from "@/lib/model";
 import type { Arm, Breakdown, Comparison, Impact, RateStudy, Revision, Studies, TenDays } from "@/lib/studies";
 import { Disclosure, External, Fingerprint, ReaderIcon, Select } from "./ui";
+import { RateSettings } from "./rate-settings";
 
 type Item = { id: string; label: string; delta: number };
 const mean = (x: number) => x.toFixed(3);
@@ -162,6 +163,7 @@ function ScoreStudy({ data }: { data: RateStudy }) {
       </div>
     </div>
     <p className="quiet">Mean words outside 5–6 per reader. Lower is better. Every setting uses recorded plays.</p>
+    <RateSettings scope={scope} cells={cells} mask={mask} choose={choose} />
     <div className="between score-preset">
       <h4>Use learned rates</h4>
       <div className="segment" role="group" aria-label="Study rate preset">

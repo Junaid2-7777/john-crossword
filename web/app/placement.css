@@ -17,9 +17,10 @@
 .placement-list button.placed { color: var(--ink); background: var(--wash); }
 .placement-list button:hover { background: var(--sky); }
 .placement-list button[aria-current] { color: var(--ink); background: var(--lime); }
-.placement-transport { margin-top: -3px; }
-.placement-transport > div { display: flex; gap: 8px; align-items: center; }
-.placement-transport > span { font-size: .94rem; color: var(--gray); }
+.placement-transport { margin-top: -6px; }
+.placement-transport .playback { margin-top: 3px; }
+.placement-transport .playback > div:first-child { font-size: .94rem; color: var(--gray); }
+.construction:has(.placement-transport .slider:active) :is(.placement-detail, .ink-in) { animation: none; }
 .placement-detail {
   display: grid; gap: 12px; padding-block: 18px 8px; border-top: 1px solid var(--rule);
   animation: enter .23s var(--ease);
