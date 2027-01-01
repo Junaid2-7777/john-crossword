@@ -31,6 +31,8 @@ The dashboard opens on the fifth training puzzle. Switch to **Learning → round
 
 The [five-day run](docs/build/training.md) used 1,617 full articles. After the shared start, prediction error improved from **0.1400 to 0.0984** on the same 96 attempted clues. Both creators averaged **0.583 words outside the target**. Learning helped on one day, tied on one and hurt on two. See the [code-written log](submission/improvement.md) or repeat the five updates and controls with `python run.py train`.
 
+On [two later dates](docs/build/followup.md) the frozen learner came closer both times. Average distance fell from **1.000 to 0.500**, with four of six reader scores in range versus two for the control. Current affairs still solved seven and eight. Neither board hit all three targets together. Two dates give a limited test of transfer.
+
 ## How it learns
 
 A sports reader can read a match report. A film reader may know only the headline. The word at a crossing can be identical in two candidate puzzles, yet a score from the headline and a detail buried in the report make very different clues.

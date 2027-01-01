@@ -1,0 +1,103 @@
+{
+  "attempts": 96,
+  "check_wire": true,
+  "days": [
+    "2026-12-26",
+    "2026-12-27"
+  ],
+  "digest": "92298bb16a21700b9422e160ba67ed87ca4e79fe16792a4cc19aaa672a75091d",
+  "kind": "audit",
+  "plays": 12,
+  "puzzles": 4,
+  "receipts": [
+    {
+      "attempts": 24,
+      "board_hash": "4942cc081e834e0eecc59e5a8fc295f2fd18dc605f388681379904fb2c01fc96",
+      "choice_id": "b64ccca984ba549d46687a81c9599c030cd8b79eb45e173422c28d2bcd2dc472",
+      "date": "2026-12-26",
+      "manifest_digest": "7a6eb0df16028da8ac38b9380f6e71994ba7268c654673a8ea6f15e63219ec2d",
+      "plays": 3,
+      "puzzle_digest": "3994baae12e60483abcf765a5cf87d868d57e44984f5c317de9f035a4f96d19d",
+      "puzzle_id": "audit-1",
+      "view_hashes": {
+        "current_affairs_fan": "25690fb3800053a8983eb4238c8f55c738af7b032252d5325a74e882493568fe",
+        "entertainment_fan": "2e1e2e867fc224022da6e26753682443707fc605f1d0bde90078b614a2f5a959",
+        "sports_fan": "a1d185948ed5f1862013d670a1e42a4c43ef582cf4a92006edd6dd4e0ff2691b"
+      },
+      "wire": {
+        "checker_digest": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+        "puzzle_digest": "3994baae12e60483abcf765a5cf87d868d57e44984f5c317de9f035a4f96d19d",
+        "puzzle_id": "audit-1",
+        "status": "PASS"
+      }
+    },
+    {
+      "attempts": 24,
+      "board_hash": "d5b6dfea92d8206caee87506c41273fb6a31a0d4ea02aad180982a4a744c0851",
+      "choice_id": "edac1a8f5838dadbbcc5762ebeae5b0ad7654bb468ee8642785a8f6edd39e7d2",
+      "date": "2026-12-26",
+      "manifest_digest": "7a6eb0df16028da8ac38b9380f6e71994ba7268c654673a8ea6f15e63219ec2d",
+      "plays": 3,
+      "puzzle_digest": "212f7391a53586f7600faea8100157781a20581448a2ce62ba2345f31694a463",
+      "puzzle_id": "audit-control-1",
+      "view_hashes": {
+        "current_affairs_fan": "a083922f2e6184db44bdc38a84de5575ec7e71803105beb5b852a32f88077d48",
+        "entertainment_fan": "86517fedf266ebb5938782139a21a9286d560dff80cf16414d1ee7a684fb17bf",
+        "sports_fan": "94eae27aab074ffc72e4b109922ae5966d4ce78a0cb23e35b7e11c921e1dc545"
+      },
+      "wire": {
+        "checker_digest": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+        "puzzle_digest": "212f7391a53586f7600faea8100157781a20581448a2ce62ba2345f31694a463",
+        "puzzle_id": "audit-control-1",
+        "status": "PASS"
+      }
+    },
+    {
+      "attempts": 24,
+      "board_hash": "3ba372c51c008e8fb9eb4f1b7cb8c817bb33609c943b37cee2b4636351b81e9a",
+      "choice_id": "37e61ad762eaf3c9353aab2518252e1fb93b37c7d6e7ff8b54cb7f4ded8a88f1",
+      "date": "2026-12-27",
+      "manifest_digest": "69419fdc1bc65711aa1df390486b38db6ccbbb766d7553bd5e318ab719cccdb9",
+      "plays": 3,
+      "puzzle_digest": "fdd7d66d831271d32497b2e8b5d567d4913747f62e78bfa31fe36085fa65ed65",
+      "puzzle_id": "audit-2",
+      "view_hashes": {
+        "current_affairs_fan": "baadf14e39599476c0a65135f20123fec8390d104501c58e6b2f7cad45eceb3c",
+        "entertainment_fan": "c559b13d280f7b09c207b5e939175ce8b014b3e8b6958644e631736ff29ecc20",
+        "sports_fan": "501c6257a7f9e512fddfdfac6da0a06519ebc1eefcd2a9120b283e5057206f2e"
+      },
+      "wire": {
+        "checker_digest": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+        "puzzle_digest": "fdd7d66d831271d32497b2e8b5d567d4913747f62e78bfa31fe36085fa65ed65",
+        "puzzle_id": "audit-2",
+        "status": "PASS"
+      }
+    },
+    {
+      "attempts": 24,
+      "board_hash": "dc17fbde1f8c911588d92e3eae22014e9a428a85207835112a5f04716dbd138d",
+      "choice_id": "c51761cb65c5aca52fb0eaf989089f02617ca1de84574af0fad03fa3a6e929b7",
+      "date": "2026-12-27",
+      "manifest_digest": "69419fdc1bc65711aa1df390486b38db6ccbbb766d7553bd5e318ab719cccdb9",
+      "plays": 3,
+      "puzzle_digest": "2f702151706bd644eb5246193cdcd064cd601b2407509d073df44ca41562c6ef",
+      "puzzle_id": "audit-control-2",
+      "view_hashes": {
+        "current_affairs_fan": "569e765ec562cce746cf7e40bf37430b992dce234350efedfffe5d1e67186588",
+        "entertainment_fan": "cb564fc3261b2f80f55f4f0f9a04586e13b4c84ffc4ecb67f0dd10f8ef8aebdd",
+        "sports_fan": "ccdefaf8310e9e4dcdad4eecf6db52055c255a009c6624313e74857623d03b73"
+      },
+      "wire": {
+        "checker_digest": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+        "puzzle_digest": "2f702151706bd644eb5246193cdcd064cd601b2407509d073df44ca41562c6ef",
+        "puzzle_id": "audit-control-2",
+        "status": "PASS"
+      }
+    }
+  ],
+  "recompile": true,
+  "replay": true,
+  "replayed_plays": 12,
+  "report_digest": "722f694297729d4eb9c4241ade0e724f195273de544c15226792b8d89083c045",
+  "wire_checks": 4
+}

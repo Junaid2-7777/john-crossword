@@ -62,6 +62,15 @@
       "digest": "55beb34837eee917db30ae0e88e6703e9d41832eaf79d8d4bf5543cf3aa3205f",
       "id": "ref-training",
       "identity": "9d8b20175b18dba74f2a167b7fb1668f094ed6b6f67fbecdb31f77d062f12255"
+    },
+    {
+      "days": [
+        "2026-12-26",
+        "2026-12-27"
+      ],
+      "digest": "d16aecb7fc2c8b7ee9817f70c17fca67aa053f4cb47e76665ab357b239224904",
+      "id": "ref-audit",
+      "identity": "eaef6f3e871209ebe87fd5523aca9fcab40902117b8fb1a6c502ec1ea285b004"
     }
   ]
 }

@@ -4,6 +4,45 @@ The follow-up uses two additional dates to compare the checkpoint after all five
 updates with the original creator. It stays separate from the five training
 rounds and three final puzzles. Neither creator learns here.
 
+## What happened on the two later dates?
+
+**The trained creator came closer on both dates.** Average distance outside the
+5–6 range fell from **1.000 to 0.500** per reader. Four of the six trained
+reader scores reached the target, compared with two of six for the control.
+Neither creator got all three readers into the range on the same day.
+
+| News date | Trained scores | Fixed scores | Trained distance | Fixed distance |
+| --- | --- | --- | ---: | ---: |
+| 26 Dec 2026 | 6, 6, 7 | 6, 5, 8 | 1 | 2 |
+| 27 Dec 2026 | 6, 6, 8 | 7, 7, 8 | 2 | 4 |
+
+Scores are in sports, entertainment and current affairs order. Distance here
+sums the three readers’ shortfalls below five and excesses above six. On
+26 December, both boards gave 19 correct answers. Moving one solve from
+the current affairs total to entertainment reduced the distance. On
+27 December, the two sevens became sixes, which placed both readers on
+target. **Current affairs still solved too many entries on both dates.**
+
+On the 48 attempts from the trained boards, mean squared prediction error
+fell from 0.1186 with the initial estimates to 0.0381 with the frozen rates.
+Measured loss, which adds half the worst reader’s distance to each day's mean,
+fell from 2.000 to 1.250. The trained readers left nine guesses blank and the
+controls seven. All readers attempted all eight entries without reaching the
+miss limit.
+
+The [469 articles](../../data/README.md) supplied 125,434 body words and 237
+clue variants. All four selections were recorded before the first play.
+The [original report](../../data/results/ref-audit.json.gz) binds each to the
+[training checkpoint](training.md). The [proof](../../data/results/proof-audit.json)
+covers four boards, 12 isolated reader sessions and 96 attempts. Open
+**Results → Evaluation → Follow-up** in the local app to inspect the scores
+and replay each date.
+
+The two dates are encouraging. They cannot undo the training tie, explain
+which estimates caused the gain or establish a general advantage for future
+editions. The [additional comparison](transfer_plan.md) tests how much
+detail in the feedback matters on two other dates.
+
 ## Design
 
 1. Verify the parent training report, including the counts from observed attempts.

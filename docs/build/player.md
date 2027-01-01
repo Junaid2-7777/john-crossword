@@ -79,10 +79,13 @@ could read the article, matched five terms in a sentence and answered correctly.
 There is a limitation in the frozen [tokenizer](../../solver/reader.py).
 It treats the printed gap `___` as a term. No text unit matched it here.
 It still contributed 8.026 of 37.346 total term weight, about 21.5%. That
-reduces the share available to actual words. This observation came after
-registration and play. The same tokenizer and thresholds apply to all reported
-comparisons. Removing the gap in a later experiment would require reevaluating
-the candidates, margins, order and crossings.
+reduces the share available to actual words. Across the ten training and control
+boards the gap appeared in 60 of 240 attempts, matched zero reading units and
+accounted for 15.4% of term weight on average in those 60 cases. The reader
+abstained on four. Those counts cannot establish which outcomes would change.
+This observation came after registration and play. The same tokenizer and
+thresholds apply to all reported comparisons. Removing the gap in a later
+experiment would require reevaluating candidates, margins, order and crossings.
 
 The [explanation code](../../engine/ranking.py) checks the masked board and
 reading fingerprints, reconstructs confirmed letters, and verifies the ranked
