@@ -16,7 +16,7 @@ export type Budget = "full" | "10" | "100";
 export type Status = "preparing" | "running" | "pausing" | "paused" | "stopping" | "cancelled" |
   "interrupted" | "completed" | "failed";
 export type Mark = { run: string; position: number; control?: boolean };
-export type SourceRef = { day: string; id: string; span?: Span; answer?: string };
+export type SourceRef = { day: string; id: string; span?: Span; answer?: string; excerpt?: string };
 export type Page<T> = { items: T[]; total: number; offset: number };
 
 export type RunSpec =

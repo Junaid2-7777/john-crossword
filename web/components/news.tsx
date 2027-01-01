@@ -25,9 +25,20 @@ function hostname(link: string) {
   catch { return link; }
 }
 
+// Earlier wording reviews store the verbatim passage without numerical offsets.
+function excerptRange(article: Story["article"], text?: string): Span | undefined {
+  if (!text) return;
+  for (const field of ["title", "body"] as const) {
+    const at = article[field].indexOf(text);
+    if (at < 0) continue;
+    const start = Array.from(article[field].slice(0, at)).length;
+    return { field, start, end: start + Array.from(text).length };
+  }
+}
+
 function ArticleText({ data, source }: { data: Story; source: SourceRef }) {
   const { article, credit, candidates, full_access } = data;
-  const [focus, set] = useState({ span: source.span, answer: source.answer });
+  const [focus, set] = useState(() => ({ span: source.span ?? excerptRange(article, source.excerpt), answer: source.answer }));
   const main = useRef<HTMLDivElement>(null);
   function locate() {
     const range = main.current?.querySelector<HTMLElement>("[data-source-range]");

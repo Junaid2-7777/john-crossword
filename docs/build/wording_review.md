@@ -115,3 +115,9 @@ manifest is `ec2017ad0452d830f4ac5da7519a74c58b6d3465f819898f1a3aa3e99304172c`.
 | --- | --- | --- |
 | Masked | `94205c081e8dc0cc796aa1d456140877214659f7328f87237f5d25dfb40bcbf2` | `e07316a4d0c16a254152314ec67292e603b4f8f036898d838bd9af6667b688c4` |
 | Revealed | `b5cfc32ef5f9ec0292bf9208d1e6e16728f2e5bd07853a349fc0f41dc5a6e11e` | `42e68061e3c686f9b0a7fb9b759f71a3d938b6d085e0f8b377fa995e7087c429` |
+
+## Try the comparison
+
+Run `python run.py`. Open **Results → Wording → Practice edits**. The slider visits the nine clues with changed text and the same dated answer. Read both versions, then reveal the answer and compare the original notes. Where the two clues used different excerpts, open each to check the surrounding article. Use **Practice first reads** to inspect all 138 distinct prompts. The original and revised sheets each contain 80 entries because both count the same 22 shared prompts.
+
+A separate local request checks the saved reviews against the credited passages. Download **Marks JSON** to keep all entries, including the reviewers’ original notes. The page runs offline without a model. Its ratings were recorded once after play.

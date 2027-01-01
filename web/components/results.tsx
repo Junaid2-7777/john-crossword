@@ -11,6 +11,7 @@ import { StudyExplorer } from "./studies";
 import { comparison, ComparisonRounds, recordedRounds, type RoundScope } from "./comparison-rounds";
 import { Transfer, type TransferResult } from "./transfer";
 import { VerifyResults } from "./verification";
+import { Wording, type WordingReport } from "./wording";
 import { href, KIND, n, pct, PERSON, signed, stamp, target, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Empty, Fingerprint, ReaderIcon, Remote } from "./ui";
 
@@ -19,7 +20,9 @@ export type Experiment = {
   id: string; kind: Kind; config: Config; plays: number; attempts: number; total: number;
   articles: number; summary: Summary; rows: Row[]; receipt: Receipt | null; send_date: string | null;
 };
-export type Overview = { experiments: Experiment[]; files: string[]; studies?: Studies; transfer?: TransferResult };
+export type Overview = {
+  experiments: Experiment[]; files: string[]; studies?: Studies; transfer?: TransferResult; wording?: boolean;
+};
 
 function Visit({ exp, view, name, round }: { exp: Experiment; view: View; name: string; round?: number }) {
   const { show } = useApp();
@@ -219,6 +222,7 @@ function Files({ data }: { data: Overview }) {
 }
 
 function Contents({ data }: { data: Overview }) {
+  const wording = useData<WordingReport>(data.wording ? "/api/results/wording.json" : null);
   const suites = data.experiments.filter(e => e.kind === "suite").sort((a, b) => {
     const size = (e: Experiment) => e.config.budget === "full" ? Infinity : Number(e.config.budget);
     return size(a) - size(b);
@@ -227,6 +231,9 @@ function Contents({ data }: { data: Overview }) {
     { name: "Evaluation", visible: data.experiments.some(e => e.kind !== "suite"), view: <Evaluation data={data} /> },
     { name: "Benchmarks", visible: suites.length > 0, view: <Budgets suites={suites} /> },
     { name: "Studies", visible: !!data.studies, view: data.studies && <StudyExplorer value={data.studies} /> },
+    { name: "Wording", visible: !!data.wording, view: <Remote value={wording} pending="Reading saved wording reviews…">
+      {report => <Wording data={report} />}
+    </Remote> },
     { name: "Files", visible: data.files.length > 0 || data.experiments.some(e => e.kind === "training"), view: <Files data={data} /> },
   ].filter(t => t.visible);
   const [index, select] = useState(0);

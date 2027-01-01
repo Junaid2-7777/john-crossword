@@ -19,10 +19,11 @@ The saved editions, grammar analysis, clue banks, player, icons and fonts are in
 | In the dashboard | Try this |
 | --- | --- |
 | **Replay** | Pick a reader. Step through guesses, inspect the evidence behind a miss and see which letters were confirmed. Open Grid search to watch the eight placements. Below the attempts, open **Clue order** and pick a score to see how a different first clue could change the outcome. |
-| **Learning** | Pick a round after the first. Turn the learned rates on and off to see which clues and answers change. Open any score in the forecast to inspect how the creator estimated it. |
+| **Learning** | Pick a round after the first. Use **Trace feedback** to remove one earlier guess or **Try the rates** to switch whole groups on and off. Compare the proposed puzzles and open a score to inspect its forecast. |
 | **Play** | Solve on a blank board or use a reader’s article access and miss limit. Personal guesses never train the creator. |
 | **Run tests** | Choose a practice puzzle or up to 100,000 five-day trials. Change the reading budget, layout sample and search interval. Pause, save or resume a job. |
-| **Runs · Results · News** | Compare the saved studies, inspect a paired control, export records or jump to the article behind a clue. |
+| **Results** | Inspect a paired control or compare studies. In **Wording**, read each clue before revealing the answer, both saved AI reviews and the source passage. |
+| **Runs · News** | Export a run, browse the benchmark log, search across dates or open any credited article. |
 
 **Practice release.** The ten December practice editions contain 3,178 complete reports and 884,754 body words. Training, independent follow-up and final results appear only after publication.
 
