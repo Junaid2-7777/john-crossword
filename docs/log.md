@@ -683,3 +683,7 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - Compared the journal evidence across 47 local database files with the history through event 13,109. All 68 runs matched, covering 454,503 rounds, 2,250,600 reader plays and 17,956,759 attempts in the run journals. Standalone studies have separate counters.
 - An initial external browser probe had an incorrect path to Chromium. After correcting that probe, **Runs → Benchmark log → JSON** downloaded the entire current file. Its 63,012,660 bytes matched the local SHA-256 before the test result was appended. The measured download and hash took 790 ms on this laptop.
+
+### 04:27 · Enter the recorded guesses through Play
+
+- A new [browser check](../web/tests/challenge-reproduction.spec.ts) replayed the three readers on all five training boards, including blanks and the end of each challenge. The scores and stop flags matched all 15 original sessions. The playing tab never requested a solution or run report. The check switches to all three final boards once available.

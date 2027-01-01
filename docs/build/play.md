@@ -25,3 +25,9 @@ The tab remembers submitted attempts in session storage. Each turn sends the ord
 The entries are stored by puzzle and local address in this browser. Word and grid reveals mark the changed letters. **Undo** reverses recent edits. **Clear puzzle** asks before clearing the saved board. The print layout contains only a numbered empty grid and the eight clues.
 
 A person can revisit clues, consult different readers’ news, use outside knowledge or stop at any time. These choices do not count as reader plays or update any rate. Only the isolated players and the referee generate the formal records. A person completing this page would give a different kind of evidence about clarity and enjoyment.
+
+## Replaying the submitted attempts as a challenge
+
+The [browser check](../../web/tests/challenge-reproduction.spec.ts) reads the published guesses with a separate test client. It opens each final puzzle in Play, checks that the picker hides the scores, selects each of the three readers and enters their recorded guesses in order. Before the last turn it checks that the comparison stays hidden. At the end it compares the sequence of hits, score and stop flag with the published play. It also checks that the playing tab never requests a solution or run report. On a checkout with only training results the same test uses the five training boards.
+
+This exercises the interactive referee and interface. The inputs are saved guesses, so it adds no new reader sessions to the experiment.
