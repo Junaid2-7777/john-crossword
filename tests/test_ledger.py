@@ -66,6 +66,41 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(b"".join(self.log.snapshot()), self.path.read_bytes())
         self.assertEqual(self.log.inspect(2)[0]["key"], "b")
 
+    def test_verified_bytes_match_whole_object_encoder_including_nested_fields(self):
+        data = {
+            "data": {"digest": "literal", "recorded_at": True},
+            "scores": [[], [None, 1.125, 0, -5, "a\nb", "दैनिक", "🌐", ',"digest":"x"']],
+        }
+        event = 'probe,"data":{}'
+        self.log.add("prefix", event, data)
+        row = self.read()[0]
+        signed = {k: v for k, v in row.items() if k != "digest"}
+        self.assertEqual(row["digest"], ledger._sha(ledger._encode(signed)))
+        expected = ledger._sha(ledger._encode([event, data]))
+        self.assertEqual(ledger._verified_signature(row, ledger._encode(row)), expected)
+        fresh = ledger.Ledger(self.path)
+        self.assertFalse(fresh.add("prefix", event, data))
+        self.assertEqual(fresh.inspect()[0], row)
+        self.assertEqual(fresh._keys, {"prefix": expected})
+
+    def test_noncanonical_or_damaged_event_headers_never_append(self):
+        self.log.add("original", "study", {"observed": True})
+        row = self.read()[0]
+        expected = ledger._encode(row)
+        bad = (
+            expected.replace(b'"digest":', b'"digest": '),
+            expected.replace(b'"observed":true', b'"observed":true,"observed":true'),
+            expected.replace(b'"study"', b'"study-progress"'),
+            ledger._encode({**row, "attempts": 99}),
+            ledger._encode({k: v for k, v in row.items() if k != "event"}),
+        )
+        for payload in bad:
+            old = ledger._PREFIX + payload + ledger._END
+            self.path.write_bytes(old)
+            with self.subTest(payload=payload), self.assertRaises(ValueError):
+                ledger.Ledger(self.path).add("new", "study", {})
+            self.assertEqual(self.path.read_bytes(), old)
+
     def test_recovery_finishes_each_partial_tail_once(self):
         self.log.add("old", "study", {"value": 5})
         for cut in (0, 1, 2, 3, 4, 19, -1, None):

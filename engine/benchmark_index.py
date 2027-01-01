@@ -6,10 +6,36 @@ from bisect import bisect_left
 from collections import Counter
 
 
+def _checkpoint(item):
+    """Keep small, exact samples. A stage's attempts describe one puzzle only."""
+    data, event = item["data"], item["event"]
+    point = {
+        "sequence": item["sequence"],
+        "recorded_at": item["recorded_at"],
+        "event": event,
+    }
+    if event in ("run", "rounds", "state"):
+        names = ("through", "plays", "attempts")
+    elif event.endswith("-progress"):
+        names = ("done", "actual_plays", "actual_attempts")
+    else:
+        names = ()
+    for name, source in zip(("through", "plays", "attempts"), names, strict=False):
+        value = data.get(source)
+        if type(value) is int and value >= 0:
+            point[name] = value
+    if event == "stage":
+        point.update(phase=data.get("event"), puzzle=data.get("puzzle"))
+    if event == "state":
+        point["status"] = data.get("status")
+    return point
+
+
 class Catalogue:
     def __init__(self):
         self.items = {}
         self.batches = {}
+        self.timelines = {}
         self.counts = Counter()
 
     def remember(self, item):
@@ -35,7 +61,12 @@ class Catalogue:
                 or event,
             }
         summary = self.items[key]
-        summary.update(latest=seq, recorded=item["recorded_at"])
+        points = self.timelines.setdefault(summary["first"], [])
+        points.append(_checkpoint(item))
+        summary.update(latest=seq, recorded=item["recorded_at"], checkpoints=len(points))
+        if event == "stage":
+            summary["stage"] = data.get("puzzle")
+            return
         if event == "rounds" and isinstance(data.get("through"), int):
             self.batches.setdefault(key, []).append((data["through"], seq))
         if family == "run":
@@ -56,8 +87,6 @@ class Catalogue:
                 summary["updated"] = data["updated"]
             if event == "state":
                 summary["state"] = seq
-            if event == "stage":
-                summary["stage"] = data.get("puzzle")
         else:
             source = data.get("source")
             if isinstance(source, dict) and isinstance(source.get("commit"), str):

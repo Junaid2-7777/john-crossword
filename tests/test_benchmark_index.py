@@ -70,6 +70,67 @@ class CatalogueTest(unittest.TestCase):
         with self.assertRaises(LookupError):
             self._get("/" + "f" * 24 + "/rounds")
 
+    def test_timeline_resolves_interleaved_jobs_without_copying_score_tables(self):
+        self.log.add("a", "study-start", {"run_id": "s", "tool": "probe"})
+        self.log.add("b", "verification", {"check": "other"})
+        self.log.add(
+            "c",
+            "study-progress",
+            {
+                "run_id": "s",
+                "done": 5,
+                "total": 10,
+                "actual_plays": 69,
+                "actual_attempts": 515,
+                "scores": [1, 2, 3],
+            },
+        )
+        first = self._get("/1/timeline")
+        self.assertEqual([p["sequence"] for p in first["items"]], [1, 3])
+        marker = first["items"][1]
+        self.assertEqual((marker["through"], marker["plays"], marker["attempts"]), (5, 69, 515))
+        self.assertNotIn("scores", marker)
+        self.assertEqual(self._get("/3")["data"]["scores"], [1, 2, 3])
+        self.assertEqual(marker["recorded_at"], self._get("/3")["recorded_at"])
+        Ledger(self.log.path).add("d", "study", {"run_id": "s", "result": {"plays": 100}})
+        refreshed = self._get("/1/timeline")
+        self.assertEqual(refreshed["items"][:2], first["items"])
+        self.assertEqual(refreshed["latest"], 4)
+        self.assertNotIn("plays", refreshed["items"][2])
+        self.assertEqual(self._get()["items"][0]["checkpoints"], 3)
+        self.assertEqual(self._get("/2/timeline")["latest"], 2)
+        for seq in [0, -1, 3, 999999, "A"]:
+            with self.assertRaises(LookupError):
+                self._get(f"/{seq}/timeline")
+
+    def test_stage_attempts_never_override_run_totals(self):
+        self.log.add("a", "run", {"run": "r", "total": 3, "through": 0, "plays": 0, "attempts": 0})
+        self.log.add("b", "rounds", {"run": "r", "through": 1, "plays": 6, "attempts": 48})
+        self.log.add("c", "stage", {"run": "r", "puzzle": "next", "event": "played", "attempts": 20})
+        self.assertEqual(self._get()["totals"], {"through": 1, "plays": 6, "attempts": 48})
+        point = self._get("/1/timeline")["items"][-1]
+        self.assertEqual((point["phase"], point["puzzle"]), ("played", "next"))
+        self.assertNotIn("attempts", point)
+        self.assertEqual(self._get("/3")["data"]["attempts"], 20)
+
+    def test_timeline_survives_reopening_and_does_not_mutate_or_inflate_results(self):
+        self._run()
+        result = self._get()
+        item = result["items"][0]
+        path = f"/{item['first']}/timeline"
+        expected = self._get(path)
+        self.assertEqual(len(expected["items"]), item["checkpoints"])
+        self.assertEqual(expected["latest"], item["latest"])
+        self.assertEqual(expected["items"][-1]["status"], "completed")
+        for k in ("through", "plays", "attempts"):
+            observed = [r[k] for r in expected["items"]]
+            self.assertEqual(observed, sorted(observed))
+            self.assertEqual(observed[-1], result["totals"][k])
+        self.log.timeline(item["first"])["items"][0]["through"] = 300
+        self.assertEqual(self._get(path), expected)
+        self.assertEqual(Ledger(self.log.path).timeline(item["first"]), expected)
+        self.assertEqual(result, self._get())
+
     def test_snapshot_stream_follows_the_original_download_size(self):
         self.log.add("a", "study", {"value": 1})
         expected = self.log.path.read_bytes()

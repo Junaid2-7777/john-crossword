@@ -444,6 +444,8 @@ class App:
                 return Reply({**self.ledger.overview(), "warning": self.store.recording_error})
             if path == "/api/benchmarks.json":
                 return Reply(self.ledger.snapshot(), name="benchmarks.json", stream=True)
+            if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})/timeline", path):
+                return Reply(self.ledger.timeline(int(m[1])))
             if m := re.fullmatch(r"/api/benchmarks/([a-f0-9]{24})/rounds", path):
                 return Reply(self.ledger.rounds(m[1], **_paging(query)))
             if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})(\.json)?", path):

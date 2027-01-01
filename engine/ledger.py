@@ -56,6 +56,23 @@ def _sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def _verified_signature(row, payload):
+    """Check the exact v1 bytes, chain hash and retry key with one encoding of the scores."""
+    # In v1, "data" sorts first. Share its canonical encoding across the two
+    # objects and the [event, data] tuple, without searching inside user text.
+    header = row.copy()
+    data = _encode(header.pop("data", None))
+    if header.keys() != {"digest", "event", "key", "previous", "recorded_at", "sequence"}:
+        raise ValueError("Invalid benchmark event fields")
+    prefix = b'{"data":' + data + b","
+    if prefix + _encode(header)[1:] != payload:
+        raise ValueError("Unexpected benchmark encoding")
+    expected = header.pop("digest")
+    if _sha(prefix + _encode(header)[1:]) != expected:
+        raise ValueError("Benchmark sequence or checksum mismatch")
+    return _sha(b"[" + _encode(header["event"]) + b"," + data + b"]")
+
+
 def _write_sidecar(path: Path, data: bytes):
     temp = path.with_name(path.name + ".tmp")
     with temp.open("wb") as file:
@@ -109,13 +126,13 @@ class Ledger:
         st = self.path.stat()
         return st.st_ino, st.st_size, st.st_mtime_ns
 
-    def _remember(self, item, payload):
+    def _remember(self, item, payload, signature):
         key, event, data = item["key"], item["event"], item["data"]
         if not isinstance(data, dict) or not isinstance(key, str) or not key:
             raise ValueError("Invalid benchmark event")
         if not isinstance(event, str) or not event or key in self._keys:
             raise ValueError("Invalid or duplicate benchmark key")
-        self._keys[key] = _sha(_encode([event, data]))
+        self._keys[key] = signature
         self._head = item["digest"]
         if self._records:
             self._length += 2  # comma and LF
@@ -166,18 +183,10 @@ class Ledger:
                 row = json.loads(payload)
                 if not isinstance(row, dict):
                     raise ValueError("Invalid benchmark event")
-                expected = row.pop("digest", None)
-                if (
-                    row.get("sequence") != len(self._keys) + 1
-                    or row.get("previous") != self._head
-                    or _sha(_encode(row)) != expected
-                ):
+                if row.get("sequence") != len(self._keys) + 1 or row.get("previous") != self._head:
                     raise ValueError("Benchmark sequence or checksum mismatch")
-                row["digest"] = expected
-                if _encode(row) != payload:
-                    raise ValueError("Unexpected benchmark encoding")
-                self._remember(row, payload)
-                if tip and row["sequence"] == tip["sequence"] and expected != tip["digest"]:
+                self._remember(row, payload, _verified_signature(row, payload))
+                if tip and row["sequence"] == tip["sequence"] and row["digest"] != tip["digest"]:
                     raise ValueError("Existing benchmark history has diverged")
                 if visitor is not None:
                     visitor(row)
@@ -313,6 +322,14 @@ class Ledger:
                 **deepcopy(self._catalogue.overview()),
             }
 
+    def timeline(self, first: int):
+        """Events from one execution, even when several writers interleaved appends."""
+        with self._locked():
+            points = self._catalogue.timelines.get(first)
+            if not points:
+                raise LookupError("Unknown benchmark timeline")
+            return {"first": first, "latest": points[-1]["sequence"], "items": deepcopy(points)}
+
     def rounds(self, key, *, offset=0, limit=10):
         with self._locked(), self.path.open("rb") as file:
 
@@ -382,7 +399,7 @@ class Ledger:
                 _write_sidecar(self.pending, _encode(tag) + b"\n" + extra)
                 self._write_tail(file, offset, extra)
             for item, payload in zip(items, payloads, strict=True):
-                self._remember(item, payload)
+                self._remember(item, payload, new[item["key"]])
             self._stat = self._marker()
             self._save_tip()
             self.pending.unlink()
