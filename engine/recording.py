@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import sqlite3
 import time
 from contextlib import closing
@@ -12,8 +13,102 @@ from pathlib import Path
 
 from news.edition import digest
 
-from .history import History, _read_header, _unpack
-from .ledger import ORDER, ConcurrentUpdate, Ledger
+from .history import STATUS, History, _read_header, _unpack
+from .ledger import COLUMNS, ORDER, ConcurrentUpdate, Ledger
+
+_IMPORT_LIMIT = 5000
+_BATCH_SIZE = 500
+
+
+def validate_config(cfg, kind, total):
+    if not isinstance(cfg, dict) or set(cfg) - {
+        "days",
+        "blocks",
+        "block",
+        "trials",
+        "refresh",
+        "budget",
+        "sample_size",
+        "kind",
+        "seed",
+        "send_date",
+        "training_digest",
+    }:
+        raise ValueError("Unsupported journal configuration")
+    days = cfg.get("days")
+    counts = {"practice": 1, "training": 5, "audit": 2, "finals": 3}
+    if kind == "suite" and type(cfg.get("trials")) is int:
+        counts["suite"] = 5 * cfg["trials"]
+    if (
+        kind != cfg.get("kind")
+        or not isinstance(days, list)
+        or not days
+        or not all(isinstance(d, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", d) for d in days)
+        or total != counts.get(kind)
+        or type(total) is not int
+        or total < 1
+        or cfg.get("budget", "full") not in ("10", "100", "full")
+    ):
+        raise ValueError("Invalid benchmark specification")
+    if any(
+        k in cfg and cfg[k] is not None and type(cfg[k]) is not int
+        for k in ("trials", "seed", "refresh", "sample_size")
+    ):
+        raise ValueError("Invalid numerical benchmark settings")
+    if "block" in cfg and cfg["block"] not in ("all", *days):
+        raise ValueError("Unknown date block")
+    if "blocks" in cfg and (
+        not isinstance(cfg["blocks"], list)
+        or any(not isinstance(group, list) for group in cfg["blocks"])
+        or [d for group in cfg["blocks"] for d in group] != days
+    ):
+        raise ValueError("Invalid date blocks")
+    if "training_digest" in cfg and not re.fullmatch("[0-9a-f]{64}", cfg["training_digest"]):
+        raise ValueError("Invalid training identity")
+    if "send_date" in cfg and not re.fullmatch(r"\d{4}-\d\d-\d\d", cfg["send_date"]):
+        raise ValueError("Invalid delivery date")
+
+
+def _scores(values):
+    return (
+        isinstance(values, list)
+        and len(values) == 3
+        and all(type(s) is int and 0 <= s <= 8 for s in values)
+    )
+
+
+def validate_rounds(data, current):
+    rows = data["rows"]
+    first, through = data["first"], data["through"]
+    if first != current["through"] + 1 or not rows or len(rows) != through - first + 1:
+        raise ValueError("Missing or repeated benchmark round")
+    if current["status"] == "completed" or through > current["total"]:
+        raise ValueError("Round beyond the end of the run")
+    for position, row in enumerate(rows, first):
+        if len(row) != len(COLUMNS):
+            raise ValueError("Invalid round columns")
+        trial, turn, day, learning, fixed, changed, plays, attempts = row[:8]
+        cfg = current["config"]
+        if cfg["kind"] == "suite":
+            expected = ((position - 1) // 5 + 1, (position - 1) % 5 + 1)
+        else:
+            expected = (1, position)
+        if (trial, turn) != expected or day not in cfg["days"]:
+            raise ValueError("Benchmark date or sequence differs")
+        if not _scores(learning) or (fixed is not None and not _scores(fixed)):
+            raise ValueError("Invalid scores")
+        if cfg["kind"] == "suite" and (
+            fixed is None
+            or type(changed) is not bool
+            or plays != (6 if changed else 3)
+            or (not changed and fixed != learning)
+        ):
+            raise ValueError("Invalid paired scores")
+        if plays not in (3, 6) or not plays <= attempts <= 8 * plays:
+            raise ValueError("Invalid reader counts")
+        current["plays"] += plays
+        current["attempts"] += attempts
+    current["through"] = through
 
 
 def execution_id(meta):
@@ -87,6 +182,34 @@ def _stages(db, key, uid):
             yield f"{uid}:{puzzle}:{event['event']}", "stage", data
 
 
+def _validated_batches(db, meta, cfg, cursor):
+    current = {
+        "through": 0,
+        "plays": 0,
+        "attempts": 0,
+        "status": None,
+        **cursor,
+        "config": cfg,
+        "total": meta["total"],
+    }
+    while current["through"] < meta["done"]:
+        first = current["through"] + 1
+        last = min(meta["done"], first + _BATCH_SIZE - 1)
+        rows, played, tried, source = _batch(db, meta["id"], first, last)
+        batch = {
+            "first": first,
+            "through": last,
+            "rows": rows,
+            "source_digest": source,
+            "plays": current["plays"] + played,
+            "attempts": current["attempts"] + tried,
+        }
+        validate_rounds(batch, current)
+        yield batch
+    if (current["plays"], current["attempts"]) != (meta["plays"], meta["attempts"]):
+        raise ValueError("Benchmark counts disagree with the journal")
+
+
 def _sync(ledger, db, key, origin):
     """Take a high-water mark and only read those already committed result rows."""
     meta = db.execute(
@@ -96,8 +219,18 @@ def _sync(ledger, db, key, origin):
     ).fetchone()
     if meta is None:
         return 0
+    cfg = json.loads(meta["config"])
+    validate_config(cfg, meta["kind"], meta["total"])
+    if (
+        meta["status"] not in STATUS
+        or not 0 <= meta["done"] <= meta["total"]
+        or (meta["status"] == "completed" and meta["done"] != meta["total"])
+    ):
+        raise ValueError("Invalid benchmark status")
     uid = execution_id(meta)
     cursor = ledger.cursor(uid)
+    if cursor and cursor["configuration"] != digest(cfg):
+        raise ValueError("Journal settings changed for an existing run")
     done = meta["done"]
     through = cursor.get("through", 0)
     if through > done:
@@ -118,7 +251,7 @@ def _sync(ledger, db, key, origin):
                     "journal_id": key,
                     "origin": origin,
                     "kind": meta["kind"],
-                    "config": json.loads(meta["config"]),
+                    "config": cfg,
                     "identity": meta["identity"],
                     "created": meta["created"],
                     "total": meta["total"],
@@ -130,46 +263,40 @@ def _sync(ledger, db, key, origin):
         )
     if meta["kind"] in ("training", "audit", "finals") and cursor.get("status") != "completed":
         events.extend(_stages(db, key, uid))
-    plays, attempts = cursor.get("plays", 0), cursor.get("attempts", 0)
-    while through < done:
-        first, last = through + 1, min(done, through + 500)
-        rows, played, tried, source = _batch(db, key, first, last)
-        plays += played
-        attempts += tried
-        events.append(
-            (
-                f"{uid}:from:{first}",
-                "rounds",
-                {
-                    "run": uid,
-                    "first": first,
-                    "through": last,
-                    "plays": plays,
-                    "attempts": attempts,
-                    "rows": rows,
-                    "source_digest": source,
-                },
-            )
-        )
-        through = last
-    if (plays, attempts) != (meta["plays"], meta["attempts"]):
-        raise ValueError("Benchmark counts disagree with the journal")
+    added, held = 0, 0
+    if done - through > _IMPORT_LIMIT:
+        # Validate the entire previously unlogged suffix before publishing a chunk.
+        for _ in _validated_batches(db, meta, cfg, cursor):
+            pass
+    for batch in _validated_batches(db, meta, cfg, cursor):
+        events.append((f"{uid}:from:{batch['first']}", "rounds", {"run": uid, **batch}))
+        held += len(batch["rows"])
+        if held >= _IMPORT_LIMIT and batch["through"] < done:
+            added += ledger.add_many(events, expected=(uid, cursor))
+            cursor = ledger.cursor(uid)
+            if cursor["through"] != batch["through"]:
+                raise ConcurrentUpdate("Benchmark advanced during import")
+            events, held = [], 0
+    # A backup taken between the final add and finish can reopen as interrupted
+    # with a *later* timestamp. A completed execution is permanently terminal.
+    if cursor.get("status") == "completed":
+        return 0
     if cursor.get("status") != meta["status"] and (
-        not cursor or cursor.get("updated", "") <= meta["updated"]
+        not cursor or meta["status"] == "completed" or cursor.get("updated", "") <= meta["updated"]
     ):
         data = {
             "run": uid,
             "through": done,
             "status": meta["status"],
-            "plays": plays,
-            "attempts": attempts,
+            "plays": meta["plays"],
+            "attempts": meta["attempts"],
             "updated": meta["updated"],
             "elapsed": meta["elapsed"],
         }
         if meta["status"] == "completed":
             data["summary"] = _unpack(meta["summary"])
         events.append((f"{uid}:state:{digest(data)[:24]}", "state", data))
-    return ledger.add_many(events, expected=(uid, cursor)) if events else 0
+    return added + (ledger.add_many(events, expected=(uid, cursor)) if events else 0)
 
 
 def sync_job(ledger: Ledger, db, key: str, origin: str) -> int:
@@ -183,7 +310,17 @@ def sync_job(ledger: Ledger, db, key: str, origin: str) -> int:
 
 def sync_all(ledger, db, origin):
     keys = db.execute("SELECT id FROM runs WHERE source='local' ORDER BY created,id").fetchall()
-    return sum(sync_job(ledger, db, row[0], origin) for row in keys)
+    added, failure = 0, None
+    for (key,) in keys:
+        try:
+            added += sync_job(ledger, db, key, origin)
+        except Exception as exc:
+            # One damaged historical job must not suppress the current experiment.
+            if failure is None:
+                failure = exc
+    if failure is not None:
+        raise failure
+    return added
 
 
 def sync_file(ledger: Ledger, path: Path, origin="import") -> int:

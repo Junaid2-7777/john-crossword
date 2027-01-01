@@ -14,7 +14,8 @@ from pathlib import Path
 
 from .benchmark_index import Catalogue
 
-DEFAULT = Path(__file__).resolve().parents[1] / "benchmarks.json"
+_SHIPPED = Path(__file__).resolve().parents[1] / "benchmarks.json"
+DEFAULT = _SHIPPED
 COLUMNS = (
     "trial",
     "round",
@@ -125,6 +126,8 @@ class Ledger:
         self._catalogue.remember(item)
         if event in {"run", "rounds", "state"}:
             cursor = self._runs.setdefault(data["run"], {})
+            if event == "run" and "config" in data:
+                cursor["configuration"] = _sha(_encode(data["config"]))
             for field in ("status", "through", "plays", "attempts", "updated", "elapsed", "total"):
                 if field in data:
                     cursor[field] = data[field]
@@ -187,6 +190,8 @@ class Ledger:
                 raise ValueError("Missing end of benchmarks.json")
         if tip and tip["sequence"] > len(self._keys):
             raise ValueError("Existing benchmark history has been shortened")
+        if self._keys and (not tip or tip["sequence"] < len(self._keys)):
+            self._save_tip()
         self._stat = self._marker()
 
     def _save_tip(self):
@@ -230,7 +235,7 @@ class Ledger:
         with _owner(self.lock):
             self._restore()
             if not self.path.exists():
-                if self.tip.exists() or self._stat is not None:
+                if self.path == _SHIPPED or self.tip.exists() or self._stat is not None:
                     raise ValueError("Missing prior benchmarks.json. Restore it before continuing.")
                 with self.path.open("xb") as file:
                     file.write(_PREFIX + _END)

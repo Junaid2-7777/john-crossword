@@ -18,6 +18,8 @@ class Catalogue:
         if not isinstance(key, str) or not key:
             key = item["key"]
         family = "run" if event in ("run", "rounds", "state", "stage") else event.split("-")[0]
+        if family == "study" and data.get("mode") == "check":
+            family = "verification"
         seq = item["sequence"]
         if key not in self.items:
             self.counts[family] += 1

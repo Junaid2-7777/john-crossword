@@ -141,3 +141,52 @@ class RecordingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing benchmark"):
             recording.sync_file(fresh, self.path)
         self.assertEqual(fresh.check()["runs"], 0)
+
+    def test_completed_status_survives_an_older_backup_or_a_clock_change(self):
+        with closing(History(self.path)) as store:
+            self.play(store)
+            with store.db:
+                store.db.execute("UPDATE runs SET status='interrupted', updated='2030-01-01'")
+            recording.sync_file(self.log, self.path)
+            with store.db:
+                store.db.execute("UPDATE runs SET status='completed', updated='2027-01-01'")
+            self.assertEqual(recording.sync_file(self.log, self.path), 1)
+            with store.db:
+                store.db.execute("UPDATE runs SET status='interrupted', updated='2031-01-01'")
+            self.assertEqual(recording.sync_file(self.log, self.path), 0)
+            self.assertEqual(benchmarks.check(self.log)["status"], {"completed": 1})
+
+    def test_large_import_batches_and_corrupt_prior_job(self):
+        with closing(History(self.path)) as store:
+            self.play(store, "broken")
+            self.play(store, "ok")
+            damaged = store.one("broken", 10)[0]
+            damaged["scores"]["sports_fan"] = 9
+            with store.db:
+                store.db.execute(
+                    "UPDATE items SET header=? WHERE run_id='broken' AND position=10", (_pack(damaged),)
+                )
+        with (
+            patch.object(recording, "_BATCH_SIZE", 2),
+            patch.object(recording, "_IMPORT_LIMIT", 4),
+            patch.object(self.log, "add_many", wraps=self.log.add_many) as add,
+            self.assertRaisesRegex(ValueError, "Invalid scores"),
+        ):
+            recording.sync_file(self.log, self.path)
+        self.assertEqual(add.call_count, 3)
+        self.assertEqual([r["journal_id"] for r in self.rows("run")], ["ok"])
+        self.assertEqual(benchmarks.check(self.log)["journal_totals"]["rounds"], 10)
+
+    def test_no_unknown_private_config_or_changed_parameters(self):
+        with closing(History(self.path)) as store:
+            store.create("run", {**self.cfg, "private": "sensitive"}, self.lib.fingerprint, 10)
+            with self.assertRaisesRegex(ValueError, "Unsupported"):
+                recording.sync_file(self.log, self.path)
+            self.assertFalse(self.log.path.exists())
+            with store.db:
+                store.db.execute("UPDATE runs SET config=?", (json.dumps(self.cfg),))
+            recording.sync_file(self.log, self.path)
+            with store.db:
+                store.db.execute("UPDATE runs SET config=?", (json.dumps({**self.cfg, "seed": 73}),))
+            with self.assertRaisesRegex(ValueError, "settings changed"):
+                recording.sync_file(self.log, self.path)

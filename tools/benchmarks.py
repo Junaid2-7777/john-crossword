@@ -10,52 +10,10 @@ from contextlib import ExitStack, closing
 from pathlib import Path
 
 from engine.history import STATUS, _unpack
-from engine.ledger import COLUMNS, Ledger
-from engine.recording import _batch, execution_id, sync_file
+from engine.ledger import Ledger
+from engine.recording import _batch, execution_id, sync_file, validate_config, validate_rounds
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def _scores(values):
-    return (
-        isinstance(values, list)
-        and len(values) == 3
-        and all(type(s) is int and 0 <= s <= 8 for s in values)
-    )
-
-
-def _rounds(data, current):
-    rows = data["rows"]
-    first, through = data["first"], data["through"]
-    if first != current["through"] + 1 or not rows or len(rows) != through - first + 1:
-        raise ValueError("Missing or repeated benchmark round")
-    if current["status"] == "completed" or through > current["total"]:
-        raise ValueError("Round beyond the end of the run")
-    for position, row in enumerate(rows, first):
-        if len(row) != len(COLUMNS):
-            raise ValueError("Invalid round columns")
-        trial, turn, day, learning, fixed, changed, plays, attempts = row[:8]
-        cfg = current["config"]
-        if cfg["kind"] == "suite":
-            expected = ((position - 1) // 5 + 1, (position - 1) % 5 + 1)
-        else:
-            expected = (1, position)
-        if (trial, turn) != expected or day not in cfg["days"]:
-            raise ValueError("Benchmark date or sequence differs")
-        if not _scores(learning) or (fixed is not None and not _scores(fixed)):
-            raise ValueError("Invalid scores")
-        if cfg["kind"] == "suite" and (
-            fixed is None
-            or type(changed) is not bool
-            or plays != (6 if changed else 3)
-            or (not changed and fixed != learning)
-        ):
-            raise ValueError("Invalid paired scores")
-        if plays not in (3, 6) or not plays <= attempts <= 8 * plays:
-            raise ValueError("Invalid reader counts")
-        current["plays"] += plays
-        current["attempts"] += attempts
-    current["through"] = through
 
 
 def _sources(stack, journals):
@@ -90,8 +48,7 @@ def check(ledger, journals=()):
         if event == "run":
             if uid in runs or execution_id({**data, "id": data["journal_id"]}) != uid:
                 raise ValueError("Duplicate or misidentified execution")
-            if data["kind"] != data["config"]["kind"] or data["total"] < 1:
-                raise ValueError("Invalid benchmark specification")
+            validate_config(data["config"], data["kind"], data["total"])
             runs[uid] = {
                 "config": data["config"],
                 "origin": data["origin"],
@@ -107,7 +64,7 @@ def check(ledger, journals=()):
         if event == "stage":
             return
         if event == "rounds":
-            _rounds(data, current)
+            validate_rounds(data, current)
             if uid in sources:
                 db, meta = sources[uid]
                 rows, _, _, signature = _batch(db, meta["id"], data["first"], data["through"])

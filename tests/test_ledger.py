@@ -171,3 +171,18 @@ class LedgerTest(unittest.TestCase):
         with self.assertRaises(ledger.ConcurrentUpdate):
             self.log.add_many([("next", "rounds", {"run": "A", "through": 2})], expected=("A", cursor))
         self.assertEqual(self.log.cursor("A"), {"through": 1})
+
+    def test_clone_establishes_its_tip_on_first_read_and_refuses_a_missing_release(self):
+        self.log.add("one", "test", {})
+        first = self.path.read_bytes()
+        self.log.add("two", "test", {})
+        clone = ledger.Ledger(self.root / "clone" / "benchmarks.json")
+        clone.path.parent.mkdir()
+        with patch.object(ledger, "_SHIPPED", clone.path), self.assertRaisesRegex(ValueError, "Missing"):
+            clone.add("accidental-reset", "test", {})
+        clone.path.write_bytes(self.path.read_bytes())
+        clone.check()
+        self.assertTrue(clone.tip.exists())
+        clone.path.write_bytes(first)
+        with self.assertRaisesRegex(ValueError, "shortened"):
+            ledger.Ledger(clone.path).add("three", "test", {})

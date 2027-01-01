@@ -79,6 +79,12 @@ class CatalogueTest(unittest.TestCase):
         self.log.add("b", "study", {"value": 2})
         self.assertEqual(b"".join(response.body), expected)
 
+    def test_old_mixed_type_check_is_one_verification(self):
+        data = {"mode": "check", "run_id": "old", "tool": "ten_day_study"}
+        for i, event in enumerate(["study-start", "study-progress", "verification"]):
+            self.log.add(f"example-{i}", event, data)
+        self.assertEqual(self._get()["counts"], {"verification": 1})
+
     def test_only_new_events_need_parsing_after_a_concurrent_append(self):
         self.log.add("a", "study", {"value": 1})
         other = Ledger(self.log.path)
