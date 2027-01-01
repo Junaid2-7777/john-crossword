@@ -1,4 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import type { Overview } from "../components/results";
 import { PEOPLE, TOPICS, type Boot, type Row, type Side } from "../lib/model";
@@ -248,9 +250,15 @@ test("reading budgets use the selected round for all three metrics and their lin
   await accessible(page, "dialog");
 });
 
-test("ordered rate settings select the original five switches and re-sort for a reader", async ({ page, request }) => {
+test("all 32 rate settings re-sort correctly for every reader and practice date", async ({ page, request }) => {
+  test.setTimeout(90_000);
   const overview = await read<Overview>(request, "/api/results");
   const rates = overview.studies?.rates;
+  if (existsSync(resolve("..", "docs", "build", "study_index.json"))) {
+    expect(overview.studies?.orders).toBeDefined();
+    expect(overview.studies?.sequence).toBeDefined();
+    expect(rates?.first_alternative).toBeGreaterThan(0);
+  }
   test.skip(!rates, "Requires the published five-rate study");
   await page.goto("/");
   await page.getByRole("button", { name: "Study results", exact: true }).click();
@@ -273,7 +281,14 @@ test("ordered rate settings select the original five switches and re-sort for a 
     await expect(slider).toHaveValue(String(sorted.findIndex(row => row.mask === 0) + 1));
   };
   await verify(rates!.overall);
-  await sheet.getByRole("combobox", { name: "Decisions to compare" }).selectOption("sports_fan");
-  await verify(rates!.readers.sports_fan);
+  const filters = sheet.getByRole("combobox", { name: "Decisions to compare" });
+  const groups = { ...rates!.readers, ...rates!.dates };
+  await expect(filters.locator("option")).toHaveCount(Object.keys(groups).length + 1);
+  for (const [value, scope] of Object.entries(groups)) {
+    await test.step(value, async () => {
+      await filters.selectOption(value);
+      await verify(scope);
+    });
+  }
   await accessible(page, "dialog");
 });

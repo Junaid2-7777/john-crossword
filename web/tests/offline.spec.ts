@@ -1161,8 +1161,10 @@ test("included results match the saved experiments, metrics and verified files",
   const rates = overview.studies?.rates;
   if (rates?.first_alternative) {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await tab("Studies");
-    await tab("Five rates");
+    // Reopening through Help remounts the dialog before the results request
+    // finishes. Both controls are required when this measured choice exists.
+    await sheet.getByRole("button", { name: "Studies", exact: true }).click();
+    await sheet.getByRole("button", { name: "Five rates", exact: true }).click();
     const position = rates.first_alternative;
     await sheet.getByRole("link", { name: /Inspect the first choice/ }).click();
     await expect(sheet).toHaveCount(0);

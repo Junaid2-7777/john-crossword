@@ -1,0 +1,36 @@
+{
+  "dates": [
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20"
+  ],
+  "digest": "33c98e5171463e652ead58b9763d5df1b3ce36d50a39b8c75844ce9d32190eee",
+  "engine": "f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a",
+  "format": 1,
+  "identity": "355d58c602029cdb1d62a4ab1dd4d9ae88cd35d2909df0baec72031991134ea1",
+  "reader": "da0b50811114f7e0dd0d07f2347ce80b57c134926fc66cf83fb7f12c473b3e09",
+  "reports": {
+    "breakdown.json": "f2d5ce7d6721cef13de6003272b5f4a98983d70d7fb6f643e9e1545ae27c2bd9",
+    "order_study.json": "0ccbe473a7cc0d2481d924769de7cf735d40f3f4baf26337428f5c3587fb014e",
+    "rate_study.json": "7f473ba5b246fca0de461db4250693d4bdf18eb2968cd86af440827e3231c90f",
+    "reading_counts.json": "21987ef49c776099da8c80664fc22a8092177b92ad6816e8e5eb205d2e47de3c",
+    "scale_baseline.json": "6506d778b45c1a908b921a644f3e0d16316e68fd3866076777e301a61933d17a",
+    "scale_registered.json": "843f8252b4a8cccfcc00d8ddf6ab565f9e336b8b0f5601ad3bb8a2c6a72b1dfe",
+    "scale_revised.json": "1c2ce3c4fc53ecfa44cf9d698b30798ddb64637864a5c81813291c452d78347f",
+    "sequence_study.json": "37b6d112a3b17750a1548d9634a6584c9f49dcc133003ed3b58bbe3465dbba04",
+    "ten_day.json": "c5b5c418f5b1ed72c393aacccc6369088b73c698d52d213e4cb216ae54f71cbc",
+    "variant_counts.json": "5ad85f6349787afe43501e64e2f6697f6ce47266ddd73a25793bf823f0d993f3"
+  },
+  "runs": {
+    "ref-practice-10-10000": "43b547ab12613d0b239dbcde60cf9139e92326f0ff9ef1cd6963dd3ee5887765",
+    "ref-practice-100-10000": "0808591bf9da029ab44dc629f72147cb0fce502386b7b1419c8ba361f8ee1cdf",
+    "ref-practice-full-10000": "c088aeca0ffbb65a7ebda77479cefd4eb162ceadebe1010ba1e0a0f7ab1aab74"
+  }
+}
