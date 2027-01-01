@@ -5,7 +5,7 @@ import {
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { Candidate, Day, NewsRow, Page, RunDetail, SourceRef, Span, Story, Topic } from "@/lib/model";
 import { TOPICS } from "@/lib/model";
-import { go, human, KIND, n, PERSON, stamp, TOPIC, useApp, useData, when } from "@/lib/local";
+import { go, human, KIND, n, PERSON, runDate, stamp, TOPIC, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Drawer, Empty, External, Fingerprint, IconButton, Pager, Problem, Remote, Select, TopicName } from "./ui";
 import { Passage } from "./inspect";
 
@@ -156,7 +156,8 @@ export function News() {
   const { boot, run, mark, day } = useApp();
   const { editions, totals, answers } = boot.library;
   const data = useData<RunDetail>(run ? `/api/runs/${run.id}` : null, run?.status);
-  const [edition, choose] = useState(day || run?.config.days[0] || editions[0].date);
+  const selectedDate = day || runDate(run, mark.position);
+  const [edition, choose] = useState(editions.find(e => e.date === selectedDate)?.date || editions[0].date);
   const selected = editions.find(e => e.date === edition)!;
   const [tab, setTab] = useState<"reports" | "words">("reports");
   const [scope, setScope] = useState(Boolean(day));

@@ -151,9 +151,11 @@ function RunRows({ run }: { run: RunDetail }) {
 }
 
 export function Inputs({ item, run }: { item: Manifest; run: string }) {
+  const { mark } = useApp();
+  const origin = mark.run === run ? mark : { run, position: 1 };
   return <div className="input-line">
     <div className="between"><strong>{when(item.date)}</strong>
-      <OpenLink href={href("news", { run, position: 1 }, item.date)}>Read {n(item.article_ids.length)} articles</OpenLink></div>
+      <OpenLink href={href("news", origin, item.date)}>Read {n(item.article_ids.length)} articles</OpenLink></div>
     <p>{n(item.answers.length)} answers · {n(item.pool.layout_count)} layouts · {n(item.pool.combination_count)} clue sets · Grid seed {item.layout_seed}</p>
     {item.reuse && <p className="notice">No valid layout in {n(item.reuse.failure.total_nodes)} search nodes. Both creators used the original pool from seed {item.reuse.source_seed}.</p>}
     {item.fallback && <p className="notice">Limited coverage. The regular pool had no eligible puzzle. The creator kept {3 - item.fallback.tier.missing_topics} core topics and allowed up to {item.fallback.tier.gap_limit} fill-in clues.</p>}
@@ -180,7 +182,7 @@ function RunBody({ run }: { run: RunDetail }) {
     </div>
     <div className="quiet run-date">{run.source === "local" ? "Local run" : "Included result"} · {stamp(run.created)} · {duration(now?.elapsed ?? run.elapsed)}</div>
     <div className="run-numbers">
-      <span><b>{n(now?.done ?? run.done)} / {n(run.total)}</b> {run.total === 1 ? "puzzle" : "puzzles"}</span>
+      <span><b>{n(now?.done ?? run.done)} / {n(run.total)}</b> {run.kind === "training" ? "learning rounds" : run.total === 1 ? "puzzle" : "puzzles"}</span>
       <span><b>{n(now?.plays ?? run.plays)}</b> reader plays</span>
       <span><b>{n(now?.attempts ?? run.attempts)}</b> attempts</span>
     </div>

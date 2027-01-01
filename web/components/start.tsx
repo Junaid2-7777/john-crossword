@@ -142,20 +142,22 @@ export function Controls({ live, compact = false }: { live: Live; compact?: bool
   </div>;
 }
 
-function fraction(live: Live) {
-  if (live.config.kind === "training") return Math.min(1, live.plays / 30);
-  return Math.min(1, live.done / live.total);
+function progress(live: Live) {
+  const training = live.config.kind === "training";
+  const done = training ? live.plays : live.done;
+  const total = training ? live.total * PEOPLE.length * 2 : live.total;
+  return { done: n(done), total: n(total), unit: training ? "reader plays" : "puzzles", ratio: Math.min(1, done / total) };
 }
 export function LiveBanner() {
   const { live, busy, show, offline } = useApp();
   if (offline) return <div className="offline" role="status"><AlertCircle />Engine disconnected. Restart python run.py, then <button onClick={() => location.reload()}>reload</button>.</div>;
   if (!live || !busy) return null;
-  const ratio = fraction(live);
+  const { ratio, done, total, unit } = progress(live);
   return <div className="live-banner">
     <button type="button" onClick={() => show("live")}>
       <span className="online" />{STATUS[live.status]} <span>{KIND[live.config.kind]}</span>
       <progress value={ratio} max={1} aria-label="Run progress" />
-      <b>{n(live.done)} / {n(live.total)}</b> <span>puzzles · {n(live.plays)} plays</span><ChevronRight />
+      <b>{done} / {total}</b> <span>{unit} · {n(live.attempts)} attempts</span><ChevronRight />
     </button>
     <Controls compact live={live} />
   </div>;
@@ -163,7 +165,7 @@ export function LiveBanner() {
 
 export function LivePanel({ live }: { live: Live }) {
   const { show, runs } = useApp();
-  const ratio = fraction(live);
+  const { ratio, done, total, unit } = progress(live);
   const [err, error] = useState("");
   const { control } = useApp();
   const finished = live.status === "completed";
@@ -179,11 +181,11 @@ export function LivePanel({ live }: { live: Live }) {
   }
   return <div className="form-stack live">
     <div className="between"><h3>{KIND[live.config.kind]}</h3><span className="run-status">{finished && <CircleCheck />}{STATUS[live.status]}</span></div>
-    <div><div className="between"><strong>{n(live.done)} of {n(live.total)} puzzles</strong>
+    <div><div className="between"><strong>{done} of {total} {unit}</strong>
       <b>{ratio < 1 ? Math.floor(ratio * 100) + "%" : pct(ratio)}</b></div>
       <progress value={ratio} max={1} aria-label="Experiment completion" />
       <div className="between quiet">
-        <span>{n(live.plays)} plays · {n(live.attempts)} attempts</span><span><Clock3 />{duration(live.elapsed)}</span>
+        <span>{training ? `${n(live.done)} updates` : `${n(live.plays)} plays`} · {n(live.attempts)} attempts</span><span><Clock3 />{duration(live.elapsed)}</span>
       </div>
     </div>
     {live.error && <Problem>{live.error}</Problem>}

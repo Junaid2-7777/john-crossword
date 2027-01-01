@@ -10,7 +10,7 @@ import type { Studies } from "@/lib/studies";
 import { StudyExplorer } from "./studies";
 import { Transfer, type TransferResult } from "./transfer";
 import { VerifyResults } from "./verification";
-import { href, KIND, n, pct, PERSON, target, useApp, useData, when } from "@/lib/local";
+import { href, KIND, n, pct, PERSON, stamp, target, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Empty, Fingerprint, ReaderIcon, Remote } from "./ui";
 
 type Receipt = { digest: string; wire_checks: number; replayed_plays: number; attempts: number };
@@ -74,7 +74,9 @@ function Comparison({ exp }: { exp: Experiment }) {
 }
 
 function Evaluation({ data }: { data: Overview }) {
+  const { boot } = useApp();
   const end = data.experiments.find(e => e.kind === "finals");
+  const last = boot.library.editions.find(row => row.date === end?.rows.at(-1)?.date);
   const inBand = end?.rows.reduce((sum, row) => sum + row.in_band, 0);
   const learning = data.experiments.find(e => e.kind === "training");
   const audit = data.experiments.find(e => e.kind === "audit");
@@ -82,7 +84,9 @@ function Evaluation({ data }: { data: Overview }) {
     {end && <section className="study-block">
       <h3><Target />Final puzzles</h3>
       <div className="study-lead"><b>{inBand} / {end.rows.length * 3}</b> reader scores in range</div>
-      <p>Three unseen dates. All choices were fixed before the first play.</p>
+      <p>All three dates were held out of training. The creator chose every board before the first final play.</p>
+      {last && last.retrieved_at.startsWith(last.date) && <p className="quiet">The last edition covers the start of {when(last.date)} through {stamp(last.retrieved_at, true)}. Later stories are outside the snapshot.</p>}
+      {end.send_date === "2027-01-02" && <p className="quiet">Both scheduled inventory checks failed. Early research had exposed some 1 January headlines to the author. The engine first used this edition for the final run.</p>}
       <Scores item={end} />
       <Visit exp={end} view="runs" name="Final files and sources" />
     </section>}

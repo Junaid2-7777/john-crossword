@@ -519,6 +519,36 @@ test("reader news uses only the selected projection while solving", async ({ pag
   expect(leaks).toEqual([]);
 });
 
+test("News opens on the current edition and links back to the selected board", async ({ page, saved, request }) => {
+  const { trace, mark } = saved;
+  await page.goto("/#replay/" + mark);
+  const newsLink = nav(page, "News");
+  const replayLink = nav(page, "Replay");
+  await expect(newsLink).toHaveAttribute("href", "#news/" + mark + "/" + trace.date);
+  if (trace.control) {
+    await page.getByRole("group", { name: "Creator version" }).getByRole("button", { name: "Control" }).click();
+    await expect(newsLink).toHaveAttribute("href", "#news/" + mark + "/" + trace.date + "/control");
+  }
+  await newsLink.click();
+  await expect(page.getByLabel("Edition", { exact: true })).toHaveValue(trace.date);
+  await expect(replayLink).toHaveAttribute("href", "#replay/" + mark + (trace.control ? "/control" : ""));
+  await replayLink.click();
+  if (trace.control) await expect(page.getByRole("heading", { name: "Fixed control" })).toBeVisible();
+  await nav(page, "Learning").click();
+  await page.getByText("Search inputs and reproducibility", { exact: true }).click();
+  const read = page.getByRole("link", { name: /^Read [\d,]+ articles/ });
+  await expect(read).toHaveAttribute("href", "#news/" + mark + "/" + trace.date);
+  await read.click();
+  await expect(replayLink).toHaveAttribute("href", "#replay/" + mark);
+  const { runs } = await get<Boot>(request, "/api/bootstrap");
+  const suite = runs.find(r => r.kind === "suite" && r.done >= 10 && (r.config.blocks?.length || 0) > 1);
+  if (suite) {
+    const row = await get<Replay>(request, "/api/runs/" + suite.id + "/rounds/9");
+    await page.goto("/#news/" + suite.id + "/9");
+    await expect(page.getByLabel("Edition", { exact: true })).toHaveValue(row.date);
+  }
+});
+
 test("news search finds the saved article and its clue", async ({ page, saved }) => {
   const { mark, trace } = saved;
   const word = trace.puzzle.words[0];

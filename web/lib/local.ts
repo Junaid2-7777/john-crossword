@@ -56,11 +56,20 @@ export function runTitle(r: Run) {
   return label(r) + (r.source === "reference" ? " · Included" : ` · ${stamp(r.created)} · ${r.id.slice(-4)}`);
 }
 export const pathFor = (m: Mark) => `/api/runs/${m.run}/rounds/${m.position}`;
+// Suites alternate five-day blocks. Other runs store their dates in play order.
+export function runDate(run: Run | undefined, position: number) {
+  if (!run || run.unavailable) return;
+  const { blocks, days } = run.config;
+  const index = position - 1;
+  if (run.kind === "suite" && blocks?.length) return blocks[Math.floor(index / 5) % blocks.length][index % 5];
+  return days[index];
+}
 export const hasControl = (r?: Run) => r?.kind === "suite" || r?.kind === "training" || r?.kind === "audit";
 export const href = (view: View, m: Mark, day?: string) =>
   `#${view}/${m.run}/${m.position}` +
   (m.control && (view === "replay" || view === "play") ? "/control" : "") +
-  (day && view === "news" ? "/" + day : "");
+  (day && view === "news" ? "/" + day : "") +
+  (m.control && view === "news" ? "/control" : "");
 export function go(view: View, m: Mark, day?: string) {
   window.location.hash = href(view, m, day);
 }
@@ -75,7 +84,8 @@ export function useLocation(boot: Boot) {
   const run = /^[a-z0-9-]{1,64}$/.test(r || "") ? r : boot.default_run || "";
   const position = /^[1-9]\d{0,6}$/.test(p || "") ? Number(p) : boot.position || 1;
   const day = boot.library.editions.some(e => e.date === d) ? d : undefined;
-  const control = (view === "replay" || view === "play") && d === "control";
+  const control = view === "news" ? (day ? extra : d) === "control" :
+    (view === "replay" || view === "play") && d === "control";
   const reader = view === "replay" ? PEOPLE.find(who => who === (control ? extra : d)) : undefined;
   const mark: Mark = { run, position, control };
   return { view, mark, day, reader };

@@ -3,7 +3,7 @@ import {
   Newspaper, PencilLine, Play, Plus, ScanSearch, StepForward, UsersRound,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { active, href, n, PERSON, post, request, useApp, useData, useLocation, Workspace, type Overlay } from "@/lib/local";
+import { active, href, n, PERSON, post, request, runDate, useApp, useData, useLocation, Workspace, type Overlay } from "@/lib/local";
 import { PEOPLE, type Action, type Boot, type Live, type Run, type RunSpec, type SourceRef, type View } from "@/lib/model";
 import { Brand, Disclosure, Drawer, Fingerprint, IconButton, Loading, Problem, ReaderIcon } from "./ui";
 import { LiveBanner, LivePanel, Start } from "./start";
@@ -24,8 +24,9 @@ const destinations = [
 ] as const;
 
 function Header() {
-  const { mark, view, run, busy, show, boot } = useApp();
+  const { mark, view, run, busy, show, boot, day } = useApp();
   const chosen = run && (!run.done || run.unavailable) ? { run: boot.default_run || "", position: boot.position || 1 } : mark;
+  const newsDay = view === "news" && day ? day : runDate(run?.id === chosen.run ? run : undefined, chosen.position);
   return <>
     <a href="#main-content" className="skip" onClick={event => {
       event.preventDefault(); document.getElementById("main-content")?.focus();
@@ -35,7 +36,7 @@ function Header() {
         <a href="#replay" className="home" aria-label="John Crossword home"><Brand /></a>
         <nav aria-label="Main">
           {destinations.map(({ id, icon: Icon, label }) =>
-            <a key={id} href={href(id, id === "runs" ? mark : chosen)}
+            <a key={id} href={href(id, id === "runs" ? mark : chosen, newsDay)}
               aria-current={view === id ? "page" : undefined}><Icon /><span>{label}</span></a>)}
         </nav>
         <div className="toolbar">
@@ -99,9 +100,13 @@ function EngineInfo() {
     <p>Python {python} serves these pages on loopback. Runs and history stay on this computer. Only source links you choose to follow open external sites.</p>
     <pre>python run.py</pre>
     <Disclosure title="Reproduce and verify" open>
-      <p>From the repository folder, start the five-day experiment, rerun the full evaluation or independently check the supplied results.</p>
-      <pre>{"python run.py train\npython run.py reproduce\npython run.py verify"}</pre>
-      <p>The last two commands use the published final reports. No network or model download is required.</p>
+      <pre>python run.py train</pre>
+      <p>Run five learning rounds and their fixed controls.</p>
+      <pre>python run.py reproduce</pre>
+      <p>Rebuild those ten boards and the three final puzzles. Compare the results with the published reports.</p>
+      <pre>python run.py verify</pre>
+      <p>Check all 17 boards, including four follow-up boards, along with the dates, receipts and files.</p>
+      <p>Run these commands in a writable checkout. Each records results in benchmarks.json. The last two require the final release. All three run offline.</p>
     </Disclosure>
     <Disclosure title="From articles to puzzles">
       <p>{n(library.totals.articles)} articles across {library.editions.length} dates supply {n(library.answers)} daily answers and {n(library.variants)} clue options. The editor works from the text and its stored linguistic analysis.</p>
@@ -194,7 +199,7 @@ function Dashboard({ boot }: { boot: Boot }) {
       {boot.warnings?.map(item => <Problem key={item}>{item}</Problem>)}
       {run?.unavailable && view !== "runs" ? <Problem>This run requires its original engine and news.
         {" "}<a className="text-action" href={href("runs", mark)}>Open saved records</a>
-      </Problem> : <Page key={view === "news" ? day || "library" : view === "runs" ? mark.run : `${mark.run}/${mark.position}`} />}
+      </Problem> : <Page key={view === "runs" ? mark.run : `${mark.run}/${mark.position}/${day || ""}`} />}
       <Footer />
     </Viewport>
     {overlay && <Drawer key={overlay} close={() => panel(null)} title={titles[overlay]} wide={overlay === "results" || overlay === "benchmarks"}>
