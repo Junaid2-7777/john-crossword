@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import subprocess
 import sys
@@ -24,6 +25,20 @@ class LedgerTest(unittest.TestCase):
 
     def read(self):
         return json.loads(self.path.read_bytes())["events"]
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows CRT file locking")
+    def test_long_audit_contention_retries_before_appending_exactly_once(self):
+        timeout = OSError(errno.EDEADLK, "lock held by another process")
+        with patch("msvcrt.locking", side_effect=[timeout, timeout, None]) as lock:
+            self.assertTrue(self.log.add("retry", "study", {"count": 3}))
+            self.assertEqual(lock.call_count, 3)
+        self.assertEqual([event["key"] for event in self.read()], ["retry"])
+        saved = self.path.read_bytes()
+        for error, expected in [(timeout, 12), (OSError(errno.EBADF, "invalid descriptor"), 1)]:
+            with patch("msvcrt.locking", side_effect=error) as lock, self.assertRaises(OSError):
+                self.log.add("never", "study", {})
+            self.assertEqual(lock.call_count, expected)
+            self.assertEqual(self.path.read_bytes(), saved)
 
     def test_preserves_existing_bytes_retry_and_conflicting_batch(self):
         self.assertTrue(self.log.add("a", "study", {"name": "old •", "score": 5}))

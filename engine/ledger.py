@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -93,7 +94,16 @@ def _owner(path):
         if os.name == "nt":
             import msvcrt
 
-            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            # LK_LOCK can time out after about ten seconds even when another
+            # process is making progress auditing a large journal. Retry the
+            # lock only, before reading or appending any event.
+            for attempt in range(12):
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+                    break
+                except OSError as exc:
+                    if exc.errno != errno.EDEADLK or attempt == 11:
+                        raise
         else:
             import fcntl
 
