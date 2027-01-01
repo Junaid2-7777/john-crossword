@@ -12,7 +12,7 @@ python run.py
 
 The command starts the engine on `127.0.0.1` and opens the bundled Next.js dashboard. Keep the terminal open. Press Ctrl+C to stop. If your browser doesn’t open, follow the printed link or use `python run.py --no-browser`.
 
-**1 January checkpoint.** The five training rounds and two follow-up rounds are ready to replay. The [release plan](docs/build/release.md#which-date-counts-as-yesterday) reserves the 2 January news for a 3 January submission. The three final puzzles and the one-page report are pending.
+**Prepared for a 2 January 2027 submission.** The [registered date decision](docs/build/date_decision.json) fixes the last puzzle’s news date at 1 January. Training and follow-up are available while the closed edition is collected.
 
 <details>
 <summary>See the desktop replay from the fifth training round</summary>
@@ -40,11 +40,11 @@ The dashboard opens on the fifth training puzzle. Switch to **Learning → round
 
 The [five-day run](docs/build/training.md) used 1,617 full articles. After the shared start, both creators averaged **0.583 words outside the target**. The learner got all three readers into range on **0 of 4** boards, the control on **1 of 4**. Learning helped on one day, tied on one and hurt on two. See the [code-written log](submission/improvement.md) or repeat the five updates and controls with `python run.py train`.
 
-The creator got better at predicting individual guesses. Mean squared error fell from **0.1400 to 0.0984** on the same 96 attempted clues. Predicting who would finish in range was harder. On those same four boards, [error for the 5–6 target](docs/build/target_plan.md) rose from 0.2449 to 0.2488 across 12 reader scores.
+The creator got better at predicting individual guesses. Mean squared error fell from **0.1400 to 0.0984** on the same 96 attempted clues. The updates slightly worsened the [forecasts for the 5–6 target](docs/build/target_plan.md). On those same four boards, mean squared error rose from 0.2449 to 0.2488 across 12 reader scores.
 
 On [two later dates](docs/build/followup.md) the frozen learner came closer both times. Average distance fell from **1.000 to 0.500**, with four of six reader scores in range versus two for the control. Current affairs still solved seven and eight. Neither board hit all three targets together. Two dates give a limited test of transfer.
 
-**Why learn five rates?** On [two extra news dates](docs/build/transfer.md), we compared four ways to use the same training attempts. Separating clue types brought the average 0.182 words closer than grouping results only by article access. Still, just 17 of 512 chosen puzzles put all three readers in range, and those 17 were repeats of six distinct boards. The breakdown shows how an improvement for one reader can hide losses for another.
+**Why learn five rates?** On [two extra news dates](docs/build/transfer.md), we compared four ways to use the same training attempts. Separating clue types brought the average 0.182 words closer than grouping results only by article access. The 512 selections with five rates produced 188 distinct boards. Just 17 selections put all three readers in range, all from six boards on 31 December.
 
 ## How it learns
 
@@ -59,7 +59,9 @@ A simulated reader can exploit repeated wording and miss a paraphrase a person w
 
 ## What changed in practice
 
-The [three practice runs](docs/build/scale_registered.md) cover 90,000 five-day trials and 2,229,804 reader plays on ten earlier dates with 3,178 articles. The table uses only the final engine with full reading. Both creators started with the same puzzle in each trial. In rounds two through five they chose from the same options on the same dates.
+We tested [three engine revisions](docs/build/scale_registered.md) at three reading budgets with 10,000 five-day trials per combination. The 90,000 trials produced 2,229,804 reader plays on ten earlier dates with 3,178 articles.
+
+The table uses the final revision’s 10,000 full-reading trials. Both creators started with the same puzzle in each trial. In rounds two through five they chose from the same options on the same dates.
 
 | After the first update | Learning | Fixed |
 | --- | ---: | ---: |

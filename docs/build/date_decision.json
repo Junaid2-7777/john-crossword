@@ -1,0 +1,24 @@
+{
+  "attempts": [
+    {
+      "articles": 39,
+      "checked_at": "2027-01-02T04:30:09+05:30",
+      "date": "2027-01-02",
+      "index_count": 67,
+      "index_hash": "66c7b194544c5d9dce87f730b7dffc4f77d51a11cdaaa329c6902a8c28e7d9e3",
+      "pool_digest": null,
+      "reason": "no_eligible_grid"
+    },
+    {
+      "articles": 41,
+      "checked_at": "2027-01-02T04:50:12+05:30",
+      "date": "2027-01-02",
+      "index_count": 71,
+      "index_hash": "8e09293fd34ad8ab59c02069c6bd6593b19fb5dcde443283b066474b6580ff49",
+      "pool_digest": null,
+      "reason": "no_eligible_grid"
+    }
+  ],
+  "digest": "4ede91e9d50bca72db882deec08b701f2d4b03a2714f2fc614d5a024e16882aa",
+  "send_date": "2027-01-02"
+}

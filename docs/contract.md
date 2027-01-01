@@ -49,6 +49,8 @@ Use a single attempt per entry and allow strategic deferral before an attempt, a
 
 ## Delivery boundary
 
+**Actual date choice.** The [two inventories](build/release.md) triggered the registered backup. The last news day is 1 January and the corresponding submission date is **2 January 2027 IST**. The date rules below describe the original options.
+
 For a Sunday 3 January 2027 send, the local email deadline is 23:59 IST (18:29 UTC) and Saturday 2 January is mandatory. The email omits the year. The surrounding dates and weekday support 2027. Use the actual preceding day if sending earlier. Never relabel articles. Use the application address, recipient from p. 2, and exact subject `Crossword Assignment - Your Full Name` with the applicant's full name substituted. No email is authorized by this research task.
 
 The single page must cover choices **and rejected alternatives**, what changed, whether the evidence supports improvement and how the player differs from a human. Include the repo link at a reproducible revision, run steps, all three JSONs and the five-entry code-written log. Verify each file with the original checker before sending.

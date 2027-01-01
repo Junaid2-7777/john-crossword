@@ -1,5 +1,16 @@
 # How a run becomes a submitted file
 
+**The [date decision](date_decision.json) fixes 2 January 2027 IST as the submission date.** The three news dates are 28 December, 29 December and 1 January. Only a 2 January send makes that final edition the previous day’s news. The later organizer deadline still applies.
+
+| 2 January index time in India | Stories indexed | Retained | Candidate answers | Source articles behind those answers |
+| --- | ---: | ---: | ---: | ---: |
+| 04:30:09 | 67 | 39 | 10 | 7 |
+| 04:50:12 | 71 | 41 | 10 | 7 |
+
+The [registered constructor](geometry.md) requires eight entries from eight different stories. Both early inventories fell short by one source article. Neither inventory produced a board or a player score. The first outcome was [published before the second check](https://github.com/Junaid2-7777/john-crossword/commit/7dfbb72f9738d33a11c660a7059d2eb147fdcbea). The engine began collecting the closed 1 January edition after the two failures. Some 1 January headlines had appeared in earlier discovery research. The engine used none of them in training or tuning.
+
+## How to run the saved release
+
 For a saved release use `python run.py`, `python run.py verify` or `python run.py reproduce`. Those commands run offline. The steps below record the original collection order. Only a fresh, uncollected run would need the publisher or the [English analysis environment](news.md).
 
 ## Freeze before collection
