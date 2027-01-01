@@ -130,18 +130,78 @@ class Site:
         raise RuntimeError(f"Publisher unavailable for {path}. Rerun later to resume.")
 
 
-def acquire(site: Site, day: str, *, refresh_index=False, cap=0, core=False, cache: Path | None = None):
+def _download(site, home, link):
+    page = site.get(link + "index.md")
+    if not page.startswith("---") or "\n## Sources" not in page:
+        raise ValueError("Unrecognized format")
+    save(story_path(home, link), gzip.compress(page.encode(), mtime=0))
+
+
+def check_archive_date(day, retrieved):
+    if not isinstance(retrieved, str):
+        raise ValueError("Missing archive retrieval time")
+    instant = dt.datetime.fromisoformat(retrieved)
+    if instant.tzinfo != IST or instant.date().isoformat() <= day:
+        raise ValueError("Archive checks require a later index date in IST")
+
+
+def _recheck(site, home, errors):
+    """Retry only explicit absence responses, after visiting the rest of the index."""
+    absent = {"HTTP 404": 404, "HTTP 410": 410}
+    remaining = []
+    confirmed = {}
+    for link, first in errors:
+        if first not in absent:
+            remaining.append([link, first])
+            continue
+        try:
+            _download(site, home, link)
+        except ValueError as err:
+            second = str(err)
+            remaining.append([link, second])
+            if second in absent:
+                confirmed[link] = [absent[first], absent[second]]
+    return remaining, confirmed
+
+
+def acquire(
+    site: Site,
+    day: str,
+    *,
+    refresh_index=False,
+    cap=0,
+    core=False,
+    cache: Path | None = None,
+    archived=False,
+):
     d = dt.date.fromisoformat(day)
-    if d.isoformat() != day or d > dt.datetime.now(IST).date() or d < dt.date(2026, 12, 11):
+    today = dt.datetime.now(IST).date()
+    if d.isoformat() != day or d > today or d < dt.date(2026, 12, 11):
         raise ValueError("Outside the available original-story archive")
+    if archived and (d == today or cap or core):
+        raise ValueError("Archive checks require a past date and the complete index")
     home = (CACHE if cache is None else cache) / day
     index = home / "index.json"
+    receipt = home / "acquisition.json"
+    if archived and receipt.exists():
+        # Never carry a previous sweep's absence records across an interrupted retry.
+        save(receipt, canonical({"date": day, "started": stamp()}))
     if not index.exists() or refresh_index:
         md = site.get(f"/news/{d:%Y/%m/%d}/index.md")
         rows = parse_index(md, day)
         save(index, canonical({"date": day, "retrieved": stamp(), "rows": rows}))
         save(home / "license.txt", site.license.encode())
-    rows = json.loads(index.read_bytes())["rows"]
+    snapshot = json.loads(index.read_bytes())
+    rows = snapshot["rows"]
+    if archived:
+        check_archive_date(day, snapshot.get("retrieved"))
+        links = {r["link"] for r in rows}
+        if (
+            snapshot["date"] != day
+            or len(links) != len(rows)
+            or any(not re.fullmatch(r"/news/[a-z0-9-]+/", link) for link in links)
+        ):
+            raise ValueError("Invalid archive index")
     targets = [row for row in crawl_order(rows) if not core or row["section"] in SECTIONS[:5]]
     if cap:
         targets = targets[:cap]
@@ -152,16 +212,17 @@ def acquire(site: Site, day: str, *, refresh_index=False, cap=0, core=False, cac
         if path.exists():
             continue
         try:
-            page = site.get(row["link"] + "index.md")
-            if not page.startswith("---") or "\n## Sources" not in page:
-                raise ValueError("Unrecognized format")
-            save(path, gzip.compress(page.encode(), mtime=0))
+            _download(site, home, row["link"])
         except ValueError as err:
             errors.append([row["link"], str(err)])
         if i % 50 == 0:
             print(stamp(), day, i, "/", len(targets), "errors", len(errors), flush=True)
+    errors, unavailable = _recheck(site, home, errors) if archived else (errors, {})
     report = {"date": day, "finished": stamp(), "requested": len(targets), "errors": errors}
-    save(home / "acquisition.json", canonical(report))
+    if unavailable and len(unavailable) == len(errors):
+        report["index_digest"] = hashlib.sha256(canonical(snapshot)).hexdigest()
+        report["unavailable"] = unavailable
+    save(receipt, canonical(report))
     print(stamp(), day, "done", len(targets) - len(errors), flush=True)
 
 

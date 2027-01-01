@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .acquire import BASE, CACHE, IST, canonical, english_day, save, story_path
+from .acquire import BASE, CACHE, IST, canonical, check_archive_date, english_day, save, story_path
 from .topics import CORE, SENSITIVE, deduplicate, topic
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,20 +151,91 @@ def _after_index(page: dict, cutoff: dt.datetime) -> bool:
     return any(dt.datetime.fromisoformat(page[key]) > cutoff for key in ("published_at", "updated_at"))
 
 
-def build(day: str, cache: Path = CACHE, *, allow_partial=False, as_indexed=False) -> dict:
+def _archive_gaps(home, index, missing):
+    receipt = home / "acquisition.json"
+    report = json.loads(receipt.read_bytes()) if receipt.is_file() else {}
+    absent = report.get("unavailable")
+    if not absent:
+        return []
+    if (
+        report.get("date") != index["date"]
+        or not report.get("finished")
+        or report.get("requested") != len(index["rows"])
+        or report.get("index_digest") != digest(index)
+        or not isinstance(absent, dict)
+        or absent.keys() != missing.keys()
+        or not isinstance(report.get("errors"), list)
+        or len(missing) != len(report["errors"])
+    ):
+        raise ValueError("Archive evidence differs from the completed index sweep")
+    records = []
+    for link, position in missing.items():
+        codes = absent[link]
+        if (
+            not isinstance(codes, list)
+            or len(codes) != 2
+            or [link, f"HTTP {codes[1]}"] not in report["errors"]
+        ):
+            raise ValueError("Missing archive response")
+        records.append({"url": BASE + link + "index.md", "position": position, "statuses": codes})
+    return records
+
+
+def _verify_gaps(pack):
+    check_archive_date(pack["date"], pack["retrieved_at"])
+    records = pack.get("unavailable")
+    count = pack["excluded"].get("unavailable")
+    if (
+        "coverage_through" in pack
+        or not isinstance(records, list)
+        or not records
+        or type(count) is not int
+        or count != len(records)
+    ):
+        raise ValueError("Invalid archive exclusion count or date")
+    seen = {a["url"] + "index.md" for a in pack["articles"]}
+    previous = 0
+    for record in records:
+        if not isinstance(record, dict):
+            raise ValueError("Invalid archive exclusion record")
+        pos, url, codes = record.get("position"), record.get("url"), record.get("statuses")
+        if (
+            type(pos) is not int
+            or not previous < pos <= pack["index_count"]
+            or not isinstance(url, str)
+            or not url.endswith("index.md")
+            or not STORY.fullmatch(url.removesuffix("index.md"))
+            or url in seen
+            or not isinstance(codes, list)
+            or len(codes) != 2
+            or any(type(code) is not int or code not in (404, 410) for code in codes)
+        ):
+            raise ValueError("Invalid archive exclusion evidence")
+        seen.add(url)
+        previous = pos
+
+
+def build(
+    day: str, cache: Path = CACHE, *, allow_partial=False, as_indexed=False, archived=False
+) -> dict:
     if dt.date.fromisoformat(day).isoformat() != day:
         raise ValueError("Use YYYY-MM-DD")
+    if archived and (as_indexed or allow_partial):
+        raise ValueError("Archive checks require the complete historical edition")
     home = cache / day
     index = json.loads((home / "index.json").read_bytes())
     if index["date"] != day:
         raise ValueError("Index date mismatch")
+    if archived:
+        check_archive_date(day, index.get("retrieved"))
     cutoff = _index_cutoff(index.get("retrieved"), day) if as_indexed else None
     counts = collections.Counter()
     raw = []
-    for row in index["rows"]:
+    missing = {}
+    for position, row in enumerate(index["rows"], 1):
         path = story_path(home, row["link"])
         if not path.exists():
-            counts["missing"] += 1
+            missing[row["link"]] = position
             continue
         try:
             page = article(gzip.decompress(path.read_bytes()).decode(), day, row)
@@ -175,6 +246,9 @@ def build(day: str, cache: Path = CACHE, *, allow_partial=False, as_indexed=Fals
             raw.append(page)
         except ValueError as exc:
             counts[str(exc)] += 1
+    gaps = _archive_gaps(home, index, missing) if archived and missing else []
+    if missing:
+        counts["unavailable" if gaps else "missing"] = len(missing)
     if not allow_partial and counts["missing"]:
         raise ValueError(
             f"{counts['missing']} article pages missing from {day}, finish acquisition first"
@@ -194,6 +268,9 @@ def build(day: str, cache: Path = CACHE, *, allow_partial=False, as_indexed=Fals
     }
     if as_indexed:
         pack["coverage_through"] = index["retrieved"]
+    if gaps:
+        pack["unavailable"] = gaps
+        _verify_gaps(pack)
     pack["digest"] = digest(pack)
     return pack
 
@@ -212,6 +289,8 @@ def verify(pack: dict):
         cutoff = _index_cutoff(pack["coverage_through"], day)
     if pack["excluded"].get("missing"):
         raise ValueError("Incomplete edition. Finish acquisition first")
+    if "unavailable" in pack or "unavailable" in pack["excluded"]:
+        _verify_gaps(pack)
     if not pages or len({a["id"] for a in pages}) != len(pages):
         raise ValueError("Empty or duplicated article ID")
     if len(pages) + sum(pack["excluded"].values()) != pack["index_count"]:
