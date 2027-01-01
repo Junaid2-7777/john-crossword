@@ -23,6 +23,7 @@ from creator import policy
 from creator.validation import LIMITS
 from news.acquire import canonical
 from news.edition import digest
+from solver.reader import MIN_LEAD, MIN_SCORE
 from solver.referee import PERSONAS, project
 
 from . import (
@@ -32,6 +33,7 @@ from . import (
     feedback,
     formal,
     jobs,
+    ranking,
     results,
     studies,
     transfer,
@@ -342,6 +344,7 @@ class App:
             "position": min(5, default["done"]) if default else None,
             "rules": {
                 "limits": LIMITS,
+                "reader": {"minimum_score": MIN_SCORE, "minimum_lead": MIN_LEAD},
                 "prior": policy.initial_state(),
                 "target": [5, 6],
                 "max_trials": jobs.MAX_TRIALS,
@@ -427,6 +430,15 @@ class App:
         """Give a human exactly one reader's texts, including non-puzzle news."""
         detail, view = self._reader_view(key, number, reader, control=control)
         return Reply({"reading": view["reading"], "view_hash": detail["audits"][reader]["view_hash"]})
+
+    def _ranking(self, key, number, who, slot, *, control):
+        detail, view = self._reader_view(key, number, who, control=control)
+        day = detail["puzzle"]["news_date"]
+        articles = self.library.day(day).articles
+        selected = self._meta(key)["manifests"][day]["article_ids"]
+        return Reply(
+            ranking.explain(view, detail["audits"][who], who, slot, day, [articles[k] for k in selected])
+        )
 
     def _order(self, key, number, who, *, control):
         """Analyze a recorded play without changing a live session, challenge or proposal."""
@@ -576,6 +588,10 @@ class App:
             return _download(result, f"{m[1]}-{m[2]}-feedback.json") if m[3] else Reply(result)
         if m := re.fullmatch(_ROUND + r"(/control)?/placements", path):
             return self._placements(m[1], int(m[2]), bool(m[3]))
+        if m := re.fullmatch(_ROUND + r"(/control)?/ranking/([a-z_]{1,40})/([1-9]\d?[AD])", path):
+            if query:
+                raise ValueError("Use one recorded entry and the original reader view")
+            return self._ranking(m[1], int(m[2]), m[4], m[5], control=bool(m[3]))
         if m := re.fullmatch(_ROUND + r"(/control)?/order/([a-z_]{1,40})", path):
             if query:
                 raise ValueError("Only the original recorded reading is available")

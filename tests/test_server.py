@@ -18,6 +18,7 @@ from engine import server
 from engine.history import History
 from engine.library import DEVELOPMENT, Library
 from init.check_puzzle import check
+from solver.reader import MIN_LEAD, MIN_SCORE
 
 
 class ServerTests(unittest.TestCase):
@@ -186,11 +187,29 @@ class ServerTests(unittest.TestCase):
         self.request("/api/runs", body={}, headers={"Content-Type": "text/plain"}, expected=400)
         self.request("/api/runs/nobody/cancel", body={}, expected=409)
 
+    def test_explain_one_masked_reader_match_without_supplying_clues_or_crossings(self):
+        trace = self.request(self.round)
+        move = trace["audits"]["sports_fan"]["attempts"][0]
+        url = self.round + "/ranking/sports_fan/" + move["word"]
+        result = self.request(url)
+        self.assertEqual(result["pattern"], move["pattern"])
+        self.assertEqual(result["view_hash"], trace["audits"]["sports_fan"]["view_hash"])
+        self.assertEqual(result["day"], trace["date"])
+        if result["candidates"]:
+            first = result["candidates"][0]
+            self.assertEqual(first["excerpt"], move["evidence"])
+            self.assertAlmostEqual(first["score"], move["score"], places=5)
+        self.request(url + "?q=other", expected=400)
+        self.request(self.round + "/ranking/another/1A", expected=400)
+        self.request(self.round + "/ranking/sports_fan/99A", expected=404)
+        self.request(self.round + "/control/ranking/sports_fan/1A", expected=404)
+
     def test_summary_trace_and_checked_answers(self):
         boot = self.request("/api/bootstrap")
         self.assertEqual(boot["token"], self.token)
         self.assertGreaterEqual(boot["library"]["totals"]["articles"], 800)
         self.assertEqual(boot["rules"]["limits"]["sports_fan"], 3)
+        self.assertEqual(boot["rules"]["reader"], {"minimum_score": MIN_SCORE, "minimum_lead": MIN_LEAD})
         run = self.request(self.base)
         self.assertEqual(run["status"], "completed")
         self.assertEqual(run["plays"], 3)

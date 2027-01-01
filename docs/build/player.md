@@ -55,6 +55,50 @@ If nothing qualifies, the next canonical slot receives a blank. Exact lookup can
 verbatim clues, fail on paraphrases and reward capitalization at sentence starts. The
 reader has no general knowledge, reasoning about events or simulated fatigue.
 
+## Why the best match can be blank
+
+In the [second training puzzle](training.md#why-one-word-changed), inspect the sports
+reader’s sixth attempt. Its reading set contained 1,125 text units. It found 83
+distinct seven-letter candidates for 1 Down. The crossing pattern `.O.....` ruled
+out 75, including the initial leader, TRIBECA. The next candidate, VOYAGER, fit.
+The best evidence came from a **different headline** from the one the editor used.
+The sports reader matched only the term “OpenAI”.
+
+| Contribution to VOYAGER | Score |
+| --- | ---: |
+| Share of weighted clue terms in the headline, multiplied by 0.60 | 0.106680 |
+| Share within three tokens of the name, multiplied by 0.25 | 0.044450 |
+| Headline bonus | 0.050000 |
+| Initial capital | 0.100000 |
+| Total, rounded | 0.301130 |
+
+The 0.084 lead cleared the 0.05 minimum. The score fell below 0.35, so the reader
+abstained even with the correct word ranked first. The current affairs reader
+could read the article, matched five terms in a sentence and answered correctly.
+
+There is a limitation in the frozen [tokenizer](../../solver/reader.py).
+It treats the printed gap `___` as a term. No text unit matched it here.
+It still contributed 8.026 of 37.346 total term weight, about 21.5%. That
+reduces the share available to actual words. This observation came after
+registration and play. The same tokenizer and thresholds apply to all reported
+comparisons. Removing the gap in a later experiment would require reevaluating
+the candidates, margins, order and crossings.
+
+The [explanation code](../../engine/ranking.py) checks the masked board and
+reading fingerprints, reconstructs confirmed letters, and verifies the ranked
+decision against the recorded guess, evidence and alternatives. It locates
+text in the actual permitted headlines and sentences, including sources outside
+the crossword. When identical projected stories cannot be distinguished, it
+keeps all matching article IDs. A 144-character excerpt can omit terms from
+the full sentence. Source offsets count Unicode characters.
+
+Across both sides of the five training rounds, 217 of 240 attempts had
+at least one compatible candidate. In 32 of those a crossing excluded the
+original leader. In 24 the strongest compatible match came from another
+article. The [benchmark record](../../benchmarks.json) includes the check
+of all 1,062 displayed candidate and exclusion spans. This recount adds
+no player sessions.
+
 ## Development checks
 
 Run `python -m unittest tests.test_player -v` for the invented fixtures. The tests

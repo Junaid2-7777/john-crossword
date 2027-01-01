@@ -1,6 +1,6 @@
 # What changed over the five training days?
 
-**The creator predicted hits more accurately. It tied the fixed creator on the target.** On 22–25 December 2026, each creator put seven of 12 reader scores inside 5–6. Each was seven words outside the range in total. The learner chose a different puzzle on all four days. It helped on one, tied on one and hurt on two.
+**The creator predicted hits more accurately. Mean distance from the target was unchanged.** On 22–25 December 2026, each creator put seven of 12 reader scores inside 5–6. Each was seven words outside the range in total, or **7/12 = 0.583 words per reader**. The learner chose a different puzzle on all four days. It helped on one, tied on one and hurt on two.
 
 The [registered design](../experiment.json) fixes the starting rates, code, searches, dates and reader rules. The 21–25 December sweep retained 1,617 full [AllIndia.news](https://allindia.news/license/) articles with 443,563 body words from 3,064 indexed entries. The five days had 735 answer candidates and 820 clue variants in total. The learner received only guesses on its own puzzles. After all five rounds, independent controls used the original rates on the same daily options. No control result entered the counts.
 
@@ -18,6 +18,8 @@ Open **Learning** in the local dashboard. Choose the training run and round **2*
 | Learning | OpenAI announced a new programme called ___ | Blank | Blank | Hit |
 
 The original wording follows the headline. The new wording draws on the article. Only the current affairs reader could read that article in full. On the learning board, the sports reader left the slot blank on attempt six and the entertainment reader on attempt five. The sports score moved from six to five, still on target. Entertainment fell from five to four. Current affairs stayed at eight. **The selector preferred the new clue, and the measured result got worse.**
+
+Open **Replay → Inspect guess** on those blanks. Both readers already had **O** in the second position and ranked VOYAGER first. Their evidence scores were 0.301 and 0.284, below the [fixed cutoff](../../solver/reader.py) of 0.35. The current affairs reader matched five clue terms in one sentence, scored 0.658 and answered correctly. The player can therefore leave a plausible answer blank where a person might risk a guess.
 
 In **Trace feedback**, select the entertainment reader’s fourth attempt on 21 December, **PHILLIPS**. Omitting just that hit leaves 6/9, or 66.7%. That restores the fixed clue. Each of the four hits has the same effect. Removing the entertainment reader’s missed **INDIGO** at step seven instead produces a third choice with a different grid. No new score is assigned to that alternative.
 
@@ -37,6 +39,8 @@ Scores are in **sports, entertainment, current affairs** order. Each score below
 | After the shared start | 7 of 12 in range | 7 of 12 in range | 7 | 7 |
 
 The gain of two words on the 24th exactly offset losses of one each on the 22nd and 25th. Only the fixed creator got all three readers in range at once, on the 25th. Entertainment finished on four three times under learning and once under control. The learner produced 28 blanks against the control’s 20. Five learned plays and two control plays reached the miss limit, all on the last attempt. Nobody missed a chance to try a clue.
+
+The [registered primary measure](../experiment.json) is mean distance. The creator also gives extra weight to the reader farthest from the target. The worst reader each day averaged **1.500** words outside the range under learning and **1.250** under control. Adding half that distance to the mean gives a measured loss of **1.333 vs 1.208**, worse for the learner. That score uses actual play. At selection time the creator has only [forecast distances](policy.md).
 
 ## Better predictions can still yield a tie
 
