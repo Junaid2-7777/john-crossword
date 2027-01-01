@@ -1,0 +1,248 @@
+{
+  "grid": [
+    "#KERALA##",
+    "###A#####",
+    "##SHANAKA",
+    "###M###A#",
+    "AMCA###V#",
+    "###NIRJI#",
+    "#N#####T#",
+    "#S#####H#",
+    "BEDINGHAM"
+  ],
+  "news_date": "2026-12-28",
+  "plays": [
+    {
+      "attempts": [
+        {
+          "guess": "KERALA",
+          "word": "1A"
+        },
+        {
+          "guess": "NIRJI",
+          "word": "6A"
+        },
+        {
+          "guess": "RAHMAN",
+          "word": "2D"
+        },
+        {
+          "guess": "SHANAKA",
+          "word": "3A"
+        },
+        {
+          "guess": "BEDINGHAM",
+          "word": "8A"
+        },
+        {
+          "guess": "",
+          "word": "4D"
+        },
+        {
+          "guess": "",
+          "word": "5A"
+        },
+        {
+          "guess": "",
+          "word": "7D"
+        }
+      ],
+      "gave_up": true,
+      "persona": "sports_fan",
+      "words_solved": 5
+    },
+    {
+      "attempts": [
+        {
+          "guess": "NIRJI",
+          "word": "6A"
+        },
+        {
+          "guess": "KERALA",
+          "word": "1A"
+        },
+        {
+          "guess": "RAHMAN",
+          "word": "2D"
+        },
+        {
+          "guess": "SHANAKA",
+          "word": "3A"
+        },
+        {
+          "guess": "",
+          "word": "4D"
+        },
+        {
+          "guess": "",
+          "word": "5A"
+        },
+        {
+          "guess": "",
+          "word": "7D"
+        },
+        {
+          "guess": "",
+          "word": "8A"
+        }
+      ],
+      "gave_up": true,
+      "persona": "entertainment_fan",
+      "words_solved": 4
+    },
+    {
+      "attempts": [
+        {
+          "guess": "KERALA",
+          "word": "1A"
+        },
+        {
+          "guess": "NSE",
+          "word": "7D"
+        },
+        {
+          "guess": "NIRJI",
+          "word": "6A"
+        },
+        {
+          "guess": "KAVITHA",
+          "word": "4D"
+        },
+        {
+          "guess": "SHANAKA",
+          "word": "3A"
+        },
+        {
+          "guess": "RAHMAN",
+          "word": "2D"
+        },
+        {
+          "guess": "AMCA",
+          "word": "5A"
+        },
+        {
+          "guess": "",
+          "word": "8A"
+        }
+      ],
+      "gave_up": false,
+      "persona": "current_affairs_fan",
+      "words_solved": 7
+    }
+  ],
+  "puzzle_id": "final-1",
+  "words": [
+    {
+      "answer": "KERALA",
+      "clue": "Kasaravalli named chair of ___ State Film Awards jury",
+      "col": 2,
+      "direction": "across",
+      "id": "1A",
+      "row": 1,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "Kasaravalli named chair of Kerala State Film Awards jury",
+        "url": "https://allindia.news/news/kasaravalli-named-chair-of-kerala-state-film-awards-jury/"
+      },
+      "topic": "entertainment"
+    },
+    {
+      "answer": "RAHMAN",
+      "clue": "After Tarique in the Bangladesh PM's name",
+      "col": 4,
+      "direction": "down",
+      "id": "2D",
+      "row": 1,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "Bangladesh PM Tarique Rahman calls all-party meeting as Hasina return tension rises",
+        "url": "https://allindia.news/news/bangladesh-pm-tarique-rahman-calls-all-party-meeting-as-hasina-return-tension/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "SHANAKA",
+      "clue": "Sri Lanka all-rounder Dasun",
+      "col": 3,
+      "direction": "across",
+      "id": "3A",
+      "row": 3,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "Shanaka sees bright future for Sri Lanka despite T20I loss to India",
+        "url": "https://allindia.news/news/shanaka-sees-bright-future-for-sri-lanka-despite-t20i-loss-to-india/"
+      },
+      "topic": "sports"
+    },
+    {
+      "answer": "KAVITHA",
+      "clue": "After K. in the Telangana Rakshana Sena president's name",
+      "col": 8,
+      "direction": "down",
+      "id": "4D",
+      "row": 3,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "Kavitha asks Telangana for ₹200 crore for Kondagattu temple",
+        "url": "https://allindia.news/news/kavitha-asks-telangana-for-200-crore-for-kondagattu-temple/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "AMCA",
+      "clue": "Advanced Medium Combat Aircraft, in initials",
+      "col": 1,
+      "direction": "across",
+      "id": "5A",
+      "row": 5,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "Bharat Forge-led group wins ₹15,000 crore AMCA stealth fighter prototype bid",
+        "url": "https://allindia.news/news/bharat-forge-led-group-wins-15-000-crore-amca-stealth-fighter-prototype/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "NIRJI",
+      "clue": "SASTRA University ties up with ___ Semicon for chip development",
+      "col": 4,
+      "direction": "across",
+      "id": "6A",
+      "row": 6,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "SASTRA University ties up with Nirji Semicon for chip development",
+        "url": "https://allindia.news/news/sastra-university-ties-up-with-nirji-semicon-for-chip-development/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "NSE",
+      "clue": "National Stock Exchange, in initials",
+      "col": 2,
+      "direction": "down",
+      "id": "7D",
+      "row": 7,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "Seven Stocks Including Meesho, Ola Electric To Enter NSE F&O From January 27",
+        "url": "https://allindia.news/news/seven-stocks-including-meesho-ola-electric-to-enter-nse-f-and-o/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "BEDINGHAM",
+      "clue": "David who was unbeaten on 110",
+      "col": 1,
+      "direction": "across",
+      "id": "8A",
+      "row": 9,
+      "source": {
+        "published_date": "2026-12-28",
+        "title": "Bedingham hundred gives South Africa 180-run lead over England",
+        "url": "https://allindia.news/news/bedingham-hundred-gives-south-africa-180-run-lead-over-england/"
+      },
+      "topic": "sports"
+    }
+  ]
+}

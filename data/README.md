@@ -8,6 +8,10 @@
 | Training | 21–25 Dec 2026 | 3,064 | 1,617 | 443,563 | 735 | 820 |
 | Follow-up | 26–27 Dec 2026 | 920 | 469 | 125,434 | 206 | 237 |
 | [Extra comparison](../docs/build/transfer.md) | 30–31 Dec 2026 | 1,223 | 615 | 166,826 | 174 | 194 |
+| Final puzzles | 28–29 Dec 2026 and 1 January 2027 | 1,755 | 919 | 250,075 | 303 | 339 |
+| **Total** | 22 dates | 12,938 | 6,798 | 1,870,652 | 3,046 | 3,530 |
+
+The backup edition was used after both January 2 inventories proved ineligible. The author had seen some January 1 headlines during discovery. The engine first used that edition after training. See the [capture record](../docs/build/date_decision.json).
 
 Each date contributes once, regardless of how many trials use it. Answer and clue counts sum the daily candidate banks before grid search. The same answer can occur on several dates. Retention depends on [source and eligibility checks](../docs/build/news.md). The dashboard also lists exclusion counts for each edition.
 

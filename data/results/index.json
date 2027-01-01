@@ -71,6 +71,16 @@
       "digest": "d16aecb7fc2c8b7ee9817f70c17fca67aa053f4cb47e76665ab357b239224904",
       "id": "ref-audit",
       "identity": "eaef6f3e871209ebe87fd5523aca9fcab40902117b8fb1a6c502ec1ea285b004"
+    },
+    {
+      "days": [
+        "2026-12-28",
+        "2026-12-29",
+        "2027-01-01"
+      ],
+      "digest": "6317935a33f3e17070a6f6d3cad79de24bb6cc85166654475ea1103175447113",
+      "id": "ref-finals",
+      "identity": "f663b21c6f10aa6c91e8f74e80cf94116029d29bb11fb9866b3a91456c207fab"
     }
   ]
 }

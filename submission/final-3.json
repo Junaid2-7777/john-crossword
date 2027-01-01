@@ -1,0 +1,248 @@
+{
+  "grid": [
+    "####U####",
+    "####P####",
+    "H#SPIRIT#",
+    "A#U######",
+    "SERGEANT#",
+    "I#E##N###",
+    "N#S##ACC#",
+    "ASHWIN###",
+    "#####D###"
+  ],
+  "news_date": "2027-01-01",
+  "plays": [
+    {
+      "attempts": [
+        {
+          "guess": "SERGEANT",
+          "word": "4A"
+        },
+        {
+          "guess": "ANAND",
+          "word": "5D"
+        },
+        {
+          "guess": "ASHWIN",
+          "word": "7A"
+        },
+        {
+          "guess": "SURESH",
+          "word": "3D"
+        },
+        {
+          "guess": "ACC",
+          "word": "6A"
+        },
+        {
+          "guess": "HASINA",
+          "word": "2D"
+        },
+        {
+          "guess": "",
+          "word": "1D"
+        },
+        {
+          "guess": "",
+          "word": "3A"
+        }
+      ],
+      "gave_up": false,
+      "persona": "sports_fan",
+      "words_solved": 6
+    },
+    {
+      "attempts": [
+        {
+          "guess": "SERGEANT",
+          "word": "4A"
+        },
+        {
+          "guess": "ANAND",
+          "word": "5D"
+        },
+        {
+          "guess": "SURESH",
+          "word": "3D"
+        },
+        {
+          "guess": "SPIRIT",
+          "word": "3A"
+        },
+        {
+          "guess": "ACC",
+          "word": "6A"
+        },
+        {
+          "guess": "HASINA",
+          "word": "2D"
+        },
+        {
+          "guess": "",
+          "word": "1D"
+        },
+        {
+          "guess": "",
+          "word": "7A"
+        }
+      ],
+      "gave_up": false,
+      "persona": "entertainment_fan",
+      "words_solved": 6
+    },
+    {
+      "attempts": [
+        {
+          "guess": "SERGEANT",
+          "word": "4A"
+        },
+        {
+          "guess": "ANAND",
+          "word": "5D"
+        },
+        {
+          "guess": "HASINA",
+          "word": "2D"
+        },
+        {
+          "guess": "ACC",
+          "word": "6A"
+        },
+        {
+          "guess": "UPI",
+          "word": "1D"
+        },
+        {
+          "guess": "SURESH",
+          "word": "3D"
+        },
+        {
+          "guess": "",
+          "word": "3A"
+        },
+        {
+          "guess": "",
+          "word": "7A"
+        }
+      ],
+      "gave_up": false,
+      "persona": "current_affairs_fan",
+      "words_solved": 6
+    }
+  ],
+  "puzzle_id": "final-3",
+  "words": [
+    {
+      "answer": "UPI",
+      "clue": "Unified Payments Interface, in initials",
+      "col": 5,
+      "direction": "down",
+      "id": "1D",
+      "row": 1,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "NPCI Gives UPI Apps Until December 2027 To Meet 30% Share Cap",
+        "url": "https://allindia.news/news/npci-gives-upi-apps-until-december-2027-to-meet-30-share-cap/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "HASINA",
+      "clue": "Former prime minister Sheikh",
+      "col": 1,
+      "direction": "down",
+      "id": "2D",
+      "row": 3,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "India and Bangladesh split over Sheikh Hasina's return",
+        "url": "https://allindia.news/news/india-and-bangladesh-split-over-sheikh-hasinas-return/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "SPIRIT",
+      "clue": "___ is Prabhas's first film with director Sandeep Reddy Vanga",
+      "col": 3,
+      "direction": "across",
+      "id": "3A",
+      "row": 3,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "Telugu cinema 2027: Varanasi, Dragon, Spirit and Fauzi get release dates",
+        "url": "https://allindia.news/news/telugu-cinema-2027-varanasi-dragon-spirit-and-fauzi-get-release-dates/"
+      },
+      "topic": "entertainment"
+    },
+    {
+      "answer": "SURESH",
+      "clue": "After Kodikunnil in the Mavelikkara MP's name",
+      "col": 3,
+      "direction": "down",
+      "id": "3D",
+      "row": 3,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "MP Kodikunnil Suresh seeks special Central package for Chengannur town",
+        "url": "https://allindia.news/news/mp-kodikunnil-suresh-seeks-special-central-package-for-chengannur-town/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "SERGEANT",
+      "clue": "King who wins Kolkata feature race",
+      "col": 1,
+      "direction": "across",
+      "id": "4A",
+      "row": 5,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "Sergeant King wins Kolkata feature race on January 1",
+        "url": "https://allindia.news/news/sergeant-king-wins-kolkata-feature-race-on-january-1/"
+      },
+      "topic": "sports"
+    },
+    {
+      "answer": "ANAND",
+      "clue": "___ Mahindra praises founder's honest note on startup failure",
+      "col": 6,
+      "direction": "down",
+      "id": "5D",
+      "row": 5,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "Minus Zero shuts down: Anand Mahindra praises founder's honest note on startup failure",
+        "url": "https://allindia.news/news/minus-zero-shuts-down-anand-mahindra-praises-founders-honest-note-on-startup/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "ACC",
+      "clue": "Asian Cricket Council, in initials",
+      "col": 6,
+      "direction": "across",
+      "id": "6A",
+      "row": 7,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "ACC Chief Mohsin Naqvi Says 2027 Will Be A Major Year For Asian Cricket",
+        "url": "https://allindia.news/news/acc-chief-mohsin-naqvi-says-2027-will-be-a-major-year/"
+      },
+      "topic": "sports"
+    },
+    {
+      "answer": "ASHWIN",
+      "clue": "Former India spinner Ravichandran",
+      "col": 1,
+      "direction": "across",
+      "id": "7A",
+      "row": 8,
+      "source": {
+        "published_date": "2027-01-01",
+        "title": "Ashwin picks Shubman Gill as his Cricketer of the Year for 2026",
+        "url": "https://allindia.news/news/ashwin-picks-shubman-gill-as-his-cricketer-of-the-year-for-2026/"
+      },
+      "topic": "sports"
+    }
+  ]
+}

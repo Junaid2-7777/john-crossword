@@ -1,0 +1,248 @@
+{
+  "grid": [
+    "M#K###M##",
+    "U#ASHWIN#",
+    "M#R#A#Z##",
+    "BEN#S#O##",
+    "A#A#I#R##",
+    "I#T#N#A##",
+    "#TARA#M##",
+    "##K######",
+    "#VAIBHAV#"
+  ],
+  "news_date": "2026-12-29",
+  "plays": [
+    {
+      "attempts": [
+        {
+          "guess": "MIZORAM",
+          "word": "3D"
+        },
+        {
+          "guess": "ASHWIN",
+          "word": "4A"
+        },
+        {
+          "guess": "TARA",
+          "word": "7A"
+        },
+        {
+          "guess": "BEN",
+          "word": "6A"
+        },
+        {
+          "guess": "MUMBAI",
+          "word": "1D"
+        },
+        {
+          "guess": "HASINA",
+          "word": "5D"
+        },
+        {
+          "guess": "VAIBHAV",
+          "word": "8A"
+        },
+        {
+          "guess": "",
+          "word": "2D"
+        }
+      ],
+      "gave_up": false,
+      "persona": "sports_fan",
+      "words_solved": 7
+    },
+    {
+      "attempts": [
+        {
+          "guess": "BEN",
+          "word": "6A"
+        },
+        {
+          "guess": "MIZORAM",
+          "word": "3D"
+        },
+        {
+          "guess": "TARA",
+          "word": "7A"
+        },
+        {
+          "guess": "HASINA",
+          "word": "5D"
+        },
+        {
+          "guess": "",
+          "word": "1D"
+        },
+        {
+          "guess": "",
+          "word": "2D"
+        },
+        {
+          "guess": "",
+          "word": "4A"
+        },
+        {
+          "guess": "",
+          "word": "8A"
+        }
+      ],
+      "gave_up": true,
+      "persona": "entertainment_fan",
+      "words_solved": 4
+    },
+    {
+      "attempts": [
+        {
+          "guess": "BEN",
+          "word": "6A"
+        },
+        {
+          "guess": "TARA",
+          "word": "7A"
+        },
+        {
+          "guess": "HASINA",
+          "word": "5D"
+        },
+        {
+          "guess": "KARNATAKA",
+          "word": "2D"
+        },
+        {
+          "guess": "MIZORAM",
+          "word": "3D"
+        },
+        {
+          "guess": "VAIBHAV",
+          "word": "8A"
+        },
+        {
+          "guess": "",
+          "word": "1D"
+        },
+        {
+          "guess": "",
+          "word": "4A"
+        }
+      ],
+      "gave_up": false,
+      "persona": "current_affairs_fan",
+      "words_solved": 6
+    }
+  ],
+  "puzzle_id": "final-2",
+  "words": [
+    {
+      "answer": "MUMBAI",
+      "clue": "Side that beat Haryana by six runs",
+      "col": 1,
+      "direction": "down",
+      "id": "1D",
+      "row": 1,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Hazare Trophy: Jaiswal century lifts Mumbai past Haryana to Group B top spot",
+        "url": "https://allindia.news/news/hazare-trophy-jaiswal-century-lifts-mumbai-past-haryana-to-group-b-top/"
+      },
+      "topic": "sports"
+    },
+    {
+      "answer": "KARNATAKA",
+      "clue": "State with D.K. Shivakumar as chief minister",
+      "col": 3,
+      "direction": "down",
+      "id": "2D",
+      "row": 1,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Karnataka CM asks Amit Shah to convene committee for pending drought relief",
+        "url": "https://allindia.news/news/karnataka-cm-asks-amit-shah-to-convene-committee-for-pending-drought-relief/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "MIZORAM",
+      "clue": "State that unveils statue of missionary Rev Edwin Rowlands",
+      "col": 7,
+      "direction": "down",
+      "id": "3D",
+      "row": 1,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Mizoram unveils statue of missionary Rev Edwin Rowlands, known as Zosapthara",
+        "url": "https://allindia.news/news/mizoram-unveils-statue-of-missionary-rev-edwin-rowlands-known-as-zosapthara/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "ASHWIN",
+      "clue": "After Ravichandran in the India spinner's name",
+      "col": 3,
+      "direction": "across",
+      "id": "4A",
+      "row": 2,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Ashwin Says India Should Start Australia Tests With Bumrah And Siraj",
+        "url": "https://allindia.news/news/ashwin-says-india-should-start-australia-tests-with-bumrah-and-siraj/"
+      },
+      "topic": "sports"
+    },
+    {
+      "answer": "HASINA",
+      "clue": "Former Bangladesh prime minister Sheikh",
+      "col": 5,
+      "direction": "down",
+      "id": "5D",
+      "row": 2,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Official says Hasina used cancelled passport to clear India border",
+        "url": "https://allindia.news/news/official-says-hasina-used-cancelled-passport-to-clear-india-border/"
+      },
+      "topic": "current_affairs"
+    },
+    {
+      "answer": "BEN",
+      "clue": "___ Stokes' Slow Big Bash Form Raises Concerns Ahead of KKR Captaincy",
+      "col": 1,
+      "direction": "across",
+      "id": "6A",
+      "row": 4,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Ben Stokes' Slow Big Bash Form Raises Concerns Ahead of KKR Captaincy",
+        "url": "https://allindia.news/news/ben-stokes-slow-big-bash-form-raises-concerns-ahead-of-kkr-captaincy/"
+      },
+      "topic": "sports"
+    },
+    {
+      "answer": "TARA",
+      "clue": "___ Finds New Fans On Netflix After Its Theatre Run",
+      "col": 2,
+      "direction": "across",
+      "id": "7A",
+      "row": 7,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Aakasamlo Oka Tara Finds New Fans On Netflix After Its Theatre Run",
+        "url": "https://allindia.news/news/aakasamlo-oka-tara-finds-new-fans-on-netflix-after-its-theatre-run/"
+      },
+      "topic": "entertainment"
+    },
+    {
+      "answer": "VAIBHAV",
+      "clue": "Before Sooryavanshi in the Bihar captain's name",
+      "col": 2,
+      "direction": "across",
+      "id": "8A",
+      "row": 9,
+      "source": {
+        "published_date": "2026-12-29",
+        "title": "Vaibhav Sooryavanshi Out For 45 But Bihar Fight On Against Railways",
+        "url": "https://allindia.news/news/vaibhav-sooryavanshi-out-for-45-but-bihar-fight-on-against-railways/"
+      },
+      "topic": "sports"
+    }
+  ]
+}

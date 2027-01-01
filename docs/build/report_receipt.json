@@ -1,0 +1,16 @@
+{
+  "bytes": 45281,
+  "digest": "17a95c32d2b3047b39cbf7951dc6e66a8cc497448b3ef60f6e6f53635754a4d0",
+  "filename": "one-page.pdf",
+  "sha256": "3c3fcf5b9712dd330f4e6edca55295c754ccc85ad2213b4204b072816d43c178",
+  "source": {
+    "date_decision": "4ede91e9d50bca72db882deec08b701f2d4b03a2714f2fc614d5a024e16882aa",
+    "digest": "2ca98b093105da7ac5ed356f85af6f2970743015f23513bea6a9280d5ed6db5c",
+    "experiment": "2941cb6e64af56d38a5973b4d306fd13543bf0b9db44bacb89e01cd972390b5d",
+    "proofs": {
+      "audit": "92298bb16a21700b9422e160ba67ed87ca4e79fe16792a4cc19aaa672a75091d",
+      "finals": "bdb6461128ce0edde83c4837493f459ae3f423501c30929cc8b799b16843446d",
+      "training": "8f56c663ffcc51f4f8dedc922691899cfdd592fc5ffbdcff6f4f7e4f46736b46"
+    }
+  }
+}

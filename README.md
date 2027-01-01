@@ -12,7 +12,9 @@ python run.py
 
 The command starts the engine on `127.0.0.1` and opens the bundled Next.js dashboard. Keep the terminal open. Press Ctrl+C to stop. If your browser doesn’t open, follow the printed link or use `python run.py --no-browser`.
 
-**Prepared for a 2 January 2027 submission.** The [registered date decision](docs/build/date_decision.json) fixes the last puzzle’s news date at 1 January. Training and follow-up are available while the closed edition is collected.
+**[One-page report](submission/one-page.pdf)** · [Five-round improvement log](submission/improvement.md) · [Final puzzles and scores](#three-final-puzzles) · [Data and sources](data/README.md)
+
+All 6,798 full articles from 22 dates are included. The same frozen creator chose all three final puzzles before any final play. These files meet the previous-day rule for a [**2 January 2027 IST submission**](docs/build/release.md).
 
 <details>
 <summary>See the desktop replay from the fifth training round</summary>
@@ -34,13 +36,31 @@ The saved editions, grammar analysis, clue banks, player, icons and fonts are in
 | **Results** | Inspect a paired control or compare studies. In **Wording**, read each clue before revealing the answer, both saved AI reviews and the source passage. |
 | **Runs · News** | Export a run, browse the benchmark log, search across dates or open any credited article. |
 
+## Three final puzzles
+
+The target is five or six correct answers for **each** reader. Bold scores are in range. Each link opens a puzzle with its clues, source URLs, solution and every guess.
+
+| News date | Sports | Entertainment | Current affairs | In range |
+| --- | ---: | ---: | ---: | ---: |
+| [2026-12-28](submission/final-1.json) | **5** | 4 | 7 | 1 / 3 |
+| [2026-12-29](submission/final-2.json) | 7 | 4 | **6** | 1 / 3 |
+| [2027-01-01](submission/final-3.json) | **6** | **6** | **6** | 3 / 3 |
+
+Five of nine scores reached the target. Both early 2 January inventories provided candidates from only seven of the eight distinct sources required. The [registered backup](docs/build/date_decision.json) used 1 January. The author had seen some 1 January headlines during discovery. The engine first used that edition after training.
+
+**Try one without spoilers.** Open **Play** and use the date picker to select **Finals · 3 puzzles**. Choose **Reader challenge** to play with a reader’s news access and miss limit. In **Results → Evaluation → Final puzzles**, select a date, choose a reader and drag the slider. **Inspect guess** compares the evidence available to each reader.
+
+**Get the files.** In **Results → Files**, choose **Download all five files**. Use **Run local check** or `python run.py verify` to check all 17 boards, including controls, and replay 51 reader sessions. Run `python run.py reproduce` for a fresh offline copy of the three JSONs and improvement log under `runs/`.
+
+See [all 24 clue reviews](docs/build/final_review.md), [checks for repeated stories and answers](docs/build/source_audit.md) and [the prediction errors for each reader](docs/build/target_forecast.md). The readers are simulations. Two AI reviewers independently assessed wording after play. There was no human playtest.
+
 ## Start with one real decision
 
 The dashboard opens on the fifth training puzzle. Switch to **Learning → round 2 → Trace feedback**. Four correct guesses on the first day raised the estimate for partial headline hints from 50% to 70%. This changed one clue, **VOYAGER**. Two readers then left it blank. Omit any one of the four earlier hits and the original clue returns.
 
 The [five-day run](docs/build/training.md) used 1,617 full articles. After the shared start, both creators averaged **0.583 words outside the target**. The learner got all three readers into range on **0 of 4** boards, the control on **1 of 4**. Learning helped on one day, tied on one and hurt on two. See the [code-written log](submission/improvement.md) or repeat the five updates and controls with `python run.py train`.
 
-The creator got better at predicting individual guesses. Mean squared error fell from **0.1400 to 0.0984** on the same 96 attempted clues. The updates slightly worsened the [forecasts for the 5–6 target](docs/build/target_plan.md). On those same four boards, mean squared error rose from 0.2449 to 0.2488 across 12 reader scores.
+The creator got better at predicting individual guesses. Mean squared error fell from **0.1400 to 0.0984** on the same 96 attempted clues. The updates slightly worsened the [forecasts for the 5–6 target](docs/build/target_forecast.md). On those same four boards, mean squared error rose from 0.2449 to 0.2488 across 12 reader scores. On the nine final plays the corresponding error fell from 0.2400 to 0.2103. Both forecasts use the same final puzzles, so this checks prediction quality alone.
 
 On [two later dates](docs/build/followup.md) the frozen learner came closer both times. Average distance fell from **1.000 to 0.500**, with four of six reader scores in range versus two for the control. Current affairs still solved seven and eight. Neither board hit all three targets together. Two dates give a limited test of transfer.
 

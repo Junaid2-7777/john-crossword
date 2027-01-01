@@ -1,0 +1,83 @@
+{
+  "attempts": 72,
+  "check_wire": true,
+  "days": [
+    "2026-12-28",
+    "2026-12-29",
+    "2027-01-01"
+  ],
+  "digest": "bdb6461128ce0edde83c4837493f459ae3f423501c30929cc8b799b16843446d",
+  "kind": "finals",
+  "plays": 9,
+  "puzzles": 3,
+  "receipts": [
+    {
+      "attempts": 24,
+      "board_hash": "ad1fc06076ab1de6160a6108e90e226134d44de3511d090268100fbd79990daf",
+      "choice_id": "d67c7ee7c090caf9f5818025cf255dfefd1f09634d2c2215192b0893baa2152a",
+      "date": "2026-12-28",
+      "manifest_digest": "ebfd514c7228beffb58df753a1efca88f245620c80d562f1baa4d5f2a7f11ec5",
+      "plays": 3,
+      "puzzle_digest": "a2dac877f470a2f499ec624009bade53f556bcd06889a9ef48e26cc41dea3a8f",
+      "puzzle_id": "final-1",
+      "view_hashes": {
+        "current_affairs_fan": "37042447e35580e88516d74f5aaa3b884b6e0ba2b4a06ec060b89623850d87a5",
+        "entertainment_fan": "c96a2554c02b6395b56cf5aec4a701ee45db3afe53eb157d9fb00e78b4e63190",
+        "sports_fan": "a83087b553605550893d6d5bdc1997421c16b11bc0f2d7e1dab140f272db3153"
+      },
+      "wire": {
+        "checker_digest": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+        "puzzle_digest": "a2dac877f470a2f499ec624009bade53f556bcd06889a9ef48e26cc41dea3a8f",
+        "puzzle_id": "final-1",
+        "status": "PASS"
+      }
+    },
+    {
+      "attempts": 24,
+      "board_hash": "27c91b5d4a53994ece6ea747aff9e014e2bf76c7fb6168de95a8f0579028cd36",
+      "choice_id": "0126ca4952a31f5843d12aad19dec0b80f8d99cd3a645391e8b96d94acf04316",
+      "date": "2026-12-29",
+      "manifest_digest": "35d7a72a0a278624a8808d660af62d1df31f2a40859e9e17b546572662421216",
+      "plays": 3,
+      "puzzle_digest": "a64bfba15872c5b9d0f40243ed880f8201592cdea41faf63e109a0b9da8d09ab",
+      "puzzle_id": "final-2",
+      "view_hashes": {
+        "current_affairs_fan": "7f2667e5210ef28ed134d056bb673019e8ab1b7ea2ae9f06d1808da86760fed5",
+        "entertainment_fan": "ed26b16b94460784a3ed5e232b7a2bca563b0ef80ae106d2df1700eb770b1e9a",
+        "sports_fan": "434641a52b668445ab7543d2522e80f8a36db1e649fe8f0873b5690c333974c3"
+      },
+      "wire": {
+        "checker_digest": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+        "puzzle_digest": "a64bfba15872c5b9d0f40243ed880f8201592cdea41faf63e109a0b9da8d09ab",
+        "puzzle_id": "final-2",
+        "status": "PASS"
+      }
+    },
+    {
+      "attempts": 24,
+      "board_hash": "8f50f31597c2e92f8a2d6ff1658d387fa02f2dabd81d6905020d81d55de45aa4",
+      "choice_id": "b5693e301ef79cb57b25779293484ccd0bfb710e43450a005afd13464266e053",
+      "date": "2027-01-01",
+      "manifest_digest": "e85bcca080b73bf64acb6234fc463f395fef1c626d85e99596ac32f49f573ba8",
+      "plays": 3,
+      "puzzle_digest": "a58bd59f6b17a4262553c3ecce9c6a8d63f1a39a513edd5244f9347554299d5a",
+      "puzzle_id": "final-3",
+      "view_hashes": {
+        "current_affairs_fan": "9b74d0fbad977f4234c5362b527407fb261789a7384c76969d8d64f39099f4cf",
+        "entertainment_fan": "a5acc43553530b96b90da604b3f6b7a56b99058d2e17aa25492f5a99175a7d07",
+        "sports_fan": "fe462d48bef9e5a32d7fdca448e5a1e87aae05b05c82ad455a1f05fc8cfdc155"
+      },
+      "wire": {
+        "checker_digest": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+        "puzzle_digest": "a58bd59f6b17a4262553c3ecce9c6a8d63f1a39a513edd5244f9347554299d5a",
+        "puzzle_id": "final-3",
+        "status": "PASS"
+      }
+    }
+  ],
+  "recompile": true,
+  "replay": true,
+  "replayed_plays": 9,
+  "report_digest": "2677ab824fc4b58b7494ce4eab2fd9e764c873a0b0d85d7b2bb4ea0f0bcac5d4",
+  "wire_checks": 3
+}

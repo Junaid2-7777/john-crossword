@@ -1,5 +1,7 @@
 # How to verify the one-page assessment
 
+Open the [one-page assessment](../../submission/one-page.pdf) or inspect its [receipt](report_receipt.json). The last row shows the 1 January edition under the registered backup. The [date decision](date_decision.json) fixes the send date at 2 January 2027 IST.
+
 `python run.py verify` checks the saved PDF using only Python 3.11 or newer. The PDF’s Subject field identifies the frozen experiment, the date decision and the three sets of verified plays. The printer writes the same inputs, file size and SHA-256 checksum to `report_receipt.json`. The Results view checks these values before offering the PDF or the assignment archive. For a deeper check, `python run.py reproduce` rebuilds the training and final decisions and replays each reader on those editions.
 
 ## What goes on the page

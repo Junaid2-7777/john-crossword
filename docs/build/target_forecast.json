@@ -1,0 +1,349 @@
+{
+  "digest": "d228a1a5ff80926c0bb2b0ac086a52054ef2e43bfdc239bff9b0ea371cb3b174",
+  "forecasts": {
+    "audit": {
+      "all_in_band": 0,
+      "dates": [
+        {
+          "all_in_band": 0,
+          "date": "2026-12-26",
+          "delta": -0.13605436316672612,
+          "in_band": 2,
+          "initial_error": 0.28158318597721027,
+          "mean_distance": 0.3333333333333333,
+          "plays": 3,
+          "position": 1,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.5267489711934157,
+              "outcome": 0,
+              "solved": 7,
+              "updated": 0.47353101031037415
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.40560699588477367,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.5975834098639455
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.5374180765127268,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.775465506682916
+            }
+          },
+          "updated_error": 0.14552882281048415
+        },
+        {
+          "all_in_band": 0,
+          "date": "2026-12-27",
+          "delta": -0.21632598416909732,
+          "in_band": 2,
+          "initial_error": 0.266425829120256,
+          "mean_distance": 0.6666666666666666,
+          "plays": 3,
+          "position": 2,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.5637860082304527,
+              "outcome": 0,
+              "solved": 8,
+              "updated": 0.21737106658174338
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.4828532235939643,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.7695538729007227
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.5374180765127268,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.776518598600387
+            }
+          },
+          "updated_error": 0.050099844951158636
+        }
+      ],
+      "delta": -0.1761901736679117,
+      "in_band": 4,
+      "initial_error": 0.2740045075487331,
+      "mean_distance": 0.5,
+      "plays": 6,
+      "updated_error": 0.0978143338808214
+    },
+    "finals": {
+      "all_in_band": 1,
+      "dates": [
+        {
+          "all_in_band": 0,
+          "date": "2026-12-28",
+          "delta": -0.05545272387089128,
+          "in_band": 1,
+          "initial_error": 0.24365431196257667,
+          "mean_distance": 0.6666666666666666,
+          "plays": 3,
+          "position": 1,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.5610425240054869,
+              "outcome": 0,
+              "solved": 7,
+              "updated": 0.5446357570219043
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.3659122085048011,
+              "outcome": 0,
+              "solved": 4,
+              "updated": 0.4577893768221574
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.4686785550983082,
+              "outcome": 1,
+              "solved": 5,
+              "updated": 0.7583276124233176
+            }
+          },
+          "updated_error": 0.18820158809168538
+        },
+        {
+          "all_in_band": 0,
+          "date": "2026-12-29",
+          "delta": 0.16386432827306607,
+          "in_band": 1,
+          "initial_error": 0.22377422245084203,
+          "mean_distance": 0.6666666666666666,
+          "plays": 3,
+          "position": 2,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.5349794238683128,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.5442600654031143
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.40775034293552814,
+              "outcome": 0,
+              "solved": 4,
+              "updated": 0.594869743835034
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.5374180765127268,
+              "outcome": 0,
+              "solved": 7,
+              "updated": 0.775465506682916
+            }
+          },
+          "updated_error": 0.38763855072390807
+        },
+        {
+          "all_in_band": 1,
+          "date": "2027-01-01",
+          "delta": -0.19744260718555018,
+          "in_band": 3,
+          "initial_error": 0.252448643726739,
+          "mean_distance": 0.0,
+          "plays": 3,
+          "position": 3,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.5499161713153483,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.7766007156792218
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.4444444444444444,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.7544215345982143
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.5038866026520348,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.7659015448162152
+            }
+          },
+          "updated_error": 0.05500603654118882
+        }
+      ],
+      "delta": -0.029677000927791793,
+      "in_band": 5,
+      "initial_error": 0.23995905938005255,
+      "mean_distance": 0.4444444444444444,
+      "plays": 9,
+      "updated_error": 0.21028205845226078
+    },
+    "training": {
+      "all_in_band": 0,
+      "dates": [
+        {
+          "all_in_band": 0,
+          "date": "2026-12-22",
+          "delta": 0.0052467795525217254,
+          "in_band": 1,
+          "initial_error": 0.2535744134226565,
+          "mean_distance": 1.0,
+          "plays": 3,
+          "position": 2,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.5212620027434842,
+              "outcome": 0,
+              "solved": 8,
+              "updated": 0.508533935546875
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.44530178326474623,
+              "outcome": 0,
+              "solved": 4,
+              "updated": 0.6134981282552083
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.4608196159122085,
+              "outcome": 1,
+              "solved": 5,
+              "updated": 0.6238658989800347
+            }
+          },
+          "updated_error": 0.25882119297517825
+        },
+        {
+          "all_in_band": 0,
+          "date": "2026-12-23",
+          "delta": -0.051066591606639074,
+          "in_band": 2,
+          "initial_error": 0.3010066594270909,
+          "mean_distance": 0.6666666666666666,
+          "plays": 3,
+          "position": 3,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.50480109739369,
+              "outcome": 0,
+              "solved": 8,
+              "updated": 0.5982076169852772
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.3659122085048011,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.449444173426181
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.5038866026520348,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.7019125425856195
+            }
+          },
+          "updated_error": 0.24994006782045178
+        },
+        {
+          "all_in_band": 0,
+          "date": "2026-12-24",
+          "delta": 0.017145649726149986,
+          "in_band": 2,
+          "initial_error": 0.2442660933708226,
+          "mean_distance": 0.3333333333333333,
+          "plays": 3,
+          "position": 4,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.47710905349794236,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.5927104780412393
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.4060356652949246,
+              "outcome": 0,
+              "solved": 4,
+              "updated": 0.6692059448379261
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.4573045267489712,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.5870667390641671
+            }
+          },
+          "updated_error": 0.26141174309697257
+        },
+        {
+          "all_in_band": 0,
+          "date": "2026-12-25",
+          "delta": 0.04457293068286812,
+          "in_band": 2,
+          "initial_error": 0.18060507636187512,
+          "mean_distance": 0.3333333333333333,
+          "plays": 3,
+          "position": 5,
+          "readers": {
+            "current_affairs_fan": {
+              "attempts": 8,
+              "initial": 0.5610425240054869,
+              "outcome": 1,
+              "solved": 6,
+              "updated": 0.4986763658840075
+            },
+            "entertainment_fan": {
+              "attempts": 8,
+              "initial": 0.3676268861454047,
+              "outcome": 0,
+              "solved": 4,
+              "updated": 0.5946286365660114
+            },
+            "sports_fan": {
+              "attempts": 8,
+              "initial": 0.5374180765127268,
+              "outcome": 1,
+              "solved": 5,
+              "updated": 0.7342455652550451
+            }
+          },
+          "updated_error": 0.22517800704474325
+        }
+      ],
+      "delta": 0.00397469208872519,
+      "in_band": 7,
+      "initial_error": 0.24486306064561128,
+      "mean_distance": 0.5833333333333334,
+      "plays": 12,
+      "updated_error": 0.24883775273433648
+    }
+  },
+  "sources": {
+    "audit": "722f694297729d4eb9c4241ade0e724f195273de544c15226792b8d89083c045",
+    "finals": "2677ab824fc4b58b7494ce4eab2fd9e764c873a0b0d85d7b2bb4ea0f0bcac5d4",
+    "training": "eb20c600b6920d5f203902a390d4d298f5d18ec3dbb2339bb1bbdf8b5fdd3f68"
+  }
+}

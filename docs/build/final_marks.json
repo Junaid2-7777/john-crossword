@@ -1,0 +1,766 @@
+{
+  "finals_digest": "2677ab824fc4b58b7494ce4eab2fd9e764c873a0b0d85d7b2bb4ea0f0bcac5d4",
+  "flags": {
+    "A": [
+      "R",
+      "-",
+      "-",
+      "-",
+      "-",
+      "RS",
+      "-",
+      "S",
+      "-",
+      "-",
+      "-",
+      "S",
+      "-",
+      "S",
+      "S",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-"
+    ],
+    "B": [
+      "R",
+      "-",
+      "-",
+      "-",
+      "-",
+      "RS",
+      "-",
+      "S",
+      "-",
+      "-",
+      "-",
+      "S",
+      "-",
+      "RS",
+      "S",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-",
+      "-"
+    ]
+  },
+  "items": [
+    {
+      "answer": "BEN",
+      "article": "5ca1536a355a299b",
+      "clue": "___ Stokes' Slow Big Bash Form Raises Concerns Ahead of KKR Captaincy",
+      "date": "2026-12-29",
+      "excerpt_digest": "c03e47634791fb641bf02783584aed741ce0f178bcb95e22bb3520c28f3a0a13",
+      "id": "6A",
+      "item": 1,
+      "letters": 3,
+      "puzzle": "final-2",
+      "span": {
+        "end": 69,
+        "field": "title",
+        "start": 0
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/ben-stokes-slow-big-bash-form-raises-concerns-ahead-of-kkr-captaincy/"
+    },
+    {
+      "answer": "AMCA",
+      "article": "76f946ddc0308346",
+      "clue": "Advanced Medium Combat Aircraft, in initials",
+      "date": "2026-12-28",
+      "excerpt_digest": "68c5b3363b6f7d58cccfe6b5568adcd95891583df4caefad11e751e29c9e782f",
+      "id": "5A",
+      "item": 2,
+      "letters": 4,
+      "puzzle": "final-1",
+      "span": {
+        "end": 445,
+        "field": "body",
+        "start": 192
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/bharat-forge-led-group-wins-15-000-crore-amca-stealth-fighter-prototype/"
+    },
+    {
+      "answer": "MIZORAM",
+      "article": "e119bf2537872650",
+      "clue": "State that unveils statue of missionary Rev Edwin Rowlands",
+      "date": "2026-12-29",
+      "excerpt_digest": "6d1cceb9bd7915ddbb15016798be5ad7f453db4a46df2436f01db393d6c80545",
+      "id": "3D",
+      "item": 3,
+      "letters": 7,
+      "puzzle": "final-2",
+      "span": {
+        "end": 76,
+        "field": "title",
+        "start": 0
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/mizoram-unveils-statue-of-missionary-rev-edwin-rowlands-known-as-zosapthara/"
+    },
+    {
+      "answer": "UPI",
+      "article": "dadf821c02be2a38",
+      "clue": "Unified Payments Interface, in initials",
+      "date": "2027-01-01",
+      "excerpt_digest": "fa4ac3cea88ec9b0c893dd597b59655f4fcb1b3cb2f5a04fb539ef33e2564579",
+      "id": "1D",
+      "item": 4,
+      "letters": 3,
+      "puzzle": "final-3",
+      "span": {
+        "end": 345,
+        "field": "body",
+        "start": 161
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/npci-gives-upi-apps-until-december-2027-to-meet-30-share-cap/"
+    },
+    {
+      "answer": "ASHWIN",
+      "article": "94132799f455e8be",
+      "clue": "Former India spinner Ravichandran",
+      "date": "2027-01-01",
+      "excerpt_digest": "d995453f9cde1e28f3aaf77eae84997e9b368735bccb7172ddb3ae4fc8eb85ae",
+      "id": "7A",
+      "item": 5,
+      "letters": 6,
+      "puzzle": "final-3",
+      "span": {
+        "end": 147,
+        "field": "body",
+        "start": 0
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/ashwin-picks-shubman-gill-as-his-cricketer-of-the-year-for-2026/"
+    },
+    {
+      "answer": "TARA",
+      "article": "5e41330215374fae",
+      "clue": "___ Finds New Fans On Netflix After Its Theatre Run",
+      "date": "2026-12-29",
+      "excerpt_digest": "15edeb25e877f58dda3c34a632f9a2eaba521491157892f0264dd18f7c35a3cf",
+      "id": "7A",
+      "item": 6,
+      "letters": 4,
+      "puzzle": "final-2",
+      "span": {
+        "end": 66,
+        "field": "title",
+        "start": 14
+      },
+      "topic": "entertainment",
+      "url": "https://allindia.news/news/aakasamlo-oka-tara-finds-new-fans-on-netflix-after-its-theatre-run/"
+    },
+    {
+      "answer": "ACC",
+      "article": "b37557e4d69f7790",
+      "clue": "Asian Cricket Council, in initials",
+      "date": "2027-01-01",
+      "excerpt_digest": "7397a865bc9155600371e94c72eeaffd0a1b7c6ec1522d8a67abd6d538fb78f8",
+      "id": "6A",
+      "item": 7,
+      "letters": 3,
+      "puzzle": "final-3",
+      "span": {
+        "end": 341,
+        "field": "body",
+        "start": 172
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/acc-chief-mohsin-naqvi-says-2027-will-be-a-major-year/"
+    },
+    {
+      "answer": "HASINA",
+      "article": "8cce6a0a6d2e439e",
+      "clue": "Former prime minister Sheikh",
+      "date": "2027-01-01",
+      "excerpt_digest": "c974269ba6a789355d08054610860708ec29c146c73a48f19ee4e500f9f0d4f4",
+      "id": "2D",
+      "item": 8,
+      "letters": 6,
+      "puzzle": "final-3",
+      "span": {
+        "end": 290,
+        "field": "body",
+        "start": 158
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/india-and-bangladesh-split-over-sheikh-hasinas-return/"
+    },
+    {
+      "answer": "SHANAKA",
+      "article": "38a980b4233a1c4e",
+      "clue": "Sri Lanka all-rounder Dasun",
+      "date": "2026-12-28",
+      "excerpt_digest": "813e09b1d03c98f3a647a053f9c414ca48d6309e1581a9c312ad7b2de9f0d2aa",
+      "id": "3A",
+      "item": 9,
+      "letters": 7,
+      "puzzle": "final-1",
+      "span": {
+        "end": 157,
+        "field": "body",
+        "start": 0
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/shanaka-sees-bright-future-for-sri-lanka-despite-t20i-loss-to-india/"
+    },
+    {
+      "answer": "RAHMAN",
+      "article": "4b80921f10099dc2",
+      "clue": "After Tarique in the Bangladesh PM's name",
+      "date": "2026-12-28",
+      "excerpt_digest": "cc420b55ff36ee43ed9a9c4d346f279f51c75b026c5ea006a8e64e8d53339b67",
+      "id": "2D",
+      "item": 10,
+      "letters": 6,
+      "puzzle": "final-1",
+      "span": {
+        "end": 83,
+        "field": "title",
+        "start": 0
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/bangladesh-pm-tarique-rahman-calls-all-party-meeting-as-hasina-return-tension/"
+    },
+    {
+      "answer": "SPIRIT",
+      "article": "eecd33657a06fa2d",
+      "clue": "___ is Prabhas's first film with director Sandeep Reddy Vanga",
+      "date": "2027-01-01",
+      "excerpt_digest": "8eb8f28bf3a9c3c58cc9dfd2043b902d5fa68d55b07a380f97dec544594cdce6",
+      "id": "3A",
+      "item": 11,
+      "letters": 6,
+      "puzzle": "final-3",
+      "span": {
+        "end": 1279,
+        "field": "body",
+        "start": 1214
+      },
+      "topic": "entertainment",
+      "url": "https://allindia.news/news/telugu-cinema-2027-varanasi-dragon-spirit-and-fauzi-get-release-dates/"
+    },
+    {
+      "answer": "MUMBAI",
+      "article": "e2412c831df21844",
+      "clue": "Side that beat Haryana by six runs",
+      "date": "2026-12-29",
+      "excerpt_digest": "ab2822bdb50b0145653908de23c30e0a0f07e5773b18d3c689e3bd685ead2a08",
+      "id": "1D",
+      "item": 12,
+      "letters": 6,
+      "puzzle": "final-2",
+      "span": {
+        "end": 133,
+        "field": "body",
+        "start": 0
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/hazare-trophy-jaiswal-century-lifts-mumbai-past-haryana-to-group-b-top/"
+    },
+    {
+      "answer": "KARNATAKA",
+      "article": "09ff9e855efba2ed",
+      "clue": "State with D.K. Shivakumar as chief minister",
+      "date": "2026-12-29",
+      "excerpt_digest": "f538233d07f38c3a634022587d262af89a30604f9a1bb8dace54b4d4f01a7c9f",
+      "id": "2D",
+      "item": 13,
+      "letters": 9,
+      "puzzle": "final-2",
+      "span": {
+        "end": 431,
+        "field": "body",
+        "start": 177
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/karnataka-cm-asks-amit-shah-to-convene-committee-for-pending-drought-relief/"
+    },
+    {
+      "answer": "SERGEANT",
+      "article": "ab24bfc2069f6dc9",
+      "clue": "King who wins Kolkata feature race",
+      "date": "2027-01-01",
+      "excerpt_digest": "34057bcfb7ef48cf9dbf7233067b38e253836556d35bb60a9c4c14a755f5cb90",
+      "id": "4A",
+      "item": 14,
+      "letters": 8,
+      "puzzle": "final-3",
+      "span": {
+        "end": 52,
+        "field": "title",
+        "start": 0
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/sergeant-king-wins-kolkata-feature-race-on-january-1/"
+    },
+    {
+      "answer": "BEDINGHAM",
+      "article": "d49ca6f28436a49b",
+      "clue": "David who was unbeaten on 110",
+      "date": "2026-12-28",
+      "excerpt_digest": "8523a6ad6665d49b450a22c15ede15fc58d34534cf155c1c974ff523bacede2c",
+      "id": "8A",
+      "item": 15,
+      "letters": 9,
+      "puzzle": "final-1",
+      "span": {
+        "end": 180,
+        "field": "body",
+        "start": 0
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/bedingham-hundred-gives-south-africa-180-run-lead-over-england/"
+    },
+    {
+      "answer": "KAVITHA",
+      "article": "130b1c189b5a81aa",
+      "clue": "After K. in the Telangana Rakshana Sena president's name",
+      "date": "2026-12-28",
+      "excerpt_digest": "d2c471a6c14d2a2190017980d47e6b586e346390ffd168ca9db813f512795ac8",
+      "id": "4D",
+      "item": 16,
+      "letters": 7,
+      "puzzle": "final-1",
+      "span": {
+        "end": 401,
+        "field": "body",
+        "start": 214
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/kavitha-asks-telangana-for-200-crore-for-kondagattu-temple/"
+    },
+    {
+      "answer": "SURESH",
+      "article": "d411e3c8205031b2",
+      "clue": "After Kodikunnil in the Mavelikkara MP's name",
+      "date": "2027-01-01",
+      "excerpt_digest": "9e67c4d36ffcf07751ecf9943ed2f870fb8107a3058f58625d1ab7c0338eb2b9",
+      "id": "3D",
+      "item": 17,
+      "letters": 6,
+      "puzzle": "final-3",
+      "span": {
+        "end": 348,
+        "field": "body",
+        "start": 154
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/mp-kodikunnil-suresh-seeks-special-central-package-for-chengannur-town/"
+    },
+    {
+      "answer": "ANAND",
+      "article": "e6d9e1b3cc319dca",
+      "clue": "___ Mahindra praises founder's honest note on startup failure",
+      "date": "2027-01-01",
+      "excerpt_digest": "9f5f233b5d3afdcc87f0e7ca88b4b4c282e61a6245b40b34576046b121b77fca",
+      "id": "5D",
+      "item": 18,
+      "letters": 5,
+      "puzzle": "final-3",
+      "span": {
+        "end": 86,
+        "field": "title",
+        "start": 23
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/minus-zero-shuts-down-anand-mahindra-praises-founders-honest-note-on-startup/"
+    },
+    {
+      "answer": "NIRJI",
+      "article": "57fb1c9037bae36c",
+      "clue": "SASTRA University ties up with ___ Semicon for chip development",
+      "date": "2026-12-28",
+      "excerpt_digest": "a6b2cc74c6a07f4e3c9772469d7e0a190121f6ae28139e76748931a0f4805db3",
+      "id": "6A",
+      "item": 19,
+      "letters": 5,
+      "puzzle": "final-1",
+      "span": {
+        "end": 65,
+        "field": "title",
+        "start": 0
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/sastra-university-ties-up-with-nirji-semicon-for-chip-development/"
+    },
+    {
+      "answer": "ASHWIN",
+      "article": "11caef53b082948c",
+      "clue": "After Ravichandran in the India spinner's name",
+      "date": "2026-12-29",
+      "excerpt_digest": "b112fabcf9b263f985e38f305e37ecd1e9f6d8de93f523a0dc56f00ddb9ef45f",
+      "id": "4A",
+      "item": 20,
+      "letters": 6,
+      "puzzle": "final-2",
+      "span": {
+        "end": 358,
+        "field": "body",
+        "start": 167
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/ashwin-says-india-should-start-australia-tests-with-bumrah-and-siraj/"
+    },
+    {
+      "answer": "VAIBHAV",
+      "article": "1167d243c7322533",
+      "clue": "Before Sooryavanshi in the Bihar captain's name",
+      "date": "2026-12-29",
+      "excerpt_digest": "beb86b8203917b8f9ecd112a45dedbeacecdb00b81a2bce1aaaa54742a21b813",
+      "id": "8A",
+      "item": 21,
+      "letters": 7,
+      "puzzle": "final-2",
+      "span": {
+        "end": 172,
+        "field": "body",
+        "start": 0
+      },
+      "topic": "sports",
+      "url": "https://allindia.news/news/vaibhav-sooryavanshi-out-for-45-but-bihar-fight-on-against-railways/"
+    },
+    {
+      "answer": "NSE",
+      "article": "1c3f1d84c22cdb90",
+      "clue": "National Stock Exchange, in initials",
+      "date": "2026-12-28",
+      "excerpt_digest": "3bca5a46e0bf9569e6ab7c7befaf7453d617feec00e675a29c98530b1621cde0",
+      "id": "7D",
+      "item": 22,
+      "letters": 3,
+      "puzzle": "final-1",
+      "span": {
+        "end": 326,
+        "field": "body",
+        "start": 175
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/seven-stocks-including-meesho-ola-electric-to-enter-nse-f-and-o/"
+    },
+    {
+      "answer": "HASINA",
+      "article": "5635d551a802c5e5",
+      "clue": "Former Bangladesh prime minister Sheikh",
+      "date": "2026-12-29",
+      "excerpt_digest": "ab5d4388f48e21e13686180fdeb9a19fbb91ff55c82fb31add5bb18f685557ae",
+      "id": "5D",
+      "item": 23,
+      "letters": 6,
+      "puzzle": "final-2",
+      "span": {
+        "end": 392,
+        "field": "body",
+        "start": 180
+      },
+      "topic": "current_affairs",
+      "url": "https://allindia.news/news/official-says-hasina-used-cancelled-passport-to-clear-india-border/"
+    },
+    {
+      "answer": "KERALA",
+      "article": "21a9faf7f4f48832",
+      "clue": "Kasaravalli named chair of ___ State Film Awards jury",
+      "date": "2026-12-28",
+      "excerpt_digest": "6c6c17869bf5769c7f6234e3fbc0128c0ad193343eee9c50419e03a1c0dd0cfc",
+      "id": "1A",
+      "item": 24,
+      "letters": 6,
+      "puzzle": "final-1",
+      "span": {
+        "end": 56,
+        "field": "title",
+        "start": 0
+      },
+      "topic": "entertainment",
+      "url": "https://allindia.news/news/kasaravalli-named-chair-of-kerala-state-film-awards-jury/"
+    }
+  ],
+  "packet_digest": "d856652afd91f4ad9fa70758a30bef9112608a48d4b1237210afade81146e974",
+  "review_digests": {
+    "A": "da7e3843f684292bcf1bd0e236344d93e8788f990dac90cf481bda972c225779",
+    "B": "4c63756e8ddbb74412669fe65736a1c2cd7ee8e016c106e3ff179ed5c8e5dc18"
+  },
+  "reviews": {
+    "A": [
+      {
+        "flag": "R",
+        "item": 1,
+        "note": "The headline capitalization is distracting, and 'slow Big Bash form' is awkward."
+      },
+      {
+        "flag": "-",
+        "item": 2,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 3,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 4,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 5,
+        "note": ""
+      },
+      {
+        "flag": "RS",
+        "item": 6,
+        "note": "The headline capitalization distracts, and nothing identifies the film beyond a common release pattern."
+      },
+      {
+        "flag": "-",
+        "item": 7,
+        "note": ""
+      },
+      {
+        "flag": "S",
+        "item": 8,
+        "note": "Sheikh can be a title or part of a name. The country would help identify the former prime minister."
+      },
+      {
+        "flag": "-",
+        "item": 9,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 10,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 11,
+        "note": ""
+      },
+      {
+        "flag": "S",
+        "item": 12,
+        "note": "Several six-letter teams could face Haryana. The sport or competition would help identify the match."
+      },
+      {
+        "flag": "-",
+        "item": 13,
+        "note": ""
+      },
+      {
+        "flag": "S",
+        "item": 14,
+        "note": "It is unclear whether King is part of a horse's name, a person's name or a title, and the race is unnamed."
+      },
+      {
+        "flag": "S",
+        "item": 15,
+        "note": "The score suggests cricket, but there is no team, opponent or competition to place David's innings."
+      },
+      {
+        "flag": "-",
+        "item": 16,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 17,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 18,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 19,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 20,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 21,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 22,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 23,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 24,
+        "note": ""
+      }
+    ],
+    "B": [
+      {
+        "flag": "R",
+        "item": 1,
+        "note": "“Slow Big Bash form” sounds unnatural, and headline capitalization distracts."
+      },
+      {
+        "flag": "-",
+        "item": 2,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 3,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 4,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 5,
+        "note": ""
+      },
+      {
+        "flag": "RS",
+        "item": 6,
+        "note": "The film lacks identifying details such as an actor, language or director. Headline capitalization distracts."
+      },
+      {
+        "flag": "-",
+        "item": 7,
+        "note": ""
+      },
+      {
+        "flag": "S",
+        "item": 8,
+        "note": "Sheikh can be a name or title. The country would narrow down which former prime minister is meant."
+      },
+      {
+        "flag": "-",
+        "item": 9,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 10,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 11,
+        "note": ""
+      },
+      {
+        "flag": "S",
+        "item": 12,
+        "note": "The opponent and margin alone leave the sport and competition unclear."
+      },
+      {
+        "flag": "-",
+        "item": 13,
+        "note": ""
+      },
+      {
+        "flag": "RS",
+        "item": 14,
+        "note": "“King who wins” suggests a person, but the race suggests a horse. It is unclear how King relates to the answer."
+      },
+      {
+        "flag": "S",
+        "item": 15,
+        "note": "A first name and batting score give little context without a team, opponent or competition."
+      },
+      {
+        "flag": "-",
+        "item": 16,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 17,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 18,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 19,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 20,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 21,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 22,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 23,
+        "note": ""
+      },
+      {
+        "flag": "-",
+        "item": 24,
+        "note": ""
+      }
+    ]
+  },
+  "totals": {
+    "A": {
+      "-": 18,
+      "R": 1,
+      "RS": 1,
+      "S": 4
+    },
+    "B": {
+      "-": 18,
+      "R": 1,
+      "RS": 2,
+      "S": 3
+    },
+    "both_clear": 18,
+    "both_flagged": 6,
+    "clear_by_board": {
+      "final-1": 7,
+      "final-2": 5,
+      "final-3": 6
+    },
+    "exact_agreement": 23,
+    "items": 24,
+    "one_flagged": 0
+  }
+}

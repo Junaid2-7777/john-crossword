@@ -1,0 +1,2392 @@
+{
+  "digest": "01eee68e6d257b2677b5c7e41e2f4a8deb75b42ae2bf9ae92d05628d749b1898",
+  "entries": [
+    {
+      "answer": "KERALA",
+      "article": "21a9faf7f4f48832",
+      "clue": "Kasaravalli named chair of ___ State Film Awards jury",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "61b3aafbb71db1b2",
+            "date": "2026-12-26",
+            "shared": 1,
+            "union": 440
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "8653861e28ce1ae7",
+            "date": "2026-12-30",
+            "shared": 1,
+            "union": 436
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "191bd5e608ece078",
+            "date": "2027-01-01",
+            "shared": 1,
+            "union": 447
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "55a89ce97c1e4d9c",
+            "date": "2026-12-11",
+            "shared": 2,
+            "union": 441
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "b9c630e73e0252ef",
+            "date": "2026-12-22",
+            "shared": 1,
+            "union": 401
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "1A",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "entertainment",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/kasaravalli-named-chair-of-kerala-state-film-awards-jury/"
+    },
+    {
+      "answer": "RAHMAN",
+      "article": "4b80921f10099dc2",
+      "clue": "After Tarique in the Bangladesh PM's name",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "8bb228acd49752ea",
+            "date": "2026-12-27",
+            "shared": 3,
+            "union": 504
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "c5bcc7c4accf3a79",
+            "date": "2026-12-31",
+            "shared": 2,
+            "union": 504
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "81aba84e61c6f9e1",
+            "date": "2026-12-29",
+            "shared": 7,
+            "union": 455
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "060f5eda6e215bf3",
+            "date": "2026-12-17",
+            "shared": 3,
+            "union": 510
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "2696d0de5be7eb03",
+            "date": "2026-12-22",
+            "shared": 3,
+            "union": 560
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "2D",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/bangladesh-pm-tarique-rahman-calls-all-party-meeting-as-hasina-return-tension/"
+    },
+    {
+      "answer": "SHANAKA",
+      "article": "38a980b4233a1c4e",
+      "clue": "Sri Lanka all-rounder Dasun",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "90983427c335c0f4",
+            "date": "2026-12-27",
+            "shared": 3,
+            "union": 442
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "006627ae7259ef5a",
+            "date": "2026-12-30",
+            "shared": 0,
+            "union": 595
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "61f0eef031bae1dc",
+            "date": "2026-12-29",
+            "shared": 1,
+            "union": 470
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "002d6006df87a346",
+            "date": "2026-12-11",
+            "shared": 0,
+            "union": 585
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0015c6ee8e873f90",
+            "date": "2026-12-21",
+            "shared": 0,
+            "union": 513
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "3A",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/shanaka-sees-bright-future-for-sri-lanka-despite-t20i-loss-to-india/"
+    },
+    {
+      "answer": "KAVITHA",
+      "article": "130b1c189b5a81aa",
+      "clue": "After K. in the Telangana Rakshana Sena president's name",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "cf30cde84694f711",
+            "date": "2026-12-27",
+            "shared": 2,
+            "union": 621
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "035eefe9d4692cd7",
+            "date": "2026-12-30",
+            "shared": 2,
+            "union": 512
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "cdb61aa5094f0177",
+            "date": "2026-12-29",
+            "shared": 1,
+            "union": 493
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "d9cfcee41e628363",
+            "date": "2026-12-11",
+            "shared": 3,
+            "union": 567
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "c130613a76fb13a9",
+            "date": "2026-12-23",
+            "shared": 4,
+            "union": 466
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "4D",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/kavitha-asks-telangana-for-200-crore-for-kondagattu-temple/"
+    },
+    {
+      "answer": "AMCA",
+      "article": "76f946ddc0308346",
+      "clue": "Advanced Medium Combat Aircraft, in initials",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "46fb83ceacb41da6",
+            "date": "2026-12-26",
+            "shared": 18,
+            "union": 668
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "006627ae7259ef5a",
+            "date": "2026-12-30",
+            "shared": 0,
+            "union": 726
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "4a518d879d9cd11b",
+            "date": "2026-12-29",
+            "shared": 1,
+            "union": 577
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "9dca5838d1c268b7",
+            "date": "2026-12-18",
+            "shared": 4,
+            "union": 617
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0acbd25f73554b6e",
+            "date": "2026-12-25",
+            "shared": 22,
+            "union": 647
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "5A",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/bharat-forge-led-group-wins-15-000-crore-amca-stealth-fighter-prototype/"
+    },
+    {
+      "answer": "NIRJI",
+      "article": "57fb1c9037bae36c",
+      "clue": "SASTRA University ties up with ___ Semicon for chip development",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "4603c876b8b87148",
+            "date": "2026-12-26",
+            "shared": 2,
+            "union": 490
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "360a362cd4f6a1d5",
+            "date": "2026-12-30",
+            "shared": 4,
+            "union": 445
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "e6d9e1b3cc319dca",
+            "date": "2027-01-01",
+            "shared": 1,
+            "union": 525
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0e22acfecd7bca7b",
+            "date": "2026-12-18",
+            "shared": 3,
+            "union": 618
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "31ee3a321d865d46",
+            "date": "2026-12-23",
+            "shared": 3,
+            "union": 436
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "6A",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/sastra-university-ties-up-with-nirji-semicon-for-chip-development/"
+    },
+    {
+      "answer": "NSE",
+      "article": "1c3f1d84c22cdb90",
+      "clue": "National Stock Exchange, in initials",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0c916a8146b34e09",
+            "date": "2026-12-27",
+            "shared": 1,
+            "union": 429
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "bb1fcefb077d64da",
+            "date": "2026-12-30",
+            "shared": 1,
+            "union": 515
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "2dcd2b6956ceae7d",
+            "date": "2027-01-01",
+            "shared": 6,
+            "union": 595
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "20ed5646b90fb770",
+            "date": "2026-12-11",
+            "shared": 10,
+            "union": 402
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "61888d7aca31bf4e",
+            "date": "2026-12-24",
+            "shared": 2,
+            "union": 487
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "7D",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/seven-stocks-including-meesho-ola-electric-to-enter-nse-f-and-o/"
+    },
+    {
+      "answer": "BEDINGHAM",
+      "article": "d49ca6f28436a49b",
+      "clue": "David who was unbeaten on 110",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "ed02446d22090c9d",
+            "date": "2026-12-27",
+            "shared": 5,
+            "union": 503
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "325e1664c386edb6",
+            "date": "2026-12-30",
+            "shared": 1,
+            "union": 489
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 642,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "aa2b69a418947878",
+            "date": "2026-12-29",
+            "shared": 1,
+            "union": 496
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0a9fc8d8d4eacb10",
+            "date": "2026-12-19",
+            "shared": 3,
+            "union": 554
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "7c371f771768d243",
+            "date": "2026-12-21",
+            "shared": 2,
+            "union": 568
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-28",
+      "id": "8A",
+      "puzzle": "final-1",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/bedingham-hundred-gives-south-africa-180-run-lead-over-england/"
+    },
+    {
+      "answer": "MUMBAI",
+      "article": "e2412c831df21844",
+      "clue": "Side that beat Haryana by six runs",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "05f092b4d3667065",
+            "date": "2026-12-27",
+            "shared": 1,
+            "union": 455
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "9af1c706ccfe164f",
+            "date": "2026-12-30",
+            "shared": 7,
+            "union": 516
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "24a8398189d31673",
+            "date": "2026-12-28",
+            "shared": 1,
+            "union": 430
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "e979847d28e3dd04",
+            "date": "2026-12-11",
+            "shared": 2,
+            "union": 505
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "9e2df938f1fb7c53",
+            "date": "2026-12-25",
+            "shared": 2,
+            "union": 450
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "1D",
+      "puzzle": "final-2",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": true,
+      "training_clue": false,
+      "url": "https://allindia.news/news/hazare-trophy-jaiswal-century-lifts-mumbai-past-haryana-to-group-b-top/"
+    },
+    {
+      "answer": "KARNATAKA",
+      "article": "09ff9e855efba2ed",
+      "clue": "State with D.K. Shivakumar as chief minister",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "eafe9950d838818b",
+            "date": "2026-12-26",
+            "shared": 4,
+            "union": 672
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "df41e3f3ccca8fb2",
+            "date": "2026-12-31",
+            "shared": 11,
+            "union": 610
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "1da130f932bf4bd5",
+            "date": "2026-12-28",
+            "shared": 27,
+            "union": 550
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "d01966976037cdf0",
+            "date": "2026-12-14",
+            "shared": 5,
+            "union": 579
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "ad39f8953ddd0941",
+            "date": "2026-12-25",
+            "shared": 3,
+            "union": 517
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "2D",
+      "puzzle": "final-2",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/karnataka-cm-asks-amit-shah-to-convene-committee-for-pending-drought-relief/"
+    },
+    {
+      "answer": "MIZORAM",
+      "article": "e119bf2537872650",
+      "clue": "State that unveils statue of missionary Rev Edwin Rowlands",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0f9f0071cbda31fe",
+            "date": "2026-12-27",
+            "shared": 1,
+            "union": 499
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "360a362cd4f6a1d5",
+            "date": "2026-12-30",
+            "shared": 2,
+            "union": 439
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "6f313dfcf4b32c1c",
+            "date": "2026-12-28",
+            "shared": 2,
+            "union": 431
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "ac7cb9611020a9a1",
+            "date": "2026-12-11",
+            "shared": 1,
+            "union": 390
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "7ee0bf9774ae383d",
+            "date": "2026-12-22",
+            "shared": 2,
+            "union": 417
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "3D",
+      "puzzle": "final-2",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/mizoram-unveils-statue-of-missionary-rev-edwin-rowlands-known-as-zosapthara/"
+    },
+    {
+      "answer": "ASHWIN",
+      "article": "11caef53b082948c",
+      "clue": "After Ravichandran in the India spinner's name",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "13fdcf143cf07dd5",
+            "date": "2026-12-27",
+            "shared": 1,
+            "union": 559
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "d9f620796e04f2ba",
+            "date": "2026-12-31",
+            "shared": 4,
+            "union": 521
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "e2555485a180026c",
+            "date": "2027-01-01",
+            "shared": 4,
+            "union": 575
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "e5f6c3049d47b6da",
+            "date": "2026-12-11",
+            "shared": 4,
+            "union": 526
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "921f1b996bcdbbc4",
+            "date": "2026-12-22",
+            "shared": 2,
+            "union": 584
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "4A",
+      "puzzle": "final-2",
+      "repeated_answer": true,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/ashwin-says-india-should-start-australia-tests-with-bumrah-and-siraj/"
+    },
+    {
+      "answer": "HASINA",
+      "article": "5635d551a802c5e5",
+      "clue": "Former Bangladesh prime minister Sheikh",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "8bb228acd49752ea",
+            "date": "2026-12-27",
+            "shared": 4,
+            "union": 577
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "325e1664c386edb6",
+            "date": "2026-12-30",
+            "shared": 1,
+            "union": 506
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "630bcb080984f0f6",
+            "date": "2026-12-28",
+            "shared": 6,
+            "union": 619
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "adb3e0a8a281021d",
+            "date": "2026-12-16",
+            "shared": 1,
+            "union": 445
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "7f66bb5fc39463a6",
+            "date": "2026-12-24",
+            "shared": 3,
+            "union": 557
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "5D",
+      "puzzle": "final-2",
+      "repeated_answer": true,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/official-says-hasina-used-cancelled-passport-to-clear-india-border/"
+    },
+    {
+      "answer": "BEN",
+      "article": "5ca1536a355a299b",
+      "clue": "___ Stokes' Slow Big Bash Form Raises Concerns Ahead of KKR Captaincy",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "2ba1b16666e8f967",
+            "date": "2026-12-26",
+            "shared": 2,
+            "union": 561
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "aef0e81f013ee435",
+            "date": "2026-12-31",
+            "shared": 1,
+            "union": 527
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "020aea30886c9f40",
+            "date": "2026-12-28",
+            "shared": 0,
+            "union": 699
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "ca4afbcb72afa848",
+            "date": "2026-12-11",
+            "shared": 5,
+            "union": 603
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "f7fb68aa44c79d71",
+            "date": "2026-12-22",
+            "shared": 2,
+            "union": 566
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "6A",
+      "puzzle": "final-2",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/ben-stokes-slow-big-bash-form-raises-concerns-ahead-of-kkr-captaincy/"
+    },
+    {
+      "answer": "TARA",
+      "article": "5e41330215374fae",
+      "clue": "___ Finds New Fans On Netflix After Its Theatre Run",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "b33bbafc76225333",
+            "date": "2026-12-27",
+            "shared": 1,
+            "union": 664
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "60d6b7d3e9ebb19c",
+            "date": "2026-12-30",
+            "shared": 1,
+            "union": 472
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "b54b98dfeada0f56",
+            "date": "2026-12-28",
+            "shared": 1,
+            "union": 505
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "a5565b694b6acd38",
+            "date": "2026-12-17",
+            "shared": 2,
+            "union": 495
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "efa9ff170929f06a",
+            "date": "2026-12-22",
+            "shared": 4,
+            "union": 531
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "7A",
+      "puzzle": "final-2",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "entertainment",
+      "training_answer": true,
+      "training_clue": false,
+      "url": "https://allindia.news/news/aakasamlo-oka-tara-finds-new-fans-on-netflix-after-its-theatre-run/"
+    },
+    {
+      "answer": "VAIBHAV",
+      "article": "1167d243c7322533",
+      "clue": "Before Sooryavanshi in the Bihar captain's name",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "c7826f5a8d7334fb",
+            "date": "2026-12-27",
+            "shared": 7,
+            "union": 436
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "dc7c57e266baddba",
+            "date": "2026-12-30",
+            "shared": 3,
+            "union": 543
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 632,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "4e445cf53444ee1e",
+            "date": "2026-12-28",
+            "shared": 4,
+            "union": 464
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "32a5a9e729a1c94d",
+            "date": "2026-12-15",
+            "shared": 3,
+            "union": 487
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "2cc27c0ea3b4537a",
+            "date": "2026-12-25",
+            "shared": 7,
+            "union": 518
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2026-12-29",
+      "id": "8A",
+      "puzzle": "final-2",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/vaibhav-sooryavanshi-out-for-45-but-bihar-fight-on-against-railways/"
+    },
+    {
+      "answer": "UPI",
+      "article": "dadf821c02be2a38",
+      "clue": "Unified Payments Interface, in initials",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "c365058435c0d3a6",
+            "date": "2026-12-27",
+            "shared": 3,
+            "union": 657
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "3c616f4ba9c68a9d",
+            "date": "2026-12-30",
+            "shared": 1,
+            "union": 658
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "78ebedbce595b3a9",
+            "date": "2026-12-29",
+            "shared": 2,
+            "union": 641
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "71ddb1425969fee3",
+            "date": "2026-12-14",
+            "shared": 3,
+            "union": 569
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "6cdd5e881c4f2640",
+            "date": "2026-12-23",
+            "shared": 2,
+            "union": 629
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "1D",
+      "puzzle": "final-3",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/npci-gives-upi-apps-until-december-2027-to-meet-30-share-cap/"
+    },
+    {
+      "answer": "HASINA",
+      "article": "8cce6a0a6d2e439e",
+      "clue": "Former prime minister Sheikh",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "abfeba59e1c2e3b2",
+            "date": "2026-12-27",
+            "shared": 2,
+            "union": 624
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "9d37283346abf6c1",
+            "date": "2026-12-30",
+            "shared": 1,
+            "union": 577
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "f5809335d3f6e65f",
+            "date": "2026-12-28",
+            "shared": 5,
+            "union": 572
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "382192349d250e8f",
+            "date": "2026-12-16",
+            "shared": 1,
+            "union": 569
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "352dd706331eb20f",
+            "date": "2026-12-21",
+            "shared": 1,
+            "union": 556
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "2D",
+      "puzzle": "final-3",
+      "repeated_answer": true,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/india-and-bangladesh-split-over-sheikh-hasinas-return/"
+    },
+    {
+      "answer": "SPIRIT",
+      "article": "eecd33657a06fa2d",
+      "clue": "___ is Prabhas's first film with director Sandeep Reddy Vanga",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "35627bdc2435bc6a",
+            "date": "2026-12-27",
+            "shared": 1,
+            "union": 481
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "006627ae7259ef5a",
+            "date": "2026-12-30",
+            "shared": 0,
+            "union": 680
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "020aea30886c9f40",
+            "date": "2026-12-28",
+            "shared": 0,
+            "union": 688
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "c5beed0c55095d6d",
+            "date": "2026-12-11",
+            "shared": 2,
+            "union": 792
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0015c6ee8e873f90",
+            "date": "2026-12-21",
+            "shared": 0,
+            "union": 598
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "3A",
+      "puzzle": "final-3",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "entertainment",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/telugu-cinema-2027-varanasi-dragon-spirit-and-fauzi-get-release-dates/"
+    },
+    {
+      "answer": "SURESH",
+      "article": "d411e3c8205031b2",
+      "clue": "After Kodikunnil in the Mavelikkara MP's name",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "01e0abde2dc26e37",
+            "date": "2026-12-26",
+            "shared": 0,
+            "union": 489
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "006627ae7259ef5a",
+            "date": "2026-12-30",
+            "shared": 0,
+            "union": 646
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "d72fb178c23d9a17",
+            "date": "2026-12-29",
+            "shared": 1,
+            "union": 511
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "002d6006df87a346",
+            "date": "2026-12-11",
+            "shared": 0,
+            "union": 636
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "a47835a7d1eff24b",
+            "date": "2026-12-22",
+            "shared": 5,
+            "union": 471
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "3D",
+      "puzzle": "final-3",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/mp-kodikunnil-suresh-seeks-special-central-package-for-chengannur-town/"
+    },
+    {
+      "answer": "SERGEANT",
+      "article": "ab24bfc2069f6dc9",
+      "clue": "King who wins Kolkata feature race",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "61b3aafbb71db1b2",
+            "date": "2026-12-26",
+            "shared": 1,
+            "union": 431
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "5df3ec76bf42969a",
+            "date": "2026-12-31",
+            "shared": 2,
+            "union": 398
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0ef8244a9324bb5b",
+            "date": "2026-12-28",
+            "shared": 1,
+            "union": 397
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "40c2011925f71bf4",
+            "date": "2026-12-20",
+            "shared": 4,
+            "union": 390
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "b9c630e73e0252ef",
+            "date": "2026-12-22",
+            "shared": 4,
+            "union": 389
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "4A",
+      "puzzle": "final-3",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/sergeant-king-wins-kolkata-feature-race-on-january-1/"
+    },
+    {
+      "answer": "ANAND",
+      "article": "e6d9e1b3cc319dca",
+      "clue": "___ Mahindra praises founder's honest note on startup failure",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "7c3badd6d475f984",
+            "date": "2026-12-27",
+            "shared": 1,
+            "union": 554
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "e6e0b225e20561be",
+            "date": "2026-12-31",
+            "shared": 14,
+            "union": 610
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "5e3c778253031a88",
+            "date": "2026-12-29",
+            "shared": 6,
+            "union": 541
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "f12b98fbf984d8ed",
+            "date": "2026-12-17",
+            "shared": 3,
+            "union": 466
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "a743e0ec16ba5fdf",
+            "date": "2026-12-25",
+            "shared": 3,
+            "union": 623
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "5D",
+      "puzzle": "final-3",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "current_affairs",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/minus-zero-shuts-down-anand-mahindra-praises-founders-honest-note-on-startup/"
+    },
+    {
+      "answer": "ACC",
+      "article": "b37557e4d69f7790",
+      "clue": "Asian Cricket Council, in initials",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "01e0abde2dc26e37",
+            "date": "2026-12-26",
+            "shared": 0,
+            "union": 527
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "f88d86588eeb91c3",
+            "date": "2026-12-30",
+            "shared": 2,
+            "union": 550
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "c9cd6aad032bb3d6",
+            "date": "2026-12-29",
+            "shared": 2,
+            "union": 648
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "aa1088ed86988106",
+            "date": "2026-12-14",
+            "shared": 2,
+            "union": 502
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "f62565b4e4bb9629",
+            "date": "2026-12-25",
+            "shared": 2,
+            "union": 466
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "6A",
+      "puzzle": "final-3",
+      "repeated_answer": false,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/acc-chief-mohsin-naqvi-says-2027-will-be-a-major-year/"
+    },
+    {
+      "answer": "ASHWIN",
+      "article": "94132799f455e8be",
+      "clue": "Former India spinner Ravichandran",
+      "comparisons": {
+        "audit": {
+          "articles": 469,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "0af2c2174713af6f",
+            "date": "2026-12-27",
+            "shared": 7,
+            "union": 574
+          },
+          "title": 0,
+          "url": 0
+        },
+        "extra": {
+          "articles": 615,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "4f3c2a2029ebe473",
+            "date": "2026-12-31",
+            "shared": 10,
+            "union": 523
+          },
+          "title": 0,
+          "url": 0
+        },
+        "finals": {
+          "articles": 564,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "a6a681d87f543b02",
+            "date": "2026-12-29",
+            "shared": 3,
+            "union": 555
+          },
+          "title": 0,
+          "url": 0
+        },
+        "practice": {
+          "articles": 3178,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "c9a51c48c145b8e0",
+            "date": "2026-12-15",
+            "shared": 3,
+            "union": 532
+          },
+          "title": 0,
+          "url": 0
+        },
+        "training": {
+          "articles": 1617,
+          "body": 0,
+          "close": 0,
+          "matches": [],
+          "nearest": {
+            "article": "ea8600dff910e573",
+            "date": "2026-12-21",
+            "shared": 3,
+            "union": 571
+          },
+          "title": 0,
+          "url": 0
+        }
+      },
+      "date": "2027-01-01",
+      "id": "7A",
+      "puzzle": "final-3",
+      "repeated_answer": true,
+      "repeated_clue": false,
+      "topic": "sports",
+      "training_answer": false,
+      "training_clue": false,
+      "url": "https://allindia.news/news/ashwin-picks-shubman-gill-as-his-cricketer-of-the-year-for-2026/"
+    }
+  ],
+  "finals_digest": "2677ab824fc4b58b7494ce4eab2fd9e764c873a0b0d85d7b2bb4ea0f0bcac5d4",
+  "inventory": {
+    "2026-12-11": {
+      "analysis_digest": "1b1cfb9f5d6f5ffdbd48670466fc89a8b83325f62e182560e4c1245f829d407c",
+      "articles": 376,
+      "bank_digest": "b1245571e5a64db7cd58b9c5748c1f1c59303abb58302910e9e07f8ca461e345",
+      "coverage_through": null,
+      "digest": "c3b7e66874d560281753e2ef7184d319b8e491a26bab8a2c8ac5fd2a4179a0e0",
+      "group": "practice",
+      "index_count": 708,
+      "words": 108182
+    },
+    "2026-12-12": {
+      "analysis_digest": "c8d8079d433b2ef0710089cc577447238c03af4fed18baf64f7374911a67621c",
+      "articles": 296,
+      "bank_digest": "338b56fc7c1cf0d3a986b0b19f8ccd07bcbcf3c41a97862f5dbff1bff28dcae8",
+      "coverage_through": null,
+      "digest": "b9b652589701037e2e6cccffe2c000fa12e60ecc2a2dc03363d8a9efe03fc989",
+      "group": "practice",
+      "index_count": 587,
+      "words": 83311
+    },
+    "2026-12-13": {
+      "analysis_digest": "7d947e0fb5d9aa776d41b0222082f5bd37dcd72e07528fe05fd8624c607a747e",
+      "articles": 258,
+      "bank_digest": "3c10c0309afa508fff3e6eaf68735e2eeafcdab5d75e6671239adad5a22661d6",
+      "coverage_through": null,
+      "digest": "d48d25cf9eced2bae085ad4ace5359b1629a91becc5b71765ef6b00692a322bd",
+      "group": "practice",
+      "index_count": 528,
+      "words": 73088
+    },
+    "2026-12-14": {
+      "analysis_digest": "f2094e85494715f04b034e536a13ff513e671a8fb4c0510259d8affdca060bc8",
+      "articles": 296,
+      "bank_digest": "10e9774d7633f3b9048facef26072011f0a5d7631c30efc96551941e5c24bf40",
+      "coverage_through": null,
+      "digest": "392aebaef8b9180763ecefda0c1099d6b46740900856278ab87f289a91401dd1",
+      "group": "practice",
+      "index_count": 569,
+      "words": 81301
+    },
+    "2026-12-15": {
+      "analysis_digest": "b8e43b6d3448e300718ef72cba75550ebde11aba200e9d99cd29038bcb48f79e",
+      "articles": 358,
+      "bank_digest": "a4ef7486e0e885a192029a83199d0aec2563b250542bd05b9d2a5114c958e16b",
+      "coverage_through": null,
+      "digest": "9acfa8de6c7188d1a8e5f2913fa3bf9e48243a3ef2d9d5a8b97a0e6d3cda4c4c",
+      "group": "practice",
+      "index_count": 656,
+      "words": 99186
+    },
+    "2026-12-16": {
+      "analysis_digest": "eaa5f2863a559dd3967bdd702443d3276ed81f490d403dc582ca4699e6a4abcd",
+      "articles": 356,
+      "bank_digest": "9e37a5756757154776e2b239ea7afe550db4a65a6b2c827d618834ec4aa590a7",
+      "coverage_through": null,
+      "digest": "886cd54394f3905c3c044ce7706e8e78a4e1fa288f325cd1cbd44eaa401a989f",
+      "group": "practice",
+      "index_count": 632,
+      "words": 97372
+    },
+    "2026-12-17": {
+      "analysis_digest": "dceed1e7b857fbe1f32bed0f79cb0c9f6cfbc8f2208be0ec8406c01189c14754",
+      "articles": 386,
+      "bank_digest": "0b154fa18627877cd4320b0d79fb8163d247ea54fc136542d6c9cc175209e322",
+      "coverage_through": null,
+      "digest": "52d69878739c8c4f4be017f1431391f4d256109ca9e791dd792e8e0543641f79",
+      "group": "practice",
+      "index_count": 701,
+      "words": 108514
+    },
+    "2026-12-18": {
+      "analysis_digest": "1b7a41a5c613484ce879de183e16dd438591ff0c519ac23624e486e08908c16d",
+      "articles": 323,
+      "bank_digest": "c557275be77e7660eb94992b210ddcf01b21f5bf656947c5eb4f28fbe4bb8855",
+      "coverage_through": null,
+      "digest": "183879ac1ed55fd8be6d95fbafa75a1e7764f47386105654705be16e6e6f180d",
+      "group": "practice",
+      "index_count": 601,
+      "words": 88444
+    },
+    "2026-12-19": {
+      "analysis_digest": "bbad10208b73154ded378a52ab772ad72fc62196b0c7e7f4f1b6e16a2f5c887a",
+      "articles": 308,
+      "bank_digest": "a6f96c5bf8f2a379a336a35181303b643d540c4c14367c386d18c30daa7695e5",
+      "coverage_through": null,
+      "digest": "58ead2c2c2ce1ed88952fa086b99010b26a5082d207c438bceaca23ac851f4ce",
+      "group": "practice",
+      "index_count": 566,
+      "words": 85929
+    },
+    "2026-12-20": {
+      "analysis_digest": "19cfe85e53627db7042433eed968af4dccc2f584eea94537acbb508524114256",
+      "articles": 221,
+      "bank_digest": "ddace772b25d4f58a3a81f33be72884d4cfc6a5cc95292051d2b575237fad338",
+      "coverage_through": null,
+      "digest": "309e504f94c16cf596a4d7649e825354cb45541bbfe3ce111ef4de95407d6293",
+      "group": "practice",
+      "index_count": 428,
+      "words": 59427
+    },
+    "2026-12-21": {
+      "analysis_digest": "9b08d8478794be4a525df969fbdb7ddcf7ab8aec8626cb23c68ef7c3debbdb5c",
+      "articles": 342,
+      "bank_digest": "f9d402eb0428de7d2898b64a3153cab4ea36527774399a18276efb5eb91ea3e5",
+      "coverage_through": null,
+      "digest": "63442257eb3597834f84c6178e6e352f543201cdb674b2e330d3f7304458fd1d",
+      "group": "training",
+      "index_count": 660,
+      "words": 92965
+    },
+    "2026-12-22": {
+      "analysis_digest": "38a249253113e18a3b47a2c1d4f37c9b1c723b6499a54ac9e242ce89b9e995c9",
+      "articles": 356,
+      "bank_digest": "031eb7cb92056b58394efe4cacdb71c16b8a4411a636b75d6588769c313132dd",
+      "coverage_through": null,
+      "digest": "30604a7de5dfe8ab6ee90406a92205f9d4df999c69a64fef5c38f4b523a74d00",
+      "group": "training",
+      "index_count": 681,
+      "words": 98149
+    },
+    "2026-12-23": {
+      "analysis_digest": "93fdfb8d4ab71670a55e8a68f2e727144113f9ae6249fed687be7a6aaec8868b",
+      "articles": 344,
+      "bank_digest": "8c015c08fd3bd4eb0fc613da7e67cb53eac5d230f82403b29d9c3b426ab2994c",
+      "coverage_through": null,
+      "digest": "f96f5c8072b51380fc8c585350716a4ada3fbdba5d1a8395f7abfdacb4b06f93",
+      "group": "training",
+      "index_count": 618,
+      "words": 94638
+    },
+    "2026-12-24": {
+      "analysis_digest": "43eeafdc0989fa938ceab9ab680670839bccfa2afae962fb42ec205962b84123",
+      "articles": 319,
+      "bank_digest": "a0c9042701e9928406a80f9c138830906b0c654ec05c13fd4c8f571133ccfb08",
+      "coverage_through": null,
+      "digest": "e1df797bd2392d033b7cb15db8083eb02385d4b91d35e5146a5012969f775d14",
+      "group": "training",
+      "index_count": 599,
+      "words": 86414
+    },
+    "2026-12-25": {
+      "analysis_digest": "8a5ab8974106b107a235ab617fffc95fef0082370f6963b3e3761ff42c2caaae",
+      "articles": 256,
+      "bank_digest": "9b0c2e1f622f912e238ca26678d11a2792ddebf43e60ff22b8a9e3d7a2dc81da",
+      "coverage_through": null,
+      "digest": "877c30f77e894ece73e3108508db11fc49613db45877e4cce1e349cb11a93c65",
+      "group": "training",
+      "index_count": 506,
+      "words": 71397
+    },
+    "2026-12-26": {
+      "analysis_digest": "9edb2828e6ff042fe4cba6593633eaef1662d74a7bacc07f3cbcb7bebb2e9fc4",
+      "articles": 252,
+      "bank_digest": "5b36b112516e93968e3e4e1c5b14c75e85ad481dbd6f4c06591028280d55a0f2",
+      "coverage_through": null,
+      "digest": "f1ee065df338734b7ea3e0f6e69d25d6527de5dc2c134f728d580dbdd5181356",
+      "group": "audit",
+      "index_count": 487,
+      "words": 65868
+    },
+    "2026-12-27": {
+      "analysis_digest": "38bf552f6369573c124c34fcba9fdcb66d68f6f864a419c343f1a2b2d61519f3",
+      "articles": 217,
+      "bank_digest": "e1fc5f0ff8d7a82a91f7e9121c71c7e4d13d8e84ef5cbe682a5f27134b7ddaa8",
+      "coverage_through": null,
+      "digest": "c64dca2a8f24fcc28c4b8bbef6cb98948fd0372c7284bd2a0af17248c1a287d8",
+      "group": "audit",
+      "index_count": 433,
+      "words": 59566
+    },
+    "2026-12-28": {
+      "analysis_digest": "95a50cc142fe751614ddcfbc3a997159a021e714e6ac22cd5ba869314296032c",
+      "articles": 277,
+      "bank_digest": "f493776335a4dacf7051dacb3eff4ca506ebbbe0b616598da60cf06e2c424e39",
+      "coverage_through": null,
+      "digest": "a9e48ca2b0f3a4b6589513d7924bd6af8f830851189509cd8c3c0bb2d5ad5acc",
+      "group": "finals",
+      "index_count": 530,
+      "words": 75142
+    },
+    "2026-12-29": {
+      "analysis_digest": "57cdf84ddcb417c7eee472a13b496dcf1229f5fbbbe38686fa066a4740c59109",
+      "articles": 287,
+      "bank_digest": "5a85470fcb29b69be6541986cce23d67e2d1d5c0fab8acf3e708a79e3df9bdc1",
+      "coverage_through": null,
+      "digest": "66e1b67b331e8688ef1eeac1fc38e3455ccc50b5f274fdc5b2f00ccee124d1b4",
+      "group": "finals",
+      "index_count": 535,
+      "words": 77193
+    },
+    "2026-12-30": {
+      "analysis_digest": "8de3670f1e59b54a3a400dd287d133d315556454f584094b5a06324c497f7fe0",
+      "articles": 277,
+      "bank_digest": "d7dcc67f8be91c2fdac6a16da774f7e0324ef77296ad3be9d9384263bc2ca80c",
+      "coverage_through": null,
+      "digest": "c3e0043947af9f186e9a9cab29462b163bd8abd5fb3033f0d3a77ee6312efe16",
+      "group": "extra",
+      "index_count": 520,
+      "words": 75179
+    },
+    "2026-12-31": {
+      "analysis_digest": "b1daa364ab42e46e748d29a71409dffdca6d772904122d5098889956838e45f8",
+      "articles": 338,
+      "bank_digest": "6f5547ef0e5ee835522ed0b04baa2df85832b9cf3ee0ab527511068a1d04f23e",
+      "coverage_through": null,
+      "digest": "11b58b02924332a6a00df971c5bda6802c12990704cb74f65ce4e165bed048bc",
+      "group": "extra",
+      "index_count": 703,
+      "words": 91647
+    },
+    "2027-01-01": {
+      "analysis_digest": "19f027c9ad28d53a34153280db968bdf3794ec8d219b3d8eb6c5ff5ffa393ebe",
+      "articles": 355,
+      "bank_digest": "6802e9d020640416a229f0740455aa7819548b1167b44fd1f34fa19d56cf63ae",
+      "coverage_through": null,
+      "digest": "9859455eac6ee349a9e1211f1d90f1e583a7ac5944bc0f0a0762f6e0994a45f1",
+      "group": "finals",
+      "index_count": 690,
+      "words": 97740
+    }
+  },
+  "state": {
+    "counts": {
+      "full_direct": [
+        23,
+        1
+      ],
+      "full_indirect": [
+        25,
+        3
+      ],
+      "headline_direct": [
+        37,
+        3
+      ],
+      "headline_indirect": [
+        4,
+        24
+      ],
+      "headline_partial": [
+        18,
+        12
+      ]
+    },
+    "round": 5
+  },
+  "totals": {
+    "comparisons": {
+      "audit": {
+        "body": 0,
+        "close": 0,
+        "pairs": 11256,
+        "title": 0,
+        "url": 0
+      },
+      "extra": {
+        "body": 0,
+        "close": 0,
+        "pairs": 14760,
+        "title": 0,
+        "url": 0
+      },
+      "finals": {
+        "body": 0,
+        "close": 0,
+        "pairs": 14704,
+        "title": 0,
+        "url": 0
+      },
+      "practice": {
+        "body": 0,
+        "close": 0,
+        "pairs": 76272,
+        "title": 0,
+        "url": 0
+      },
+      "training": {
+        "body": 0,
+        "close": 0,
+        "pairs": 38808,
+        "title": 0,
+        "url": 0
+      }
+    },
+    "distinct_final_answers": 22,
+    "distinct_training_answers": 40,
+    "entries": 24,
+    "inventory": {
+      "audit": {
+        "articles": 469,
+        "index_count": 920,
+        "words": 125434
+      },
+      "extra": {
+        "articles": 615,
+        "index_count": 1223,
+        "words": 166826
+      },
+      "finals": {
+        "articles": 919,
+        "index_count": 1755,
+        "words": 250075
+      },
+      "practice": {
+        "articles": 3178,
+        "index_count": 5976,
+        "words": 884754
+      },
+      "training": {
+        "articles": 1617,
+        "index_count": 3064,
+        "words": 443563
+      }
+    },
+    "repeated_answer": 4,
+    "repeated_clue": 0,
+    "training_answer": 2,
+    "training_clue": 0,
+    "training_slots": 40
+  },
+  "training_digest": "eb20c600b6920d5f203902a390d4d298f5d18ec3dbb2339bb1bbdf8b5fdd3f68"
+}
