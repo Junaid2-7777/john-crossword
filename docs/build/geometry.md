@@ -87,3 +87,13 @@ that the story exists.
   Each one passes both the organizer checker and the internal validator.
 - 04:34 — Replaced eager enumeration of all fills with a queue of the best
   available choices by slot and topic. Measured again on fabricated pools.
+
+## Step through construction
+
+Open a saved **Replay → Grid search**. The eight steps are the actual order of placements on the branch that built this grid. The diagram uses the final centered coordinates throughout. Select an answer or use the arrow keys. A blue square marks a newly shared letter. Follow that crossing to revisit the earlier answer. Open **Source article** to review the evidence for the active word.
+
+The [reconstruction](../../engine/placement.py) repeats the recorded search with its exact input, budget, article access and seed. A local observer tracks the node where the search placed each surviving answer. It runs on both ordinary growth and frame filling. When the algorithm abandons a branch, future steps replace only that branch’s placements. Gaps between visit numbers include other placements and can include other legal grids. The steps describe the constructor, whose order can differ completely from the order of a reader’s guesses.
+
+The observer checks the selected choice, the source of any reused pool, the recorded search diagnostics and the final grid. A two-pass rescue reports visits within the pass that supplied the chosen layout. Reusing a search reports the original seed. A frame may fill temporarily disconnected slots before its final crossing. If the engine, candidate inputs or recorded diagnostics disagree, the endpoint rejects the reconstruction. It never writes a new experiment or edits the selection.
+
+For a local result, `GET /api/runs/{run}/rounds/{number}/placements` returns the ordered clue IDs, one-based visits, search method, number of geometric layouts and binding hashes. Add `/control` before `/placements` for the paired board. Reopening a compact practice result also reconstructs the earlier rounds of its trial to recover the original selection.

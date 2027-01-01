@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Overview } from "../components/results";
 import type { Decision } from "../components/decision";
 import type { ChallengeResult } from "../components/challenge";
+import type { Placement } from "../components/placement";
 import { path as slotPath } from "../components/board";
 import type { Reading } from "../components/reading";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
@@ -92,6 +93,51 @@ test("replay follows each reader and steps through the saved attempts", async ({
     await expect(page.getByRole("heading", { name: "Current affairs attempts" })).toBeVisible();
     await versions.getByRole("button", { name: "Learning" }).click();
     await expect(page.getByRole("heading", { name: "Creator update" })).toBeVisible();
+  }
+});
+
+test("grid construction puts each word on the exact saved squares in search order", async ({ page, saved }) => {
+  await page.goto("/#replay/" + saved.mark);
+  const drawer = page.getByRole("dialog", { name: "How the grid was built" });
+  const trigger = page.getByRole("button", { name: "Grid search" });
+  for (const result of [saved.trace, saved.trace.control]) {
+    if (!result) continue;
+    const control = result === saved.trace.control;
+    if (control) {
+      await page.getByRole("button", { name: "Control", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Fixed control" })).toBeVisible();
+    }
+    const reply = page.waitForResponse(r => r.url().endsWith((control ? "/control" : "") + "/placements"));
+    await trigger.click();
+    const trace: Placement = await (await reply).json();
+    expect(trace.steps).toHaveLength(8);
+    expect(trace.layout_id).toBe(result.choice.layout_id);
+    expect(trace.steps[7].node).toBe(trace.selected_at);
+    expect(trace.selected_at).toBeLessThanOrEqual(trace.nodes);
+    const grid = drawer.getByRole("img", { name: /^Grid after/ });
+    const visits = drawer.getByRole("group", { name: "Placement order" }).getByRole("button");
+    const expected = Array<string>(81).fill("#");
+    let before = 0;
+    for (const [index, step] of trace.steps.entries()) {
+      const word = result.choice.words.find(w => w.id === step.word)!;
+      expect(step.node).toBeGreaterThan(before);
+      before = step.node;
+      await visits.nth(index).click();
+      await expect(drawer.locator(".placement-detail h3")).toHaveText(word.clue);
+      slotPath(word).forEach((k, i) => { expected[k] = word.answer[i]; });
+      expect(await grid.locator(":scope > span").evaluateAll(cols =>
+        cols.map(c => c.querySelector(".letter")?.textContent || "#").join(""))).toBe(expected.join(""));
+    }
+    expect(expected.join("")).toBe(result.puzzle.grid.join(""));
+    await expect(drawer.locator(".connection-ok")).toContainText(result.choice.crossings + " crossings");
+    await page.keyboard.press("ArrowLeft");
+    await expect(visits.nth(6)).toHaveAttribute("aria-current", "step");
+    await drawer.getByText("How the search worked").click();
+    const audit = await new AxeBuilder({ page }).include("dialog")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
   }
 });
 

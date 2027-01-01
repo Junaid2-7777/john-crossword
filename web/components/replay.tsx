@@ -1,7 +1,7 @@
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, ChartNoAxesCombined, Check, ChevronRight,
   CircleCheck, CircleX, CornerDownRight, Download, Eye, EyeOff, FileDown, FileSearch,
-  ListChecks, Pause, Play, RotateCcw, SkipBack, SkipForward, X,
+  Grid2X2Plus, ListChecks, Pause, Play, RotateCcw, SkipBack, SkipForward, X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CELL, href, n, pathFor, pct, PERSON, target, useApp, useData } from "@/lib/local";
@@ -9,6 +9,7 @@ import { CELLS, PEOPLE, type Move, type Person, type Replay, type Result, type W
 import { Board, cells, directionFocus, longId, path, type BoardCell } from "./board";
 import { ExploreRates } from "./decision";
 import { Inspect } from "./inspect";
+import { Construction } from "./placement";
 import { PuzzleTitle } from "./puzzle";
 import { IconButton, OpenLink, ReaderIcon, Remote, Select } from "./ui";
 
@@ -94,8 +95,9 @@ function AttemptList({ ordered, moves, index, pick, inspect, who, control }: {
   </section>;
 }
 
-function Stage({ trace, control, who, setWho }: {
+function Stage({ trace, control, who, setWho, blocked }: {
   trace: Replay; control: boolean; who: Person; setWho: (who: Person) => void;
+  blocked: boolean;
 }) {
   const { mark, boot, open } = useApp();
   const result = control && trace.control ? trace.control : trace;
@@ -141,13 +143,13 @@ function Stage({ trace, control, who, setWho }: {
     });
   }
   useEffect(() => {
-    if (!running) return;
+    if (!running || blocked) return;
     const timer = setTimeout(() => {
       if (last) run(false);
       else setIndex(i => i + 1);
     }, (last ? 700 : 2050) / speed);
     return () => clearTimeout(timer);
-  }, [running, last, index, speed]);
+  }, [running, last, index, speed, blocked]);
   function jump(i: number) {
     run(false); reveal(false); setIndex(Math.min(ordered.length - 1, Math.max(-1, i)));
   }
@@ -266,12 +268,18 @@ function Stage({ trace, control, who, setWho }: {
 function Round({ trace }: { trace: Replay }) {
   const { mark, reader } = useApp();
   const [who, setWho] = useState<Person>(reader ?? "sports_fan");
+  const [building, build] = useState(false);
   const control = !!mark.control;
   if (control && !trace.control) return <p>This puzzle has no control.{" "}
     <a href={href("replay", { ...mark, control: false })}>Open the saved puzzle</a></p>;
   return <>
-    <PuzzleTitle title="Puzzle replay" date={trace.date} />
-    <Stage key={control ? "control" : "adaptive"} trace={trace} control={control} who={who} setWho={setWho} />
+    <PuzzleTitle title="Puzzle replay" date={trace.date}>
+      <button className="secondary" type="button" aria-haspopup="dialog" onClick={() => build(true)}>
+        <Grid2X2Plus />Grid search
+      </button>
+    </PuzzleTitle>
+    <Stage key={control ? "control" : "adaptive"} trace={trace} control={control} who={who} setWho={setWho} blocked={building} />
+    {building && <Construction result={control ? trace.control! : trace} close={() => build(false)} />}
   </>;
 }
 

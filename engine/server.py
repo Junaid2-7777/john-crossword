@@ -279,6 +279,24 @@ class App:
             return self._extra.day(day)
         return self.library.day(day)
 
+    def _placements(self, key, position, control):
+        from . import placement, suite
+
+        run = self.store.get(key)
+        config = run["config"]
+        if self.library.identity(config["days"]) != run["identity"]:
+            raise ValueError("Open this run at its original revision to reconstruct the grid search")
+        detail = jobs.resolve(self.library, self.store, key, position)
+        side = detail.get("control") if control else detail
+        if not side:
+            raise LookupError("There is no control for this puzzle")
+        edition = self.library.edition(side["puzzle"]["news_date"], budget=config["budget"])
+        if run["kind"] == "suite":
+            trial = detail["header"]["trial"] - 1
+            offset = suite.search_offset(trial, len(config["blocks"]), config.get("refresh", 0))
+            edition = edition.for_search(offset)
+        return Reply(placement.explain(edition, side["choice"]))
+
     def runs(self):
         return current_runs(self.library, self.store, self.included)
 
@@ -490,6 +508,8 @@ class App:
             )
         if m := re.fullmatch(_ROUND + "/rates", path):
             return Reply(decision.inspect(self.library, self.store, m[1], int(m[2])))
+        if m := re.fullmatch(_ROUND + r"(/control)?/placements", path):
+            return self._placements(m[1], int(m[2]), bool(m[3]))
         if m := re.fullmatch(_ROUND + r"(?:/(puzzle|control|trace)\.json)?", path):
             detail = jobs.resolve(self.library, self.store, m[1], int(m[2]))
             if not m[3]:

@@ -99,7 +99,7 @@ export type Selection = {
   state: Policy; seed: number; runner_up: null | { id: string; loss: number; quality: number };
 };
 export type Choice = {
-  id: string; grid: string[]; words: Word[]; crossings: number; loss: number; quality: number;
+  id: string; grid: string[]; words: Word[]; crossings: number; loss: number; quality: number; layout_id: string;
   forecast: PerReader<Forecast>; frozen_forecast: PerReader<Forecast>; selection: Selection;
   manifest_digest: string; sample_digest: string; edition_digest: string;
 };

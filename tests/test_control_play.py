@@ -148,6 +148,37 @@ class ControlPlayTests(unittest.TestCase):
 
 
 class SavedControlTests(unittest.TestCase):
+    def test_construction_reconstructs_refresh_and_refuses_stale_or_absent_control(self):
+        lib, store = FixtureLibrary(), History(":memory:")
+        app = server.App(lib, store)
+        self.addCleanup(app.close)
+        for name, spec in (
+            ("paired", {"trials": 2, "seed": 12, "sample_size": 2, "refresh": 1}),
+            ("solo", {"kind": "practice", "day": lib.days[0], "sample_size": 2}),
+        ):
+            config = jobs.configure(spec, lib)
+            store.create(name, config, lib.identity(config["days"]), jobs.count(config))
+            jobs.Session(lib, store, name).execute()
+        writes = store.db.total_changes
+        single = "/api/runs/solo/rounds/1"
+        self.assertEqual(len(json.loads(app.get(single + "/placements", {}).body)["steps"]), 8)
+        with self.assertRaisesRegex(LookupError, "no control"):
+            app.get(single + "/control/placements", {})
+        for pos in (2, 9):
+            row = jobs.resolve(lib, store, "paired", pos)
+            for path, choice in (("", row["choice"]), ("/control", row["control"]["choice"])):
+                url = f"/api/runs/paired/rounds/{pos}{path}/placements"
+                saved = json.loads(app.get(url, {}).body)
+                self.assertEqual(saved["manifest_digest"], choice["manifest_digest"])
+                self.assertEqual(saved["layout_id"], choice["layout_id"])
+                self.assertCountEqual(
+                    (v["word"] for v in saved["steps"]), (w["id"] for w in choice["words"])
+                )
+        lib.fingerprint = "old-version"
+        with self.assertRaisesRegex(ValueError, "original revision"):
+            app.get(single + "/placements", {})
+        self.assertEqual(writes, store.db.total_changes)
+
     def test_actual_synthetic_suite_and_changed_identity(self):
         library, store = FixtureLibrary(), History(":memory:")
         app = server.App(library, store)
