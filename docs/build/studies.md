@@ -39,3 +39,22 @@ For each reader and each board, take the smallest and largest **distance outside
 - If the learner's largest distance is below the control's smallest, the learner wins for every order. Reverse the comparison for a guaranteed control win.
 - When two choices are identical, give identical readers the same order and count a tie. Also count a tie if every combination of orders on different boards gives the same total distance.
 - Separate the remaining pairs into a possible learner win or tie, a possible control win or tie, and cases where either can strictly win. Report all six classes, including the number of identical choices within ties. Recount the original totals and the expected distances and joint rates under independent uniform orders from the saved histograms as a cross-check.
+
+### Results across the 40,000 paired choices
+
+The [direct recount](../../tools/order_bounds.py) agreed with the original order report on distance, actual joint successes, possible joint successes and expected joint successes under uniform orders. It counted 15,742 distinct dated boards, including every pair at its recorded frequency.
+
+| Outcome allowed by the order of attempts | Pairs | Share |
+| --- | ---: | ---: |
+| Learning always closer | 5,872 | 14.68% |
+| Learning closer or tied | 2,737 | 6.84% |
+| Always tied | 5,637 | 14.09% |
+| Either side could be closer | 23,616 | 59.04% |
+| Fixed closer or tied | 1,660 | 4.15% |
+| Fixed always closer | 478 | 1.20% |
+
+Of the 5,637 ties, **5,402** came from the same chosen board. The other 235 held across all the allowed orders on two different boards. In the 23,616 reversible comparisons, a switch in the winner was possible. The count gives no probability for that switch.
+
+On average, learning remained closer under uniform orders by 0.296 words per reader. The ordinary reader strategy gave a larger 0.494-word difference. The [original report](order_study.md) breaks down the cost. For the entertainment reader, the learner left 8,581 choices with fewer than five attainable solves, compared with 3,295 for the control. More frequent access to the target overall can coexist with harder puzzles for one reader.
+
+Run `python -B -m tools.order_bounds` to check the six counts and the exact aggregate numerators against the saved order table. This reads only the report and compressed records, then appends a verification event to the benchmark log.
