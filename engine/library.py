@@ -61,6 +61,8 @@ def code_manifest() -> dict:
             "engine/edition.py",
             "engine/suite.py",
             "engine/formal.py",
+            "engine/followup.py",
+            "engine/proof.py",
             "engine/library.py",
             "init/check_puzzle.py",
         )

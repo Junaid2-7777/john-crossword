@@ -16,7 +16,7 @@ from creator.policy import initial_state
 from news.acquire import canonical, save
 from news.edition import digest
 
-from . import formal, suite
+from . import followup, formal, suite
 from .history import ACTIVE, History, header
 from .library import BUDGETS, DEVELOPMENT, TRAINING, Library
 
@@ -202,6 +202,8 @@ def read_bundle(library: Library, key: str) -> dict:
     if report:
         if report["kind"] in {"training", "finals"}:
             formal.verify(report)
+        elif report["kind"] == "audit":
+            followup.verify(report)
         if data["items"] != [header(row) for row in report["rounds"]]:
             raise ValueError("Reference index differs from its saved puzzles")
     return data
@@ -436,15 +438,15 @@ class Session:
 
         blocks = [[lookup[day] for day in block] for block in cfg["blocks"]]
         if start < cfg["trials"]:
-            suite.run(
+            for row in suite.iter_pairs(
                 blocks,
                 trials=cfg["trials"],
                 refresh=cfg.get("refresh", 0),
                 start=start,
                 seed=cfg["seed"],
                 sample_size=cfg["sample_size"],
-                on_pair=accept,
-            )
+            ):
+                accept(row)
         return summary.report(), None
 
     def execute(self):

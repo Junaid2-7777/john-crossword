@@ -201,7 +201,8 @@ class ServerTests(unittest.TestCase):
                 ",".join(rows[0]),
                 "position,trial,round,date,sports_fan,entertainment_fan,current_affairs_fan,"
                 "control_sports_fan,control_entertainment_fan,control_current_affairs_fan,"
-                "in_band,mean_distance,adaptive_minus_control,gave_up,plays,attempts,choice,record_sha256",
+                "in_band,mean_distance,adaptive_minus_control,gave_up,early_stops,skipped_entries,"
+                "layout_seed,selection_seed,plays,attempts,choice,record_sha256",
             )
             self.assertEqual(rows[1][:4], ["1", "1", "1", "2026-12-18"])
             conn.request("GET", "/api/info")

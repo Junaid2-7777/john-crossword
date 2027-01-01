@@ -231,6 +231,28 @@ def run(
     on_pair: Callable[[dict], None] | None = None,
 ) -> dict:
     """Execute absolute indices [start, trials). Callback exceptions abort immediately."""
+    if on_pair is not None and not callable(on_pair):
+        raise ValueError("on_pair must be callable")
+    report = SuiteSummary()
+    for row in iter_pairs(
+        blocks, trials=trials, seed=seed, sample_size=sample_size, start=start, refresh=refresh
+    ):
+        report.add(row)
+        if on_pair is not None:
+            on_pair(row)
+    return report.report()
+
+
+def iter_pairs(
+    blocks: Sequence[Sequence[Edition]],
+    *,
+    trials: int,
+    seed: int = 0,
+    sample_size: int = 16,
+    start: int = 0,
+    refresh: int = DEFAULT_REFRESH,
+) -> Iterable[dict]:
+    """Yield independent records to a live journal without a second set of counters."""
     _integer(trials, "trials", 1)
     _integer(start, "start", 0)
     _integer(refresh, "refresh", 0)
@@ -238,8 +260,6 @@ def run(
     _integer(sample_size, "sample size", 1)
     if not blocks or start > trials:
         raise ValueError("Expected blocks and a start no greater than the trial count")
-    if on_pair is not None and not callable(on_pair):
-        raise ValueError("on_pair must be callable")
     metadata = [_validate_block(block) for block in blocks]
 
     def records():
@@ -272,13 +292,11 @@ def run(
                     detailed=False,
                     offset=generation,
                 )
-                state = record["state_after"]
-                if on_pair is not None:
-                    # A consumer storing or decorating a row cannot alter later decisions.
-                    on_pair(deepcopy(record))
+                # A consumer storing or decorating a row cannot alter later decisions.
+                state = deepcopy(record["state_after"])
                 yield record
 
-    return summarize(records())
+    return records()
 
 
 def _ratio(total, denominator):
@@ -621,7 +639,7 @@ def _validate_scores(scores, exposure):
 
 
 def _observed_counts(row, priors):
-    # The four integer deltas are sufficient to rescore every reached slot.
+    # The integer deltas are sufficient to rescore every reached slot.
     before, after = row["state_before"], row["state_after"]
     probabilities = policy.rates(before)
     policy.rates(after)

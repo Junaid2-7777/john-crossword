@@ -154,7 +154,14 @@ def verify_sources(
     check_wire: bool = False,
 ) -> dict:
     """Verify each board against the library without writing or changing the report."""
-    formal.verify(report)
+    if isinstance(report, dict) and report.get("kind") == "audit":
+        from . import followup
+
+        if training is None:
+            raise ValueError("Expected a training report")
+        followup.verify(report, training)
+    else:
+        formal.verify(report)
     if any(type(flag) is not bool for flag in (replay, recompile, check_wire)):
         raise ValueError("Expected boolean verification flags")
     if report["kind"] == "finals":

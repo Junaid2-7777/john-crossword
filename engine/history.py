@@ -112,6 +112,12 @@ def header(row: dict) -> dict:
         "in_band": adaptive["in_band"],
         "distance": adaptive["mean_distance"],
         "gave_up": adaptive["gave_up"],
+        "early_stops": adaptive["early_stops"],
+        "skipped": adaptive["skipped"],
+        "layout_seed": row["search"]["seed"] if "search" in row else None,
+        "selection_seed": row["selection_seed"]
+        if "adaptive" in row
+        else row["choice"]["selection"]["seed"],
         "attempts": adaptive["attempts"] + (control["attempts"] if played == 6 else 0),
         "plays": played,
         "control_scores": control["solved"] if control else None,

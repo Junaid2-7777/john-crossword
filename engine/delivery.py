@@ -8,7 +8,7 @@ from pathlib import Path
 from news.acquire import canonical, save
 
 from . import formal, jobs, proof
-from .library import ROOT, TRAINING, Library, final_dates
+from .library import AUDIT, ROOT, TRAINING, Library, final_dates
 
 SUBMISSION = ROOT / "submission"
 
@@ -106,7 +106,14 @@ def verify(library: Library, *, folder=SUBMISSION, progress=print):
     training, finals = originals(library)
     compare_files(training, finals, folder)
     results = {}
-    for report, parent in ((training, None), (finals, training)):
+    pairs = [(training, None)]
+    if "ref-audit" in jobs.references(library):
+        audit = _reference(library, "audit")
+        if tuple(audit["days"]) != AUDIT:
+            raise ValueError("Unexpected follow-up dates")
+        pairs.append((audit, training))
+    pairs.append((finals, training))
+    for report, parent in pairs:
         kind = report["kind"]
         progress(f"Checking {kind} against the articles, blind readers and original checker...")
         results[kind] = proof.verify_sources(
