@@ -608,7 +608,8 @@ def compare_registered(baseline, revised, registered):
             "[sports score wording](score_phrases.md) and the "
             "[spare grid search](edition.md#when-good-grids-leave-no-usable-clues).",
             "## After the first update",
-            f"Each row covers {TRIALS:,} five-day trials at one cap per topic. The creators start alike. "
+            f"Each row covers {TRIALS:,} five-day trials at one cap per topic. Each draw considers up to 16 retained layouts. "
+            "Formal training considers the whole retained pool. The creators start alike. "
             "The fixed creator keeps the initial probabilities, and the learning creator updates after each "
             f"puzzle. Excluding the identical first choices leaves {4 * TRIALS:,} pairs in rounds 2–5. "
             "Four or seven solves is one word outside the target. Δ is learning minus fixed, in words "

@@ -40,7 +40,7 @@ The [11–15 December block](learning_confirmation.json) did **not** confirm the
 | 11–15 | All | 4 | 193 / 300 | 14 / 100 | 17 | 0.4133 | 0.0915 | 0.4900 |
 | 11–15 | All | 5 | 188 / 300 | 16 / 100 | 14 | 0.4333 | 0.0917 | 0.5267 |
 
-The table covers rounds 2–5. Prediction error is the mean squared difference between the pre-play hit probability and the outcome on reached slots. An early stop leaves an entry untried. Each control chooses with its own fixed initial rates. Adding the group can change that choice even before learning. All rows used the full reading edition. “All” means evaluating every retained layout up to the 256-layout cap.
+The table covers rounds 2–5. The four-rate and five-rate arms each use the boards their own creator selected. Differences in their forecast errors combine prediction accuracy and a change in which questions the readers faced. The later large studies also compare initial and updated probabilities on exactly the same attempted entries. Prediction error is the mean squared difference between the pre-play hit probability and the outcome on reached slots. An early stop leaves an entry untried. Each control chooses with its own fixed initial rates. Adding the group can change that choice even before learning. All rows used the full reading edition. “All” means evaluating every retained layout up to the 256-layout cap.
 
 Across both blocks, including round one and the control when its board differed, the measurements required 26,967 actual reader plays and 215,194 attempts. Puzzles can repeat, and the same articles, dates and fixed readers recur throughout. The two arms include the same available clues. The prepared banks differ only in which clues have a partial headline tag.
 

@@ -30,3 +30,20 @@ Use full reading for formal training and evaluation. It was feasible in the firs
 The [access review](subject_review.md), [complete sports scores](score_phrases.md) and [sparse construction check](edition.md#when-good-grids-leave-no-usable-clues) precede the final replication. The two earlier schedules retain their previous engines. We changed the pruning of the spare search after the ten-per-topic plan could not build 17 December under the amended topics. The same articles, seed, 50,000-node cap and editorial limits now yield 24 eligible answer sets for that date. No scores entered this correction. The budget, trial schedule and unchanged reader make comparisons possible. They cannot isolate the effect of the access changes from the search correction.
 
 The engine manifest digest for the bundled run is `f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a`. Use `python -B -m tools.release benchmark --publish` for a fresh maintainer run. This checkout uses `.work/registration` for its private journal. Verify the existing indexes with `python -B -m tools.scale_report registered --check`. JSON content comparisons omit timing and package metadata that change across machines.
+
+## What if the creator keeps learning? · 12:07 IST
+
+The assignment requires exactly five updates. A separate practice study will follow **ten consecutive news days** per trial and use every retained layout, as in formal training. This addresses two limits of the large practice indexes. They reset after five dates and each selection considers up to 16 retained layouts.
+
+Use C and the ten full practice editions in chronological order, 11–20 December 2026. Run 256 trials with grid-search offsets 0–255. Each offset applies to all ten dates of a trial. Include search fallbacks. Keep selection seed 0. Start each trial at the original priors. Play once on each of days 1–5, updating after each puzzle. Compare four policies from day six onwards.
+
+| Policy | Counts on day six | Further updates |
+| --- | --- | --- |
+| A · Continue | End of day five | Own plays |
+| B · Freeze | End of day five | None |
+| C · Restart | Initial priors | Own plays |
+| D · Fixed | Initial priors | None |
+
+Before any play on each date, seal all choices on that day’s common search. Share deterministic plays for identical choices within that date and trial. The first A/B and C/D choices must coincide. For **days seven to ten**, compare A with B to measure continued learning and A with C to measure the effect of carrying earlier observations. For **days six to ten**, compare B with D to measure whether the five updates transfer without further feedback.
+
+Use mean words outside the target per reader as the primary measurement. Track both sides of the target, joint scores, skips, distinct choices and actual executions. Publish all results regardless of direction. These are ten reused practice dates. Correlated searches cannot estimate variation across a fresh month of news. No rate, puzzle, outcome or configuration choice from this study enters formal training.
