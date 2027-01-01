@@ -165,6 +165,7 @@ class ForecastTests(unittest.TestCase):
                 [(1, 2000), (40, 7), (17, 1), (3, 5)],
                 [(7, 3)] * 4,
             ):
+                pairs = [*pairs, (3, 3)]
                 state = {
                     "round": 3,
                     "counts": {k: list(pair) for k, pair in zip(policy.CELLS, pairs, strict=True)},
@@ -223,6 +224,7 @@ class LearningTests(unittest.TestCase):
                     "full_indirect": [7, 2],
                     "headline_direct": [11, 5],
                     "headline_indirect": [3, 8],
+                    "headline_partial": [3, 3],
                 },
             },
         )
@@ -233,6 +235,7 @@ class LearningTests(unittest.TestCase):
                 "full_indirect": [3, 0],
                 "headline_direct": [7, 3],
                 "headline_indirect": [1, 4],
+                "headline_partial": [0, 0],
             },
         )
         self.assertEqual(audit["rates_before"], policy.rates(self.state))

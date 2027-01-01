@@ -1,7 +1,7 @@
 """Choose one shared crossword, then learn only from its observed attempts.
 
 The creator receives editorially approved candidates and legal layouts. Ranking
-never queries a player. The only persistent estimator state is four count pairs.
+never queries a player. The only persistent estimator state is a set of hit and miss counts.
 All public inputs and outputs are JSON values so archived rounds can be replayed.
 """
 
@@ -18,8 +18,8 @@ from typing import NamedTuple
 
 from .validation import CORE_TOPICS, LIMITS, TOPICS, WORD_COUNT, check_play, scan
 
-CELLS = ("full_direct", "full_indirect", "headline_direct", "headline_indirect")
-_PRIORS = ((5, 1), (4, 2), (4, 2), (2, 4))
+CELLS = ("full_direct", "full_indirect", "headline_direct", "headline_indirect", "headline_partial")
+_PRIORS = ((5, 1), (4, 2), (4, 2), (2, 4), (3, 3))
 _READERS = tuple(f"{topic}_fan" for topic in CORE_TOPICS)
 _TOLERANCE = 1e-12
 _GRID_FIELDS = ("id", "direction", "row", "col", "answer")
@@ -47,7 +47,7 @@ def rates(state: dict) -> dict[str, float]:
         raise ValueError("round must be a nonnegative integer")
     counts = state["counts"]
     if not isinstance(counts, dict) or set(counts) != set(CELLS):
-        raise ValueError("expected exactly four count pairs")
+        raise ValueError("expected a count pair for each clue group")
     result = {}
     for name in CELLS:
         pair = counts[name]
@@ -115,6 +115,8 @@ def _estimate(ordered: tuple[float, ...], limit: int) -> _Estimate:
 
 def _cell(persona: str, word: dict) -> str:
     access = "full" if word["topic"] + "_fan" == persona else "headline"
+    if access == "headline" and word.get("partial"):
+        return "headline_partial"
     return f"{access}_{word['cue']}"
 
 
@@ -163,6 +165,8 @@ def _index(candidates: list[dict]) -> dict[str, dict]:
         if not isinstance(variants, list) or len(variants) not in (1, 2):
             raise ValueError(f"{answer} needs one or two variants")
         for variant in variants:
+            if type(variant.get("partial", False)) is not bool:
+                raise ValueError(f"{answer} needs a boolean partial hint flag")
             if variant.get("cue") not in ("direct", "indirect"):
                 raise ValueError(f"{answer} needs an explicit direct or indirect cue")
             if not isinstance(variant.get("clue"), str) or not variant["clue"].strip():
@@ -173,7 +177,9 @@ def _index(candidates: list[dict]) -> dict[str, dict]:
 
 
 def _choice_id(grid, words) -> str:
-    return _digest([grid, [[word[field] for field in _WORD_FIELDS] for word in words]])
+    rows = [[word[field] for field in _WORD_FIELDS] for word in words]
+    partial = [i for i, word in enumerate(words) if word.get("partial")]
+    return _digest([grid, rows, partial] if partial else [grid, rows])
 
 
 def _crossings(words: list[dict], topics: list[str]) -> tuple[list[int], int]:
@@ -269,6 +275,8 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
                 "cue": variant["cue"],
                 "variant_index": j,
             }
+            if variant.get("partial"):
+                word["partial"] = True
             opening_bit = openings.setdefault(tokens[0], 1 << len(openings))
             direct_bit = 1 << i if variant["cue"] == "direct" else 0
             # Preserve the original rule for tie breaks and personal clue limits.
@@ -308,10 +316,12 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
     tier = None
     combinations = 0
     for combination in itertools.product(*choices):
-        direct = starts = forms = gaps = names = people = mechanical = 0
+        direct = partial = starts = forms = gaps = names = people = mechanical = 0
         cue_quality = 0.0
         for i, option in enumerate(combination):
             direct |= option.direct_bit
+            if option.word.get("partial"):
+                partial |= 1 << i
             starts |= option.opening_bit
             forms |= option.pattern_bit
             gaps += option.gap
@@ -341,8 +351,9 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
             (
                 (mask & direct).bit_count(),
                 (mask & ~direct).bit_count(),
-                (~mask & direct).bit_count(),
-                WORD_COUNT - (mask | direct).bit_count(),
+                (~mask & direct & ~partial).bit_count(),
+                WORD_COUNT - (mask | direct | partial).bit_count(),
+                (~mask & partial).bit_count(),
             )
             for mask in full
         )
@@ -592,7 +603,7 @@ def explain_update(before: dict, after: dict, delta: dict) -> str:
     if skipped:
         explanation += f"Excluded {skipped} unplayed {'slot' if skipped == 1 else 'slots'}. "
     if after[biggest] == before[biggest]:
-        explanation += "All four estimated rates held steady."
+        explanation += "All estimated rates held steady."
     else:
         name = biggest.replace("_", " + ").capitalize()
         direction = "rose" if after[biggest] > before[biggest] else "fell"

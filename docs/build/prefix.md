@@ -1,207 +1,154 @@
 # Can a pre-dawn edition fill the grid?
 
-At 05:15 IST only **20 December** supported the usual three-topic board.
-Requiring every topic with a usable answer, with at least two topics, recovered
-12 and 18 December within the usual limit of two blanks. On 19 December it
-took five blanks. A 05:30 cutoff brought that down to two. The archive starts
-on 11 December and its first retained story that day is at 13:45.
+**Yes on nine of ten practice dates at 04:30 IST, but only two met both
+standard constraints.** All nine dates with news produced an eight-answer
+grid. Only 16 and 20 December covered sports, entertainment and current
+affairs with at most two fill-in clues. On the 11th the first retained
+report was at 13:45 IST.
 
-This is a retrospective construction check on five December 2026 development
-editions. It uses no player attempts, scores or submission dates as inputs.
-It cannot establish when a publisher actually made a story available.
+The 04:30, 04:45 and 04:50 projections contained exactly the same reports
+on each date. If capture must fall in that interval, 04:30 gives the most
+time to fetch and check the listed stories. This sample offers no evidence
+that another 20 minutes improves coverage. It cannot predict the supply on
+a live date.
 
-## How the edition builder recovers
+## What changes with the cutoff?
 
-[Edition](../../engine/edition.py) first tries the normal layout search and
-clue pool with all three topics and up to two blanks. Success returns that
-pool and the original manifest format. A malformed input still raises an
-error. A valid but empty search or pool takes the following route.
+Each row covers 11–20 December 2026 using every eligible report. A
+**standard** grid (`clean`) has all three topics and at most two blanks.
+A **relaxed** grid loses one topic, needs more blanks or both. The last
+two columns overlap. **No grid** includes empty inputs and unsuccessful
+bounded searches.
 
-1. Keep every proposal from the original search. If at least two core topics
-   have candidates, spend only the unused search nodes on one further pass
-   with a floor of two core topics. This pass can propose twice the ordinary
-   layout limit. Together both passes visit at most 50,000 nodes and propose
-   at most 768 grids under the defaults.
-2. Retain the greatest attainable number of core topics in those proposals.
-   For that coverage, retain the smallest feasible blank cap from two
-   through eight, then the fewest blanks taken from outside headlines.
-   The two explicit name requests allowed include prompts asking what comes
-   before or after part of a person's name. The limit of four personal clues
-   still applies. The eligibility checks never relax evidence, connectivity,
-   distinct events, distinct articles or exclusion of answers from clues.
-3. Keep the highest-quality grid per answer set, then up to the original
-   layout limit, 256 by default. The grid digest breaks quality ties.
-   All three readers retain the same evidence access and stopping rules.
-   All tiers are determined before sampling, forecasting or playing.
+| Before IST | Standard | Relaxed | No grid | Two topics | More than two blanks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 04:00 | 2 | 6 | 2 | 5 | 3 |
+| 04:30 | 2 | 7 | 1 | 5 | 4 |
+| 04:45 | 2 | 7 | 1 | 5 | 4 |
+| 04:50 | 2 | 7 | 1 | 5 | 4 |
+| 05:00 | 2 | 7 | 1 | 5 | 4 |
+| 05:15 | 2 | 7 | 1 | 5 | 4 |
+| 05:30 | 2 | 7 | 1 | 5 | 3 |
+| 07:00 | 3 | 6 | 1 | 4 | 3 |
 
-The additional `fallback` manifest field records the reason, candidate topics,
-retry diagnostics, total nodes and proposal count. Its `tier` records the
-number of missing core topics, blank limit and count of non-headline blanks.
-The original search remains under `layout`. The [regression tests](../../tests/test_sparse.py)
-include the original manifest, pool and choice digests on an unchanged
-synthetic edition.
+The 80 combinations of date and cutoff yield **17 standard, 54 relaxed
+and 9 unsuccessful searches** across 37 distinct news subsets. Eight of
+the nine failures are the same empty morning. The ninth is 13 December
+at 04:00, when 38 reports and eight eligible events produced no legal grid.
+The earlier five-date observation that all nonempty mornings worked
+therefore holds from 04:30 here, but fails at 04:00.
 
-## Measured edition results
+## What was available before 04:45 IST?
 
-Across five dates, six cutoffs and three article budgets, **21 combinations
-worked normally, 51 recovered and 18 lacked any articles**. All 18 empty
-cases were on the 11th. The cutoffs were 04:00, 04:30, 05:00, 05:15, 05:30
-and 07:00. Identical article sets shared a computation. Every recovered
-edition could confine its blanks to headlines. No evaluation read a player's
-results or built a production bank.
+The counts by topic follow sports, entertainment, current affairs and
+then other for reports. Only the first three contribute answers. Events
+count distinct news events supporting an answer. A definition means at
+least one clue without `___`. A cap of two allows zero, one or two blanks.
+A larger cap gives the fewest blanks found at the best topic coverage.
+Grids count layouts with at least one legal wording.
 
-| December | Before IST | Core topics | Blank cap | Full grids | 100 per topic | 10 per topic | Nodes at full budget |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 12 | 05:15 | 2 | 2 | 19 | 19 | 7 | 2,479 |
-| 18 | 05:15 | 2 | 2 | 81 | 81 | 52 | 5,489 |
-| 19 | 05:15 | 2 | 5 | 103 | 103 | 103 | 24,496 |
-| 19 | 05:30 | 2 | 2 | 19 | 19 | 20 | 12,195 |
-| 19 | 07:00 | 3 | 2 | 63 | 63 | 71 | 16,358 |
-| 20 | 05:15 | 3 | 2 | 147 | 147 | 147 | 22,781 |
+| Dec | Reports | By topic | Answers | By topic | Events | With definition | Blank cap | Grids |
+| --- | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 11 | 0 | 0/0/0/0 | 0 | 0/0/0 | 0 | 0 | – | 0 |
+| 12 | 38 | 9/0/21/8 | 36 | 17/0/19 | 18 | 9 | 2 | 6 |
+| 13 | 40 | 10/1/16/13 | 14 | 8/1/5 | 9 | 3 | 6 | 1 |
+| 14 | 34 | 15/0/13/6 | 29 | 21/0/8 | 13 | 4 | 5 | 24 |
+| 15 | 50 | 12/5/26/7 | 26 | 19/0/7 | 11 | 7 | 2 | 2 |
+| 16 | 32 | 6/1/18/7 | 23 | 9/2/12 | 15 | 13 | 2 | 184 |
+| 17 | 45 | 10/1/24/10 | 33 | 17/3/13 | 14 | 6 | 4 | 11 |
+| 18 | 46 | 4/1/36/5 | 30 | 3/0/27 | 14 | 8 | 2 | 79 |
+| 19 | 37 | 4/0/20/13 | 24 | 6/0/18 | 13 | 4 | 4 | 71 |
+| 20 | 30 | 11/1/12/6 | 20 | 12/1/7 | 10 | 7 | 2 | 142 |
 
-The largest combined search used 24,496 nodes for a rescued edition and
-37,369 for a normal edition. Measured construction time after bank compilation
-was below 0.9 seconds per case in this single-process Python 3.14 run.
-Changing a budget can change search order and the number of grids found.
+- **Missing subjects.** On 12, 14 and 19 December there was no entertainment
+  report. On the 15th and 18th six such reports together contributed no
+  eligible answers. On the 18th all three sports answers came from one
+  event, so requiring two sports entries would eliminate all 79 layouts.
+- **Few alternatives.** On the 13th only one layout with one wording survived
+  after 50,000 search nodes. It needs six blanks, three outside headlines.
+  On the 15th two layouts survived, each needing one non-headline blank.
+  The earlier claim that recovered editions could always use only headline
+  blanks does not hold across the expanded sample.
+- **Cost of distinct events.** If only `D` events offer a definition, at least
+  `max(0, 8 - D)` blanks are unavoidable. On the 19th this forces four
+  blanks. On the 17th the bound is two, but the best legal proposals need
+  four. Crossings, clue conflicts and the personal-name limits still apply.
+  Adding supported definitions from separate events can lower this bound.
+- **Waiting longer.** On the 19th the cap falls to two at 05:30. Entertainment
+  joins the grid by 07:00. On the 13th the 07:00 search still yielded one
+  grid with five blanks. A later cutoff cannot guarantee a standard board.
 
-For all 21 normal cases, the manifest matched the builder at `229d7c3`
-with just the positional name rule applied to identical banks. The name rule
-itself changed the pool digests in these cases because the digest includes
-the recorded clue flags. At 05:15 it reduced the full-budget rescue pool on the 12th
-from 62 grids to 19 and on the 18th from 105 to 81. No tested case changed
-its topic or blank tier because of that rule.
+## How to reproduce it
 
-## Early supply
+From the repository root, run `python -B -m tools.prefix_study --check`.
+The [study](../../tools/prefix_study.py) needs Python 3.11 or later and the
+ten local pairs of practice news and syntax files. It makes no network requests and
+never invokes selection or a player. The [regression tests](../../tests/test_prefix_study.py)
+cover the date guard, revision times, empty inputs, distinct events,
+topic coverage, gap counts and the separation from play.
 
-Each cutoff is exclusive in IST. Rows combine **identical observations** at
-the requested cutoffs of 04:00, 04:30, 05:00 and 05:15. Article counts are
-in sports, entertainment, current affairs and other order. Answer counts
-use the first three topics. Events count distinct event IDs in the compiled
-bank. The next column counts events with at least one clue without a blank.
-Eligible grids have at least one surviving clue combination under the usual
-three-topic and two-blank limits. These counts come from a bounded search.
+Use `python -B -m tools.prefix_study --write` to refresh the
+[aggregate evidence](prefix_counts.json) after a deliberate editorial change.
+The report records the edition and syntax digests for each day and lists
+the exclusive cutoffs. Identical article sets on a date share one computation.
+Repeated cutoffs tell us nothing about additional days.
 
-| December | Before | Articles | By topic | Answers | By topic | Events | With non-blank clue | Eligible grids |
-| --- | --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
-| 11 | All four | 0 | 0/0/0/0 | 0 | 0/0/0 | 0 | 0 | 0 |
-| 12 | 04:00 | 37 | 8/0/20/9 | 33 | 14/0/19 | 17 | 8 | 0 |
-| 12 | 04:30 | 38 | 8/0/20/10 | 33 | 14/0/19 | 17 | 8 | 0 |
-| 12 | 05:00, 05:15 | 39 | 8/0/21/10 | 33 | 14/0/19 | 17 | 8 | 0 |
-| 18 | All four | 46 | 4/1/36/5 | 32 | 3/0/29 | 15 | 8 | 0 |
-| 19 | 04:00 | 36 | 4/0/19/13 | 21 | 6/0/15 | 12 | 3 | 0 |
-| 19 | 04:30 | 37 | 4/0/19/14 | 21 | 6/0/15 | 12 | 3 | 0 |
-| 19 | 05:00, 05:15 | 42 | 4/0/20/18 | 21 | 6/0/15 | 12 | 3 | 0 |
-| 20 | 04:00 | 29 | 9/1/10/9 | 18 | 12/1/5 | 9 | 6 | 113 |
-| 20 | 04:30 | 30 | 9/1/11/9 | 20 | 12/1/7 | 10 | 7 | 147 |
-| 20 | 05:00, 05:15 | 33 | 9/1/13/10 | 20 | 12/1/7 | 10 | 7 | 147 |
+1. Read only 11–20 December 2026. Check the publication and last revision dates
+   in the source time zone and in IST. Keep a report only when
+   `published_at <= updated_at < cutoff`. A report revised exactly at 04:45
+   is absent from the 04:45 projection.
+2. Preserve edition order and keep saved sentence and entity tags only for
+   surviving reports. Recompile the [answer bank](../../creator/bank.py) in
+   memory. Title frequencies, distinct events, ambiguous clues and answer
+   ownership are recalculated using only the surviving text.
+3. Use the [full edition builder](../../engine/edition.py) with search seed 0,
+   256 retained layouts at most and a combined 50,000-node limit. Count
+   surviving layouts and wording combinations before any forecast. Keep
+   genuine input errors separate from a search that found no grid.
 
-Both Saturdays, 12 and 19 December, lacked even one entertainment story at
-05:15. The first entertainment report on the 12th arrived in the projection
-at 07:24:12. Five such reports by noon yielded zero entertainment answers.
-On the 18th the 01:22:11 television story also yielded none. A minimum article
-count alone would miss all three failures.
+### What the editor can relax
 
-## First successful three-topic searches
+The first pass requires all three specialist subjects and allows at most
+two fill-in clues. If it finds no usable board, keep the original proposals
+and spend any remaining search budget on a pass requiring at least two
+subjects. Among all proposals the [editor](../../creator/policy.py)
+first maximizes topic coverage, then minimizes the allowed number of blanks
+starting at two, then favors headline blanks over blanks taken from the body.
+It retains the strongest layout per answer set before applying the grid limit.
 
-These times **include** every record tied at the indicated second. Each row
-is the first surviving search in that day's projection.
+Every grid still requires eight distinct answers from eight separate events,
+connected crossings, evidence in that day's text and no clue leaking an answer.
+The cap on personal clues remains four, including corroborated person tags,
+with at most two explicit name requests. All three readers retain their usual
+reading rules even when no answer comes from their specialty.
 
-| December | Through IST | Articles | Answers | Events | Eligible grids |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 11 | 18:26:41 | 88 | 53 | 28 | 7 |
-| 12 | 14:53:59 | 152 | 75 | 37 | 115 |
-| 18 | 11:23:03 | 93 | 58 | 28 | 225 |
-| 19 | 06:55:27 | 50 | 27 | 16 | 40 |
-| 20 | 03:20:06 | 25 | 18 | 9 | 113 |
+## What can go wrong on a live date?
 
-The first apparent success on the 11th is misleading. A public works
-director general appointment supplied the sole entertainment event because
-the classifier matched the word `director`. Excluding entertainment candidates
-supported only by that signal moved the first success to 18:34:01, with a
-streaming story and eight eligible grids. Ambiguous role words merit a
-corroborating topic signal before sealing.
+These are retrospective projections of already filtered and deduplicated
+[AllIndia.news editions](../../data/README.md). A report posted later could
+have displaced one that had been available earlier. A later revision cannot
+recreate the exact text available before the cutoff. The publisher's timestamp
+alone cannot show when the index first listed a story.
 
-## Example grids under a fixed 256-proposal search
+Fix the capture time and coverage rules before inspecting a new index. Record
+the actual index retrieval time. Fetch every listed page at the permitted pace
+and exclude revisions after the chosen cutoff. Rechecking an index while
+reusing a previous page cache does not establish freshness. If the agreed
+construction rules fail, record the failure. Avoid using the readers' scores,
+adjacent-day news or relabeled stories to select a replacement.
 
-For a direct comparison, this smaller search required all core topics
-represented in the **compiled bank**, with a minimum of two. It kept the
-original labels and required eight distinct answers, articles and events
-on a connected 9×9 grid. It preserved
-the answer leakage checks, two name requests and four personal clues as
-upper limits. A blank means a literal `___` in a clue. The headline-only
-column excludes body-text blanks and still permits ordinary clues.
+## Revision log, 1 January 2027
 
-| December | Before IST | Fewest blanks found | Tested blank cap | Eligible grids | Headline-only grids | Example topic split | Crossings |
-| --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
-| 12 | 05:15 | 2 | 2 | 24 | 18 | 4/0/4 | 7 |
-| 18 | 05:15 | 1 | 2 | 113 | 49 | 1/0/7 | 8 |
-| 19 | 05:15 | 5 | 5 | 152 | 75 | 2/0/6 | 7 |
-| 19 | 05:30 | 2 | 2 | 17 | 15 | 3/0/5 | 7 |
-| 20 | 05:15 | 1 | 2 | 147 | 147 | 3/1/4 | 7 |
-
-Each example is the first returned grid attaining the minimum with any
-blanks confined to headlines. In table order the zero-based layout indices
-are 50, 0, 5, 5 and 0. The example on the 18th has one sports answer because
-all three sports candidates came from a single event. A hard requirement of
-two entries per topic would eliminate every board that morning.
-
-With only three events offering a non-blank clue at 05:15 on the 19th,
-**at least five blanks are mathematically necessary** for eight different
-events. Five reports share the timestamp 05:25:35. At 05:30 there are 47
-articles, 26 answers and 15 events, six offering non-blank clues. At 07:00
-the usual three-topic rules already yield 63 grids for that day, while
-12 and 18 December still lack an entertainment answer.
-
-## Decision for an early snapshot
-
-1. Fix the IST news date, index capture time, search budget and fallback
-   order before looking at any new edition. If the schedule permits, 05:30
-   offers a concrete advantage over 05:15 in this small sample. Two
-   Saturdays cannot predict the supply on 2 January 2027.
-2. With `D` distinct events offering non-blank clues, any cap below `8 - D`
-   is impossible. That bound alone cannot guarantee a connected grid.
-   The constructor checks for eight distinct events and enough topics in
-   a connected component of answers linked by shared letters.
-3. Keep the first feasible tier and record the reason for using it. If no
-   tier works, record the failure. Never use adjacent-day stories, relabel
-   an article, change the date or use player outcomes to decide which
-   snapshot to retain.
-
-## Clock and measurement details
-
-All 1,525 retained records in the five sealed editions have equal publication
-and update timestamps with `+05:30` offsets. [Edition validation](../../news/edition.py)
-requires both the represented and IST dates to match the news date. The test
-kept records from local midnight satisfying
-`published_at <= updated_at < cutoff`. For 2 January 2027, the interval from
-00:00 to 05:15 IST corresponds to 18:30 to 23:45 UTC on 1 January.
-
-The indexes were retrieved on 1 January, after the five development dates.
-The sealed edition's `retrieved_at` is the index retrieval time. It cannot
-establish live availability of individual stories. Full-day deduplication
-may have removed earlier reports. A later update cannot recreate the text
-that existed at an earlier cutoff.
-
-For a live snapshot, use a fresh [dated index](../../news/acquire.py) and
-record its actual retrieval time. Finish fetching its listed pages within
-the source's rate limits, log failures and exclude revisions after the
-chosen cutoff unless an eligible earlier copy was captured. Refreshing
-the index alone reuses existing cached pages. Use a fresh snapshot cache
-or revalidate those pages. A capped or section-limited crawl cannot establish
-coverage of the index.
-
-The offline check loaded only the five sealed news and syntax pairs above.
-For each cutoff it retained edition order, restricted the syntax map to the
-surviving core articles and recomputed both in-memory digests. It rebuilt
-and verified the [answer bank](../../creator/bank.py) for that subset so that
-title frequencies, ambiguity, answer ownership and event clustering were
-recomputed without later articles. For the first successful second, article
-drafts gave a lower bound of one entertainment candidate, eight contributing
-articles and six with a non-blank option. Every candidate timestamp from
-that bound through the first success was checked using the rebuilt bank.
-
-The [layout search](../../creator/layout.py) used seed 0, a limit of 256
-layouts and 50,000 nodes. The usual counts use [pool eligibility](../../creator/policy.py)
-before selection. The fixed-size comparison independently
-[rescanned the grids](../../creator/validation.py) and enumerated clue choices
-per layout. Search ordering or editorial changes can change the counts.
+- 07:16 IST. The first check under the revised topic and personal-name rules
+  found seven eligible events on 16 December both before 04:45 and before
+  07:00. That date was absent from the earlier five-date check.
+- 07:20 IST. After adding service, offer and proposal rules, the same
+  32 reports before 04:45 supplied 14 answers from ten events and 84
+  standard grids. Six initial regression tests passed on Python 3.11 and 3.14.
+- 07:28 IST. After the venue rules landed, the same reports yielded 23
+  answers from 15 events and 184 standard grids. The full ten-date run took
+  28.77 seconds on Python 3.14 and 27.04 seconds to reproduce on Python 3.11.
+  The Windows peak working sets were about 61 and 59 MiB respectively.
+  Each run used one Python process. No puzzle was selected or played.
+- 07:29 IST. Added a consistency test for the published counts. All seven
+  tests passed on both interpreters. Ruff passed lint and format checks.

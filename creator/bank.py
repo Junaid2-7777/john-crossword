@@ -14,7 +14,7 @@ from news.acquire import canonical, save
 from news.topics import SENSITIVE
 from solver.reader import STOP_WORDS, candidate_spans
 
-from . import brieffacts, clips, events, patterns, phrases, syntax, terms
+from . import brieffacts, clips, commerce, events, patterns, phrases, syntax, terms, venues
 
 ROOT = edition.ROOT / "data" / "banks"
 SCRATCH = edition.ROOT / ".work" / "banks"
@@ -58,6 +58,19 @@ def _cue(article: dict, draft: dict) -> tuple[str, list[str]]:
         len(anchors) >= 2 and len(anchors) / max(1, len(words)) >= 0.4
     )
     return ("direct" if explicit else "indirect"), sorted(anchors)
+
+
+def partial_hint(variant: dict) -> bool:
+    """One fifth or more of the clue's terms carry over, short of a strong match.
+
+    A strong match needs two or more anchors and at least half of the clue.
+    The editor works from the source wording before any player sees the puzzle.
+    """
+    if variant["rule"] == "headline_gap":
+        return False
+    shared = len(variant["anchors"])
+    total = len(tokens(variant["clue"]))
+    return shared > 0 and 5 * shared >= total and (shared < 2 or 2 * shared < total)
 
 
 def _variant(article: dict, entry: dict, draft: dict) -> dict:
@@ -160,6 +173,8 @@ def _drafts(pack: dict, analysis: dict, stats: dict):
             options = (
                 patterns.propose(article, entry)
                 + brieffacts.propose(article, entry)
+                + commerce.propose(article, entry)
+                + venues.propose(article, entry)
                 + phrases_by_word.get(word, [])
                 + excerpts.get(word, [])
             )
