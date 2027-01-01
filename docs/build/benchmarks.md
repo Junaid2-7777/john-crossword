@@ -28,10 +28,12 @@ For example, this prints all completed journal runs without allocating one giant
 ```python
 from engine.ledger import Ledger
 
+
 def show(event):
     data = event["data"]
     if event["event"] == "state" and data["status"] == "completed":
         print(data["run"], data["through"], data["plays"], data["attempts"])
+
 
 Ledger().check(show)
 ```

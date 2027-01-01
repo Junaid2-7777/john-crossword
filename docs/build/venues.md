@@ -107,11 +107,21 @@ for day in ("2026-12-16", "2026-12-18", "2026-12-19", "2026-12-20"):
             for d in venues.propose(a, e):
                 bank._variant(a, e, d)
                 drafts.append((a["id"], e["answer"], d))
-    kept = {(e["article_id"], e["answer"], v["rule"], v["clue"])
-            for e in compiled["candidates"] for v in e["variants"]}
+    kept = {
+        (e["article_id"], e["answer"], v["rule"], v["clue"])
+        for e in compiled["candidates"]
+        for v in e["variants"]
+    }
     retained = kept & {(aid, w, d["rule"], d["clue"]) for aid, w, d in drafts}
-    print(day, len(articles), len({a for a, _, _ in drafts}), len({w for _, w, _ in drafts}),
-          len(drafts), len(retained), edition.digest(drafts)[:16])
+    print(
+        day,
+        len(articles),
+        len({a for a, _, _ in drafts}),
+        len({w for _, w, _ in drafts}),
+        len(drafts),
+        len(retained),
+        edition.digest(drafts)[:16],
+    )
 ```
 
 ## Limits

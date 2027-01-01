@@ -112,8 +112,11 @@ for day in ("2026-12-18", "2026-12-19", "2026-12-20"):
     print("Added across topics", len(answers - descriptions), len(answers - descriptions - gaps))
     compiled = bank.compile_bank(pack, parsed)
     bank.verify(pack, compiled)
-    kept = {(e["article_id"], e["answer"], v["rule"], v["clue"])
-            for e in compiled["candidates"] for v in e["variants"]}
+    kept = {
+        (e["article_id"], e["answer"], v["rule"], v["clue"])
+        for e in compiled["candidates"]
+        for v in e["variants"]
+    }
     matched = kept & {(a, w, d["rule"], d["clue"]) for a, w, d in records}
     print("Retained clues and answers", len(matched), len({w for _, w, _, _ in matched}))
 ```

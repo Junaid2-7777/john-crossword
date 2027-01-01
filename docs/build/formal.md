@@ -20,9 +20,7 @@ training = formal.train(_first_block(), seed=77, sample_size=1, isolated=False)
 assert formal.verify(training)
 print(formal.improvement_log(training))
 
-results = formal.finals(
-    training, _held_out(), send_date="2026-12-21", isolated=False
-)
+results = formal.finals(training, _held_out(), send_date="2026-12-21", isolated=False)
 assert formal.verify(results)
 assert results["training_digest"] == training["digest"]
 assert results["frozen_state"] == training["frozen_state"]
