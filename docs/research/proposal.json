@@ -1,0 +1,193 @@
+{
+  "status": "planning_only",
+  "version": 2,
+  "as_of": "2027-01-01",
+  "frozen": false,
+  "timezone": "Asia/Kolkata",
+  "assumed_send_date": "2027-01-03",
+  "inferred_deadline": "2027-01-03T23:59:00+05:30",
+  "dates": {
+    "development": [
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "training": [
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25"
+    ],
+    "optional_audit": [
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    "final": {
+      "final-1": "2026-12-28",
+      "final-2": "2026-12-29",
+      "final-3": "2027-01-02"
+    }
+  },
+  "requirements": {
+    "size": 9,
+    "entries": 8,
+    "answer_length": [
+      3,
+      9
+    ],
+    "allowed_topics": [
+      "sports",
+      "entertainment",
+      "current_affairs",
+      "other"
+    ],
+    "personas": {
+      "sports_fan": {
+        "full_topic": "sports",
+        "miss_limit": 3
+      },
+      "entertainment_fan": {
+        "full_topic": "entertainment",
+        "miss_limit": 4
+      },
+      "current_affairs_fan": {
+        "full_topic": "current_affairs",
+        "miss_limit": 6
+      }
+    },
+    "target_inclusive": [
+      5,
+      6
+    ],
+    "rounds": 5,
+    "final_count": 3
+  },
+  "development_scale_proposal": {
+    "pool_comparisons": ["small_pilot", "up_to_100", "all_qualified"],
+    "consecutive_days_per_block": 5,
+    "rehearsals_per_block_goal": 250,
+    "supported_answer_goal": 100,
+    "layout_goal": 256,
+    "carry_counts_into_official_run": false,
+    "official_pool_budget": null
+  },
+  "pilot": {
+    "news": {
+      "first_choice": "AllIndia.news original English stories",
+      "archive": "https://allindia.news/news/{YYYY}/{MM}/{DD}/index.md",
+      "articles_per_core_topic": {
+        "floor": 6,
+        "initial": 10,
+        "maximum": 15
+      },
+      "max_page_requests_per_day": 90,
+      "require_matching_publisher_and_ist_dates": true
+    },
+    "player": {
+      "method": "fresh_per_view_span_retrieval",
+      "max_committed_attempts_per_entry": 1,
+      "feedback": [
+        "hit",
+        "stop"
+      ],
+      "write_confirmed_own_letters_only": true,
+      "weights": {
+        "unit_coverage": 0.6,
+        "nearby_coverage": 0.25,
+        "initial_capital": 0.1,
+        "title": 0.05
+      },
+      "window_tokens_each_side": 3,
+      "minimum_score": 0.35,
+      "minimum_margin": 0.05,
+      "min_shared_terms_without_cross": 2,
+      "min_shared_terms_with_cross": 1
+    },
+    "creator": {
+      "answer_grammar": "single ASCII word",
+      "required_topics": [
+        "sports",
+        "entertainment",
+        "current_affairs"
+      ],
+      "min_distinct_events": 8,
+      "min_answer_tokens_reachable_per_persona": 8,
+      "initial_answer_pool_goal": 24,
+      "initial_search_node_budget": 50000,
+      "layout_cap": 32,
+      "max_clue_options_per_entry": 2,
+      "prior_hits_misses": {
+        "full_direct": [
+          5,
+          1
+        ],
+        "full_indirect": [
+          4,
+          2
+        ],
+        "headline_direct": [
+          4,
+          2
+        ],
+        "headline_indirect": [
+          2,
+          4
+        ]
+      },
+      "forecast_order": "descending_hit_probability_then_numeric_id_then_across_first",
+      "loss": "expected_distance_to_inclusive_target",
+      "mean_weight": 1,
+      "worst_persona_weight": 0.5,
+      "update_after_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "update_from": "observed_training_attempts_only"
+    },
+    "comparison": {
+      "frozen_state": 0,
+      "paired_rounds": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "round_one_must_match": true,
+      "primary": "adaptive_minus_frozen_mean_distance",
+      "secondary": [
+        "in_band_count",
+        "all_in_band_days",
+        "worst_distance",
+        "mean_plus_half_worst",
+        "give_ups",
+        "pre_play_brier",
+        "choices_changed"
+      ]
+    },
+    "final": {
+      "frozen_state": 5,
+      "allow_updates": false,
+      "choices_per_day": 1,
+      "allow_score_based_retries": false
+    }
+  },
+  "open_before_freeze": [
+    "Compare the small pilot against larger pools and freeze the official budget before training.",
+    "Validate full-text extraction, attribution and article coverage on practice days.",
+    "Benchmark local clue drafting and template fallback and lock the chosen mode.",
+    "Verify useful differences across clue variants and reading views on development data.",
+    "Pin code, versions, seeds, evidence thresholds, editorial gates and all budgets.",
+    "Recheck actual send date, availability and access journal before opening finals."
+  ]
+}

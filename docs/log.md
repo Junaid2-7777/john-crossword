@@ -443,3 +443,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - Checked the file through event 6,166 against 32 private journal files. Every one of the 50 executions matched. The [portable check](build/benchmarks.md) verified all 150,000 published rows and 13 measured reports. Logged this verification as the next entry.
 - The journals contain 453,751 puzzle rows, 2,247,159 actual reader plays and 17,929,315 attempts. They include other local tests as well as the three main schedules. Standalone studies, independent checks and browser verifications have separate records. These counts are not additional unique dates.
+
+### 15:15 · Register the engine before opening the reserved editions
+
+- Sealed [experiment.json](experiment.json) at 15:15:02 IST. The protocol digest is `2941cb6e64af56d38a5973b4d306fd13543bf0b9db44bacb89e01cd972390b5d`. The independent check reproduced both that digest and the engine identity `f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a`. The [planning record](research/proposal.json) has the same Git blob as the earlier proposal.
+- The creator starts from the original priors, sees every retained layout on each full edition, and updates only from actual attempts on its own five puzzles. The matched control keeps its initial counts. The next two days compare frozen states. The final three dates get no updates or rerolls. The registration ties the frozen procedure to all three 50,000-pair practice archives.
+- Both checks for unopened reserved inputs passed. The archive is still closed. Push this record before collecting 21–25 December.

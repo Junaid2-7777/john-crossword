@@ -1,130 +1,26 @@
 {
-  "status": "planning_only",
-  "version": 2,
-  "as_of": "2027-01-01",
-  "frozen": false,
-  "timezone": "Asia/Kolkata",
-  "assumed_send_date": "2027-01-03",
-  "inferred_deadline": "2027-01-03T23:59:00+05:30",
-  "dates": {
-    "development": [
-      "2026-12-11",
-      "2026-12-12",
-      "2026-12-13",
-      "2026-12-14",
-      "2026-12-15",
-      "2026-12-16",
-      "2026-12-17",
-      "2026-12-18",
-      "2026-12-19",
-      "2026-12-20"
-    ],
-    "training": [
-      "2026-12-21",
-      "2026-12-22",
-      "2026-12-23",
-      "2026-12-24",
-      "2026-12-25"
-    ],
-    "optional_audit": [
-      "2026-12-26",
-      "2026-12-27"
-    ],
-    "final": {
-      "final-1": "2026-12-28",
-      "final-2": "2026-12-29",
-      "final-3": "2027-01-02"
-    }
-  },
-  "requirements": {
-    "size": 9,
-    "entries": 8,
-    "answer_length": [
+  "comparison": {
+    "audit_round": 5,
+    "control_round": 0,
+    "final_round": 5,
+    "matched_training_rounds": [
+      2,
       3,
-      9
+      4,
+      5
     ],
-    "allowed_topics": [
-      "sports",
-      "entertainment",
-      "current_affairs",
-      "other"
-    ],
-    "personas": {
-      "sports_fan": {
-        "full_topic": "sports",
-        "miss_limit": 3
-      },
-      "entertainment_fan": {
-        "full_topic": "entertainment",
-        "miss_limit": 4
-      },
-      "current_affairs_fan": {
-        "full_topic": "current_affairs",
-        "miss_limit": 6
-      }
-    },
-    "target_inclusive": [
-      5,
-      6
-    ],
-    "rounds": 5,
-    "final_count": 3
+    "primary": "adaptive_minus_control_mean_distance_to_5_or_6",
+    "rerolls": 0,
+    "seal_all_audit_choices_before_play": true,
+    "seal_all_final_choices_before_play": true,
+    "updates_on_evaluation": 0
   },
-  "development_scale_proposal": {
-    "pool_comparisons": ["small_pilot", "up_to_100", "all_qualified"],
-    "consecutive_days_per_block": 5,
-    "rehearsals_per_block_goal": 250,
-    "supported_answer_goal": 100,
-    "layout_goal": 256,
-    "carry_counts_into_official_run": false,
-    "official_pool_budget": null
-  },
-  "pilot": {
-    "news": {
-      "first_choice": "AllIndia.news original English stories",
-      "archive": "https://allindia.news/news/{YYYY}/{MM}/{DD}/index.md",
-      "articles_per_core_topic": {
-        "floor": 6,
-        "initial": 10,
-        "maximum": 15
-      },
-      "max_page_requests_per_day": 90,
-      "require_matching_publisher_and_ist_dates": true
-    },
-    "player": {
-      "method": "fresh_per_view_span_retrieval",
-      "max_committed_attempts_per_entry": 1,
-      "feedback": [
-        "hit",
-        "stop"
-      ],
-      "write_confirmed_own_letters_only": true,
-      "weights": {
-        "unit_coverage": 0.6,
-        "nearby_coverage": 0.25,
-        "initial_capital": 0.1,
-        "title": 0.05
-      },
-      "window_tokens_each_side": 3,
-      "minimum_score": 0.35,
-      "minimum_margin": 0.05,
-      "min_shared_terms_without_cross": 2,
-      "min_shared_terms_with_cross": 1
-    },
-    "creator": {
-      "answer_grammar": "single ASCII word",
-      "required_topics": [
-        "sports",
-        "entertainment",
-        "current_affairs"
-      ],
-      "min_distinct_events": 8,
-      "min_answer_tokens_reachable_per_persona": 8,
-      "initial_answer_pool_goal": 24,
-      "initial_search_node_budget": 50000,
-      "layout_cap": 32,
-      "max_clue_options_per_entry": 2,
-      "prior_hits_misses": {
+  "creator": {
+    "budget": "full",
+    "clues_per_answer_max": 2,
+    "evidence": "reached_adaptive_training_attempts_only",
+    "initial_state": {
+      "counts": {
         "full_direct": [
           5,
           1
@@ -140,54 +36,236 @@
         "headline_indirect": [
           2,
           4
+        ],
+        "headline_partial": [
+          3,
+          3
         ]
       },
-      "forecast_order": "descending_hit_probability_then_numeric_id_then_across_first",
-      "loss": "expected_distance_to_inclusive_target",
-      "mean_weight": 1,
-      "worst_persona_weight": 0.5,
-      "update_after_rounds": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "update_from": "observed_training_attempts_only"
+      "round": 0
     },
-    "comparison": {
-      "frozen_state": 0,
-      "paired_rounds": [
-        2,
-        3,
-        4,
-        5
-      ],
-      "round_one_must_match": true,
-      "primary": "adaptive_minus_frozen_mean_distance",
-      "secondary": [
-        "in_band_count",
-        "all_in_band_days",
-        "worst_distance",
-        "mean_plus_half_worst",
-        "give_ups",
-        "pre_play_brier",
-        "choices_changed"
-      ]
+    "loss": "mean_expected_distance_plus_half_worst",
+    "retain_development_counts": false,
+    "sample_size": null,
+    "search": {
+      "layout_limit": 256,
+      "layout_seed": 0,
+      "max_nodes": 50000
     },
-    "final": {
-      "frozen_state": 5,
-      "allow_updates": false,
-      "choices_per_day": 1,
-      "allow_score_based_retries": false
+    "selection_seed": 0,
+    "sparse_edition": "first_usable_tier_before_selection",
+    "style": "source_span_rules_only",
+    "update_after": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "dates": {
+    "audit": [
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    "conditional_finals": [
+      "2026-12-28",
+      "2026-12-29",
+      "2027-01-01"
+    ],
+    "development": [
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    "finals": [
+      "2026-12-28",
+      "2026-12-29",
+      "2027-01-02"
+    ],
+    "training": [
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25"
+    ]
+  },
+  "delivery_window": {
+    "backup": "2027-01-02",
+    "backup_date": "2027-01-01",
+    "backup_reasons": [
+      "no_index",
+      "incomplete_edition",
+      "no_eligible_grid"
+    ],
+    "choose_by": "availability_and_construction_before_selection_and_play",
+    "cutoff": "published_and_updated_at_or_before_retrieved_at",
+    "first_index_at_or_after": "04:30",
+    "last_index_if_needed": "04:50",
+    "page_versions": "independent_cache_per_check_frozen_at_actual_index_time",
+    "primary": "2027-01-03",
+    "primary_date": "2027-01-02",
+    "timezone": "Asia/Kolkata"
+  },
+  "digest": "2941cb6e64af56d38a5973b4d306fd13543bf0b9db44bacb89e01cd972390b5d",
+  "engine": {
+    "digest": "f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a",
+    "files": {
+      "creator/__init__.py": "9daaafbf838f9e743c48753e91b69c446aa40120167dff0718c496dd031912eb",
+      "creator/bank.py": "62447cb77da3c2e3b4bfe3fe8950f8732814ce7d969866229e6e51e252200f6e",
+      "creator/brieffacts.py": "f0e9fb4669f1820812409309f021971c7898edcbc96c8a1cdf0d9d2b3efe87d9",
+      "creator/categories.py": "763f3a3ebf66f47864266ff271230b4028189f9df91e7cd80eda43ddf4c871ba",
+      "creator/clips.py": "5b64d4b19da449416f23408a75cd69c1383cc313e1fb1275d12f2bc35201f3f7",
+      "creator/commerce.py": "21ba5e80edfeef8732107cb0d4fd5ff3d3bb7f285a26e3c502c748b720d5cdda",
+      "creator/events.py": "19f0f4a38c04fc1525aa3460aae17ff6658622e8cfe4b32bcc82191e29309498",
+      "creator/layout.py": "2117edb655537576c9c557e958c478c3a14a09a5df80dde52072909676f3d2ed",
+      "creator/patterns.py": "7303c12c9dc60aedc3cbf601bcaa1a41def20c100a27a32ded010ed6a7710d5d",
+      "creator/phrases.py": "bf5ec0ad239fe58ad76ffeb92ea77da8e458575bd2adb4e15d27d9cbd2d8c590",
+      "creator/policy.py": "ae2eed0825a30c22480e5b63881567c9aa2e0a408cc49069314c726c73b1a837",
+      "creator/syntax.py": "2fa6ce468d35288335bfc3164177b76b8dd6a2ba8df96d6bc3fa9844bf482165",
+      "creator/terms.py": "a4efa00841c49a0996dda88bece155d73d5b1cc0731190211e4599e60826a8ca",
+      "creator/validation.py": "a2d45dbe588f44c4e90cc2443550fb4f2923f2da18f3c10969347503e93f7110",
+      "creator/venues.py": "90c96bbcf73825fd434654683302814ca69a59f477676f88a2df3dd0f7b75571",
+      "engine/edition.py": "027f64bfee4dca4975f835eb4cf71c8c90a3d87d7c10dca68d233089f0bbf4f6",
+      "engine/followup.py": "f6d8f6a1338068d1ea72136685db2b9cf928b8bf2aceef3366a557fbbc65733b",
+      "engine/formal.py": "724026c6ffa068d72c1d2fc9d78c82b1dbb44c9a896bd23c01c301467846ec4c",
+      "engine/library.py": "35c51471c7aa2af2282c1bcd9b9fff095eb931d9cb2d3f918af89441eab1599b",
+      "engine/proof.py": "57df5edd08f0d8012e8e90a0fb6e49a0962ac7cb5b3590a17fb72fedc4c41a78",
+      "engine/suite.py": "3979999394f8583416a3e7a4a7215f7f3207be4caf1c1c777c96cad29e74a7f4",
+      "init/check_puzzle.py": "f58904bcb1d9f8ab0527a071b03c24d5f310ffdf72af5cc2318b51d5abd18d1b",
+      "news/__init__.py": "edf0928773f128544a497eea75e6564799b462026b1ad2d9343d41963380b788",
+      "news/acquire.py": "9fd3106354a98c2ff43941fae1891270fa695c43cf02c751c393877dac5ff6ba",
+      "news/edition.py": "0af1dc86656955cd5d8748c99f86aebb92578d8cd1110da67bf58bc25e5146a1",
+      "news/topics.py": "213504350f14f7078f29cf50db77fb02e9e5a40ff00cd43a166f0510ec369007",
+      "solver/__init__.py": "b84ed4156f58c4b04452b990c1e91eb11fd61879f6ca9abf03cbbc241888066f",
+      "solver/reader.py": "da0b50811114f7e0dd0d07f2347ce80b57c134926fc66cf83fb7f12c473b3e09",
+      "solver/referee.py": "9220ef657a4140b867d9469cc4cf09aff1b9c18adec0bbdbbd531be0a28fa496"
     }
   },
-  "open_before_freeze": [
-    "Compare the small pilot against larger pools and freeze the official budget before training.",
-    "Validate full-text extraction, attribution and article coverage on practice days.",
-    "Benchmark local clue drafting and template fallback and lock the chosen mode.",
-    "Verify useful differences across clue variants and reading views on development data.",
-    "Pin code, versions, seeds, evidence thresholds, editorial gates and all budgets.",
-    "Recheck actual send date, availability and access journal before opening finals."
-  ]
+  "evidence": {
+    "ref-practice-10-10000": {
+      "attempts": 1922732,
+      "digest": "43b547ab12613d0b239dbcde60cf9139e92326f0ff9ef1cd6963dd3ee5887765",
+      "pairs": 50000,
+      "plays": 240948
+    },
+    "ref-practice-100-10000": {
+      "attempts": 2026680,
+      "digest": "0808591bf9da029ab44dc629f72147cb0fce502386b7b1419c8ba361f8ee1cdf",
+      "pairs": 50000,
+      "plays": 253956
+    },
+    "ref-practice-full-10000": {
+      "attempts": 2025555,
+      "digest": "c088aeca0ffbb65a7ebda77479cefd4eb162ceadebe1010ba1e0a0f7ab1aab74",
+      "pairs": 50000,
+      "plays": 253794
+    }
+  },
+  "frozen": true,
+  "news": {
+    "archive_absence": {
+      "confirmations": 2,
+      "http_status": [
+        404,
+        410
+      ],
+      "past_dates_only": true
+    },
+    "credit": {
+      "author": "AllIndia.news",
+      "changes": "Regular article text with citation markers, headings and extra spacing removed. Lead included once. Derived puzzle clues are adaptations. Each article links to its original.",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "scope": "https://allindia.news/license/"
+    },
+    "index": "https://allindia.news/news/{yyyy}/{mm}/{dd}/index.md",
+    "inventory": "all_indexed_articles_passing_eligibility",
+    "live_absence": "incomplete_edition",
+    "requests": {
+      "concurrent": 1,
+      "minimum_interval_seconds": 1.25
+    },
+    "same_published_and_updated_ist_day": true,
+    "syntax": {
+      "library": "spacy",
+      "pipeline": "en_core_web_sm",
+      "release": "3.8.0",
+      "version": "3.8.21"
+    },
+    "syntax_device": "cpu"
+  },
+  "practice_identity": "355d58c602029cdb1d62a4ab1dd4d9ae88cd35d2909df0baec72031991134ea1",
+  "procedure": {
+    "engine/delivery.py": "29fcfbcfd0c1e79f3f5291607b0b896cf228e5d5394c9ba8ad2a5e7b77ecbd39",
+    "engine/history.py": "e43edc945880dc902592495fba1816802035cee52e8cc8b4bce2f09d5792cdd9",
+    "engine/jobs.py": "71fb29421e631bd66c7ee3ac556afb56451fb341b2071694fe2191eb256867b9",
+    "tools/prepare.py": "3bce73ff7c29c462694892c4ac3ca4dcd05dc4a2a374a561d64440970f4e8429",
+    "tools/protocol.py": "b7d60ab6ff80fc817696baac989993b4e28ceb503a92e629fef32bb47f68799a",
+    "tools/release.py": "cc0f4466f2c82f70959755cf02147eb6e0c9bdbd1c132ad574f3f2948a9678db"
+  },
+  "reader": {
+    "crossings": "own_confirmed_letters",
+    "feedback": [
+      "hit",
+      "stop"
+    ],
+    "isolated": true,
+    "max_attempts_per_slot": 1,
+    "method": "stateless_span_retrieval",
+    "min_lead": 0.05,
+    "min_score": 0.35,
+    "other_access": "all_headlines",
+    "score_weights": {
+      "capital": 0.1,
+      "coverage": 0.6,
+      "headline": 0.05,
+      "proximity": 0.25
+    },
+    "views": {
+      "current_affairs_fan": {
+        "consecutive_misses": 6,
+        "full_topic": "current_affairs"
+      },
+      "entertainment_fan": {
+        "consecutive_misses": 4,
+        "full_topic": "entertainment"
+      },
+      "sports_fan": {
+        "consecutive_misses": 3,
+        "full_topic": "sports"
+      }
+    }
+  },
+  "registered_at_ist": "2027-01-01T15:15:02+05:30",
+  "requirements": {
+    "answer_length": [
+      3,
+      9
+    ],
+    "entries": 8,
+    "final_count": 3,
+    "rounds": 5,
+    "size": 9,
+    "target": [
+      5,
+      6
+    ],
+    "topics": [
+      "sports",
+      "entertainment",
+      "current_affairs",
+      "other"
+    ],
+    "unique_events": 8
+  },
+  "status": "frozen_before_collection",
+  "version": 3
 }
