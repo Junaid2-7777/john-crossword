@@ -12,11 +12,13 @@ from unittest.mock import patch
 
 from engine import delivery, jobs, library, suite
 from engine.history import History
+from engine.ledger import Ledger
+from engine.recording import RecordingHistory
 from news import acquire
 from news.edition import digest
 from tests.test_history import FixtureLibrary
 from tests.test_suite import _edition
-from tools import protocol, release
+from tools import benchmarks, protocol, release
 
 _DAYS = tuple(f"2001-01-{n:02d}" for n in range(1, 23))
 _PRACTICE, _TRAINING, _AUDIT = _DAYS[:10], _DAYS[10:15], _DAYS[15:17]
@@ -153,14 +155,15 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(protocol.record_window([check])["send_date"], _SEND)
 
     def test_registered_release_verifies_and_reproduces_after_restarting(self):
-        with closing(History(self.journal)) as store:
+        ledger = Ledger(self.journal.with_name("benchmarks.json"))
+        with closing(RecordingHistory(self.journal, ledger=ledger)) as store:
             release.benchmark(store, release.BUDGETS, publish=True)
         registration = protocol.seal()
         available = (*_TRAINING, *_AUDIT, *_FINALS)
         books = PaperLibrary(self.data, allowed_days=available)
         reports = {}
         for kind, days in _SCHEDULE.items():
-            with closing(History(self.journal)) as store:
+            with closing(RecordingHistory(self.journal, ledger=ledger)) as store:
                 reports[kind] = release.official(store, kind)
                 key = "official-" + kind
                 self.assertEqual(store.get(key)["status"], "completed")
@@ -177,6 +180,11 @@ class DeliveryTests(unittest.TestCase):
             self.assertEqual(reports[kind]["frozen_state"], reports["training"]["frozen_state"])
         receipts = delivery.verify(books, folder=self.folder)
         self.assertEqual(protocol.verify_delivery(books, receipts), registration["digest"])
+        coverage = benchmarks.check(ledger, archives=books)
+        self.assertEqual(len(coverage["published"]["archives"]), 6)
+        self.assertEqual(sum(coverage["published"]["archives"].values()), 30 + 5 + 2 + 3)
+        self.assertEqual(coverage["journal_totals"]["rounds"], 40)
+        self.assertEqual(coverage["matched_journals"], 0)
         with closing(History(self.journal)) as store:
             for kind, count in (("training", 10), ("audit", 4), ("finals", 3)):
                 proof = receipts[kind]
