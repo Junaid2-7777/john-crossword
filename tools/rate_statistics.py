@@ -8,6 +8,7 @@ from math import factorial
 
 from creator import policy
 from creator.validation import WORD_COUNT
+from engine import stop_counts
 from solver.referee import PERSONAS
 
 _N = len(PERSONAS)
@@ -38,17 +39,9 @@ def validate_outcomes(groups, outcomes):
     if not isinstance(outcomes, list) or len(outcomes) != seen:
         raise ValueError("Expected one outcome per distinct board")
     for row in outcomes:
-        if not isinstance(row, list) or len(row) != _N + 3 or any(type(v) is not int for v in row):
+        if not isinstance(row, list) or len(row) != _N + 3:
             raise ValueError("Expected integer scores, attempt count and stop counts")
-        scores = row[:_N]
-        attempts, gave_up, early = row[_N:]
-        if (
-            any(not 0 <= score <= WORD_COUNT for score in scores)
-            or not sum(scores) <= attempts <= _SLOTS
-            or not 0 <= early <= gave_up <= _N
-            or (early > 0) != (attempts < _SLOTS)
-        ):
-            raise ValueError("Inconsistent board scores, attempts or stops")
+        stop_counts.validate(row[:_N], *row[_N:])
 
 
 def _shares(masks):

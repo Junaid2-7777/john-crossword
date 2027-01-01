@@ -4,11 +4,23 @@ import unittest
 from itertools import permutations
 
 from creator import policy
+from creator.validation import LIMITS
 from solver.referee import PERSONAS
 from tools.rate_statistics import Totals
 
 DAY = "2000-01-02"
 FIXED = [4, 7, 5, 24, 0, 0]
+
+
+def _hits_first(scores):
+    """Keep each invented score and follow its hits with misses until the reader stops."""
+    stops = [s + LIMITS[p] for s, p in zip(scores, PERSONAS, strict=True)]
+    return [
+        *scores,
+        sum(min(n, 8) for n in stops),
+        sum(n <= 8 for n in stops),
+        sum(n < 8 for n in stops),
+    ]
 
 
 def _enumerate_shares(decisions, readers):
@@ -85,11 +97,11 @@ class RateStatisticsTests(unittest.TestCase):
     def test_all_masks_match_all_120_orders_in_every_scope(self):
         first = (
             list(range(32)),
-            [[(m * k + m // k) % 9 for k in (3, 5, 7)] + [24, 0, 0] for m in range(32)],
+            [_hits_first([(m * k + m // k) % 9 for k in (3, 5, 7)]) for m in range(32)],
         )
         second = (
             [m % 4 for m in range(32)],
-            [FIXED, [5, 5, 6, 24, 1, 0], [4, 6, 5, 23, 1, 1], [7, 3, 1, 20, 2, 2]],
+            [FIXED, [5, 5, 6, 24, 1, 0], [4, 6, 5, 23, 1, 1], [7, 3, 1, 22, 2, 2]],
         )
         other = "2000-01-03"
         totals = Totals()
@@ -133,6 +145,16 @@ class RateStatisticsTests(unittest.TestCase):
         totals.add(DAY, [0] * 32, [FIXED])
         self.assertEqual(before["overall"]["plays"], 3)
         self.assertEqual(totals.summary()["overall"]["plays"], 6)
+
+    def test_a_last_slot_stop_cannot_hide_a_skipped_clue(self):
+        totals = Totals()
+        totals.add(DAY, [0] * 32, [[5, 6, 5, 24, 1, 0]])
+        totals.add(DAY, [0] * 32, [[0, 0, 0, 13, 3, 3]])
+        self.assertEqual(totals.summary()["overall"]["masks"][0]["skipped"], 11)
+        for impossible in ([5, 6, 5, 23, 1, 1], [0, 0, 0, 0, 3, 3], [8, 8, 8, 24, 1, 0]):
+            with self.subTest(row=impossible), self.assertRaises(ValueError):
+                totals.add(DAY, [0] * 32, [impossible])
+        self.assertEqual(totals.summary()["overall"]["decisions"], 2)
 
     def test_reject_invalid_rows_before_counting_any_setting(self):
         group = [0] * 32

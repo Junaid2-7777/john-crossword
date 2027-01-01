@@ -8,6 +8,7 @@ from itertools import product
 
 from creator import policy
 from creator.validation import LIMITS
+from engine import stop_counts
 from engine import transfer_counts as counts
 from solver.referee import PERSONAS
 
@@ -198,7 +199,7 @@ class TransferCountsTests(unittest.TestCase):
             scores, attempts, stops, early = zip(*trio, strict=True)
             expected[scores].add((sum(attempts), sum(stops), sum(early)))
         for scores in product(range(9), repeat=3):
-            self.assertEqual(counts._feasible(scores), expected[scores])
+            self.assertEqual(stop_counts.feasible(scores), expected[scores])
 
     def test_expected_order_count_and_types_are_mandatory(self):
         rows = _sample()

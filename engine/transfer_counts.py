@@ -7,8 +7,10 @@ from copy import deepcopy
 from datetime import date
 
 from creator import policy
-from creator.validation import LIMITS, WORD_COUNT
+from creator.validation import WORD_COUNT
 from solver.referee import PERSONAS
+
+from . import stop_counts
 
 ARMS = ("fixed", "overall", "access", "groups")
 DAYS = ("2026-12-30", "2026-12-31")
@@ -58,24 +60,6 @@ def states(frozen: dict) -> dict:
     }
 
 
-def _feasible(scores):
-    """Possible (attempts, gave up, stopped early) totals given three final scores."""
-    totals = {(0, 0, 0)}
-    for who, hits in zip(PERSONAS, scores, strict=True):
-        limit = LIMITS[who]
-        options = []
-        # Without a stop, every gap around the hits can hold at most limit - 1 misses.
-        if WORD_COUNT - hits <= (hits + 1) * (limit - 1):
-            options.append((WORD_COUNT, 0, 0))
-        # With a stop, the last gap contains exactly limit misses. The other
-        # gaps can contribute zero through hits * (limit - 1) further attempts.
-        first = hits + limit
-        last = min(WORD_COUNT, first + hits * (limit - 1))
-        options.extend((n, 1, int(n < WORD_COUNT)) for n in range(first, last + 1))
-        totals = {(a + n, g + stopped, e + early) for a, g, e in totals for n, stopped, early in options}
-    return totals
-
-
 def _fingerprint(value):
     return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) is not None
 
@@ -113,16 +97,7 @@ def validate_row(row: dict, day: str, offset: int) -> None:
             or not _fingerprint(board["trace"])
         ):
             raise ValueError("Expected scores and a trace fingerprint for every board")
-        scores = board["scores"]
-        counts = (board["attempts"], board["gave_up"], board["early"])
-        if (
-            not isinstance(scores, list)
-            or len(scores) != len(PERSONAS)
-            or any(type(n) is not int or not 0 <= n <= WORD_COUNT for n in scores)
-            or any(type(n) is not int for n in counts)
-            or counts not in _feasible(scores)
-        ):
-            raise ValueError("Inconsistent transfer scores, attempts or stops")
+        stop_counts.validate(board["scores"], board["attempts"], board["gave_up"], board["early"])
 
 
 def _scope(rows):
