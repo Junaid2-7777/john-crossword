@@ -29,7 +29,9 @@ The saved editions, grammar analysis, clue banks, player, icons and fonts are in
 
 The dashboard opens on the fifth training puzzle. Switch to **Learning → round 2 → Trace feedback**. Four correct guesses on the first day raised the estimate for partial headline hints from 50% to 70%. This changed one clue, **VOYAGER**. Two readers then left it blank. Omit any one of the four earlier hits and the original clue returns.
 
-The [five-day run](docs/build/training.md) used 1,617 full articles. After the shared start, prediction error improved from **0.1400 to 0.0984** on the same 96 attempted clues. Both creators averaged **0.583 words outside the target**. Learning helped on one day, tied on one and hurt on two. See the [code-written log](submission/improvement.md) or repeat the five updates and controls with `python run.py train`.
+The [five-day run](docs/build/training.md) used 1,617 full articles. After the shared start, both creators averaged **0.583 words outside the target**. The learner got all three readers into range on **0 of 4** boards, the control on **1 of 4**. Learning helped on one day, tied on one and hurt on two. See the [code-written log](submission/improvement.md) or repeat the five updates and controls with `python run.py train`.
+
+The creator got better at predicting individual guesses. Mean squared error fell from **0.1400 to 0.0984** on the same 96 attempted clues. Predicting who would finish in range was harder. On those same four boards, [error for the 5–6 target](docs/build/target_plan.md) rose from 0.2449 to 0.2488 across 12 reader scores.
 
 On [two later dates](docs/build/followup.md) the frozen learner came closer both times. Average distance fell from **1.000 to 0.500**, with four of six reader scores in range versus two for the control. Current affairs still solved seven and eight. Neither board hit all three targets together. Two dates give a limited test of transfer.
 

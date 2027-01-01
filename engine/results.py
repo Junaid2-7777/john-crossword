@@ -10,7 +10,7 @@ import zlib
 from news.acquire import canonical
 from news.edition import digest
 
-from . import brief, delivery, history, jobs
+from . import brief, delivery, history, jobs, target_forecast
 from .library import AUDIT, TRAINING, final_dates
 
 _FORMAL = brief.KINDS
@@ -232,6 +232,13 @@ def overview(library, store):
         names.append(name)
     for item in public.experiments:
         item["receipt"] = public.receipts.get(item["kind"])
+        if item["receipt"]:
+            try:
+                forecasts = target_forecast.evaluate(public.formal[item["kind"]]["report"])
+            except _INVALID:
+                # An unavailable comparison cannot invalidate unrelated downloads.
+                continue
+            item["target_forecast"] = forecasts
     return {"experiments": public.experiments, "files": names}
 
 

@@ -13,7 +13,8 @@ Start with [one local command](../README.md), then follow the question you want 
 
 | Question | Evidence and limits |
 | --- | --- |
-| Did the required five updates help? | The [training result and worked VOYAGER example](build/training.md) explain the tie on target distance and the gain in predictive accuracy. The [code-written log](../submission/improvement.md) preserves each day. |
+| Did the required five updates help? | The [training result and worked VOYAGER example](build/training.md) explain the tie on target distance and the gain on individual guess predictions. The [code-written log](../submission/improvement.md) preserves each day. |
+| Could the creator predict which readers would solve five or six clues? | The [score forecast check](build/target_plan.md) independently counts all 256 hit and miss patterns per forecast and compares both sets of probabilities on the same boards. |
 | Does a fifth group of clues help? | [Development and confirmation studies](build/learning_study.md) compare keeping partial hints separate with pooling them. |
 | Can one guess change a later choice? | [Trace individual feedback](build/decision.md#trace-one-guess) and check [all 240 omissions](build/feedback_audit.md) against the [advance plan](build/feedback_plan.md). |
 | Why stop at five updates? | The brief specifies five. A [ten-day test](build/ten_day.md) compares continuing, freezing, restarting and keeping the initial estimates. |

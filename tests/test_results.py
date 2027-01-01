@@ -208,7 +208,8 @@ class PublicTests(unittest.TestCase):
                     "rows",
                     "receipt",
                     "send_date",
-                },
+                }
+                | (set() if kind == "suite" else {"target_forecast"}),
             )
             self.assertEqual(row["articles"], 8 * len(row["config"]["days"]))
             self.assertEqual(row["send_date"], ASSUMED_SEND if kind == "finals" else None)
@@ -216,6 +217,11 @@ class PublicTests(unittest.TestCase):
                 self.assertEqual(row["rows"], [])
                 self.assertIsNone(row["receipt"])
                 continue
+            forecast = row["target_forecast"]
+            positions = {"training": [2, 3, 4, 5], "audit": [1, 2], "finals": [1, 2, 3]}[kind]
+            self.assertEqual([d["position"] for d in forecast["dates"]], positions)
+            self.assertEqual(forecast["plays"], len(positions) * 3)
+            self.assertEqual(forecast["in_band"], sum(row["rows"][p - 1]["in_band"] for p in positions))
             self.assertEqual(row["rows"], self.store.page(row["id"])["items"])
             self.assertEqual(
                 row["receipt"],
@@ -303,6 +309,7 @@ class PublicTests(unittest.TestCase):
         self.assertNotIn("submission.zip", result["files"])
         training = next(r for r in result["experiments"] if r["kind"] == "training")
         self.assertIsNone(training["receipt"])
+        self.assertNotIn("target_forecast", training)
         with self.assertRaises(ValueError):
             self.get("submission.zip")
 
