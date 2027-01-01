@@ -275,7 +275,11 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
             rule = str(variant.get("rule", ""))
             pattern_bit = patterns.setdefault(rule, 1 << len(patterns))
             name = bool(_NAME_REQUEST.search(clue))
-            personal = name or rule in {"role_name", "named_subject", "batting", "bowling", "cast"}
+            personal = (
+                name
+                or item.get("person", False)
+                or rule in {"role_name", "named_subject", "batting", "bowling", "cast", "contract"}
+            )
             allowed.append(
                 _Option(
                     word,
@@ -297,21 +301,23 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
     full = [sum(1 << i for i, t in enumerate(topics) if t == subject) for subject in CORE_TOPICS]
     balanced = sum(mask.bit_count() >= 2 for mask in full)
     one_cross = sum(1 << i for i, count in enumerate(counts) if count == 1)
+    abbreviations = [item.get("kind") == "abbreviation" for item in items]
     quality = _quality(layout)
     base = quality + math.fsum(_quality(item) for item in items) / WORD_COUNT
     best = {}
     tier = None
     combinations = 0
     for combination in itertools.product(*choices):
-        direct = starts = forms = gaps = names = people = 0
+        direct = starts = forms = gaps = names = people = mechanical = 0
         cue_quality = 0.0
-        for option in combination:
+        for i, option in enumerate(combination):
             direct |= option.direct_bit
             starts |= option.opening_bit
             forms |= option.pattern_bit
             gaps += option.gap
             names += option.name_request
             people += option.personal
+            mechanical += option.name_request or option.gap or abbreviations[i]
             cue_quality += option.quality
         if names > 2 or people > 4 or (gaps > 2 and not rescue):
             continue
@@ -345,6 +351,8 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
         score = (base + cue_quality / WORD_COUNT) / 3
         rank = (
             -balanced,
+            max(0, mechanical - 2),
+            max(0, people - 3),
             gaps,
             -forms.bit_count(),
             names,
@@ -362,6 +370,8 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
     if not combinations:
         return None
     identity = [key, quality, [(item["event_id"], _quality(item)) for item in items], choices]
+    if any(abbreviations):
+        identity.append(abbreviations)
     if rescue:
         identity.append([[v.get("rule") for v in item["variants"]] for item in items])
     return _Layout(

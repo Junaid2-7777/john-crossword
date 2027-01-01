@@ -33,6 +33,11 @@ LEXICON = {
         grand-prix motorsport race formula-one f1 olympic olympics world-cup
         medal medallist medals champion semifinal semi-final championship squad
         dhoni kohli rohit ronaldo messi rcb csk mumbai-indians match matches
+        archery archers baseball softball ufc mma wnba goalie wicketkeeper
+        wicketkeeping wicket-keeper weightlifting shot-put sprinter horse-racing
+        equestrian cycling marathon gymnasts gymnastics swimmers swimming
+        assists rebounds kicker injured-reserve touchdown touchdowns knockout
+        linebacker cornerback fullback midfielder batsmen jockey
     """,
     "entertainment": """
         film films actor actress actors actresses starring starrer cinema cinemas
@@ -44,6 +49,8 @@ LEXICON = {
         composer soundtrack rapper band vocalist celebrity celebrities
         screenwriter producer comedian bigg-boss showbiz superstar entertainment
         debutant screenplay superstar amazon-prime zee5 jiohotstar doomsday
+        concerts musicals theatre tv-series drama sitcoms comedy vocals
+        playback-singer director-producer documentary
     """,
     "current_affairs": """
         economy economic finance company companies banking bank banks investment
@@ -65,9 +72,40 @@ LEXICON = {
         municipal-corporation regulations legislator campaign policies governor
         airline airlines contract shipping costs buyers acquisitions adani hire
         corporate corporation deals hires merger ceo workforce sales marketing
+        voters bypoll bypolls legislative election-commission political-party
+        legislatures legislature parliamentarian aiadmk dmk samajwadi shiv-sena
+        communist parliamentarians passes-bill security-council g20 brics g7
+        annual-budget employment loans currency forex bullion real-estate
+        gold-prices gold-rates silver-prices mergers ipos securities lending
+        fintech savings-accounts fixed-deposits trade-pact monetary co-founder
+        electronics semiconductor semiconductors wearable wearables
+        quantum-computing console consoles
     """,
 }
 TERMS = {name: frozenset(group.split()) for name, group in LEXICON.items()}
+# A source credit such as "NDTV Sports reported" describes who wrote the
+# article. Remove publisher-like phrases only in the classifier's body copy.
+_OUTLET = re.compile(
+    r"\b(?:[A-Z]{2,10}\d* (?:Profit|Sports|Tech|Entertainment|Business|Digital)|"
+    r"(?:Economic|Business|Sports|Tech) (?:Times|Today|Standard|Post|News|Daily|Now|Review|Herald)|"
+    r"(?:[A-Z][a-z]+ ){1,3}(?:Sports|Business|Tech) Desk)\b"
+)
+_AMBIGUOUS = {
+    "sports": {"goals", "goal", "coach", "race", "matches", "match", "penalty", "rebounds", "assists"},
+    "entertainment": {"director", "producer", "band"},
+}
+_GAME = frozenset(
+    """
+    roster game bench midfielder scoring playoff won matchday fixtures injury scored
+    home-run gallops standings points game-winning win streak track-work
+    """.split()
+)
+_PRODUCTION = frozenset(
+    """
+    cinemas box-office concert concerts films cinema movie film movies
+    song music album composer singer screenplay ott bigg-boss
+    """.split()
+)
 NEUTRAL = frozenset(
     {
         "new",
@@ -148,22 +186,50 @@ def keywords(text: str) -> set[str]:
 
 
 def topic(title: str, body: str, section: str) -> tuple[str, list[str]]:
-    heading, lead, report = keywords(title), keywords(body[:360]), keywords(body)
+    heading = keywords(title)
+    text = _OUTLET.sub(lambda m: " " * len(m.group()), body)
+    lead, report = keywords(text[:360]), keywords(text)
+    desk = EDITORIAL.get(section)
+    # A train coach, a career goal or an executive director requires separate
+    # supporting evidence to justify full access outside a specialist section.
+    for subject, weak in _AMBIGUOUS.items():
+        if desk != subject and not (heading | lead) & (TERMS[subject] - weak):
+            heading -= weak
+            lead -= weak
+            report -= weak
+    if (heading | lead) & {"photo", "photos", "instagram", "selfie", "selfies"}:
+        heading.discard("shares")
+        lead.discard("shares")
+        report.discard("shares")
+
     scores = {}
     for subject, terms in TERMS.items():
         scores[subject] = (
-            3 * len(heading & terms)
-            + 2 * len(lead & terms)
-            + len(report & terms)
-            + int(EDITORIAL.get(section) == subject)
+            3 * len(heading & terms) + 2 * len(lead & terms) + len(report & terms) + int(desk == subject)
         )
+    # A concert can have a clash with a summit. A film can report earnings.
+    # A production cue corroborated by its desk counts as one more lead term.
+    if desk == "entertainment" and (heading | lead) & _PRODUCTION:
+        scores[desk] += 2
     best = max(scores, key=scores.get)
     signal = (heading | lead) & TERMS[best]
-    if section == "Entertainment" and scores[best] < 5:
-        return CORE[1], ["entertainment desk"]
     if not signal or scores[best] < 4:
-        return "other", []
-    if len([v for v in scores.values() if v == scores[best]]) != 1:
+        if personalities := heading & {"streamer", "streamers"}:
+            return "entertainment", sorted(personalities)
+        # A specialist desk needs more evidence because both desks also carry
+        # general-interest wire stories.
+        if desk not in _AMBIGUOUS:
+            return "other", []
+        best = desk
+        signal = (heading | report) & (TERMS[desk] - _AMBIGUOUS[desk])
+        if desk == "sports":
+            games = (heading | lead) & _GAME
+            if not games and len(signal) < 2:
+                return "other", []
+            signal |= games
+        if not signal:
+            return "other", []
+    elif sum(value == scores[best] for value in scores.values()) != 1:
         return "other", []
     return best, sorted(signal, key=lambda x: (x not in heading, -len(x), x))[:5]
 

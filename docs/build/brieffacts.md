@@ -11,7 +11,7 @@ sentence as its supporting passage.
 
 - **Products.** Keep the model and unit together. A story comparing two phones
   can quote two prices and two battery capacities. A pronoun alone cannot identify
-  either model.
+  either model. Keep an explicit country count when a service has limited reach.
 - **Markets.** Keep the buyer distinct from the investment. Use the price at
   listing for a debut clue, even if the offering price is in the same sentence.
 - **Public decisions.** Preserve the difference between a proposed bill, an
@@ -35,36 +35,38 @@ observations from the development run.
 | 18 | App with SIM Permission under Account on Android | [WHATSAPP](https://allindia.news/news/whatsapp-starts-sim-checks-in-india-ahead-of-1-january-2027-rules/) |
 | 18 | Lake in Odisha's Rs 1,573.25 crore restoration plan | [CHILIKA](https://allindia.news/news/odisha-clears-five-year-chilika-lake-restoration-plan-of-rs-1-573/) |
 | 19 | SpaceX's proposed orbital data centre | [STARMIND](https://allindia.news/news/spacex-starmind-plan-raises-questions-on-reliance-on-private-satellites/) |
-| 19 | City where Arijit Singh's concert moved to 24 January | [AHMEDABAD](https://allindia.news/news/arijit-singh-ahmedabad-show-moved-to-24-january-2027/) |
+| 19 | Proposed legislation raising public banks' foreign investment cap from 20% to 49% | [BILL](https://allindia.news/news/government-plans-bill-to-raise-foreign-investment-limit-in-public-sector-banks/) |
 | 20 | Investor with a $4 billion stake in PepsiCo | [ELLIOTT](https://allindia.news/news/elliott-looks-for-pepsico-board-picks-as-snack-sales-stay-flat/) |
 | 20 | V80 FE power pack rated at 7,000mAh | [BATTERY](https://allindia.news/news/vivo-v80-fe-vs-vivo-v80-price-screen-camera-and-battery-compared/) |
+| 20 | Smart TV brand offering GTA 6 via Xbox Cloud Gaming in 11 countries | [SAMSUNG](https://allindia.news/news/samsung-tvs-can-stream-gta-6-through-xbox-cloud-gaming/) |
 
 ## Development checks on 1 January 2027
 
 Python 3.11.17 and 3.14.7 produced the same ordered drafts from the sealed
-editions. All 60 passed the individual [bank checks](../../creator/bank.py).
-The counts and digests below are unchanged since the previous run. The added
+editions. All 59 passed the individual [bank checks](../../creator/bank.py).
+The previous run produced 60 drafts. The refreshed edition classifies the
+[Ahmedabad concert](https://allindia.news/news/arijit-singh-ahmedabad-show-moved-to-24-january-2027/)
+as entertainment, so it no longer contributes a current-affairs draft. The added
 column compares distinct daily current-affairs answers against the relation
 writer alone, before bank selection.
 
 | Day | Stories | Answers | Added | Drafts | Direct | Indirect | Draft digest prefix |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 18 Dec | 10 | 16 | 15 | 16 | 13 | 3 | 4e7ffbea17fc3db5 |
-| 19 Dec | 16 | 20 | 18 | 23 | 10 | 13 | 326bb70e74985067 |
-| 20 Dec | 12 | 19 | 19 | 21 | 9 | 12 | 31a3eee66e5f367e |
+| 18 Dec | 10 | 16 | 15 | 16 | 13 | 3 | c6b13f8b8ed1e594 |
+| 19 Dec | 15 | 19 | 17 | 22 | 9 | 13 | 3579f79b6004300f |
+| 20 Dec | 12 | 19 | 19 | 21 | 9 | 12 | cbb783a1e3c35ce4 |
 
-Across all topics, this writer supplied 15, 18 and 18 distinct daily spellings
+Across all topics, this writer supplied 15, 17 and 18 distinct daily spellings
 missing from both the relation writer and [parsed phrases](../../creator/phrases.py).
-Those counts stayed the same after the [wording changes](patterns.md).
 Including [gap clues](../../creator/clips.py) in the comparison left 8, 11
-and 11 spellings unique to this writer, previously 8, 10 and 11. This comparison
+and 11 spellings unique to this writer, unchanged from the last run. This comparison
 uses raw proposals. The editor requests gaps only for entries classified as names.
 
-With all writers active, the bank kept 16, 21 and 20 current-affairs clues
-from this writer. Those 57 clues covered all 16, 20 and 19 daily answers and
-included the six examples above. No trial layouts or plays were used.
+With all writers active, the bank kept 16, 20 and 20 current-affairs clues
+from this writer. Those 56 clues covered all 16, 19 and 19 daily answers and
+included the seven examples above. No trial layouts or plays were used.
 
-Run `python -m unittest tests.test_brieffacts -v` for the 14 synthetic tests.
+Run `python -m unittest tests.test_brieffacts -v` for the 15 synthetic tests.
 The code below reproduces the table and comparisons using the sealed editions
 and cached sentence analyses.
 

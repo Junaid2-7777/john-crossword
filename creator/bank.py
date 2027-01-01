@@ -118,6 +118,24 @@ def _choose(variants: list[dict]) -> list[dict]:
     return options
 
 
+def _people(sentences) -> set[str]:
+    """Corroborate a person with repeated tagging or adjacent personal-name tokens."""
+    mentions = Counter()
+    names = set()
+    for sent in sentences:
+        previous = None
+        for token in sent.tokens:
+            if token.entity != "PERSON":
+                previous = None
+                continue
+            word = token.text.upper()
+            mentions[word] += 1
+            if previous:
+                names.update((previous, word))
+            previous = word
+    return names | {word for word, count in mentions.items() if count >= 2}
+
+
 def _drafts(pack: dict, analysis: dict, stats: dict):
     pages = pack["articles"]
     clusters = events.group(pages)
@@ -132,11 +150,13 @@ def _drafts(pack: dict, analysis: dict, stats: dict):
         stats["eligible_stories"] += 1
         stats["eligible_terms"] += len(entries)
         sentences = list(syntax.sentences(article, analysis))
+        people = _people(sentences)
         phrases_by_word = phrases.proposals(article, sentences)
         excerpts = clips.proposals(sentences, {w["answer"] for w in entries if w["kind"] == "name"})
         for entry in entries:
             entry["event_id"] = clusters[entry["article_id"]]
             word = entry["answer"]
+            entry["person"] = entry["kind"] == "name" and word in people
             options = (
                 patterns.propose(article, entry)
                 + brieffacts.propose(article, entry)
@@ -194,6 +214,7 @@ def compile_bank(pack: dict, analysis: dict) -> dict:
         cues=dict(Counter(v["cue"] for v in all_variants)),
         rules=dict(Counter(v["rule"] for v in all_variants)),
         paired=sum(len(c["variants"]) == 2 for c in approved),
+        people=sum(c["person"] for c in approved),
     )
     stats["rejections"] = dict(stats["rejections"])
     bank = {

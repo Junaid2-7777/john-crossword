@@ -108,7 +108,7 @@ def _products(text):
         brand, service, country, partner = via["brand"], via["service"], via["country"], via["partner"]
         yield (
             brand,
-            f"Company introducing {service} in {country} through {partner}",
+            f"Company that introduced {service} in {country} through {partner}",
             "distribution",
             0.89,
         )
@@ -143,7 +143,8 @@ def _products(text):
     if (tv := _TV.search(text)) and tv["brand"].upper() in BUSINESSES:
         platform, title = tv["platform"], tv["title"]
         if re.fullmatch(r"[A-Z]{2,6} \d+", title):
-            yield tv["brand"], f"Smart TV brand offering {title} via {platform}", "tv_service", 0.89
+            clue = f"Smart TV brand offering {title} via {platform} in {tv['n']} countries"
+            yield tv["brand"], clue, "tv_service", 0.89
             clue = f"Game initials before {title.split()[1]} on {tv['brand']} TVs via {platform}"
             yield title.split()[0], clue, "game_initials", 0.85
     for part in _DEVICE.finditer(text):

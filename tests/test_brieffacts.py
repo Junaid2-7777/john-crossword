@@ -61,6 +61,16 @@ class BriefFactsTest(unittest.TestCase):
         self.assertIn("39 for captioning", row)
         self.assertNotIn("23", row)
 
+    def test_distribution_keeps_tense_and_territorial_scope(self):
+        text = "Apple introduced Repair Desk in India through Orion."
+        self.assertEqual(
+            clues(text, "APPLE"), ["Company that introduced Repair Desk in India through Orion"]
+        )
+        text = "Sony smart TV owners in 12 countries can play XYZ 8 through Blue Arcade."
+        self.assertEqual(
+            clues(text, "SONY"), ["Smart TV brand offering XYZ 8 via Blue Arcade in 12 countries"]
+        )
+
     def test_prices_and_tentative_information(self):
         text = "The Samsung Nova 8 starts at Rs. 48,995 for the base model."
         self.assertEqual(clues(text, "SAMSUNG"), ["Brand whose Nova 8 starts at Rs 48,995"])

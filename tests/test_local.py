@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
@@ -145,6 +146,76 @@ class LocalTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             delivery.export(training, self.home, finals=finals)
         self.assertEqual(again.read_text("utf-8"), "edited")
+
+    def test_published_reports_must_match_locked_settings_and_evidence(self):
+        # read_bundle already checks internal consistency. Here a valid run
+        # still needs to match the settings used by the reproduce command.
+        day = "2026-12-18"
+        for kind in ("training", "finals"):
+            config = {
+                "kind": kind,
+                "days": [day],
+                "budget": "full",
+                "seed": 0,
+                "sample_size": None,
+                "trials": 1,
+            }
+            report = {
+                "kind": kind,
+                "days": [day],
+                "settings": {"seed": 0, "sample_size": None, "isolated": True},
+                "manifests": {day: {"budget": "full"}},
+                "summary": {"actual_plays": 3},
+            }
+            meta = {
+                "kind": kind,
+                "identity": "example",
+                "config": config,
+                "manifests": deepcopy(report["manifests"]),
+                "summary": deepcopy(report["summary"]),
+            }
+            with (
+                patch.object(self.lib, "identity", return_value="example"),
+                patch.object(jobs, "read_bundle", return_value={"meta": meta, "report": report}),
+            ):
+                self.assertEqual(delivery._reference(self.lib, kind), report)
+                for where, key, changed in (
+                    (config, "kind", "suite"),
+                    (config, "budget", "100"),
+                    (config, "trials", True),
+                    (config, "seed", False),
+                    (config, "sample_size", 32),
+                    (report["settings"], "isolated", False),
+                    (report["settings"], "sample_size", 16),
+                    (report["settings"], "seed", 1),
+                    (meta, "summary", {}),
+                    (meta, "manifests", {}),
+                ):
+                    with (
+                        self.subTest(kind=kind, field=key, value=changed),
+                        patch.dict(where, {key: changed}),
+                        self.assertRaisesRegex(ValueError, "locked"),
+                    ):
+                        delivery._reference(self.lib, kind)
+                # Both copies can agree about an incorrect reading budget.
+                for source in (meta, report):
+                    source["manifests"][day]["budget"] = "10"
+                with self.assertRaisesRegex(ValueError, "locked"):
+                    delivery._reference(self.lib, kind)
+
+    def test_full_verification_rechecks_topics_even_for_unused_news(self):
+        day = "2026-12-18"
+        record = self.lib.day(day)
+        unused = next(a for a in record.pack["articles"] if not record.by_story.get(a["id"]))
+        self.lib.verify_inputs([day], rebuild=True)
+        wrong = "other" if unused["topic"] != "other" else "sports"
+        for edit in ({"topic": wrong}, {"signals": ["different"]}):
+            with (
+                self.subTest(edit=edit),
+                patch.dict(unused, edit),
+                self.assertRaisesRegex(ValueError, "reading access"),
+            ):
+                self.lib.verify_inputs([day], rebuild=True)
 
     def test_exports_match_the_journal_and_downloads_byte_for_byte(self):
         training = formal.train(_first_block(), isolated=False)

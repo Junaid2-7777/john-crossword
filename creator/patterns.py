@@ -116,7 +116,17 @@ _NAME_BLOCK = set(
 _PAIR = re.compile(rf"(?=(?<![\w.-])({_PERSON}) ({_PERSON})\b)")
 _JOB = re.compile(_ROLE, re.I)
 _PERSON_RULES = frozenset(
-    {"role_name", "apposition", "team_lead", "batting", "bowling", "character", "cast", "performance"}
+    {
+        "role_name",
+        "apposition",
+        "team_lead",
+        "batting",
+        "bowling",
+        "contract",
+        "character",
+        "cast",
+        "performance",
+    }
 )
 
 
@@ -284,6 +294,23 @@ _VENUE = re.compile(
     rf"the (?P<match>(?:first|second|third|fourth|fifth)(?: and final)? (?:ODI|Test|T20I)) in "
     rf"(?P<place>{_CAP}){_FINISH}"
 )
+_HOST = re.compile(
+    rf"^(?:The )?(?P<league>{_PROPER}) leaders (?P<side>{_CAP}) (?:will )?host "
+    rf"(?P<opponent>{_PROPER}){_FINISH}"
+)
+_CONTRACT = re.compile(
+    rf"(?<![\w-])(?P<name>{_NAME}) (?:(?:left|retired from) (?:the )?{_PROPER} and )?"
+    rf"(?:has )?signed a (?:{_NUMBER}-year )?(?P<kind>deal|contract) worth "
+    rf"(?P<amount>[$₹][\d,.]+ (?:million|crore|lakh)) with (?:the )?"
+    rf"(?:(?:{_PROPER}) (?:side|team) )?(?P<side>{_PROPER}){_FINISH}"
+)
+_FINAL = re.compile(
+    rf"^ in the (?P<event>(?:(?:U-?\d{{2}}|Under-\d{{2}}) )?(?:(?:Women|Men)['’]s )?"
+    rf"(?:{_CAP} ){{1,3}}(?:Cup|Trophy|League) (?:semi-?final|final))\b"
+)
+_LEAGUE = re.compile(
+    rf"(?:^ in (?:the )?| on the (?:opening|first|final) day of (?:the )?)(?P<name>{_PROPER} League)\b"
+)
 
 
 def _sides(side, other, result):
@@ -301,6 +328,14 @@ def _sides(side, other, result):
 
 
 def _sports(text):
+    if (host := _HOST.search(text)) and host["side"].upper() in CLUBS:
+        clue = f"{host['league']} leaders hosting {host['opponent']}"
+        yield host["side"], clue, "league_fixture", 0.90
+    for deal in _CONTRACT.finditer(text):
+        if _NAME_BLOCK.intersection(deal["name"].split()):
+            continue
+        detail = f"whose {deal['side']} {deal['kind']} was worth {deal['amount']}"
+        yield from _names(deal["name"], "", detail=detail, rule="contract", quality=0.94)
     if venue := _VENUE.search(text):
         clue = f"Venue for the {venue['match']} between {venue['first']} and {venue['second']}"
         yield venue["place"], clue, "venue", 0.90
@@ -317,8 +352,19 @@ def _sports(text):
             not sport
             and not team
             and not re.search(r"\b(?:run|wicket|goal)s?\b", margin)
-            and not re.search(r"\b(?:League|club|team|season)\b", text, re.I)
+            and not re.search(r"\b(?:League|club|team)\b", text, re.I)
         ):
+            continue
+        # A named league can distinguish otherwise opaque team nicknames.
+        if (
+            not margin.startswith("by ")
+            and winner.endswith("s")
+            and loser.endswith("s")
+            and (league := _LEAGUE.search(text[match.end() :]))
+        ):
+            label = league["name"]
+            yield loser.split()[-1], f"{label} side beaten {margin} by {winner}", "team_name", 0.92
+            yield winner.split()[-1], f"{label} side that beat {loser} {margin}", "team_name", 0.92
             continue
         event = f" in {sport[0].lower()}" if sport else ""
         yield from _sides(winner, loser, f"beat {loser} {margin}{event}")
@@ -327,10 +373,14 @@ def _sports(text):
         else:
             yield from _sides(loser, winner, f"was beaten {margin} by {winner}{event}")
         if sport and " " not in sport[0]:
-            yield sport[0], f"Sport in which {winner} beat {loser} {margin}", "sport", 0.92
+            city = re.search(rf"\b[Cc]hampionships? in ({_CAP}){_FINISH}", detail)
+            where = f" in {city[1]}" if city else ""
+            yield sport[0], f"Sport in which {winner} beat {loser} {margin}{where}", "sport", 0.92
         if margin.endswith(" runs"):
             count = margin.split()[1]
-            yield "runs", f"{winner} beat {loser} by {count} of these", "run_margin", 0.85
+            final = _FINAL.match(detail)
+            result = f"{winner} won the {final['event']}" if final else f"{winner} beat {loser}"
+            yield "runs", f"{result} by {count} of these", "run_margin", 0.85
     for match in _BAT.finditer(text):
         runs, end = match["runs"], match["end"]
         detail = f"who was unbeaten on {runs}" if end == "not out" else f"who made {runs} {end}"
@@ -373,6 +423,14 @@ _PART = re.compile(
 _FESTIVAL = re.compile(
     rf"(?:The |the )?(?P<days>{_NUMBER}-day )?(?P<name>{_CAP}) festival in (?P<city>{_PROPER}){_FINISH}"
 )
+_ACTIVITY = (
+    r"(?:[a-z-]+ ){0,2}(?:screenings|talks|shows|workshops|concerts|readings|performances|exhibitions)"
+)
+_PROGRAMME = re.compile(
+    rf"^(?: runs from [A-Za-z0-9 –-]{{1,40}},)? (?:with|featuring|includes|offers) "
+    rf"({_ACTIVITY})(?:, | and )({_ACTIVITY})\b"
+)
+_FESTIVAL_DATE = re.compile(rf"^ (opened|began|concluded|ended) on (?:[A-Z][a-z]+day, )?({_DATE})")
 _TRAILER = re.compile(
     rf"^The trailer (?:for|of) (?P<work>{_PROPER}(?: \d+)?) "
     rf"(?:is out|was released(?: on [A-Z][a-z]+day, (?P<day>{_DATE}))?)\b"
@@ -426,7 +484,7 @@ def _screenings(text):
     if screen := _SCREEN.search(text):
         venue, work = screen["screen"], screen["work"]
         yield work, f"Film whose cast watched its trailer on {venue}", "screen_event", 0.93
-        yield "trailer", f"Preview the {work} cast watched on {venue}", "screen_event", 0.91
+        yield "trailer", f"{work} preview shown on {venue}", "screen_event", 0.91
         if screen["city"].upper() in CITIES:
             clue = f"City where the {work} cast saw its trailer on {venue}"
             yield screen["city"], clue, "screen_event", 0.93
@@ -506,8 +564,15 @@ def _arts(text):
     festival = _FESTIVAL.search(text)
     if festival:
         name, city = festival["name"], festival["city"]
-        if days := festival["days"]:
-            yield name, f"{days.capitalize()}festival in {city}", "festival", 0.80
+        rest = text[festival.end() :]
+        if programme := _PROGRAMME.match(rest):
+            clue = f"{city} festival with {programme[1]} and {programme[2]}"
+            yield name, clue, "festival", 0.90
+        elif days := festival["days"]:
+            clue = f"{days.capitalize()}festival in {city}"
+            if when := _FESTIVAL_DATE.match(rest):
+                clue += f" that {when[1]} on {when[2]}"
+            yield name, clue, "festival", 0.80
         if city.upper() in CITIES:
             yield city, f"City hosting the {name} festival", "festival_city", 0.78
     trailer = _TRAILER.search(text)

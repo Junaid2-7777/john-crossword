@@ -26,7 +26,7 @@ from solver.referee import PERSONAS, project
 
 from . import formal, jobs
 from .delivery import pretty
-from .history import History
+from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
 
 ASSETS = ROOT / "web" / "dashboard.zip"
@@ -61,6 +61,16 @@ class Reply:
 
 def _download(data, name):
     return Reply(pretty(data), name=name)
+
+
+def _progress(live):
+    """Keep answers out of the status requests shared with the human Play view."""
+    if live is None:
+        return None
+    hidden = {"grid", "words"}
+    if live["status"] not in ACTIVE:
+        hidden.add("moves")
+    return {field: value for field, value in live.items() if field not in hidden}
 
 
 def _number(query, key, default):
@@ -204,7 +214,7 @@ class App:
             "python": platform.python_version(),
             "library": self.catalogue(),
             "runs": runs,
-            "live": self.manager.live(),
+            "live": _progress(self.manager.live()),
             "default_run": default["id"] if default else None,
             "position": min(5, default["done"]) if default else None,
             "rules": {
@@ -283,9 +293,9 @@ class App:
         if path == "/api/bootstrap":
             return Reply(self.bootstrap())
         if path == "/api/live":
-            return Reply({"live": self.manager.live()})
+            return Reply({"live": _progress(self.manager.live())})
         if path == "/api/runs":
-            return Reply({"items": self.store.runs(), "live": self.manager.live()})
+            return Reply({"items": self.store.runs(), "live": _progress(self.manager.live())})
         if m := re.fullmatch(_PREFIX, path):
             return Reply(self._meta(m[1]))
         if m := re.fullmatch(
@@ -352,9 +362,9 @@ class App:
             raise ValueError("Expected an object")
         if path == "/api/runs":
             key = self.manager.submit(body)
-            return Reply({"id": key, "live": self.manager.live()}, status=202)
+            return Reply({"id": key, "live": _progress(self.manager.live())}, status=202)
         if m := re.fullmatch(_PREFIX + r"/(pause|resume|cancel)", path):
-            return Reply({"live": self.manager.control(m[1], m[2])})
+            return Reply({"live": _progress(self.manager.control(m[1], m[2]))})
         if m := re.fullmatch(_GAME + "/check", path):
             return self._game(m[1], int(m[2]), body)
         raise LookupError("Unknown endpoint")

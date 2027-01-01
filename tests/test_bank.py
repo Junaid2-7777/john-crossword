@@ -18,6 +18,19 @@ def reseal(record):
 
 
 class BankTests(unittest.TestCase):
+    def test_single_uncorroborated_token_is_not_enough_to_flag_a_person(self):
+        def sentence(*pairs):
+            return syntax.Sentence(
+                "body", "", [syntax.Token(s, 0, 1, "NNP", "nsubj", 0, tag, "") for s, tag in pairs]
+            )
+
+        s = [
+            sentence(("Sam", "PERSON"), ("Taylor", "PERSON"), ("Paris", "GPE")),
+            sentence(("Lee", "PERSON"), ("and", ""), ("Roy", "PERSON")),
+            sentence(("Lee", "PERSON")),
+        ]
+        self.assertEqual(bank._people(s), {"SAM", "TAYLOR", "LEE"})
+
     @classmethod
     def setUpClass(cls):
         cls.pack = edition.load("2026-12-18")

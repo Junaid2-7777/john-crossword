@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from news.acquire import save
+from news.acquire import canonical, save
 
 from . import formal, jobs, proof
 from .library import ROOT, TRAINING, Library, final_dates
@@ -57,14 +57,29 @@ def export(report: dict, folder: Path, *, finals=None):
 def _reference(library: Library, kind: str):
     bundle = jobs.read_bundle(library, "ref-" + kind)
     meta, report = bundle["meta"], bundle["report"]
+    if not report or report["kind"] != kind or meta["kind"] != kind:
+        raise ValueError(f"Expected a published {kind} report")
+    # A valid rehearsal may have a capped reading budget or a sampled pool.
+    # Reproduction always starts from the complete, isolated run below.
+    settings = {"seed": 0, "sample_size": None, "isolated": True}
+    expected = {
+        "kind": kind,
+        "days": report["days"],
+        "budget": "full",
+        "seed": settings["seed"],
+        "sample_size": settings["sample_size"],
+        "trials": 1,
+    }
+    config = {k: meta["config"][k] for k in expected if k in meta["config"]}
     if (
-        meta["kind"] != kind
-        or report["kind"] != kind
-        or library.identity(report["days"]) != meta["identity"]
-        or report["days"] != meta["config"]["days"]
-        or not report["settings"]["isolated"]
+        library.identity(report["days"]) != meta["identity"]
+        or canonical(config) != canonical(expected)
+        or canonical(report["settings"]) != canonical(settings)
+        or any(m["budget"] != "full" for m in report["manifests"].values())
+        or canonical(meta.get("manifests")) != canonical(report["manifests"])
+        or canonical(meta.get("summary")) != canonical(report["summary"])
     ):
-        raise ValueError("Published engine, dates or reader settings have changed")
+        raise ValueError(f"Published {kind} differs from the locked settings or saved evidence")
     return report
 
 

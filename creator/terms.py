@@ -72,16 +72,46 @@ RISK = re.compile(
 )
 _WORDS = re.compile(r"[A-Za-z]+")
 
+# These narrower checks run on the entire report. The broader opening screen
+# also catches words used in unrelated contexts such as "dead storage".
+_VIOLENCE = re.compile(
+    r"\b(?:air[ -]?strikes?|shelling|gunfire|gunshots?|shootings|stabbings?|massacre[ds]?|"
+    r"bombings?|bombed|murdered|stabbed|shot dead|killed|assaulted|"
+    r"hostages?|kidnapped|raped|(?:school|mass|fatal|deadly) shooting|lynch(?:ed|ing)|"
+    r"armed (?:attacks?|clashes?)|sexual (?:assault|abuse|harassment|misconduct))\b",
+    re.I,
+)
+_WEAPON = r"\b(?:drones?|missiles?|military|artillery|rockets?|terrorists?)\b"
+_ATTACK = r"\b(?:strikes?|struck|attacks?|attacked)\b"
+_STRIKE = re.compile(rf"{_WEAPON}[^.!?\n]{{0,80}}{_ATTACK}|{_ATTACK}[^.!?\n]{{0,80}}{_WEAPON}", re.I)
+_ALLEGATION = re.compile(
+    r"\b(?:alleg(?:e[ds]?|edly|ations?)|accus(?:e[ds]?|ations?)|indict(?:ed|ments?)|"
+    r"charged with|suspected of|arrest(?:ed|s)?|prosecution)\b",
+    re.I,
+)
+_MISCONDUCT = re.compile(
+    r"\b(?:illegal(?:ly)?|fraud\w*|theft|bribery|bribes?|embezzlement|extortion|money laundering|"
+    r"abuse|harassment|rape|trafficking|assault|kidnapping|murder|fertility|patients?|clinics?)\b",
+    re.I,
+)
+
 
 def allowable(article: dict) -> bool:
     """Use the broader reading edition as distractors. Apply extra care to bylines used for play."""
-    text = article["title"] + " " + article["body"][:380]
-    return (
-        article["topic"] in CORE
-        and not RISK.search(text)
-        and not SENSITIVE.search(text)
-        and not article["title"].endswith("?")
-    )
+    if article["topic"] not in CORE or article["title"].endswith("?"):
+        return False
+    lead = article["title"] + " " + article["body"][:380]
+    if RISK.search(lead) or SENSITIVE.search(lead):
+        return False
+    text = article["title"] + "\n" + article["body"]
+    if _VIOLENCE.search(text) or _STRIKE.search(text):
+        return False
+    # Don't link an allegation to an unrelated offence in another sentence.
+    if _ALLEGATION.search(text):
+        for sentence in re.split(r"(?<!\b[A-Z]\.)(?<!\bDr\.)(?<=[.!?]) +|\n+", text):
+            if _ALLEGATION.search(sentence) and _MISCONDUCT.search(sentence):
+                return False
+    return True
 
 
 def options(article: dict, frequency: Counter) -> list[dict]:

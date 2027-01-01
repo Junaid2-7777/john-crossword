@@ -245,6 +245,34 @@ class ServerTests(unittest.TestCase):
         self.request(self.game + "/check", body={"entries": {"99A": "ZZZ"}}, expected=400)
         self.assertEqual(self.request(self.base)["plays"], 3)
 
+    def test_polling_cannot_prefill_a_finished_human_puzzle(self):
+        for endpoint in ("/api/bootstrap", "/api/live", "/api/runs"):
+            with self.subTest(endpoint=endpoint):
+                live = self.request(endpoint)["live"]
+                self.assertEqual(live["status"], "completed")
+                self.assertEqual(live["plays"], 3)
+                self.assertFalse({"grid", "words", "moves"} & live.keys())
+        # Explicit replay remains complete and the journal has not been edited.
+        self.assertEqual(len(self.request(self.round)["puzzle"]["words"]), 8)
+
+    def test_only_active_progress_can_include_moves(self):
+        raw = {"grid": ["PRIVATE"], "words": [{"answer": "PRIVATE"}], "moves": [{"guess": "TEAM"}]}
+        for status in ("running", "cancelled", "interrupted", "failed"):
+            live = {**raw, "status": status}
+            with (
+                self.subTest(status=status),
+                patch.object(self.app.manager, "live", return_value=live),
+                patch.object(self.app.manager, "submit", return_value=self.key),
+                patch.object(self.app.manager, "control", return_value=live),
+            ):
+                for endpoint in ("/api/runs", self.base + "/pause"):
+                    result = self.request(
+                        endpoint, body={}, expected=202 if endpoint == "/api/runs" else 200
+                    )
+                    self.assertNotIn("PRIVATE", json.dumps(result))
+                    self.assertEqual("moves" in result["live"], status == "running")
+            self.assertEqual(live, {**raw, "status": status})
+
     def test_full_report_and_edition_link_back_to_printed_words(self):
         detail = self.request(self.round)
         day = detail["date"]

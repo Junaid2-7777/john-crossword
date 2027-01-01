@@ -2,8 +2,9 @@
 
 import re
 import unittest
+from collections import Counter
 
-from creator import clips, phrases
+from creator import clips, phrases, terms
 from creator.syntax import Sentence, Token
 
 
@@ -79,6 +80,45 @@ class WordingTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertFalse(clips._acceptable(text, len(text.split())))
         self.assertTrue(clips._acceptable("Milton and Reed won the York Open", 7))
+
+
+class StoryScreenTest(unittest.TestCase):
+    def story(self, tail):
+        lead = "The Orion project added a new route in Goa. " * 10
+        self.assertGreater(len(lead), 380)
+        return {
+            "id": "sample",
+            "topic": "current_affairs",
+            "title": "Orion opens a route in Goa",
+            "body": lead + tail,
+            "citations": [],
+        }
+
+    def test_violence_or_sensitive_allegation_beyond_the_lead(self):
+        for tail in (
+            "A drone struck the depot.",
+            "An attack was carried out with military drones.",
+            "A witness heard gunfire outside the building.",
+            "The authorities alleged illegal procedures at the clinic.",
+            "The patients accused the clinic of misconduct.",
+            "The prosecution of A. Reed in a gold theft case followed.",
+        ):
+            with self.subTest(tail=tail):
+                article = self.story(tail)
+                self.assertFalse(terms.allowable(article))
+                self.assertEqual(terms.options(article, Counter()), [])
+
+    def test_unrelated_or_nonviolent_uses_stay_eligible(self):
+        for tail in (
+            "Rail workers called a strike. Drones mapped a new route.",
+            "The team won the shooting competition.",
+            "The reservoir fell to its dead storage level.",
+            "The clinic introduced new appointment times.",
+            "Officials alleged delays. A separate panel reviews money laundering.",
+        ):
+            with self.subTest(tail=tail):
+                article = self.story(tail)
+                self.assertIn("ORION", {row["answer"] for row in terms.options(article, Counter())})
 
 
 if __name__ == "__main__":

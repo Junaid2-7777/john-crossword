@@ -13,7 +13,7 @@ from pathlib import Path
 
 from creator import bank, syntax
 from news import edition as news
-from news.topics import CORE
+from news.topics import CORE, topic
 from solver.referee import PERSONAS
 
 from .edition import Edition
@@ -257,6 +257,13 @@ class Library:
     def verify_inputs(self, days, *, rebuild=False):
         for day in days:
             record = self.day(day)
+            if rebuild:
+                # Cached labels control which reader sees a body. Recreate
+                # them for every story, including those without any clues.
+                for story in record.pack["articles"]:
+                    decision = topic(story["title"], story["body"], story["section"])
+                    if decision != (story["topic"], story["signals"]):
+                        raise ValueError(f"Changed reading access for {day} article {story['id']}")
             analysis = syntax.load(record.pack, self.data / "syntax")
             if analysis["digest"] != record.bank["analysis_digest"]:
                 raise ValueError(f"Mismatched syntax for {day}")

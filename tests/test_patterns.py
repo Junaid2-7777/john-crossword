@@ -109,6 +109,43 @@ class PatternsTest(unittest.TestCase):
         self.assertIn("79 balls", clues("Isha Ray hit a 79-ball century.", "CENTURY")[0])
         self.assertFalse(clues("Isha Ray took four catches for West Town.", "RAY"))
 
+    def test_result_context_keeps_the_competition_and_direction(self):
+        text = "England beat France by 18 runs in the U-19 Women's World Cup final."
+        self.assertEqual(
+            clues(text, "RUNS"), ["England won the U-19 Women's World Cup final by 18 of these"]
+        )
+        text = "The Bay Stars beat the Port Cats 19-11 in the Coast Tennis League."
+        self.assertEqual(clues(text, "CATS"), ["Coast Tennis League side beaten 19-11 by Bay Stars"])
+        self.assertEqual(clues(text, "STARS"), ["Coast Tennis League side that beat Port Cats 19-11"])
+        text = "France beat India 2-1 in the team squash championships in Boston."
+        self.assertEqual(clues(text, "SQUASH"), ["Sport in which France beat India 2-1 in Boston"])
+
+    def test_hosts_and_contracts_are_explicit(self):
+        text = "League leaders Arsenal host Coast Stars in the final round."
+        self.assertEqual(clues(text, "ARSENAL"), ["League leaders hosting Coast Stars"])
+        self.assertFalse(clues(text.replace("host", "visit"), "ARSENAL"))
+        text = "Ravi Reed signed a two-year deal worth $9 million with Premier League side Bay Stars."
+        self.assertEqual(clues(text, "REED"), ["Ravi whose Bay Stars deal was worth $9 million"])
+        self.assertFalse(clues(text.replace("signed", "could sign"), "REED"))
+
+    def test_programme_or_date_identifies_the_festival(self):
+        first = "The two-day Indigo festival in Pune runs from 8 to 9 June 2026, with readings and workshops."
+        self.assertEqual(
+            clues(first, "INDIGO", topic="entertainment"),
+            ["Pune festival with readings and workshops"],
+        )
+        last = "The two-day Indigo festival in Pune ended on Sunday, 9 June."
+        self.assertEqual(
+            clues(last, "INDIGO", topic="entertainment"),
+            ["Two-day festival in Pune that ended on 9 June"],
+        )
+
+    def test_trailer_is_the_preview_and_not_an_instruction(self):
+        text = "In June the cast of Violet watched the film's trailer play on North Tower in London."
+        self.assertEqual(
+            clues(text, "TRAILER", topic="entertainment"), ["Violet preview shown on North Tower"]
+        )
+
     def test_uncertain_negative_and_sensitive_sentences(self):
         result = "France beat India 2-1 in squash"
         for text in (

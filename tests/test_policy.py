@@ -386,6 +386,15 @@ class LearningTests(unittest.TestCase):
 
 
 class PoolTests(unittest.TestCase):
+    def test_name_fragments_count_even_when_the_clue_does_not_ask_for_a_name(self):
+        layout, candidates = _fixture()
+        for item in candidates[:4]:
+            item["person"] = True
+        self.assertEqual(policy.Pool([layout], candidates).stats["combination_count"], 256)
+        candidates[4]["person"] = True
+        with self.assertRaises(policy.NoEligibleLayouts):
+            policy.Pool([layout], candidates)
+
     def test_clipped_words_are_limited_before_any_play(self):
         layout, candidates = _fixture()
         for item in candidates:

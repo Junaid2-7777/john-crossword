@@ -42,6 +42,26 @@ two conflicting pairs tagged as people before applying the name check. This
 avoids treating one mistaken tag on a brand as proof of a name collision.
 Gap clues also skip requests for comment and vague institutional attribution.
 
+### When a sentence needs more context
+
+Two stories on 18 December described three-day festivals in Vijayawada.
+One was a [property fair](https://allindia.news/news/amaravati-property-festival-opens-in-vijayawada-for-three-days/).
+The other listed film screenings and book talks. The writer now prefers
+activities or an explicit event date to duration alone. For sport it can
+keep the league, the host's opponent or the age group and competition in a
+final. A contract clue must keep the player, team and value together.
+
+The bank also skips monetary excerpts in stories that flag blocked seats.
+The scheduled release of a film can still support a date clue. A value that
+depends on whether blocked seats count can make a poor definition.
+
+[Term selection](../../creator/terms.py) screens the title and the first 380
+body characters broadly. A second, narrower check reads the whole article for
+violence or serious allegations before any writer can promote it. This caught
+gaps about a drone strike and about a disputed fertility case. A labour strike
+alone remains eligible. The narrower check can still exclude figurative uses
+of violent words and miss an allegation explained across separate sentences.
+
 ## Examples from the development editions
 
 These clues were generated from the linked AllIndia.news articles, adapted under
@@ -55,44 +75,41 @@ after generation. None is supplied to the writer as an answer or a stored clue.
 | 18 | Bowling | Shivam who took four for 49 | [DUBE](https://allindia.news/news/dube-takes-four-as-mumbai-beat-jammu-and-kashmir-in-vijay-hazare/) |
 | 18 | Opponent | Adelaide side that lost to Melbourne Stars by five wickets | [STRIKERS](https://allindia.news/news/maxwell-fifty-gives-stars-tense-five-wicket-win-over-strikers/) |
 | 18 | Purchase | Company acquired by IBM for $4.6 billion | [APPTIO](https://allindia.news/news/ibm-bought-apptio-founded-by-former-ibm-coder-sunny-gupta/) |
+| 18 | Programme | Vijayawada festival with film screenings and book talks | [AVAKAI](https://allindia.news/news/avakai-festival-brings-cinema-books-and-music-to-vijayawada/) |
 | 19 | Running time | Medium of The Dragon Letter, a 14-minute short | [FILM](https://allindia.news/news/ladakhi-short-film-the-dragon-letter-enters-oscar-shortlist/) |
 | 19 | Planned return | Rajinikanth's 2016 film due back in cinemas on December 31 | [KABALI](https://allindia.news/news/kabali-back-in-cinemas-worldwide-on-december-31/) |
 | 19 | Scheduled release | Shah Rukh Khan's action thriller due out on 24 December | [KING](https://allindia.news/news/shah-rukh-khan-film-king-crosses-rs-8-crore-in-advance-sales/) |
 | 19 | Director and release | Nitesh Tiwari film released on November 5 | [RAMAYANA](https://allindia.news/news/ramayana-day-44-box-office-numbers-differ-across-trackers/) |
+| 19 | Fixture | LaLiga leaders hosting Real Sociedad | [BARCELONA](https://allindia.news/news/barcelona-and-real-madrid-play-laliga-matchday-18-fixtures/) |
 | 20 | Printed order | After Nara in the HRD minister's name | [LOKESH](https://allindia.news/news/naidu-lokesh-to-attend-yemmiganur-school-meet-on-22-december/) |
-| 20 | Screening | Preview the King cast watched on Burj Khalifa | [TRAILER](https://allindia.news/news/king-trailer-shown-on-burj-khalifa-as-shah-rukh-khan-and-suhana/) |
+| 20 | Screening | King preview shown on Burj Khalifa | [TRAILER](https://allindia.news/news/king-trailer-shown-on-burj-khalifa-as-shah-rukh-khan-and-suhana/) |
+| 20 | Margin | India won the U-19 Women's Asia Cup final by 65 of these | [RUNS](https://allindia.news/news/india-u-19-women-beat-sri-lanka-by-65-runs-to-win/) |
 
 ## Checks on 1 January 2027
 
 All three sealed practice editions had zero missing pages. Counts below cover every
 eligible article and word pair before the bank screens headlines or selects
 variants. One answer may recur in several articles. Each answer counts once per
-day in the distinct column. All 191 drafts passed the bank's individual evidence
+day in the distinct column. All 189 drafts passed the bank's individual evidence
 and formatting checks.
 
 | Day | Eligible pairs | Stories yielding clues | Distinct answers | Drafts | Direct | Indirect | Draft digest prefix |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 18 Dec | 488 | 47 | 72 | 86 | 25 | 61 | fcdfbe93883dac6b |
-| 19 Dec | 411 | 39 | 48 | 61 | 25 | 36 | d355a796fe34f620 |
-| 20 Dec | 295 | 23 | 38 | 44 | 30 | 14 | 6e38af7d27932331 |
+| 18 Dec | 483 | 46 | 71 | 85 | 23 | 62 | 98de822873e4fc11 |
+| 19 Dec | 411 | 38 | 46 | 57 | 24 | 33 | 6452f1f5ea5dd91b |
+| 20 Dec | 302 | 24 | 39 | 47 | 32 | 15 | ac0c35c0debfee23 |
 
-An earlier screen for disputed sales figures reduced the total from 195 drafts
-to 190. The new release rules recovered KING and added RAMAYANA on 19 December
-without quoting sales figures. The shared-name check removed a YADAV draft on
-20 December that referred to a different person from the one in the headline.
-The new wording changed all three digests.
-
-With all writers active, the bank kept 75, 47 and 38 relation clues for 71, 46
-and 38 distinct answers, respectively. These totals include all eleven examples
+With all writers active, the bank kept 74, 45 and 41 relation clues for 70, 44
+and 39 distinct answers, respectively. These totals include all fourteen examples
 above. The bank can keep two clues per answer, one direct and one indirect.
 
-Across all writers the daily banks now hold 156, 172 and 127 distinct answers,
-down from 159, 175 and 128. On 19 December four gaps came from a single
-advance-sales headline. The article gave different totals with and without
-blocked seats. Gap and parsed clues now skip monetary excerpts in such stories.
+The previous practice run had 191 drafts and 156, 172 and 127 distinct daily
+answers across all writers. The new daily totals are 154, 171 and 132. Both
+the underlying article classifications and the editorial rules changed, so
+the difference cannot be attributed to one filter.
 
 Python 3.11.17 and 3.14.7 produced the same ordered draft digests. Run
-`python -m unittest tests.test_patterns tests.test_wording -v` for 23 synthetic
+`python -m unittest tests.test_patterns tests.test_wording -v` for 29 synthetic
 tests. The measurement below uses the three local editions under `data/news`
 and their cached sentence analyses for the final bank comparison.
 
