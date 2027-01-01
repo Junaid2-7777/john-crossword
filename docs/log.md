@@ -455,3 +455,8 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - GitHub confirmed registration commit [fe06b57](https://github.com/Junaid2-7777/john-crossword/commit/fe06b5770371c627d5b6688b22474aff8b3f8ac5) before the first request. The 21 December index returned at 15:15:40 with 660 entries. The first 250 pages have arrived with no errors.
 - The [index builder](../tools/study_index.py) now recounts both the rate table and the clue-order distributions against the registered full-reading archive. Either attached report must use exactly the same source and have an intact checksum. The browser reads the smaller verified tables. No reader executes while opening the comparison.
 - All 24 focused tests passed on Python 3.11 and 3.14, including a changed order count with its checksum recomputed, a swapped source, a changed line ending in the archive and a missing file. Added both test runs to the benchmark history. The two full studies still need to run before publishing the index.
+
+### 15:28 · Hold the scoring day fixed
+
+- The [new comparison](build/sequence_plan.md) addresses confounding between a date and its position in a practice block. All 30,240 ways of choosing and ordering five training dates from ten will be tested against every remaining date. Keep each scoring date fixed at zero through five updates. Count exactly which decisions improve or get worse.
+- All positions, order comparisons and metrics are fixed here before gathering results. Only the ten practice dates are eligible. The 21 December training index was still downloading at the time of this decision. No formal puzzle has been played.
