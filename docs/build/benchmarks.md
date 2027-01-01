@@ -8,11 +8,14 @@ In the dashboard open **Runs → Benchmark log**. The first totals count journal
 
 ```sh
 python -B -m tools.benchmarks check
+python -B -m tools.benchmarks check --archives
 python -B -m tools.benchmarks check --journal .local/history.sqlite3
 python -B -m tools.benchmarks sync --journal path/to/history.sqlite3
 ```
 
-The first command streams the file and checks the chain, row order, scores, paired controls and counts. The second also compares every local row, original record fingerprint and final summary against a saved journal. Use it on a **stopped** experiment for an exact match. Repeat `--journal` for additional journals. The final command imports any missing results from an older journal in read-only mode. It never starts or cancels an experiment.
+The first command streams the file and checks the chain, row order, scores, paired controls and counts. Add **`--archives`** to [compare the published files](../../tools/benchmark_coverage.py) with the log, even on another computer without the original databases. For each included execution it checks the settings, creation time, totals, summary, every score row and the original record fingerprints. For formal results it also checks the proof receipt. It requires each study JSON on disk to match an original measurement or a recorded historical report. For the two additional dates and 32 rate settings it compares the individual outcomes with the saved checkpoints. The design, date decision and PDF receipt are checked separately by [release verification](release.md).
+
+Use `--journal` on a **stopped** experiment for an exact comparison against its private database. Repeat the flag for additional journals. The final command imports missing results from an older journal in read-only mode. It never starts or cancels an experiment.
 
 Use `sync` with trusted John Crossword journals. Completed summaries are retained, including frequently chosen answers and article identifiers. A modified database could include extra fields. Before extending an execution, the importer verifies every earlier batch at its original boundary. A conflicting prefix or completed summary stops the import. During a run the writer remembers which rows it has verified and checks again on restart.
 

@@ -74,15 +74,21 @@ def _ten_days(states, event, data):
         raise ValueError("Ten-day study report differs from the recorded trials")
 
 
-def check(ledger, journals=()):
+def check(ledger, journals=(), *, archives=None):
     """Stream the checksum chain once. Cross-check each supplied SQLite journal in small pages."""
     runs = {}
     events = Counter()
     ten_days = {}
+    if archives is not None:
+        from tools.benchmark_coverage import Coverage
+
+        coverage = Coverage(archives)
 
     def visit(item):
         event, data = item["event"], item["data"]
         events[event] += 1
+        if archives is not None:
+            coverage.visit(item)
         if data.get("tool") == "ten_day_study" and data.get("mode") == "write":
             _ten_days(ten_days, event, data)
         if event not in ("run", "rounds", "state", "stage"):
@@ -149,6 +155,7 @@ def check(ledger, journals=()):
 
     return {
         **summary,
+        **({"published": coverage.finish()} if archives is not None else {}),
         "matched_journals": len(sources),
         "by_event": dict(events),
         "by_origin": {
@@ -165,6 +172,12 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="action", required=True)
     for name in ("check", "sync"):
         cmd = commands.add_parser(name)
+        if name == "check":
+            cmd.add_argument(
+                "--archives",
+                action="store_true",
+                help="match every published result archive and study report to the original measurements",
+            )
         cmd.add_argument(
             "--journal",
             type=Path,
@@ -185,7 +198,12 @@ def main(argv=None):
             print("Events added", sum(sync_file(ledger, path) for path in args.journal))
         if not ledger.path.is_file():
             raise ValueError("Missing benchmarks.json")
-        print(json.dumps(check(ledger, getattr(args, "journal", ())), indent=2))
+        archives = None
+        if getattr(args, "archives", False):
+            from engine.library import Library
+
+            archives = Library(allowed_days=())
+        print(json.dumps(check(ledger, getattr(args, "journal", ()), archives=archives), indent=2))
     except (KeyError, ValueError, OSError, RuntimeError, sqlite3.Error) as exc:
         parser.error(str(exc))
 
