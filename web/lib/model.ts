@@ -35,7 +35,7 @@ export type Run = {
 export type Side = {
   days: number; plays: number; mean_solved: number; solved_histogram: number[]; mean_distance: number;
   worst_distance: number; loss: number; in_band: number; in_band_rate: number; all_in_band: number;
-  gave_up: number; attempts: number; skipped: number; blanks: number; brier: number;
+  gave_up: number; early_stops: number; attempts: number; skipped: number; blanks: number; brier: number;
   frozen_brier?: number; brier_delta?: number;
 };
 export type Pairs = {

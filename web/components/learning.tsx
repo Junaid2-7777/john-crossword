@@ -13,7 +13,8 @@ import { Disclosure, Fingerprint, OpenLink, ReaderIcon, Remote } from "./ui";
 function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace: Replay }) {
   const [scores, show] = useState(!trace.control);
   const { mark } = useApp();
-  const avg = run.kind === "suite" && !scores && run.summary?.rounds?.length ? run.summary.rounds : undefined;
+  const avg = run.kind === "suite" && !scores && run.summary?.rounds?.length
+    ? run.summary.rounds.filter(group => group.pairs > 0) : undefined;
   const lines = scores ? PEOPLE.map(who => ({
     color: `var(--${who})`, label: PERSON[who].label, values: rounds.map(row => row.scores[who]),
   })) : [
@@ -55,9 +56,13 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
         </circle>)}
       </g>)}
     </svg>
-    <div className="plot-axis">{rounds.map(row =>
-      <button key={row.position} aria-pressed={row.position === mark.position} onClick={() => go("learning", { run: run.id, position: row.position })}>
-        {when(row.date, "tiny")}</button>)}</div>
+    <div className="plot-axis">{lines[0].values.map((_, i) => {
+      const row = rounds[i];
+      const byRound = avg && (run.config.blocks?.length ?? 0) > 1;
+      return <button key={i} disabled={!row} aria-pressed={row?.position === mark.position}
+        onClick={() => row && go("learning", { run: run.id, position: row.position })}>
+        {byRound || !row ? "R" + (i + 1) : when(row.date, "tiny")}</button>;
+    })}</div>
     <Disclosure title="Read exact values">
       <table><thead><tr><th>Date</th>{lines.map(l => <th key={l.label}>{l.label}</th>)}</tr></thead>
         <tbody>{lines[0].values.map((_, i) => <tr key={i}><th>{avg ? "Round " + (i + 1) : when(rounds[i].date, "tiny")}</th>
@@ -87,7 +92,11 @@ function Paired({ matched: m }: { matched: Pairs }) {
       <table><thead><tr><th>Outcome</th><th>Learning</th><th>Control</th></tr></thead><tbody>
         <tr><th>In target</th><td>{pct(a.in_band_rate, 1)}</td><td>{pct(c.in_band_rate, 1)}</td></tr>
         <tr><th>All three in target</th><td>{n(a.all_in_band)}</td><td>{n(c.all_in_band)}</td></tr>
-        <tr><th>Stopped early or at limit</th><td>{n(a.gave_up)}</td><td>{n(c.gave_up)}</td></tr>
+        <tr><th>Reached miss limit</th><td>{n(a.gave_up)}</td><td>{n(c.gave_up)}</td></tr>
+        {a.early_stops != null && <>
+          <tr><th>Ended before clue 8</th><td>{n(a.early_stops)}</td><td>{n(c.early_stops)}</td></tr>
+          <tr><th>Entries left untried</th><td>{n(a.skipped)}</td><td>{n(c.skipped)}</td></tr>
+        </>}
         <tr><th>Worst distance</th><td>{a.worst_distance}</td><td>{c.worst_distance}</td></tr>
         <tr><th>Prediction error</th><td>{a.brier.toFixed(4)}</td><td>{c.brier.toFixed(4)}</td></tr>
       </tbody></table>
@@ -125,7 +134,7 @@ function Breadth({ summary }: { summary: Summary }) {
         </tr>)}</tbody></table>
     </Disclosure>}
     {!!summary.blocks?.length && <Disclosure title="Results by group of dates">
-      {summary.blocks.map(b => <p key={b.dates[0]}>{when(b.dates[0], "tiny")} – {when(b.dates[4])} · {n(b.pairs)} pairs.
+      {summary.blocks.map(b => <p key={b.dates[0]}>{b.dates.length > 1 && when(b.dates[0], "tiny") + " – "}{when(b.dates[b.dates.length - 1])} · {n(b.pairs)} {b.pairs === 1 ? "pair" : "pairs"}.
         {b.matched.pairs > 0 && ` Rounds 2–5 changed average distance by ${signed(b.matched.mean_distance_delta, 3)}.`}</p>)}
     </Disclosure>}
   </section>;

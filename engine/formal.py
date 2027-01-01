@@ -328,6 +328,8 @@ def _summary(kind, rounds):
         solved = [r["metrics"]["solved"][who] for r in rounds]
         n = len(solved)
         gave_up = sum(p["gave_up"] for r in rounds for p in r["puzzle"]["plays"] if p["persona"] == who)
+        unplayed = [r["metrics"]["unplayed"][who] for r in rounds]
+        early = sum(count > 0 for count in unplayed)
         in_band = sum(k in (5, 6) for k in solved)
         personas[who] = {
             "plays": n,
@@ -338,6 +340,9 @@ def _summary(kind, rounds):
             "in_band_rate": in_band / n,
             "gave_up": gave_up,
             "give_up_rate": gave_up / n,
+            "early_stops": early,
+            "early_stop_rate": early / n,
+            "skipped": sum(unplayed),
         }
     summary.update(
         actual_plays=summary["plays"],

@@ -252,6 +252,8 @@ class LearningTests(unittest.TestCase):
             "skipped": 1,
             "blanks": 2,
             "gave_up": 1,
+            "early_stops": 1,
+            "unplayed": dict(zip(READERS, [1, 0, 0], strict=True)),
             "mean_distance": 2 / 3,
         }
         for key, value in expected.items():
@@ -307,6 +309,8 @@ class LearningTests(unittest.TestCase):
         pattern = [("1? 2? 3+ 4+ 5+ 6? 7? 8?", True), *PERFECT[1:]]
         scores = policy.metrics(direct, _plays(direct, pattern))
         self.assertEqual((scores["attempts"], scores["gave_up"], scores["skipped"]), (24, 1, 0))
+        self.assertEqual(scores["early_stops"], 0)
+        self.assertEqual(scores["unplayed"], dict.fromkeys(READERS, 0))
 
     def test_replay_after_json_round_trip_and_reordered_personas(self):
         pool = policy.Pool(*_pool(6))

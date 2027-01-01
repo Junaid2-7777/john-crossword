@@ -267,6 +267,7 @@ class _Side:
             "blanks",
             "in_band",
             "gave_up",
+            "early_stops",
             "worst_distance",
             "order_reversals",
             "order_pairs",
@@ -294,6 +295,8 @@ class _Side:
             "all_in_band_rate": _ratio(t["all_in_band"], days),
             "gave_up": t["gave_up"],
             "give_up_rate": _ratio(t["gave_up"], plays),
+            "early_stops": t["early_stops"],
+            "early_stop_rate": _ratio(t["early_stops"], plays),
             "attempts": t["attempts"],
             "blanks": t["blanks"],
             "skipped": t["skipped"],
@@ -348,6 +351,8 @@ class _Reader:
     def __init__(self):
         self.histogram = {key: Counter() for key in _SIDES}
         self.stops = Counter()
+        self.early = Counter()
+        self.skipped = Counter()
         self.stop_mass = Counter()
         self.delta = Counter()
 
@@ -356,6 +361,9 @@ class _Reader:
             self.histogram[side][row[side]["solved"][who]] += 1
             exposure = row["exposure"][side]
             self.stops[side] += who in exposure["stopped"]
+            unplayed = row[side]["unplayed"][who]
+            self.early[side] += unplayed > 0
+            self.skipped[side] += unplayed
             self.stop_mass[side] += exposure["stop_probabilities"][who]
         if row["round"] > 1:
             self.delta[row["adaptive"]["distances"][who] - row["control"]["distances"][who]] += 1
@@ -374,6 +382,9 @@ class _Reader:
                 "in_band_rate": _ratio(dist[5] + dist[6], n),
                 "gave_up": self.stops[side],
                 "give_up_rate": _ratio(self.stops[side], n),
+                "early_stops": self.early[side],
+                "early_stop_rate": _ratio(self.early[side], n),
+                "skipped": self.skipped[side],
                 "mean_stop_probability": _ratio(self.stop_mass[side], n),
             }
         result["matched"] = {
@@ -515,6 +526,7 @@ def _validate_scores(scores, exposure):
         "attempts",
         "skipped",
         "gave_up",
+        "early_stops",
         "blanks",
         "order_pairs",
         "order_reversals",
@@ -533,9 +545,18 @@ def _validate_scores(scores, exposure):
     ):
         raise ValueError("Inconsistent attempts, stops or skips")
     # Each stopped reader attempted at least all their hits plus their terminal streak.
-    possible_skips = [WORD_COUNT - solved[who] - LIMITS[who] for who in stopped]
-    if any(n < 0 for n in possible_skips) or scores["skipped"] > sum(possible_skips):
-        raise ValueError("Too many skipped slots for these scores and stops")
+    unplayed = scores["unplayed"]
+    if (
+        unplayed.keys() != LIMITS.keys()
+        or any(type(n) is not int or n < 0 for n in unplayed.values())
+        or sum(unplayed.values()) != scores["skipped"]
+        or sum(n > 0 for n in unplayed.values()) != scores["early_stops"]
+        or any(
+            n > (WORD_COUNT - solved[who] - LIMITS[who] if who in stopped else 0)
+            for who, n in unplayed.items()
+        )
+    ):
+        raise ValueError("Inconsistent skipped slots for these scores and stops")
     stops = exposure["stop_probabilities"]
     probabilities = [scores["brier"], scores["frozen_brier"], *stops.values()]
     if stops.keys() != LIMITS.keys() or any(
@@ -684,7 +705,15 @@ class SuiteSummary:
             raise ValueError("Control must use frozen forecasts")
         if not row["changed"]:
             # An identical decision can still have a different forecast and forecast order.
-            for key in ("solved", "attempts", "blanks", "gave_up", "order_pairs", "frozen_brier"):
+            for key in (
+                "solved",
+                "attempts",
+                "blanks",
+                "gave_up",
+                "unplayed",
+                "order_pairs",
+                "frozen_brier",
+            ):
                 if adaptive[key] != control[key]:
                     raise ValueError("Identical decisions require the same observed play")
             for key in ("answers", "article_ids", "topics", "direct", "stopped"):

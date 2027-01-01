@@ -14,7 +14,10 @@ SUBMISSION = ROOT / "submission"
 
 
 def pretty(obj) -> bytes:
-    return json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2).encode() + b"\n"
+    """Export identical bytes from a fresh report or a sorted journal round trip."""
+    return (
+        json.dumps(obj, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2).encode() + b"\n"
+    )
 
 
 def write(path: Path, content: bytes):

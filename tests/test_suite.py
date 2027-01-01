@@ -275,6 +275,7 @@ class SuiteTests(unittest.TestCase):
 
     def test_actual_stops_blank_attempts_and_omitted_labels(self):
         last = self.first["rounds"][-1]["adaptive"]
+        self.assertEqual(last["early_stops"], 3)
         self.assertEqual(
             (last["gave_up"], last["attempts"], last["skipped"], last["blanks"]), (3, 13, 11, 13)
         )
@@ -282,6 +283,9 @@ class SuiteTests(unittest.TestCase):
             stats = self.first[side]
             self.assertEqual(stats["attempts"] + stats["skipped"], 120)
             self.assertEqual(stats["gave_up"], 5)
+            readers = [p[side] for p in self.first["personas"].values()]
+            self.assertEqual(stats["early_stops"], sum(r["early_stops"] for r in readers))
+            self.assertEqual(stats["skipped"], sum(r["skipped"] for r in readers))
             self.assertEqual(stats["plays"], 15)
             self.assertEqual(stats["skipped"], 14 if side == "adaptive" else 12)
             self.assertEqual(
@@ -461,6 +465,8 @@ class SuiteTests(unittest.TestCase):
             ("state_before.round", 0),
             ("state_after.round", 4),
             ("adaptive.skipped", 1),
+            ("adaptive.early_stops", 1),
+            ("adaptive.unplayed.sports_fan", 1),
             ("adaptive.blanks", 25),
             ("adaptive.frozen_brier", 0.5),
             ("control.attempts", 22),

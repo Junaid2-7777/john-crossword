@@ -25,6 +25,7 @@ from news.acquire import canonical
 from solver.referee import PERSONAS, project
 
 from . import formal, jobs
+from .delivery import pretty
 from .history import History
 from .library import ROOT, TRAINING, Library
 
@@ -59,8 +60,7 @@ class Reply:
 
 
 def _download(data, name):
-    body = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode() + b"\n"
-    return Reply(body, name=name)
+    return Reply(pretty(data), name=name)
 
 
 def _number(query, key, default):
@@ -380,6 +380,13 @@ class Handler(BaseHTTPRequestHandler):
     def setup(self):
         super().setup()
         self.connection.settimeout(12)
+
+    def handle(self):
+        # A closing tab can reset an idle keep-alive socket between requests.
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            self.close_connection = True
 
     def log_message(self, format, *args):
         pass

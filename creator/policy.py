@@ -643,6 +643,7 @@ def metrics(choice: dict, plays: list[dict]) -> dict:
             pairs += 1
             inversions += order.index(left) > order.index(right)
     n = len(observations)
+    unplayed = {who: WORD_COUNT - len(words) for who, words in attempts.items()}
     return {
         "solved": solved,
         "distances": distances,
@@ -651,6 +652,8 @@ def metrics(choice: dict, plays: list[dict]) -> dict:
         "loss": _objective(distances.values()),
         "in_band": sum(d == 0 for d in distances.values()),
         "gave_up": sum(play["gave_up"] for play in plays),
+        "early_stops": sum(count > 0 for count in unplayed.values()),
+        "unplayed": unplayed,
         "attempts": n,
         "blanks": sum(item["blank"] for item in observations),
         "skipped": len(_READERS) * WORD_COUNT - n,

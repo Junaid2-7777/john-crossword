@@ -17,7 +17,7 @@ function Readers({ who, select, result }: { who: Person; select: (id: Person) =>
       const score = result.metrics.solved[id];
       return <button key={id} className={id} aria-pressed={who === id} type="button" onClick={() => select(id)}
         aria-label={`${PERSON[id].label} ${score} / 8${target(score) ? " In range" : ""}`}
-        aria-description={`${PERSON[id].name} solved ${score} of 8`}>
+        title={`${PERSON[id].name} solved ${score} of 8`}>
         <span className="reader-title"><ReaderIcon who={id} /><span>{PERSON[id].label}</span></span>{" "}
         <span className="reader-result"><strong>{score}<small> / 8</small></strong>{" "}
           {target(score) && <span className="in-range"><Check />In range</span>}

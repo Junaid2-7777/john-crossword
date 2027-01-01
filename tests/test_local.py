@@ -146,6 +146,19 @@ class LocalTests(unittest.TestCase):
             delivery.export(training, self.home, finals=finals)
         self.assertEqual(again.read_text("utf-8"), "edited")
 
+    def test_exports_match_the_journal_and_downloads_byte_for_byte(self):
+        training = formal.train(_first_block(), isolated=False)
+        finals = formal.finals(training, _held_out(), send_date="2026-12-21", isolated=False)
+        saved = json.loads(json.dumps([training, finals], sort_keys=True))
+        expected = delivery.small_files(training, finals)
+        self.assertEqual(delivery.small_files(*saved), expected)
+        delivery.export(saved[0], self.home, finals=saved[1])
+        delivery.compare_files(training, finals, self.home)
+        for row in finals["rounds"]:
+            puzzle = row["puzzle"]
+            name = puzzle["puzzle_id"] + ".json"
+            self.assertEqual(server._download(puzzle, name).body, expected[name])
+
 
 if __name__ == "__main__":
     unittest.main()
