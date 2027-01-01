@@ -173,7 +173,9 @@ class App:
         )
         with self._archive_lock:
             if self._archive is None:
-                self._archive = zipfile.ZipFile(self.assets, "r")
+                # Hold the small static export in memory. A rebuilt archive can
+                # replace the file on Windows without invalidating this session.
+                self._archive = zipfile.ZipFile(io.BytesIO(self.assets.read_bytes()), "r")
             try:
                 return Reply(self._archive.read(key), kind)
             except KeyError as exc:

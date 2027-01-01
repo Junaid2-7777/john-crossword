@@ -1,0 +1,67 @@
+"""Reproducibly archive the Next static export for the loopback Python server."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+OUTPUT = ROOT / "out"
+ARCHIVE = ROOT / "dashboard.zip"
+
+
+def notices():
+    """Include the license files for the UI, fonts and bundled Next client runtime."""
+    folder = ROOT / "node_modules"
+    libs = {
+        name: folder / name for name in json.loads((ROOT / "package.json").read_bytes())["dependencies"]
+    }
+    for sub in ("scheduler", "@swc/helpers", "styled-jsx"):
+        libs[sub] = folder / sub
+    for sub in (
+        "@babel/runtime", "react", "react-dom", "react-server-dom-turbopack", "scheduler",
+        "buffer", "path-browserify", "process", "regenerator-runtime", "webpack",
+    ):
+        libs["next/dist/compiled/" + sub] = folder / "next" / "dist" / "compiled" / sub
+    grouped = {}
+    for name, lib in libs.items():
+        path = next(p for p in lib.iterdir() if p.name.lower() in {"license", "license.md", "license.txt"})
+        license_text = "\n".join(x.rstrip() for x in path.read_text("utf8").strip().splitlines())
+        grouped.setdefault(license_text, []).append(name)
+    parts = ["John Crossword browser distribution\nThird-party notices"]
+    for body, labels in grouped.items():
+        parts.append("\n".join(labels) + "\n" + "-" * 50 + "\n" + body)
+    return ("\n\n".join(parts) + "\n").encode()
+
+
+def main():
+    assets = {}
+    for src in sorted(OUTPUT.rglob("*")):
+        if not src.is_file() or src.is_symlink():
+            continue
+        key = src.relative_to(OUTPUT).as_posix()
+        if key in {"index.html", "john.svg", "404.html"} or (
+            key.startswith("_next/static/") and src.suffix in {".js", ".css", ".woff2", ".svg"}
+        ):
+            assets[key] = src.read_bytes()
+    if not {"index.html", "john.svg"} <= assets.keys() or not any(k.endswith(".woff2") for k in assets):
+        raise ValueError("The local frontend, logo or fonts are missing. Run next build first.")
+    assets["licenses.txt"] = notices()
+    (ROOT / "LICENSES.txt").write_bytes(assets["licenses.txt"])
+    manifest = {name: hashlib.sha256(content).hexdigest() for name, content in assets.items()}
+    assets["assets.json"] = json.dumps(manifest, sort_keys=True, indent=2).encode()
+    tmp = ARCHIVE.with_suffix(".part")
+    with zipfile.ZipFile(tmp, "w") as dest:
+        for name, content in assets.items():
+            dest.writestr(zipfile.ZipInfo(name), content, zipfile.ZIP_DEFLATED, 9)
+    with zipfile.ZipFile(tmp) as check:
+        if check.testzip() is not None:
+            raise ValueError("Archive verification failed")
+    tmp.replace(ARCHIVE)
+    print(f"{len(assets)} local UI files, {ARCHIVE.stat().st_size:,} bytes")
+
+
+if __name__ == "__main__":
+    main()

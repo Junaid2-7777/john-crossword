@@ -1,8 +1,26 @@
 # John Crossword
 
-A plan for a news crossword creator that learns from three readers. One puzzle each day, eight connected answers in a 9×9 grid. The aim is for **each** reader to solve five or six.
+A local news crossword creator that learns from three readers. One puzzle each day, eight connected answers in a 9×9 grid. The aim is for **each** reader to solve five or six.
 
-**Stage · Research and planning.** The starter checker runs. The engine, training log and three final puzzles have yet to be built. The experiments here use archived news for feasibility and invented outcomes for sensitivity testing.
+## Open the dashboard
+
+From the repository root with Python 3.11 or later, run
+
+```sh
+python run.py
+```
+
+No installation, API key, GPU or external server is needed. The command starts a local Python engine and opens the bundled Next.js interface. Keep the terminal open. Press Ctrl+C to stop. Use `python run.py --no-browser` to print the local address instead.
+
+- **Replay** follows a reader through a real puzzle. Pick a reader, then a word. Inspect a guess to see the confirmed letters, the text it used and the creator’s estimated hit rate.
+- **Play** opens an empty board with keyboard controls. Check your guesses locally.
+- **Learning** shows which rates changed and how close each score came to the target.
+- **Runs** stores experiments, exports and interrupted jobs in a local journal.
+- **News** lets you search all credited articles and clue drafts. [Attribution and dataset terms](data/README.md) apply separately from the software license.
+
+**Development checkpoint.** Included editions are practice material. The app creates its first replay locally. A benchmark requires a complete five-day practice block. Formal training and finals remain out of the dashboard until their results are published.
+
+Try `python run.py practice 2026-12-18` for an offline command-line puzzle and `python -B -m unittest discover -s tests` for the Python test suite.
 
 ## The idea
 
@@ -15,7 +33,7 @@ The creator learns four success rates from committed guesses. A fixed player rea
 | If you want to… | Read |
 | --- | --- |
 | Understand the proposal and rejected approaches | [Design decision](docs/design.md) |
-| Start implementation or resume after a break | [Build sequence and acceptance tests](docs/build-plan.md) · [Draft experiment settings](docs/experiment.json) |
+| See the original implementation plan | [Build sequence and acceptance tests](docs/build-plan.md) · [Draft experiment settings](docs/experiment.json) |
 | Check the exact deliverables or format | [Assignment and checker audit](docs/contract.md) · [Starter materials](init/) |
 | Recover what was done and why | [Chronological research log](docs/log.md) |
 
@@ -31,6 +49,6 @@ The creator learns four success rates from committed guesses. A fixed player rea
 | When would the method fail? | [Six synthetic stress tests with reproducible inputs](docs/research/stress-test.md) |
 | What makes a puzzle worth playing? | [Editorial guides, product examples, five video transcripts and model options](docs/research/practice.md) |
 
-The first planning assumption is a **3 January 2027 IST** submission. Reserve 28 and 29 December plus 2 January for the untouched final run. The mandatory date follows the actual send date. Start with the 18–20 December pilot. The [scale proposal](docs/research/scale.md) uses 11–20 December for broader development.
+The planning assumption was a **3 January 2027 IST** submission. Reserve 28 and 29 December plus 2 January for the untouched final run. The mandatory date follows the actual send date. Start with the 18–20 December pilot. The [scale proposal](docs/research/scale.md) uses 11–20 December for broader development.
 
-To check the original fictional example from the repository root, run `python init/check_puzzle.py init/sample_puzzle.json`. A pass verifies only the supplied structural checks. No learning result has been established.
+To check the original fictional example from the repository root, run `python init/check_puzzle.py init/sample_puzzle.json`. A pass verifies only the supplied structural checks. Practice scores are separate from the assignment evaluation.

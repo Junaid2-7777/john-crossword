@@ -27,3 +27,9 @@ Thumbs.db
 
 web/next-env.d.ts
 web/dashboard.part
+
+.impeccable/review/
+.impeccable/surfaces/
+.impeccable/mocks/
+.impeccable/build/
+.impeccable/config.local.json
