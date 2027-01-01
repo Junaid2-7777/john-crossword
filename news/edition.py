@@ -24,8 +24,13 @@ ATTRIBUTION = {
     "changes": "Regular article text with citation markers, headings and extra spacing removed. "
     "Lead included once. Derived puzzle clues are adaptations. Each article links to its original.",
 }
-QUOTE = re.compile(r'["“«„][^"”»\n]{2,}["”»]|(?<!\w)[‘\'][^’\'\n]{9,}[’\'](?!\w)')
-PERSONAL = re.compile(r"\b[\w.-]+@[\w.-]+\.\w+\b|(?<!\d)\+91[- ]?\d{5}[- ]?\d{5}\b")
+QUOTE = re.compile(r'["“”«»„]|(?<!\w)[‘\'](?=\w)[^\n]{1,}?[’\'](?!\w)')
+PERSONAL = re.compile(
+    r"@\w|\b[\w.-]+@[\w.-]+\.\w+\b|(?<!\d)(?:\+?91[- ]?)?[6-9](?:[- ]?\d){9}\b|"
+    r"\b(?:contact|helpline|hotline|phone|mobile|dial|control room)\D{0,30}[\d -]{6,}"
+    r"|\b(?:instagram|twitter|snapchat)\s+(?:handle|username)\b",
+    re.IGNORECASE,
+)
 STORY = re.compile(r"https://allindia\.news/news/[a-z0-9-]+/")
 SOURCE = re.compile(r"(?m)^\s*\d+\. \[.*?\]\((https?://\S+)\)(?: \(.+\))?\s*$")
 
@@ -194,6 +199,9 @@ def verify(pack: dict):
         same_day(a["updated_at"], day)
         if a["text_hash"] != digest([a["title"], a["body"]]):
             raise ValueError("Modified article text")
+        text = a["title"] + "\n" + a["body"]
+        if PERSONAL.search(text) or QUOTE.search(text):
+            raise ValueError("Unfiltered quotation or contact details")
         if not a["citations"] or not all(
             re.fullmatch(r"https?://[^?#@\s]+", link) for link in a["citations"]
         ):

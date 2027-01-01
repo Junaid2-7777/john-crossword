@@ -198,6 +198,8 @@ class _Option(NamedTuple):
     opening_bit: int
     pattern_bit: int
     gap: bool
+    name_request: bool
+    personal: bool
 
 
 @dataclass(slots=True)
@@ -258,8 +260,19 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
             # with varied sentence structures preferred for equal forecasts.
             rule = str(variant.get("rule", ""))
             pattern_bit = patterns.setdefault(rule, 1 << len(patterns))
+            name = bool(re.search(r"\b(?:first|last) name\b", clue.lower()))
+            personal = name or rule in {"role_name", "named_subject", "batting", "bowling", "cast"}
             allowed.append(
-                _Option(word, _quality(variant), direct_bit, opening_bit, pattern_bit, "___" in clue)
+                _Option(
+                    word,
+                    _quality(variant),
+                    direct_bit,
+                    opening_bit,
+                    pattern_bit,
+                    "___" in clue,
+                    name,
+                    personal,
+                )
             )
         choices.append(allowed)
     combinations = math.prod(map(len, choices))
@@ -274,15 +287,17 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
     base = quality + math.fsum(_quality(item) for item in items) / WORD_COUNT
     best = {}
     for combination in itertools.product(*choices):
-        direct = starts = forms = gaps = 0
+        direct = starts = forms = gaps = names = people = 0
         cue_quality = 0.0
         for option in combination:
             direct |= option.direct_bit
             starts |= option.opening_bit
             forms |= option.pattern_bit
             gaps += option.gap
+            names += option.name_request
+            people += option.personal
             cue_quality += option.quality
-        if gaps > 2:
+        if gaps > 2 or names > 2 or people > 4:
             stats["rejected_combinations"] += 1
             combinations -= 1
             continue
@@ -302,6 +317,7 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
             -balanced,
             gaps,
             -forms.bit_count(),
+            names,
             (one_cross & ~direct).bit_count(),
             -mixed,
             -starts.bit_count(),

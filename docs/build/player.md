@@ -73,18 +73,18 @@ only. After loading that edition, run the following from the repository root.
 
 We masked the first qualifying headline word also found in a body sentence per core-topic
 story. Both masks needed at least four remaining content terms and no spelling leak. Of
-328 stories, 261 qualified. Each had one specialist and two other readers. Each query was
+324 stories, 256 qualified. Each had one specialist and two other readers. Each query was
 scored independently with no crossing letters. These are literal text retrieval tests,
 separate from the constructed puzzles and from any learning or final scores.
 
 | Clue source | Access to this story | Correct | Wrong | Blank |
 | --- | --- | ---: | ---: | ---: |
-| Headline | Full | 261 | 0 | 0 |
-| Headline | Headline only | 522 | 0 | 0 |
-| Sentence | Full | 256 | 0 | 5 |
-| Sentence | Headline only | 224 | 3 | 295 |
+| Headline | Full | 256 | 0 | 0 |
+| Headline | Headline only | 512 | 0 | 0 |
+| Sentence | Full | 251 | 0 | 5 |
+| Sentence | Headline only | 220 | 3 | 289 |
 
-The speed check adds the eight invented practice titles to those 328 distractors. It
+The speed check adds the eight invented practice titles to those 324 distractors. It
 compares 2,500 fresh plays of the same fixture per persona against a separate isolated
 reference, including the full audit. All 7,500 comparisons matched. Timings depend on
 hardware. These repetitions measure replay cost and reproducibility, not independent days.
@@ -96,3 +96,5 @@ hardware. These repetitions measure replay cost and reproducibility, not indepen
 - 04:31–04:32. Ran the practice probe with the fixed thresholds. The large gap between
   the two sentence rows supports measuring specialist access separately. No changes to
   weights or thresholds followed the probe.
+
+- 05:54. Repeated all probes with the packaged reading edition after tightening quotation and phone filtering. The table above uses this edition.

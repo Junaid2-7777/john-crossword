@@ -83,6 +83,9 @@ class NewsTests(unittest.TestCase):
             ("town on", '"town on a hill" on'),
             ("town on", "town <script> on"),
             ("town on", "town a@example.org on"),
+            ("town on", "town @contact on"),
+            ("town on", "town 90000 00000 on"),
+            ("town on", "town, 'That's right,' on"),
             ("Orbit hosted", "After a fatal incident, Orbit hosted"),
         ]
         for orig, changed in edits:
