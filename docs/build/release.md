@@ -29,6 +29,8 @@ The primary plan assumes a **3 January 2027** submission. The live edition is th
 2. If the first check reports no usable index, incomplete collection or no eligible layout, rerun the same command from 04:50 IST. Keep the first result unchanged. Stop at the first eligible collection.
 3. Only if both fail those source or construction requirements, lock the backup on 1 January and assume a **2 January** submission. Discovery research exposed some 1 January headlines before this contingency was proposed. No early snapshot or clue set from that date entered the engine. Record any use of this contingency explicitly.
 
+A missing dated index includes a 404, a 410 or an index with no original stories. Access denials stop collection. The first command can exit successfully after recording the need for a later check. Wait for successful completion with the line beginning `Final puzzle dates for` before starting finals. A date decision by itself can precede acquisition of the backup edition. The dashboard shows the assumed submission date and the latest news date alongside the download.
+
 The outcome determines the send date. Sending on a different date would require a new preceding-day edition. No command sends an email. This procedure never considers player scores when fixing a date.
 
 ## Recovery and verification

@@ -538,6 +538,13 @@ test("included results match the saved experiments, metrics and verified files",
     }
     if (overview.files.includes("submission.zip")) {
       test.setTimeout(300_000);
+      const finals = overview.experiments.find(e => e.kind === "finals")!;
+      const latest = finals.rows.at(-1)!.date;
+      const day = 24 * 60 * 60 * 1000;
+      expect(Date.parse(finals.send_date!) - Date.parse(latest)).toBe(day);
+      const note = sheet.locator("p").filter({ hasText: "Prepared for" });
+      await expect(note.locator("time").first()).toHaveAttribute("datetime", finals.send_date!);
+      await expect(note.locator("time").last()).toHaveAttribute("datetime", latest);
       const before = await get<{ items: Run[] }>(request, "/api/runs");
       await sheet.getByRole("button", { name: "Run local check" }).click();
       await expect(sheet.getByRole("heading", { name: "All checks passed" })).toBeVisible({ timeout: 240_000 });

@@ -100,7 +100,9 @@ def _inventory(*, retry, registration):
                 # Resuming an interrupted crawl reuses only this attempt's saved pages.
                 acquire.acquire(site, day, cache=cache)
             except ValueError as exc:
-                if str(exc) == "HTTP 404" or str(exc).startswith("No dated original story links"):
+                if str(exc) in {"HTTP 404", "HTTP 410"} or str(exc).startswith(
+                    "No dated original story links"
+                ):
                     return {**result, "checked_at": acquire.stamp()}
                 raise
             except RuntimeError as exc:

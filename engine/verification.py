@@ -56,6 +56,12 @@ def record_check(ledger, name):
     )
 
 
+def proof_step(name, proof):
+    """Record public counters and a fingerprint without any private report material."""
+    fields = ("digest", "wire_checks", "replayed_plays", "attempts")
+    return {"step": name, **{k: proof[k] for k in fields if k in proof}}
+
+
 def check_release(library: Library, *, progress=print, on_checked=None, ledger=None):
     """Keep the terminal and the local interface on the same verification path."""
     with record_check(ledger, "verify") as completed:
@@ -63,8 +69,7 @@ def check_release(library: Library, *, progress=print, on_checked=None, ledger=N
         def checked(name, proof):
             if on_checked:
                 on_checked(name, proof)
-            fields = ("digest", "wire_checks", "replayed_plays", "attempts")
-            completed.append({"step": name, **{k: proof[k] for k in fields if k in proof}})
+            completed.append(proof_step(name, proof))
 
         _check(library, progress, checked)
 

@@ -157,11 +157,16 @@ function File({ name, icon: Icon, path, label }: { name: string; icon: LucideIco
 function Files({ data }: { data: Overview }) {
   const training = data.experiments.find(e => e.kind === "training");
   const finals = data.experiments.find(e => e.kind === "finals");
+  const lastDate = finals?.rows.at(-1)?.date;
   const receipts = data.experiments.filter(e => e.receipt);
   const available = new Set(data.files);
   return <>
     {(training || finals) && <section className="study-block">
       <h3><FileCheck2 />Assignment files</h3>
+      {finals?.send_date && lastDate && <p>
+        Prepared for <strong><time dateTime={finals.send_date}>{when(finals.send_date)}</time> IST</strong>.
+        The last puzzle uses <time dateTime={lastDate}>{when(lastDate)}</time> news.
+      </p>}
       {available.has("submission.zip") && <a download className="primary result-zip" href="/api/results/submission.zip">
         <FileArchive />Download all five files
       </a>}

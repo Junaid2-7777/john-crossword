@@ -282,10 +282,17 @@ class ProtocolTests(unittest.TestCase):
             fetch.side_effect = PermissionError("publisher")
             with self.assertRaises(PermissionError):
                 prepare._inventory(registration=self.registration, retry=False)
-            fetch.side_effect = ValueError("HTTP 404")
-            self.assertEqual(
-                prepare._inventory(registration=self.registration, retry=False)["reason"], "no_index"
-            )
+            for status in (403, 451, 500):
+                fetch.side_effect = ValueError(f"HTTP {status}")
+                with self.subTest(status=status), self.assertRaisesRegex(ValueError, f"HTTP {status}"):
+                    prepare._inventory(registration=self.registration, retry=False)
+            for status in (404, 410):
+                fetch.side_effect = ValueError(f"HTTP {status}")
+                with self.subTest(status=status):
+                    self.assertEqual(
+                        prepare._inventory(registration=self.registration, retry=False)["reason"],
+                        "no_index",
+                    )
             fetch.side_effect = None
             pack["excluded"]["missing"] = 1
             self.assertEqual(

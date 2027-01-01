@@ -291,3 +291,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Recorded both abandoned [model trials](build/news.md#alternatives-tried) without executing the model. Exact answers appeared in 83 of 148 visible-target drafts. The masked trial returned only eight drafts. The final engine uses the existing CPU syntax analysis and has no language model or remote API in play.
 - A report failure after computation now retains the finished measurements and error class. A standalone check belongs to verification for its entire lifetime. All 500 tests passed on Python 3.14. Python 3.11 passed 498 with the two optional printing tests skipped.
 - The third schedule was still running at this checkpoint. No reserved edition has been opened. The next UI checks focus on desktop per the user’s request.
+
+### 13:11 · Review before registration
+
+- Two independent source reviews checked the assignment and collection order. A 410 response for the live index now follows the same recorded absence path as 404. A denial still stops. A successful first command can require the later inventory. The date lock alone is insufficient if the backup collection has not finished.
+- Each print or comparison of the one-page assessment now logs the verified boards, proof identifiers and inspected PDF digest. A test deliberately changes a copy to check that the comparison fails with the measurements intact. The first test fixture omitted its date decision digest, which the implementation rejected. After fixing the fixture, 43 checks passed on Python 3.14 and 41 passed with two optional printing checks skipped on 3.11.
+- Scoped the trial count on the page to that version and added the intended send date beside the dashboard files. The static bundle compiled and all 14 preview tests passed. The specific date and file assertions await actual publication. No new reserved data was acquired.

@@ -1,15 +1,19 @@
 """The printed claims and the PDF's input marker use the same published reports."""
 
+import json
+import tempfile
 import unittest
 from copy import deepcopy
 from importlib.util import find_spec
 from itertools import product
+from pathlib import Path
 from unittest.mock import patch
 
-from engine import brief
+from engine import brief, delivery
+from engine.ledger import Ledger
 from news.edition import digest
 from tests.test_results import _fixtures
-from tools import one_page
+from tools import one_page, protocol
 
 PRINTER = all(find_spec(p) for p in ("reportlab", "pymupdf", "fontTools", "brotli"))
 
@@ -20,6 +24,60 @@ class OnePageTests(unittest.TestCase):
         packages, proofs, decision, _ = _fixtures()
         cls.training, cls.audit, cls.finals = [item["report"] for item in packages[1:]]
         cls.evidence = brief.source(digest("test"), digest(decision), proofs)
+
+    def test_print_replays_log_each_proof_and_keep_it_if_comparison_fails(self):
+        _, proofs, decision, _ = _fixtures()
+        stamp = digest("test")
+        pdf = b"one page"
+        receipt = {"sha256": digest("page")}
+
+        def replay(library, *, on_checked):
+            for kind in brief.KINDS:
+                on_checked(kind, {**proofs[kind], "private": "no raw report"})
+            return proofs
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            ledger = Ledger(root / "benchmarks.json")
+            decision_file, protocol_file = root / "date.json", root / "protocol.json"
+            decision_file.write_bytes(delivery.pretty({**decision, "digest": digest(decision)}))
+            protocol_file.write_bytes(delivery.pretty({"evidence": {}}))
+            with (
+                patch.object(one_page, "ROOT", root),
+                patch.object(one_page, "Library"),
+                patch.object(one_page, "Ledger", return_value=ledger),
+                patch.object(delivery, "SUBMISSION", root),
+                patch.object(delivery, "verify", side_effect=replay),
+                patch.object(delivery, "_reference"),
+                patch.object(protocol, "verify_delivery", return_value=stamp),
+                patch.object(protocol, "COVERAGE", decision_file),
+                patch.object(protocol, "DOCUMENT", protocol_file),
+                patch.object(one_page, "render", return_value=pdf),
+                patch.object(one_page, "inspect", return_value=receipt),
+                patch("builtins.print"),
+            ):
+                with patch("sys.argv", ["print", "--write"]):
+                    one_page.main()
+                with patch("sys.argv", ["print", "--check"]):
+                    one_page.main()
+                    (root / brief.PAGE).write_bytes(b"changed")
+                    with self.assertRaisesRegex(ValueError, "differ"):
+                        one_page.main()
+            records = json.loads(ledger.path.read_bytes())["events"]
+            self.assertEqual(len(records), 6)
+            for terminal, tool, event in zip(
+                records[1::2],
+                ("one_page_write", "one_page_check", "one_page_check"),
+                ("verification", "verification", "verification-failed"),
+                strict=True,
+            ):
+                self.assertEqual(terminal["event"], event)
+                self.assertEqual(terminal["data"]["tool"], tool)
+                steps = terminal["data"]["completed"]
+                self.assertEqual([s["step"] for s in steps], [*brief.KINDS, "protocol", "page"])
+                self.assertEqual(steps[-1]["digest"], receipt["sha256"])
+                self.assertNotIn("private", str(steps))
+                self.assertEqual(steps[0]["digest"], proofs[brief.KINDS[0]]["digest"])
 
     def test_rate_table_excludes_priors_from_actual_observations(self):
         rows = one_page.learning(self.training)

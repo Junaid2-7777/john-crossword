@@ -15,7 +15,9 @@ from functools import lru_cache
 
 from creator import policy
 from engine import brief, delivery
+from engine.ledger import Ledger
 from engine.library import ROOT, Library
+from engine.verification import proof_step, record_check
 from solver.referee import PERSONAS
 
 REPO = "https://github.com/Junaid2-7777/john-crossword"
@@ -406,7 +408,7 @@ def render(training, audit, finals, evidence, *, practice=False, scales=None):
     label = "Practice trials"
     if scales is not None:
         trials = sum(item["pairs"] for item in scales.values()) // 5
-        label = f"The {trials:,} practice trials"
+        label = f"The {trials:,} trials on this version"
     limit = (
         f"{label} reused ten dates. Only the five training days updated the final creator. "
         "Two later comparisons cannot establish a lasting improvement."
@@ -481,18 +483,22 @@ def inspect(pdf, training, audit, finals, evidence):
     return brief.receipt(pdf, evidence)
 
 
-def release():
+def release(*, on_checked=None):
     from tools import protocol
 
     library = Library()
-    proofs = delivery.verify(library)
+    proofs = delivery.verify(library, on_checked=on_checked)
     stamp = protocol.verify_delivery(library, proofs)
+    if on_checked:
+        on_checked("protocol", {"digest": stamp})
     decision = json.loads(protocol.COVERAGE.read_bytes())
     evidence = brief.source(stamp, decision["digest"], proofs)
     reports = [delivery._reference(library, k) for k in brief.KINDS]
     lock = json.loads(protocol.DOCUMENT.read_bytes())
     pdf = render(*reports, evidence, scales=lock["evidence"])
     receipt = inspect(pdf, *reports, evidence)
+    if on_checked:
+        on_checked("page", {"digest": receipt["sha256"]})
     return pdf, receipt
 
 
@@ -504,15 +510,17 @@ def main():
         "--check", action="store_true", help="Reprint and compare the original artifacts"
     )
     args = parser.parse_args()
-    pdf, receipt = release()
-    file = delivery.SUBMISSION / brief.PAGE
-    marker = ROOT / "docs" / "build" / brief.RECEIPT
-    if args.write:
-        delivery.write(file, pdf)
-        delivery.write(marker, delivery.pretty(receipt))
-    if file.read_bytes() != pdf or json.loads(marker.read_bytes()) != receipt:
-        raise ValueError("The saved output and this print differ")
-    print("PASS  One page ", receipt["sha256"])
+    name = "one_page_write" if args.write else "one_page_check"
+    with record_check(Ledger(), name) as completed:
+        pdf, receipt = release(on_checked=lambda name, proof: completed.append(proof_step(name, proof)))
+        file = delivery.SUBMISSION / brief.PAGE
+        marker = ROOT / "docs" / "build" / brief.RECEIPT
+        if args.write:
+            delivery.write(file, pdf)
+            delivery.write(marker, delivery.pretty(receipt))
+        if file.read_bytes() != pdf or json.loads(marker.read_bytes()) != receipt:
+            raise ValueError("The saved output and this print differ")
+        print("PASS  One page ", receipt["sha256"])
 
 
 if __name__ == "__main__":

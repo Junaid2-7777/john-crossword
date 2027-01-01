@@ -20,3 +20,5 @@ python -B -m tools.one_page --check
 ```
 
 This rebuilds the page in memory, checks the number of pages, required text, dates, result labels, text bounds, repository link and source identifier, then compares the bytes and receipt with the saved pair. The maintainer’s `--write` option creates the pair after [all release steps](release.md) have passed. Different versions of font and PDF software may change the binary. For everyday verification use the standard command above.
+
+Each printing command independently replays the 17 boards. Its [verification record](benchmarks.md) includes completed checks, reader and attempt counts, the date protocol digest and the inspected PDF’s SHA-256. These do not increase the experimental sample size. A failed comparison keeps the completed proof steps.
