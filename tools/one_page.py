@@ -10,7 +10,7 @@ import argparse
 import io
 import json
 import zipfile
-from datetime import date
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 
 from creator import policy
@@ -295,7 +295,15 @@ def _rates(page, training):
     page.text(x, 417, "Rates include six prior counts. Hits show real attempts only.", 9.0, "Body", GRAY)
 
 
-def _results(page, training, audit, finals):
+def cutoff_note(finals, cutoff):
+    captured = datetime.fromisoformat(cutoff)
+    last = finals["rounds"][-1]["date"]
+    if captured.date().isoformat() != last or captured.utcoffset() != timedelta(hours=5, minutes=30):
+        raise ValueError("The live inventory must belong to the last puzzle date in India")
+    return f"{day(last)} is a partial edition through {captured:%H:%M:%S} IST."
+
+
+def _results(page, training, audit, finals, cutoff):
     left, right = page.left, 305
     page.text(left, 456, "Did it improve?", 15, "Display")
     page.text(right, 456, "Three held-out puzzles", 15, "Display")
@@ -336,17 +344,19 @@ def _results(page, training, audit, finals):
                 x, top, str(score), 10.8, "Strong", GREEN if 5 <= score <= 6 else INK, align="center"
             )
     data = finals["summary"]
-    page.text(right, 578, f"{data['in_band']} of 9 reader scores reached five or six.", 10.4, "Strong")
+    page.text(right, 575, f"{data['in_band']} of 9 reader scores reached five or six.", 10.4, "Strong")
     text = [
         "No date put all three readers in range.",
         "All three reached the target on one date.",
         "All three reached the target on two dates.",
         "All three reached the target on every date.",
     ][data["all_in_band"]]
-    page.text(right, 595, text, 9.8, "Body", GRAY, limit=256)
+    page.text(right, 591, text, 9.8, "Body", GRAY, limit=256)
+    if cutoff:
+        page.text(right, 605, cutoff_note(finals, cutoff), 9.0, "Body", GRAY, limit=256)
 
 
-def render(training, audit, finals, evidence, *, practice=False, scales=None):
+def render(training, audit, finals, evidence, *, practice=False, scales=None, cutoff=None):
     """Draw measurements and conclusions from the same three reports."""
     page = Sheet(evidence)
     page.brand(practice)
@@ -366,9 +376,9 @@ def render(training, audit, finals, evidence, *, practice=False, scales=None):
         face="Strong",
     )
     bottom = page.paragraph(
-        "I used spaCy and rules tied to actual sentences so I could check each answer against that day’s news. "
-        "I rejected free-form generation because fluent wording can lose a qualifier. "
-        "Backtracking connects eight stories in a 9 × 9 grid. The creator ranks legal choices by expected distance from the target, giving extra weight to the largest predicted miss.",
+        "The engine runs without an LLM. I dropped a local model after it repeated the supplied answer in 83 of 148 practice drafts. "
+        "I chose spaCy and rules that tie clues to source sentences. Backtracking connects eight stories in a 9 × 9 grid. "
+        "I minimize the mean expected distance from the target plus half the worst reader’s expected distance.",
         x,
         bottom + 7,
         363,
@@ -400,7 +410,7 @@ def render(training, audit, finals, evidence, *, practice=False, scales=None):
     )
     _rates(page, training)
     page.rule(443)
-    _results(page, training, audit, finals)
+    _results(page, training, audit, finals, cutoff)
     page.rule(625)
     page.text(x, 637, "What the scores mean", 14.2, "Display")
     page.text(305, 637, "Where people differ", 14.2, "Display")
@@ -455,7 +465,7 @@ def render(training, audit, finals, evidence, *, practice=False, scales=None):
     return page.finish()
 
 
-def inspect(pdf, training, audit, finals, evidence):
+def inspect(pdf, training, audit, finals, evidence, *, cutoff=None):
     import pymupdf
 
     with pymupdf.open(stream=pdf, filetype="pdf") as doc:
@@ -466,6 +476,8 @@ def inspect(pdf, training, audit, finals, evidence):
         phrases = [
             "How much should a clue give away?",
             "Five rounds of learning",
+            "The engine runs without an LLM.",
+            "83 of 148 practice drafts.",
             "Where people differ",
             "python run.py train",
             assessment(training, audit)[0],
@@ -473,6 +485,8 @@ def inspect(pdf, training, audit, finals, evidence):
             *[day(row["date"]) for row in finals["rounds"]],
             f"{finals['summary']['in_band']} of 9 reader scores",
         ]
+        if cutoff:
+            phrases.append(cutoff_note(finals, cutoff))
         if any(t not in text for t in phrases):
             raise ValueError("A required result or label is missing from the page")
         if REPO not in {link.get("uri") for link in page.get_links()}:
@@ -495,8 +509,10 @@ def release(*, on_checked=None):
     evidence = brief.source(stamp, decision["digest"], proofs)
     reports = [delivery._reference(library, k) for k in brief.KINDS]
     lock = json.loads(protocol.DOCUMENT.read_bytes())
-    pdf = render(*reports, evidence, scales=lock["evidence"])
-    receipt = inspect(pdf, *reports, evidence)
+    last = decision["attempts"][-1]
+    cutoff = last["checked_at"] if last["reason"] == "eligible" else None
+    pdf = render(*reports, evidence, scales=lock["evidence"], cutoff=cutoff)
+    receipt = inspect(pdf, *reports, evidence, cutoff=cutoff)
     if on_checked:
         on_checked("page", {"digest": receipt["sha256"]})
     return pdf, receipt

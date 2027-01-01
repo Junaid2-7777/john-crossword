@@ -138,6 +138,19 @@ class OnePageTests(unittest.TestCase):
             )
 
     @unittest.skipUnless(PRINTER, "Printing requires optional tools/report.txt")
+    def test_live_inventory_discloses_exact_ist_cutoff(self):
+        inputs = (self.training, self.audit, self.finals, self.evidence)
+        last = self.finals["rounds"][-1]["date"]
+        stamp = last + "T04:30:17+05:30"
+        pdf = one_page.render(*inputs, cutoff=stamp)
+        one_page.inspect(pdf, *inputs, cutoff=stamp)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            one_page.inspect(pdf, *inputs, cutoff=last + "T04:30:18+05:30")
+        for bad in (last + "T04:30:17Z", last + "T04:30:17", "2001-01-02T04:30:17+05:30"):
+            with self.subTest(cutoff=bad), self.assertRaisesRegex(ValueError, "inventory"):
+                one_page.cutoff_note(self.finals, bad)
+
+    @unittest.skipUnless(PRINTER, "Printing requires optional tools/report.txt")
     def test_longest_caption_and_the_earlier_send_disclosure_fit(self):
         note = (
             "The first different choice came in round 5. The creator changed the clue for "

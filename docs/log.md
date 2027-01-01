@@ -510,3 +510,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Finished 23 December with 344 retained articles out of 618 indexed, bringing the first three training dates to 1,042 articles. Collection moved to the 599 indexed stories for 24 December. The training choices still await all five days.
 - Added a [second count](../tools/feedback_audit.py) that starts from the original priors and rebuilds every omission independently from the recorded guesses and answer key. It checks the rate, sample, exact selection and forecast loss against the grouped method. It never plays a proposed alternative.
 - All 27 feedback, decision and HTTP tests passed on Python 3.11 and 3.14, including corrupt group counts, a changed forecast and a return to an earlier choice.
+
+### 16:03 · Explain the model decision and live date in the assessment
+
+- The one-page report explains why the team discarded the local drafting model. In the [visible-answer test](build/news.md#alternatives-tried), it reproduced the answer in 83 of 148 saved drafts. No model output entered a puzzle. Fresh source preparation uses spaCy for grammar and the local app needs no model installation.
+- The report identifies the exact news cutoff in IST for a partial final edition. A new test rejects an altered second, day or UTC offset. Two private practice renders with a simulated timestamp each fit one page with six working link annotations. A 20-test print and delivery run and the seven final page checks passed on Python 3.14. The actual one-page result awaits the date decision and all three proofs.
+- The complete 645-test run on Python 3.14 passed before adding this new cutoff test. The dates under collection remain unavailable in the public dashboard.
