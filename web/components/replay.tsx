@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CELL, href, n, pathFor, pct, PERSON, target, useApp, useData } from "@/lib/local";
 import { CELLS, PEOPLE, type Move, type Person, type Replay, type Result, type Word } from "@/lib/model";
 import { Board, cells, directionFocus, longId, path, type BoardCell } from "./board";
+import { ExploreRates } from "./decision";
 import { Inspect } from "./inspect";
 import { PuzzleTitle } from "./puzzle";
 import { IconButton, OpenLink, ReaderIcon, Remote, Select } from "./ui";
@@ -29,7 +30,7 @@ function Readers({ who, select, result }: { who: Person; select: (id: Person) =>
   </div>;
 }
 
-function Change({ trace, control }: { trace: Replay; control: boolean }) {
+function Change({ trace, control, pause }: { trace: Replay; control: boolean; pause: () => void }) {
   const { mark, run } = useApp();
   const update = trace.update;
   const top = update && CELLS.filter(cell => update.delta[cell]).sort((a, b) =>
@@ -39,7 +40,10 @@ function Change({ trace, control }: { trace: Replay; control: boolean }) {
   return <div className="change">
     <div className="between">
       <h2><ChartNoAxesCombined />{control ? "Fixed control" : update ? "Creator update" : run?.kind === "practice" ? "Prediction check" : "Frozen creator"}</h2>
-      <OpenLink href={href("learning", mark)}>Learning</OpenLink>
+      <div className="update-links">
+        <ExploreRates trace={trace} onOpen={pause} />
+        <OpenLink href={href("learning", mark)}>Learning</OpenLink>
+      </div>
     </div>
     {update && top && !control
       ? <><div className="shift"><span>{CELL[top]}</span><strong>{pct(update.rates_before[top])}<ArrowRight />{pct(update.rates_after[top])}</strong></div>
@@ -248,7 +252,7 @@ export function Stage({ trace, control = false }: { trace: Replay; control?: boo
           </div>
           <span className="sr-only">{lettersKnown} letters from previous hits</span>
         </section>
-        <Change trace={trace} control={control} />
+        <Change trace={trace} control={control} pause={() => run(false)} />
       </div>
     </div>
     <AttemptList ordered={ordered} moves={moves} index={index} who={who} control={control}

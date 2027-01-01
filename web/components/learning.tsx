@@ -7,6 +7,7 @@ import type { Page, Pairs, Policy, Replay, Row, RunDetail, Side, Summary } from 
 import { CELLS, PEOPLE } from "@/lib/model";
 import { CELL, go, href, n, pct, PERSON, signed, useApp, useData, when } from "@/lib/local";
 import { PuzzleTitle } from "./puzzle";
+import { ExploreRates } from "./decision";
 import { Inputs } from "./runs";
 import { Disclosure, Fingerprint, OpenLink, ReaderIcon, Remote } from "./ui";
 
@@ -250,7 +251,9 @@ function LearningBody({ trace, run, rounds }: { trace: Replay; run: RunDetail; r
         <div className="two-col"><Rates data={trace} /><Prediction trace={trace} /></div>
       </section>
       <section className="panel-section selection">
-        <h2><ListChecks />Why this puzzle?</h2>
+        <div className="between decision-entry">
+          <h2><ListChecks />Why this puzzle?</h2><ExploreRates trace={trace} />
+        </div>
         <p>The creator considered <b>{n(selection.layout_count)} layouts</b> and <b>{n(selection.combination_count)} clue combinations</b>. It compared {n(selection.signature_count)} different difficulty profiles before the first guess.</p>
         <ol className="choice-lines">
           <li><span>Selected puzzle</span><b>{choice.loss.toFixed(4)} forecast loss</b></li>

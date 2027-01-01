@@ -24,7 +24,7 @@ from creator.validation import LIMITS
 from news.acquire import canonical
 from solver.referee import PERSONAS, project
 
-from . import formal, jobs
+from . import decision, formal, jobs
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -321,6 +321,8 @@ class App:
                     **_paging(query),
                 )
             )
+        if m := re.fullmatch(_ROUND + "/rates", path):
+            return Reply(decision.inspect(self.library, self.store, m[1], int(m[2])))
         if m := re.fullmatch(_ROUND + r"(?:/(puzzle|control|trace)\.json)?", path):
             detail = jobs.resolve(self.library, self.store, m[1], int(m[2]))
             if not m[3]:
