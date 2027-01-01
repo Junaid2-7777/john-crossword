@@ -2,7 +2,7 @@ import {
   ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clapperboard,
   Copy, ExternalLink, LoaderCircle, Newspaper, Trophy, X, type LucideIcon,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import type { Person, Scores, Topic } from "@/lib/model";
 import { PEOPLE } from "@/lib/model";
 import { n, PERSON, target, TOPIC } from "@/lib/local";
@@ -62,7 +62,8 @@ export function Drawer({ title, close, children, wide = false }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  // Close while the dialog is still connected so the browser can restore its trigger's focus.
+  useLayoutEffect(() => {
     const node = ref.current!;
     node.showModal();
     const previous = document.body.style.overflow;
