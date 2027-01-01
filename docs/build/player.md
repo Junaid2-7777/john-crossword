@@ -55,6 +55,21 @@ If nothing qualifies, the next canonical slot receives a blank. Exact lookup can
 verbatim clues, fail on paraphrases and reward capitalization at sentence starts. The
 reader has no general knowledge, reasoning about events or simulated fatigue.
 
+## Trace a guess back to the news
+
+In **Replay**, choose a reader and an attempt, then **Inspect guess → Explain
+match**. Move the slider through the saved candidates and up to three leading
+words ruled out by crossings. A rank counts all matching words **before** the
+pattern filter. The score breakdown uses the entire headline or sentence. The
+excerpt shows at most 144 characters. Open the source in News to read the rest.
+
+The [inspector](../../engine/ranking.py) rebuilds the ranking from the exact
+masked view and checks it against the recorded move before looking up article
+IDs. Two reports can look identical to a reader, for example when they have the
+same headline and the reader cannot see either body. In that case the inspector
+lists every possible source and labels the attribution uncertain. An editor's
+source and the reader's strongest evidence can also be different articles.
+
 ## Why the best match can be blank
 
 In the [second training puzzle](training.md#why-one-word-changed), inspect the sports

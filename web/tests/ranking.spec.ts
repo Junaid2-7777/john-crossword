@@ -191,3 +191,33 @@ test("crossings can remove every candidate, or there may be no matching text at 
   await expect(empty.panel.locator(".match-details")).toContainText("No words of this length matched");
   await expect(empty.panel.locator(".match-terms tbody th")).toHaveCount(none.terms.length);
 });
+
+test("indistinguishable passages keep both source links and no single attribution", async ({ page, request, calls }) => {
+  const { panel, word, path, explain } = await training(page, request, calls, "sports_fan", 2, 6);
+  const endpoint = path("sports_fan");
+  // The published five-day sample has no duplicate passages. Simulate the same
+  // headline appearing on the clue article as well, in this response only.
+  await page.route(endpoint, async route => {
+    const response = await route.fetch();
+    const data: MatchExplanation = await response.json();
+    const sources = data.candidates[0].sources;
+    sources.push({ ...sources[0], id: word.article_id });
+    calls.push(endpoint);
+    await route.fulfill({ response, json: data });
+  });
+  const { candidates: [top], day } = await explain("sports_fan");
+  const passage = panel.locator(".match-passage");
+  await expect(passage).toContainText("2 passages match. The original occurrence is uncertain.");
+  await expect(passage.getByRole("button", { name: "Open match in News" })).toHaveCount(0);
+  await expect(passage.getByRole("button")).toHaveText([
+    "Match 1 in News · different article", "Match 2 in News · clue article",
+  ]);
+  const original = passage.getByRole("button", { name: "Match 1 in News" });
+  await original.press("Enter");
+  const news = page.getByRole("dialog", { name: /^Article/ });
+  await expect(news.locator("[data-source-range]")).toHaveText(top.excerpt);
+  expect(calls.at(-1)).toBe("/api/news/" + day + "/" + top.sources[0].id);
+  await page.keyboard.press("Escape");
+  await expect(original).toBeFocused();
+  await selected(panel, top);
+});
