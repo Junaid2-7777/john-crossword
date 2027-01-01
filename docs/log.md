@@ -648,3 +648,8 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - The [one-page printer](build/report.md) now shows the counts behind the largest preceding rate change and the joint training outcome. The fixed creator put all three readers in range once in the four matched rounds and the learner did so zero times. A marked development rehearsal used a test fixture for the final rows and real training and follow-up records. No final PDF or receipt was written. All nine printer tests passed.
 - Added two browser checks for use with the eventual release. They compare every solution cell and recorded guess with the three downloaded JSONs and check the five ZIP members against the individual downloads and receipts. TypeScript and ESLint passed. The browser checks require the real release.
 - The practice evidence panel can accept earlier, smaller report sets. The release check will require all ten reports, their three source archives and a working example of a decision with at least three choices.
+
+### 18:38 · Complete the independent order replay
+
+- The new invocation ran from trial 1 through 10,000, rebuilt all 15,742 distinct practice boards and reproduced the original [clue-order report](build/order_study.md) byte for byte. The report digest matched the writer and recount, `6f13047d5e3056361b8def47f134156f212f2f1121840713d1245f105cca6943`. The earlier interrupted attempt remains visible.
+- Started the [five-rate comparison](build/rate_plan.md). This is a separate analysis of already measured practice decisions. A repeated board within a decision is played only once per reader.
