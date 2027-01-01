@@ -7,8 +7,24 @@ from contextlib import suppress
 from news.acquire import canonical
 
 from . import studies
+from .library import DEVELOPMENT
 
 _PUBLIC = ("item", "date", "letters", "clue")
+
+
+def available(library, experiments):
+    """Advertise the installed sheets without opening ten full editions for the scores tab."""
+    from tools import wording_review
+
+    if not any(row["kind"] == "suite" for row in experiments):
+        return False
+    try:
+        if not set(DEVELOPMENT).issubset(library.days):
+            return False
+        wording_review.verify_packet(studies._read(library, "review_marks.json")["items"])
+    except studies.INVALID:
+        return False
+    return True
 
 
 def _practice(library):

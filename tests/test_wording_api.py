@@ -50,6 +50,21 @@ class WordingTests(unittest.TestCase):
         old, new = by_date.values()
         self.assertEqual(sum(old[key] != new[key] for key in old.keys() & new.keys()), 9)
 
+    def test_overview_avoids_a_full_archive_read_and_ignores_missing_or_damaged_sheets(self):
+        with (
+            patch.object(self.library, "day") as day,
+            patch.object(wording.studies, "_read", return_value=deepcopy(self.saved)) as read,
+        ):
+            self.assertFalse(wording.available(self.library, []))
+            self.assertFalse(wording.available(SimpleNamespace(days=[]), PRACTICE))
+            read.assert_not_called()
+            self.assertTrue(wording.available(self.library, PRACTICE))
+            read.return_value["items"][0]["clue"] += " changed"
+            self.assertFalse(wording.available(self.library, PRACTICE))
+            read.side_effect = FileNotFoundError
+            self.assertFalse(wording.available(self.library, PRACTICE))
+            day.assert_not_called()
+
     def test_modified_or_missing_sheets_and_unpublished_run(self):
         with patch.object(wording.studies, "_read", side_effect=FileNotFoundError) as read:
             self.assertIsNone(wording.load(self.library, None, []))

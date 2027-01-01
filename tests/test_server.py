@@ -140,9 +140,14 @@ class ServerTests(unittest.TestCase):
         self.request(path, expected=404)
         self.assertNotIn("wording", self.request("/api/results"))
         example = {"revision": [{"clue": "An example"}]}
-        with patch.object(server.wording, "load", return_value=example):
+        with (
+            patch.object(server.wording, "available", return_value=True),
+            patch.object(server.wording, "load", return_value=example) as sheets,
+        ):
+            self.assertIs(self.request("/api/results")["wording"], True)
+            sheets.assert_not_called()
             self.assertEqual(self.request(path), example)
-            self.assertEqual(self.request("/api/results")["wording"], example)
+            sheets.assert_called_once()
 
     def test_results_never_list_local_runs_or_read_an_arbitrary_file(self):
         with patch.object(server.results, "overview", return_value={"experiments": [], "files": []}):

@@ -522,14 +522,13 @@ class App:
                 return _download(self._transfer, "transfer.json")
             if verified:
                 public["transfer"] = {k: v for k, v in self._transfer.items() if k != "rows"}
-            if not path.endswith("/studies.json"):
+            if path.endswith("/wording.json"):
                 reviews = wording.load(self.library, self.store, public["experiments"])
-                if path.endswith("/wording.json"):
-                    if not reviews:
-                        raise LookupError("Verified wording records are unavailable")
-                    return _download(reviews, "wording.json")
-                if reviews:
-                    public["wording"] = reviews
+                if not reviews:
+                    raise LookupError("Verified wording records are unavailable")
+                return _download(reviews, "wording.json")
+            if path == "/api/results" and wording.available(self.library, public["experiments"]):
+                public["wording"] = True
             tables = studies.load(self.library, public["experiments"])
             if tables:
                 public["studies"] = tables
