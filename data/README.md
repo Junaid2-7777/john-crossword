@@ -7,8 +7,11 @@
 | Practice | 11–20 Dec 2026 | 5,976 | 3,178 | 884,754 | 1,628 | 1,940 |
 | Training | 21–25 Dec 2026 | 3,064 | 1,617 | 443,563 | 735 | 820 |
 | Follow-up | 26–27 Dec 2026 | 920 | 469 | 125,434 | 206 | 237 |
+| [Extra comparison](../docs/build/transfer.md) | 30–31 Dec 2026 | 1,223 | 615 | 166,826 | 174 | 194 |
 
 Each date contributes once, regardless of how many trials use it. Answer and clue counts sum the daily candidate banks before grid search. The same answer can occur on several dates. Retention depends on [source and eligibility checks](../docs/build/news.md). The dashboard also lists exclusion counts for each edition.
+
+The extra comparison has its own schedule and proof records. You can read its articles in News, but the two dates never enter practice, training, follow-up or the final run.
 
 | Directory | What it supplies |
 | --- | --- |

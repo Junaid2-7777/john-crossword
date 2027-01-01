@@ -35,6 +35,8 @@ The creator got better at predicting individual guesses. Mean squared error fell
 
 On [two later dates](docs/build/followup.md) the frozen learner came closer both times. Average distance fell from **1.000 to 0.500**, with four of six reader scores in range versus two for the control. Current affairs still solved seven and eight. Neither board hit all three targets together. Two dates give a limited test of transfer.
 
+**Why learn five rates?** On [two extra news dates](docs/build/transfer.md), we compared four ways to use the same training attempts. Separating clue types brought the average 0.182 words closer than grouping results only by article access. Still, just 17 of 512 chosen puzzles put all three readers in range, and those 17 were repeats of six distinct boards. The breakdown shows how an improvement for one reader can hide losses for another.
+
 ## How it learns
 
 A sports reader can read a match report. A film reader may know only the headline. The word at a crossing can be identical in two candidate puzzles, yet a score from the headline and a detail buried in the report make very different clues.
