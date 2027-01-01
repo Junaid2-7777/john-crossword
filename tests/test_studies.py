@@ -18,7 +18,7 @@ from news.edition import digest
 from solver.referee import PERSONAS
 from tests.test_learning_breakdown import _fixture
 from tools import learning_breakdown as breakdown
-from tools import order_study, order_table, rate_study, study_index
+from tools import order_study, order_table, rate_study, sequence_study, sequence_table, study_index
 from tools import scale_report as scale
 from tools import ten_day_study as ten
 from tools import variant_study as variants
@@ -319,6 +319,27 @@ class StudyTests(unittest.TestCase):
             self.assertIsNone(studies.load(self.library, self.rows))
         path.unlink()
         self.assertIsNone(studies.load(self.library, self.rows))
+
+    def test_counterbalanced_report_requires_a_consistent_schedule_and_full_archive(self):
+        source = studies._read(self.library, "breakdown.json")["source"]
+        body = {"source": source, "schedules": 151_200}
+        report = {**body, "digest": digest(body)}
+        path = self.docs / sequence_table.REPORT
+        path.write_bytes(delivery.pretty(report))
+        with (
+            patch.object(sequence_study, "verify_table", side_effect=ValueError("bad schedule")),
+            self.assertRaisesRegex(ValueError, "bad schedule"),
+        ):
+            study_index.build(self.library)
+        with patch.object(sequence_study, "verify_table") as verify:
+            study_index.main(["--write"])
+            verify.assert_called_once_with(self.library, source, report)
+            self.assertEqual(studies.load(self.library, self.rows)["sequence"], report)
+            self.assertEqual(verify.call_count, 1)
+        path.write_bytes(delivery.pretty({**report, "schedules": 100}))
+        self.assertIsNone(studies.load(self.library, self.rows))
+        with self.assertRaisesRegex(ValueError, "sequence_study"):
+            study_index.build(self.library)
 
     def test_only_exact_public_experiments_can_supply_evidence(self):
         study_index.main(["--write"])

@@ -11,7 +11,7 @@ from itertools import islice
 from engine import history, jobs, rate_scores, recording, transfer
 from news.acquire import canonical
 from news.edition import digest
-from tools import order_table
+from tools import order_table, sequence_table
 
 # These describe the schedule or the PDF, not experimental results.
 _DESIGN = {"date_decision.json", transfer.FREEZE, "report_receipt.json"}
@@ -28,8 +28,11 @@ class Coverage:
         self.completed = {}
         self.reports = set()
         self.originals = set()
-        self.rates = {}
-        self.orders = {}
+        self.tables = {
+            "rate_study": (rate_scores.TABLE, "Rate-study", {}),
+            "order_study": (order_table.TABLE, "Order-study", {}),
+            "sequence_study": (sequence_table.TABLE, "Sequence-study", {}),
+        }
         self.transfers = defaultdict(list)
         self.proofs = {}
 
@@ -53,8 +56,8 @@ class Coverage:
             if isinstance(source, dict) and source.get("path") and source.get("sha256"):
                 self.originals.add((source["path"], source["sha256"]))
         elif event == "study-progress" and data.get("mode") == "write":
-            if data.get("tool") in {"rate_study", "order_study"}:
-                target = self.rates if data["tool"] == "rate_study" else self.orders
+            if data.get("tool") in self.tables:
+                _, _, target = self.tables[data["tool"]]
                 stamp = target.setdefault(data["token"], sha256())
                 for row in data["rows"]:
                     stamp.update(canonical(row) + b"\n")
@@ -111,12 +114,8 @@ class Coverage:
             and ("docs/build/" + path.name, sha256(raw).hexdigest()) not in self.originals
         ):
             raise ValueError(f"No original benchmark record matches {path.name}")
-        if path.name in (rate_scores.REPORT, order_table.REPORT):
-            name, filename, measurements = (
-                ("Rate-study", rate_scores.TABLE, self.rates)
-                if path.name == rate_scores.REPORT
-                else ("Order-study", order_table.TABLE, self.orders)
-            )
+        if path.stem in self.tables:
+            filename, name, measurements = self.tables[path.stem]
             table = sha256()
             with gzip.open(self.docs / filename, "rb") as stream:
                 for line in stream:

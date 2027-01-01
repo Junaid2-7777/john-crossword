@@ -6,6 +6,7 @@ The **Results → Studies** panel reads the [practice reports](scale.md) and the
 | --- | --- | --- |
 | Ten days | Continue updating, freeze, restart or keep the original rates | The second five dates, full reading and every retained layout at each search offset. Strategies start with the same first five days or reinitialize as specified. |
 | By date | Learning versus the fixed creator by date or reader | Each of the matched draws on the ten-day full-reading practice schedule. Identical first rounds are excluded. |
+| By date · Learning curve | Zero through five updates on other practice dates | The [test date](sequence_plan.md) stays fixed within each schedule. Count every order of the five training dates. |
 | Five rates · Reader scores | Use earlier feedback on any subset of the five rates to choose the board | Each [saved decision](rate_plan.md) uses the same history, grid search and layout sample. Identical choices share the same three plays within that decision. |
 | Five rates · Prediction error | Each forecast uses initial or updated rates | The same attempted entries from the learning creator’s puzzles. The error contributions add to the paired Brier difference before rounding. |
 | More news | Extra headlines and permitted full stories | The [same 80 puzzles](reading_study.md), including the clues and solutions. |
@@ -17,9 +18,11 @@ A change in **distance** compares the mean number of words outside five or six p
 
 ## Where the data come from
 
-The complete [study index](../../tools/study_index.py) binds nine JSON reports to the practice editions, reader, engine and three current archives. From an existing release run `python -B -m tools.study_index --check`. It verifies the saved records and consistency of the tables. The individual replay commands are the stronger test of how those records were generated.
+The complete [study index](../../tools/study_index.py) binds ten JSON reports to the practice editions, reader, engine and three current archives. From an existing release run `python -B -m tools.study_index --check`. It verifies the saved records and consistency of the tables. The individual replay commands are the stronger test of how those records were generated.
 
-For a fresh maintainer build, complete the [three schedules](scale.md) first. Regenerate the registered comparison, the per-date breakdown and the ten-day comparison. Keep the original two schedules on their recorded revisions. Verify the reading and clue reports. Run `python -B -m tools.rate_study --write` and `python -B -m tools.order_study --write` in turn. Wait for both reports and their score archives **before** creating the index with `python -B -m tools.study_index --write`. The writer protects an existing index from replacement.
+For a fresh maintainer build, complete the [three schedules](scale.md) first. Regenerate the registered comparison, the per-date breakdown and the ten-day comparison. Keep the original two schedules on their recorded revisions. Verify the reading and clue reports. Run `python -B -m tools.sequence_study --write`, `python -B -m tools.rate_study --write` and `python -B -m tools.order_study --write` in turn. Wait for all three reports and their score archives **before** creating the index with `python -B -m tools.study_index --write`. The writer protects an existing index from replacement.
+
+`python -B -m tools.sequence_study --check` recounts every schedule and compares the weighted prefixes with explicit enumeration. Add `--replay` to repeat selection and play. The three detailed reports all identify the original full-reading archive as their source for the practice dates, engine and editions. The learning curve uses all retained layouts for each date with the original search seed. It has its own schedule. The rate and order studies use the actual paired decisions from the archive.
 
 `python -B -m tools.rate_study --check` recounts the 32 choices per decision and compares their endpoints with the original results. Add `--replay` to rebuild every decision and replay all distinct outcomes from the articles, search pools and actual prior attempts. Only the original learner supplies the next round’s history. Each comparison concerns a single decision. Use [Try the rates](decision.md) to see one in detail.
 

@@ -21,7 +21,7 @@ REPORTS = (
     "reading_counts",
     "variant_counts",
 )
-ATTACHED = {"rate_study": "rates", "order_study": "orders"}
+ATTACHED = {"rate_study": "rates", "order_study": "orders", "sequence_study": "sequence"}
 _LIMIT = 2 * 1024 * 1024
 INVALID = (
     LookupError,

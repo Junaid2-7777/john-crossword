@@ -106,6 +106,12 @@ References count from zero in order of first use across the entire table. Each p
 
 The log supplies the recovery prefix for `python -B -m tools.order_study --write`. Each recorded trial is checked against its five original positions before use. After publication, `--check` recounts the distributions and `--check --replay` also reconstructs every play and recalculates the order counts. The public archive check compares the entire uncompressed table with the original measurements.
 
+## Learning curves with the same test date
+
+The [schedule comparison](sequence_plan.md) records a `sequence_study` checkpoint for each batch of up to 500 positions. Rows contain the update count, zero-based starting position across all layers, puzzle indexes, newly encountered puzzle records and a fingerprint of the ordered dates, prior counts, puzzle indexes and new results. Puzzle indexes count from zero in order of first use. Within an update count of *k*, the order of positions is `itertools.permutations(range(10), k + 1)`. Zero stands for 11 December. The last entry in a position is always the test date.
+
+Each new puzzle carries a choice fingerprint, a second fingerprint covering the played board and reader audits, the date, scores, attempt counts and signed observations in play order. The absolute value of an observation identifies one of the five clue groups in the report’s `cells` list, starting at one. Positive means a hit. Negative means a miss, including a blank. A skipped slot supplies no value. The table shares identical plays of a dated puzzle. The cumulative counts include only the actual executions. The proof of the full schedule recounts each test position as many times as there are legal continuations.
+
 ## Final clue ratings
 
 A [masked review](playability_plan.md) records a flag for every item and reviewer in packet order. The recorded digests bind the exact packet and both sets of notes. The review adds no reader plays to the experimental totals.

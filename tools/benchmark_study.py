@@ -34,6 +34,10 @@ _FIELDS = {
         "source trials reader_order orders_per_reader distinct_boards replayed_plays replayed_attempts "
         "pairs overall dates readers table_digest digest"
     ),
+    "sequence_study": (
+        "source reader_order cells settings schedules scored_positions prefix_positions "
+        "actual_plays actual_attempts distinct_boards overall dates readers order_effect table_digest digest"
+    ),
     "transfer_choices": "freeze identity digest",
     "transfer_study": "freeze schedule identity rates readers summary searches digest",
     "prefix_study": "settings totals days",
@@ -286,6 +290,30 @@ class StudyLog:
             replayed_plays=plays,
             replayed_attempts=attempts,
             rows=rows,
+        )
+
+    def sequence_batch(self, token, done, total, plays, attempts, row):
+        """Save every ordered prefix and the actual feedback for each new dated choice."""
+        if self.ledger is None:
+            return
+        from tools.sequence_table import validate_row
+
+        validate_row(row)
+        if (
+            self.tool != "sequence_study"
+            or self.mode != "write"
+            or not re.fullmatch("[a-f0-9]{64}", token)
+            or not row[1] + len(row[2]) == done <= total
+        ):
+            raise ValueError("Unexpected sequence-study checkpoint")
+        self._emit(
+            "study-progress",
+            token=token,
+            done=done,
+            total=total,
+            actual_plays=plays,
+            actual_attempts=attempts,
+            rows=[row],
         )
 
     def transfer_row(self, token, done, plays, attempts, row):

@@ -19,7 +19,7 @@ from tools import variant_study as variants
 from tools.benchmark_study import StudyLog
 
 
-def _archive(library, current, budget, analysis, rates=None, orders=None):
+def _archive(library, current, budget, analysis, rates=None, orders=None, sequence=None):
     run = current["runs"][budget]
     package = jobs.read_bundle(library, run["id"])
     meta = package["meta"]
@@ -69,6 +69,10 @@ def _archive(library, current, budget, analysis, rates=None, orders=None):
         from tools import order_study
 
         order_study.verify_table(library, expected["source"], package, orders)
+    if sequence is not None:
+        from tools import sequence_study
+
+        sequence_study.verify_table(library, expected["source"], sequence)
 
 
 def _scores(row, n):
@@ -260,6 +264,7 @@ def build(library):
             reports["breakdown"],
             reports.get("rate_study"),
             reports.get("order_study"),
+            reports.get("sequence_study"),
         )
     studies._view(index, reports)
     return index
