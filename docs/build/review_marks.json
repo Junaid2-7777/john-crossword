@@ -1,0 +1,881 @@
+{
+  "credit": {"author": "AllIndia.news", "license": "https://creativecommons.org/licenses/by/4.0/", "scope": "https://allindia.news/license/", "changes": "Adapted news clues. Each slot links to its article. Offsets refer to the local reading edition."},
+  "boards": {
+    "original": {
+      "2026-12-11": {"choice_id": "908ced423d34e15541f910e38ed3d1c06625f1735bedaec64338580423c2af53", "bank_digest": "41b0c8732d9efae292c5f40c7c5c4d8f422700a116866c77fb0b81ca778dfb7e"},
+      "2026-12-12": {"choice_id": "77a8a466b86f5f2531c9104badfd18c35e0ffbdd543f30cdbbb6c8860a220a2d", "bank_digest": "9642543c9ca9c55912644bb489798dc0325c8c926ef0a6e609f4d54faf78be37"},
+      "2026-12-13": {"choice_id": "0e6c2039692cdfc2b7957b500f979662e780a8cba1d8f305764ae6bff6ddd72a", "bank_digest": "f7cac1aaeb3140d3256273684038dc76f23712654f483599b1256838ec68367a"},
+      "2026-12-14": {"choice_id": "f9f81cc9f145bdb46da41217a8d8a5f80baf54abb35a3877caa61bedf5af9c83", "bank_digest": "3ec552b7aa9503d53f9381f400c2ee3f962fc4b4df6cbedbc5f63014fbd859e0"},
+      "2026-12-15": {"choice_id": "936ef92dcf54f03b3f3222206269323bf8b1f024a26aae0013d0580364e95e23", "bank_digest": "5336475d2cdbbbdd5c74ac4fc5d735cef07feea571e48a27f5d611a2fae2a6df"},
+      "2026-12-16": {"choice_id": "f9bcda178fffe5c041670f58214ab3bb120b188953135d6b70ef0c1814d2a172", "bank_digest": "e86bb412394aa0478472fc6d7353ed1c89a1b35c86113827f0711dec9b54afb0"},
+      "2026-12-17": {"choice_id": "ea10efddfb6bdad57eaeb0ff32e56476c2a5bd3191c174aa9013afd6771142ea", "bank_digest": "dbb9b9f6f7e8dd6b8e658b93fe2db6c6e3454b40d246a7f91ebb4a7f5049420e"},
+      "2026-12-18": {"choice_id": "3d44d6493077fde1a934aa668ae0a21d8798b003e628fdad42f47169e319c251", "bank_digest": "77739a14ee051ecc467b26ce501ead389842a57e9dd074f429fd6f749205c927"},
+      "2026-12-19": {"choice_id": "9466a0f519ed741bf7aa82a4af488506b14cae4057a98719b6104497a5d8da18", "bank_digest": "db2ad0eec66aec98a2d818595aed741f5b36497d850854ea7c28c6a1d9b36085"},
+      "2026-12-20": {"choice_id": "7ec34ad9155dc1ce8052efb0a9d0ce0f1ff1461e8c272b869299a7006229bc7b", "bank_digest": "627e08ae6d47c82a7d9eedcee1f160f9529609e14355f2b5e9a97f72167a88f3"}
+    },
+    "revision": {
+      "2026-12-11": {"choice_id": "6f36108bd736f0c7e6cdb1e8409e1300254a2196b01bed0ce2b194ad3096c69f", "bank_digest": "bc77b7d3be9470a9d58aaf8b7a755f6e368834f168c8b48b983ef9f8a3129474"},
+      "2026-12-12": {"choice_id": "d0e93295f14b25142a3fae985c6d3a85f1dee2fdb27b3bbcf1881d3947299b7d", "bank_digest": "b3efe9e6f9fed7fda721b7c43678327c357e4f64fb9556f51e4d50d592c4122c"},
+      "2026-12-13": {"choice_id": "7c6dd345db220a8e92b5e53574388506358865f8e8316c31eec6c020ec022d1b", "bank_digest": "46f3ba87249feb8bd58eb72d8d8c40ae396cd1104b61ec38741550d276a4c8e5"},
+      "2026-12-14": {"choice_id": "ec9f986690fa2cdc1463e0b115ec52384183386cd0b5e138493253a63a3d87b3", "bank_digest": "d3ef59f18cda740712d4ea417e0f43c4f5d63f6e10f507f0134a24e4b9f8ddd0"},
+      "2026-12-15": {"choice_id": "3b291c76ad533d597067fa44730f524e76ab54ce2f87c83efc406f962b68fe8b", "bank_digest": "023aa80184544116d7d275742e2524e2a21ec1593a86421dbea4370cfa55904c"},
+      "2026-12-16": {"choice_id": "452916f6c85d55fb7b3136431160076234c5df860f62b658b00580d3a2c0f4c9", "bank_digest": "4d532af7091cf3231a897aeb0e6654c08db71b3810feb5479bf6a8b206c426d4"},
+      "2026-12-17": {"choice_id": "9d771f0d51c5cc5ce85ce4ce0f5a23c72062a2a0b7d8d64d8930dc9ae077df82", "bank_digest": "ad1ce15ebe3b0876d925784ef7143c68a181f5e9517bb2337e98c50a6e9bd49a"},
+      "2026-12-18": {"choice_id": "189ac0b0cfa1a8a065b92909ef98ac2374e6b0b06646bd3e6622034ab9d9e8fc", "bank_digest": "109f39c411f1dcb44954761c972d35a47b67454661292eb8c893309bc767088f"},
+      "2026-12-19": {"choice_id": "9466a0f519ed741bf7aa82a4af488506b14cae4057a98719b6104497a5d8da18", "bank_digest": "4af6759713a16c5d472116c482ef57fb89bef289ee7ba10094bfe04165d7ba2b"},
+      "2026-12-20": {"choice_id": "6855bc094fa3b4b0cc8d25c661f1ae7776c577d43b4a5f81e6ce5c881a2dbc90", "bank_digest": "a2b54d91a40a4c162b8d43d176143779612f8364347358bc38dcdf48a03e1c44"}
+    }
+  },
+  "items": [
+    {
+      "item": 1, "date": "2026-12-14", "letters": 9, "clue": "Tamil Nadu captain Sai",
+      "A": {"flag": "-", "reason": "The captaincy and nine letters distinguish the Sai in question."},
+      "B": {"flag": "-", "reason": "The state captaincy, given name and nine-letter surname fit together."},
+      "revision": {"order": 28, "id": "4A", "answer": "SUDHARSAN", "article_id": "0ca3dcff25a84d29", "url": "https://allindia.news/news/sai-sudharsan-hits-231-vaibhav-sooryavanshi-102-in-rajkot/", "rule": "role_name", "span": {"end": 127, "field": "body", "start": 0}}
+    },
+    {
+      "item": 2, "date": "2026-12-15", "letters": 4, "clue": "Farah ___ tours Irfan Pathan's Mumbai home in video",
+      "A": {"flag": "-", "reason": "The host's first name and the cricketer she visits narrow the surname."},
+      "B": {"flag": "-", "reason": "Farah and the named home visit identify the four-letter surname."},
+      "original": {"order": 33, "id": "1A", "answer": "KHAN", "article_id": "b0af291020c7113f", "url": "https://allindia.news/news/farah-khan-tours-irfan-pathans-mumbai-home-in-video/", "rule": "headline_gap", "span": {"end": 52, "field": "title", "start": 0}}
+    },
+    {
+      "item": 3, "date": "2026-12-15", "letters": 6, "clue": "State with Bhagwant Mann as chief minister",
+      "A": {"flag": "-", "reason": "The named chief minister identifies a single state."},
+      "B": {"flag": "-", "reason": "The chief minister's full name identifies the state."},
+      "revision": {"order": 39, "id": "6A", "answer": "PUNJAB", "article_id": "b00320ad6fcdc5b3", "url": "https://allindia.news/news/punjab-and-up-turn-to-women-voters-with-cash-schemes-and-video/", "rule": "state_office", "span": {"end": 440, "field": "body", "start": 256}}
+    },
+    {
+      "item": 4, "date": "2026-12-16", "letters": 6, "clue": "CSK rebuild at IPL 2027 auction with ___ Smith and Avesh Khan",
+      "A": {"flag": "S", "reason": "Several cricketers named Smith have six-letter first names, and no role is given."},
+      "B": {"flag": "-", "reason": "The franchise, auction year and fellow signing distinguish this Smith."},
+      "original": {"order": 48, "id": "8A", "answer": "NATHAN", "article_id": "ad573eca5e4da16e", "url": "https://allindia.news/news/csk-rebuild-at-ipl-2027-auction-with-nathan-smith-and-avesh-khan/", "rule": "headline_gap", "span": {"end": 64, "field": "title", "start": 0}}
+    },
+    {
+      "item": 5, "date": "2026-12-17", "letters": 6, "clue": "___ plans Water Toofan campaign to clean waterbodies",
+      "A": {"flag": "-", "reason": "The named cleanup campaign gives a distinctive lead to its organiser."},
+      "B": {"flag": "-", "reason": "The named Water Toofan campaign and its purpose identify the organiser."},
+      "original": {"order": 55, "id": "7A", "answer": "KERALA", "article_id": "89aeedfad467cb32", "url": "https://allindia.news/news/kerala-plans-water-toofan-campaign-to-clean-waterbodies/", "rule": "headline_gap", "span": {"end": 55, "field": "title", "start": 0}}
+    },
+    {
+      "item": 6, "date": "2026-12-16", "letters": 3, "clue": "Group proposing easier rules for early withdrawal of NBFC deposits (abbr.)",
+      "A": {"flag": "-", "reason": "The NBFC deposit proposal points to the relevant financial regulator."},
+      "B": {"flag": "-", "reason": "The specific deposit proposal points to the three-letter financial regulator."},
+      "revision": {"order": 46, "id": "6A", "answer": "RBI", "article_id": "67d4325e5d25ad44", "url": "https://allindia.news/news/rbi-proposes-easier-rules-for-early-withdrawal-of-nbfc-deposits/", "rule": "proposal", "span": {"end": 63, "field": "title", "start": 0}}
+    },
+    {
+      "item": 7, "date": "2026-12-11", "letters": 5, "clue": "After Angelina in the Hollywood actor's name",
+      "A": {"flag": "-", "reason": "Hollywood and Angelina make the requested surname clear."},
+      "B": {"flag": "-", "reason": "Angelina and Hollywood give a clear five-letter surname."},
+      "original": {"order": 5, "id": "5A", "answer": "JOLIE", "article_id": "32ce4f570499177f", "url": "https://allindia.news/news/angelina-jolie-visits-varanasi-temple-attends-ganga-aarti-on-cruise/", "rule": "role_name", "span": {"end": 306, "field": "body", "start": 195}},
+      "revision": {"order": 8, "id": "8A", "answer": "JOLIE", "article_id": "32ce4f570499177f", "url": "https://allindia.news/news/angelina-jolie-visits-varanasi-temple-attends-ganga-aarti-on-cruise/", "rule": "role_name", "span": {"end": 306, "field": "body", "start": 195}}
+    },
+    {
+      "item": 8, "date": "2026-12-11", "letters": 6, "clue": "Recipient of ₹50 crore in a Series A round led by Elevation Capital",
+      "A": {"flag": "-", "reason": "The funding amount, round and lead investor identify a particular transaction."},
+      "B": {"flag": "-", "reason": "The amount, funding stage and lead investor distinguish the recipient."},
+      "revision": {"order": 1, "id": "1D", "answer": "ZFUNDS", "article_id": "7762da3798d777bd", "url": "https://allindia.news/news/zfunds-raises-50-cr-in-series-a-led-by-elevation-capital/", "rule": "funding_round", "span": {"end": 108, "field": "body", "start": 0}}
+    },
+    {
+      "item": 9, "date": "2026-12-12", "letters": 6, "clue": "Majhi sets ___ $500 billion economy goal for 2036",
+      "A": {"flag": "-", "reason": "Majhi, the economic target and the year identify the state in this headline."},
+      "B": {"flag": "-", "reason": "Majhi and the dated economic target point to the state."},
+      "original": {"order": 10, "id": "2A", "answer": "ODISHA", "article_id": "6f4354dff948cb89", "url": "https://allindia.news/news/majhi-sets-odisha-500-billion-economy-goal-for-2036/", "rule": "headline_gap", "span": {"end": 52, "field": "title", "start": 0}}
+    },
+    {
+      "item": 10, "date": "2026-12-15", "letters": 7, "clue": "Sri Lanka head coach Gary",
+      "A": {"flag": "-", "reason": "The national coaching job and first name narrow the surname."},
+      "B": {"flag": "-", "reason": "The national coaching role and Gary identify the surname."},
+      "original": {"order": 40, "id": "7A", "answer": "KIRSTEN", "article_id": "4744d33c6196fa38", "url": "https://allindia.news/news/kirsten-says-sri-lanka-near-settled-squad-for-odi-world-cup/", "rule": "role_name", "span": {"end": 320, "field": "body", "start": 178}}
+    },
+    {
+      "item": 11, "date": "2026-12-16", "letters": 8, "clue": "Side that beat West Indies by five wickets in the first ODI",
+      "A": {"flag": "S", "reason": "Several eight-letter opponents could fit a first ODI against West Indies without a series or venue."},
+      "B": {"flag": "-", "reason": "The dated series opener, opponent and five-wicket margin identify the result."},
+      "revision": {"order": 47, "id": "7A", "answer": "PAKISTAN", "article_id": "007da0478145bafe", "url": "https://allindia.news/news/fatima-sana-stars-as-pakistan-beat-west-indies-in-first-odi/", "rule": "sports_result", "span": {"end": 69, "field": "body", "start": 0}}
+    },
+    {
+      "item": 12, "date": "2026-12-20", "letters": 6, "clue": "___ and Spaniard put on good show in Bengaluru track exercises",
+      "A": {"flag": "S", "reason": "The other runner and a general report of good form give little to distinguish the missing runner."},
+      "B": {"flag": "S", "reason": "A good workout alongside Spaniard gives no time or distance to distinguish the other runner."},
+      "revision": {"order": 77, "id": "5A", "answer": "CLANCY", "article_id": "6a8dc04a4d93a067", "url": "https://allindia.news/news/clancy-and-spaniard-put-on-good-show-in-bengaluru-track-exercises/", "rule": "headline_gap", "span": {"end": 65, "field": "title", "start": 0}}
+    },
+    {
+      "item": 13, "date": "2026-12-20", "letters": 5, "clue": "Index closing at 25,728.55, up 68.30 points",
+      "A": {"flag": "-", "reason": "The exact close and point gain give a precise market reference."},
+      "B": {"flag": "-", "reason": "The exact closing level and gain pin down the index."},
+      "revision": {"order": 75, "id": "3D", "answer": "NIFTY", "article_id": "73628ee1599463bc", "url": "https://allindia.news/news/nifty-seen-range-bound-around-25-500-to-26-100-26-100/", "rule": "index_close", "span": {"end": 277, "field": "body", "start": 131}}
+    },
+    {
+      "item": 14, "date": "2026-12-11", "letters": 6, "clue": "Midnight ___ leads the way in Mumbai morning track work",
+      "A": {"flag": "-", "reason": "The first part of the runner's name and the Mumbai workout anchor the completion."},
+      "B": {"flag": "-", "reason": "The first half of the name and the Mumbai workout identify the runner."},
+      "revision": {"order": 5, "id": "5D", "answer": "HAMMER", "article_id": "92c6cfb633d4f6b2", "url": "https://allindia.news/news/midnight-hammer-leads-the-way-in-mumbai-morning-track-work/", "rule": "headline_gap", "span": {"end": 58, "field": "title", "start": 0}}
+    },
+    {
+      "item": 15, "date": "2026-12-18", "letters": 7, "clue": "West Indies all-rounder Kieron",
+      "A": {"flag": "-", "reason": "The regional team, playing role and first name point to one cricketer."},
+      "B": {"flag": "-", "reason": "The West Indies role and Kieron point to one surname."},
+      "revision": {"order": 61, "id": "5A", "answer": "POLLARD", "article_id": "198e0f0241aff9b2", "url": "https://allindia.news/news/pollard-ends-mumbai-indians-playing-chapter-stays-as-head-coach/", "rule": "role_name", "span": {"end": 321, "field": "body", "start": 186}}
+    },
+    {
+      "item": 16, "date": "2026-12-18", "letters": 7, "clue": "Film preview for Golmaal 5",
+      "A": {"flag": "-", "reason": "Seven letters select the standard term for a film preview."},
+      "B": {"flag": "-", "reason": "The seven-letter term for a film preview is familiar and direct."},
+      "original": {"order": 62, "id": "5A", "answer": "TRAILER", "article_id": "67a12dc2dcf89d6c", "url": "https://allindia.news/news/golmaal-5-trailer-out-as-akshay-kumar-joins-ajay-devgn/", "rule": "trailer", "span": {"end": 33, "field": "body", "start": 0}},
+      "revision": {"order": 57, "id": "1D", "answer": "TRAILER", "article_id": "67a12dc2dcf89d6c", "url": "https://allindia.news/news/golmaal-5-trailer-out-as-akshay-kumar-joins-ajay-devgn/", "rule": "trailer", "span": {"end": 33, "field": "body", "start": 0}}
+    },
+    {
+      "item": 17, "date": "2026-12-17", "letters": 6, "clue": "Amazon Pay India chief executive officer Vikas",
+      "A": {"flag": "-", "reason": "The company, job and first name identify the executive."},
+      "B": {"flag": "-", "reason": "The company, office and given name distinguish this executive."},
+      "original": {"order": 53, "id": "5A", "answer": "BANSAL", "article_id": "aa4337e937d1c8cb", "url": "https://allindia.news/news/vikas-bansal-leaves-amazon-pay-india-ceo-role/", "rule": "role_name", "span": {"end": 293, "field": "body", "start": 160}}
+    },
+    {
+      "item": 18, "date": "2026-12-20", "letters": 7, "clue": "Cunha hopes ___ match can turn Manchester United's season",
+      "A": {"flag": "RS", "reason": "The idiom sounds unfinished without 'around', and the blank could be an opponent or a description."},
+      "B": {"flag": "RS", "reason": "The phrase about turning a season sounds unfinished, and several seven-letter opponents fit."},
+      "original": {"order": 79, "id": "6A", "answer": "ARSENAL", "article_id": "7b5f372ad47f5602", "url": "https://allindia.news/news/cunha-hopes-arsenal-match-can-turn-manchester-uniteds-season/", "rule": "headline_gap", "span": {"end": 61, "field": "title", "start": 0}}
+    },
+    {
+      "item": 19, "date": "2026-12-12", "letters": 6, "clue": "Perth Scorchers captain Ashton",
+      "A": {"flag": "-", "reason": "The named club and captaincy distinguish this Ashton."},
+      "B": {"flag": "-", "reason": "The named franchise and captaincy distinguish this Ashton."},
+      "original": {"order": 15, "id": "7A", "answer": "TURNER", "article_id": "e7b0dca589921f1e", "url": "https://allindia.news/news/turner-calls-chennai-big-bash-match-a-success-after-scorchers-win/", "rule": "role_name", "span": {"end": 94, "field": "body", "start": 0}},
+      "revision": {"order": 15, "id": "7A", "answer": "TURNER", "article_id": "e7b0dca589921f1e", "url": "https://allindia.news/news/turner-calls-chennai-big-bash-match-a-success-after-scorchers-win/", "rule": "role_name", "span": {"end": 94, "field": "body", "start": 0}}
+    },
+    {
+      "item": 20, "date": "2026-12-13", "letters": 6, "clue": "___ and Locksley seen together as LSU seeks offensive coordinator",
+      "A": {"flag": "S", "reason": "The LSU search gives context but does not say what role the person seen with Locksley holds."},
+      "B": {"flag": "S", "reason": "Being seen with Locksley gives no role or other identifier for the missing person."},
+      "revision": {"order": 21, "id": "4D", "answer": "KIFFIN", "article_id": "8c7169e302d6cb23", "url": "https://allindia.news/news/kiffin-and-locksley-seen-together-as-lsu-seeks-offensive-coordinator/", "rule": "headline_gap", "span": {"end": 68, "field": "title", "start": 0}}
+    },
+    {
+      "item": 21, "date": "2026-12-16", "letters": 5, "clue": "Microsoft cloud service in IndiGo's outage update",
+      "A": {"flag": "-", "reason": "Microsoft and cloud service clearly identify the five-letter product."},
+      "B": {"flag": "-", "reason": "Microsoft and the five-letter cloud service give a clear match."},
+      "original": {"order": 47, "id": "7A", "answer": "AZURE", "article_id": "80fae685872b1c68", "url": "https://allindia.news/news/indigo-flights-return-to-normal-after-azure-outage-cancelled-hundreds/", "rule": "service_name", "span": {"end": 167, "field": "body", "start": 0}}
+    },
+    {
+      "item": 22, "date": "2026-12-13", "letters": 7, "clue": "State that considers cutting land minimum for Green Farms Kerala scheme",
+      "A": {"flag": "R", "reason": "The phrase 'cutting land minimum' is an awkward way to describe lowering an acreage requirement."},
+      "B": {"flag": "RS", "reason": "The scheme points to six-letter Kerala, leaving the requested seven-letter state unexplained."},
+      "revision": {"order": 17, "id": "1A", "answer": "KERALAM", "article_id": "474909a7eb4f1e0c", "url": "https://allindia.news/news/keralam-considers-cutting-land-minimum-for-green-farms-kerala-scheme/", "rule": "state_plan", "span": {"end": 68, "field": "title", "start": 0}}
+    },
+    {
+      "item": 23, "date": "2026-12-18", "letters": 6, "clue": "Side that beat India 2-1 in the men's team squash semifinal",
+      "A": {"flag": "-", "reason": "The men's team semifinal, sport and score narrow the match on this date."},
+      "B": {"flag": "-", "reason": "The opponent, men's team semifinal and score distinguish the squash fixture."},
+      "revision": {"order": 60, "id": "4A", "answer": "FRANCE", "article_id": "1650e67ad7af3136", "url": "https://allindia.news/news/france-edge-india-2-1-in-squash-world-team-championships-semifinal/", "rule": "sports_result", "span": {"end": 124, "field": "body", "start": 0}}
+    },
+    {
+      "item": 24, "date": "2026-12-13", "letters": 8, "clue": "After Guru in the Punjabi singer's name",
+      "A": {"flag": "-", "reason": "The genre and first name point to a particular singer's surname."},
+      "B": {"flag": "-", "reason": "Guru and Punjabi music point to a distinctive eight-letter surname."},
+      "original": {"order": 20, "id": "4A", "answer": "RANDHAWA", "article_id": "e5e4842b14c3cc86", "url": "https://allindia.news/news/guru-randhawa-waves-flag-at-delhi-show-says-no-country-better-than/", "rule": "role_name", "span": {"end": 310, "field": "body", "start": 192}}
+    },
+    {
+      "item": 25, "date": "2026-12-13", "letters": 5, "clue": "Before Mendis in the Sri Lanka captain's name",
+      "A": {"flag": "-", "reason": "The captaincy and surname narrow the five-letter given name."},
+      "B": {"flag": "-", "reason": "The Sri Lanka captaincy and surname narrow the given name to five letters."},
+      "revision": {"order": 18, "id": "1D", "answer": "KUSAL", "article_id": "3f6bf3caa0fb16b5", "url": "https://allindia.news/news/kusal-mendis-back-in-ipl-2027-auction-despite-three-year-psl-deal/", "rule": "role_name", "span": {"end": 152, "field": "body", "start": 0}}
+    },
+    {
+      "item": 26, "date": "2026-12-17", "letters": 4, "clue": "Before Alleyne in the departing Gloucestershire head coach's name",
+      "A": {"flag": "-", "reason": "The departure, county and coaching role distinguish the named person."},
+      "B": {"flag": "-", "reason": "The departing county coach's surname and role identify his given name."},
+      "revision": {"order": 54, "id": "5D", "answer": "MARK", "article_id": "816241a65d72364d", "url": "https://allindia.news/news/gloucestershire-head-coach-mark-alleyne-leaves-club-by-agreement/", "rule": "role_name", "span": {"end": 64, "field": "title", "start": 0}}
+    },
+    {
+      "item": 27, "date": "2026-12-19", "letters": 7, "clue": "Sydney side that beat Sydney Sixers by five runs",
+      "A": {"flag": "-", "reason": "The city and named rival identify the other Sydney team."},
+      "B": {"flag": "-", "reason": "The city and named rival identify the other Sydney team."},
+      "original": {"order": 72, "id": "8A", "answer": "THUNDER", "article_id": "2139c5fb9891ab73", "url": "https://allindia.news/news/fergusons-three-wickets-help-thunder-edge-sixers-by-five-runs/", "rule": "team_name", "span": {"end": 109, "field": "body", "start": 0}},
+      "revision": {"order": 72, "id": "8A", "answer": "THUNDER", "article_id": "2139c5fb9891ab73", "url": "https://allindia.news/news/fergusons-three-wickets-help-thunder-edge-sixers-by-five-runs/", "rule": "team_name", "span": {"end": 109, "field": "body", "start": 0}}
+    },
+    {
+      "item": 28, "date": "2026-12-15", "letters": 4, "clue": "Kerala Forest Research Institute, in initials",
+      "A": {"flag": "-", "reason": "The four-word institution name maps directly to its initials."},
+      "B": {"flag": "-", "reason": "The four institutional initials can be read directly."},
+      "original": {"order": 39, "id": "6D", "answer": "KFRI", "article_id": "9b53fc92ec1cff7e", "url": "https://allindia.news/news/kfri-and-gect-thrissur-sign-three-year-research-agreement/", "rule": "expansion", "span": {"end": 330, "field": "body", "start": 176}}
+    },
+    {
+      "item": 29, "date": "2026-12-14", "letters": 3, "clue": "Special Intensive Revision, in initials",
+      "A": {"flag": "-", "reason": "All three words needed for the initials are present."},
+      "B": {"flag": "-", "reason": "The three words supply the three initials in order."},
+      "revision": {"order": 29, "id": "4D", "answer": "SIR", "article_id": "df0d7fbcd84433fc", "url": "https://allindia.news/news/telangana-congress-executive-panel-to-meet-on-december-15-over-delimitation/", "rule": "expansion", "span": {"end": 815, "field": "body", "start": 710}}
+    },
+    {
+      "item": 30, "date": "2026-12-18", "letters": 4, "clue": "West Indies beat Pakistan by 39 of these",
+      "A": {"flag": "-", "reason": "The size of the cricket victory and four letters identify the scoring unit."},
+      "B": {"flag": "-", "reason": "A winning margin of 39 in cricket clearly indicates runs."},
+      "original": {"order": 60, "id": "3D", "answer": "RUNS", "article_id": "2aaf3646edc37be1", "url": "https://allindia.news/news/west-indies-beat-pakistan-by-39-runs-to-level-odi-series/", "rule": "run_margin", "span": {"end": 56, "field": "title", "start": 0}}
+    },
+    {
+      "item": 31, "date": "2026-12-14", "letters": 9, "clue": "State with D.K. Shivakumar as chief minister",
+      "A": {"flag": "-", "reason": "The named chief minister gives a direct state lookup."},
+      "B": {"flag": "-", "reason": "The named chief minister identifies the state."},
+      "original": {"order": 26, "id": "1D", "answer": "KARNATAKA", "article_id": "5bf0a96351173272", "url": "https://allindia.news/news/karnataka-asks-centre-for-bengaluru-package-and-drought-relief-before-union/", "rule": "state_office", "span": {"end": 213, "field": "body", "start": 0}}
+    },
+    {
+      "item": 32, "date": "2026-12-15", "letters": 7, "clue": "State that plans a global push for medical and wellness tourism",
+      "A": {"flag": "S", "reason": "Many states promote wellness tourism, and there is no named programme or destination."},
+      "B": {"flag": "S", "reason": "Several states promote medical tourism, with no named initiative or location to separate them."},
+      "revision": {"order": 33, "id": "1A", "answer": "KERALAM", "article_id": "1da95a63c917c44d", "url": "https://allindia.news/news/keralam-plans-a-global-push-for-medical-and-wellness-tourism/", "rule": "state_plan", "span": {"end": 60, "field": "title", "start": 0}}
+    },
+    {
+      "item": 33, "date": "2026-12-11", "letters": 5, "clue": "___ asks AIFF voters to follow conscience in presidential race",
+      "A": {"flag": "S", "reason": "The appeal could come from many people in the election, with no role or first name supplied."},
+      "B": {"flag": "S", "reason": "The appeal to voters gives no office, team or candidacy to identify the speaker."},
+      "original": {"order": 8, "id": "8A", "answer": "PATEL", "article_id": "46f8509e9aeb6ff5", "url": "https://allindia.news/news/patel-asks-aiff-voters-to-follow-conscience-in-presidential-race/", "rule": "headline_gap", "span": {"end": 64, "field": "title", "start": 0}}
+    },
+    {
+      "item": 34, "date": "2026-12-19", "letters": 5, "clue": "Public-sector lenders facing a proposed 49% foreign investment cap",
+      "A": {"flag": "-", "reason": "The plural lender category and five letters give a clear ordinary noun."},
+      "B": {"flag": "-", "reason": "Public-sector lenders and the five-letter plural point to banks."},
+      "original": {"order": 65, "id": "1D", "answer": "BANKS", "article_id": "19f1904a4b74d375", "url": "https://allindia.news/news/government-plans-bill-to-raise-foreign-investment-limit-in-public-sector-banks/", "rule": "lenders", "span": {"end": 133, "field": "body", "start": 0}},
+      "revision": {"order": 65, "id": "1D", "answer": "BANKS", "article_id": "19f1904a4b74d375", "url": "https://allindia.news/news/government-plans-bill-to-raise-foreign-investment-limit-in-public-sector-banks/", "rule": "lenders", "span": {"end": 133, "field": "body", "start": 0}}
+    },
+    {
+      "item": 35, "date": "2026-12-15", "letters": 3, "clue": "Group proposing higher Rs 50 lakh limit for wilful default Label (abbr.)",
+      "A": {"flag": "R", "reason": "The unexplained capital in 'Label' interrupts an otherwise intelligible financial headline."},
+      "B": {"flag": "R", "reason": "The capital on Label interrupts the phrase about the default threshold."},
+      "original": {"order": 37, "id": "4A", "answer": "RBI", "article_id": "51d3016a7ca1b7d9", "url": "https://allindia.news/news/rbi-proposes-higher-rs-50-lakh-limit-for-wilful-default-label/", "rule": "proposal", "span": {"end": 61, "field": "title", "start": 0}}
+    },
+    {
+      "item": 36, "date": "2026-12-16", "letters": 6, "clue": "Side that lost to Karnataka by one run",
+      "A": {"flag": "S", "reason": "The opponent and one-run margin leave several domestic sides possible without a fixture detail."},
+      "B": {"flag": "S", "reason": "The one-run margin leaves the competition and level of Karnataka's opponent open."},
+      "original": {"order": 43, "id": "3D", "answer": "BENGAL", "article_id": "c86d86c923e8c840", "url": "https://allindia.news/news/karnataka-beat-bengal-by-one-run-as-smaran-hits-115/", "rule": "sports_result", "span": {"end": 51, "field": "title", "start": 0}}
+    },
+    {
+      "item": 37, "date": "2026-12-11", "letters": 7, "clue": "___ Sanders Award Puts Giants Draft Call Back in Focus",
+      "A": {"flag": "RS", "reason": "Heavy title case obscures whether Sanders won the award or the award bears that name."},
+      "B": {"flag": "R", "reason": "Headline capitals and the string of nouns obscure how Sanders relates to the award."},
+      "revision": {"order": 4, "id": "4D", "answer": "SHEDEUR", "article_id": "f758605b7624ba02", "url": "https://allindia.news/news/shedeur-sanders-award-puts-giants-draft-call-back-in-focus/", "rule": "headline_gap", "span": {"end": 58, "field": "title", "start": 0}}
+    },
+    {
+      "item": 38, "date": "2026-12-12", "letters": 6, "clue": "Fans install 100-foot ___ Doom cutout near Hyderabad HITEX",
+      "A": {"flag": "-", "reason": "Doom and the fan cutout point to a familiar six-letter title."},
+      "B": {"flag": "-", "reason": "Doom and the cutout context give a familiar six-letter title."},
+      "original": {"order": 9, "id": "1D", "answer": "DOCTOR", "article_id": "b137858ee5ab67f8", "url": "https://allindia.news/news/fans-install-100-foot-doctor-doom-cutout-near-hyderabad-hitex/", "rule": "headline_gap", "span": {"end": 61, "field": "title", "start": 0}},
+      "revision": {"order": 9, "id": "1D", "answer": "DOCTOR", "article_id": "b137858ee5ab67f8", "url": "https://allindia.news/news/fans-install-100-foot-doctor-doom-cutout-near-hyderabad-hitex/", "rule": "headline_gap", "span": {"end": 61, "field": "title", "start": 0}}
+    },
+    {
+      "item": 39, "date": "2026-12-16", "letters": 4, "clue": "Group proposing home and away jerseys and 2008 retro kits for IPL 2027 (abbr.)",
+      "A": {"flag": "-", "reason": "The league and distinctive retro kit proposal point to its governing body."},
+      "B": {"flag": "-", "reason": "The IPL kit proposal and four-letter abbreviation point to the governing body."},
+      "revision": {"order": 42, "id": "2D", "answer": "BCCI", "article_id": "ea431127c4afcf32", "url": "https://allindia.news/news/bcci-proposes-home-and-away-jerseys-and-2008-retro-kits-for-ipl/", "rule": "proposal", "span": {"end": 68, "field": "title", "start": 0}}
+    },
+    {
+      "item": 40, "date": "2026-12-17", "letters": 5, "clue": "After Donald in the US president's name",
+      "A": {"flag": "-", "reason": "The office and given name specify the presidential surname."},
+      "B": {"flag": "-", "reason": "The US presidency and Donald identify the surname."},
+      "revision": {"order": 56, "id": "7A", "answer": "TRUMP", "article_id": "4f9995f83fd07b9c", "url": "https://allindia.news/news/china-says-trump-told-xi-us-open-to-more-chip-exports/", "rule": "role_name", "span": {"end": 390, "field": "body", "start": 204}}
+    },
+    {
+      "item": 41, "date": "2026-12-13", "letters": 3, "clue": "Maha Vikas Aghadi, in initials",
+      "A": {"flag": "-", "reason": "The three-word alliance name provides the initials directly."},
+      "B": {"flag": "-", "reason": "The three words in the alliance name supply the initials."},
+      "original": {"order": 17, "id": "1D", "answer": "MVA", "article_id": "def63fd7932e25f5", "url": "https://allindia.news/news/rift-in-maharashtra-mva-after-ncp-sp-backs-delimitation-bill/", "rule": "expansion", "span": {"end": 399, "field": "body", "start": 190}},
+      "revision": {"order": 23, "id": "6A", "answer": "MVA", "article_id": "def63fd7932e25f5", "url": "https://allindia.news/news/rift-in-maharashtra-mva-after-ncp-sp-backs-delimitation-bill/", "rule": "expansion", "span": {"end": 399, "field": "body", "start": 190}}
+    },
+    {
+      "item": 42, "date": "2026-12-11", "letters": 4, "clue": "Pakistan beat West Indies by three of these",
+      "A": {"flag": "-", "reason": "The four-letter unit for the cricket margin is clear."},
+      "B": {"flag": "-", "reason": "The four-letter length distinguishes runs from wickets."},
+      "original": {"order": 6, "id": "6A", "answer": "RUNS", "article_id": "758e5f3db18a49ea", "url": "https://allindia.news/news/pakistan-beat-west-indies-by-three-runs-to-level-t20-series/", "rule": "run_margin", "span": {"end": 59, "field": "title", "start": 0}}
+    },
+    {
+      "item": 43, "date": "2026-12-13", "letters": 6, "clue": "East ___ beat Mumbai City 2-0 with first-half goals",
+      "A": {"flag": "-", "reason": "The opening word of the club name and its opponent identify the completion."},
+      "B": {"flag": "-", "reason": "East and the Mumbai City fixture identify the club."},
+      "original": {"order": 22, "id": "5A", "answer": "BENGAL", "article_id": "86f7943a02c860ab", "url": "https://allindia.news/news/east-bengal-beat-mumbai-city-2-0-with-first-half-goals/", "rule": "headline_gap", "span": {"end": 54, "field": "title", "start": 0}}
+    },
+    {
+      "item": 44, "date": "2026-12-12", "letters": 6, "clue": "State with V.D. Satheesan as chief minister",
+      "A": {"flag": "-", "reason": "The chief minister's full name identifies the state."},
+      "B": {"flag": "-", "reason": "The full chief minister's name distinguishes the state."},
+      "original": {"order": 13, "id": "5D", "answer": "KERALA", "article_id": "2262a10bbe808050", "url": "https://allindia.news/news/reel-from-kerala-chief-ministers-moving-escort-vehicle-sparks-criticism/", "rule": "state_office", "span": {"end": 143, "field": "body", "start": 0}},
+      "revision": {"order": 13, "id": "5D", "answer": "KERALA", "article_id": "2262a10bbe808050", "url": "https://allindia.news/news/reel-from-kerala-chief-ministers-moving-escort-vehicle-sparks-criticism/", "rule": "state_office", "span": {"end": 143, "field": "body", "start": 0}}
+    },
+    {
+      "item": 45, "date": "2026-12-11", "letters": 4, "clue": "Pakistan beat West Indies by three of these in the T20 series",
+      "A": {"flag": "-", "reason": "The T20 context and answer length fix the unit of victory."},
+      "B": {"flag": "-", "reason": "The T20 format and four-letter length make the unit clear."},
+      "revision": {"order": 3, "id": "3A", "answer": "RUNS", "article_id": "758e5f3db18a49ea", "url": "https://allindia.news/news/pakistan-beat-west-indies-by-three-runs-to-level-t20-series/", "rule": "run_margin", "span": {"end": 59, "field": "title", "start": 0}}
+    },
+    {
+      "item": 46, "date": "2026-12-15", "letters": 7, "clue": "Livingstone set to leave ___ IPL deal for Karachi Kings PSL move",
+      "A": {"flag": "S", "reason": "Several IPL locations have seven letters, and the blank could also describe the deal itself."},
+      "B": {"flag": "S", "reason": "The gap before IPL deal could describe its terms or name any of several franchise cities."},
+      "revision": {"order": 36, "id": "3D", "answer": "CHENNAI", "article_id": "de844f1fac367984", "url": "https://allindia.news/news/livingstone-set-to-leave-chennai-ipl-deal-for-karachi-kings-psl-move/", "rule": "headline_gap", "span": {"end": 68, "field": "title", "start": 0}}
+    },
+    {
+      "item": 47, "date": "2026-12-20", "letters": 4, "clue": "Film that earned Suhana Khan praise from Jaideep Ahlawat",
+      "A": {"flag": "-", "reason": "The two named actors and the praise for a particular performance narrow the film."},
+      "B": {"flag": "-", "reason": "The actor and the named admirer distinguish the four-letter film."},
+      "revision": {"order": 74, "id": "2A", "answer": "KING", "article_id": "8f4364b8cf7a947a", "url": "https://allindia.news/news/jaideep-ahlawat-praises-suhana-khan-as-king-release-nears/", "rule": "performance", "span": {"end": 89, "field": "body", "start": 0}}
+    },
+    {
+      "item": 48, "date": "2026-12-20", "letters": 5, "clue": "Before Navin in the Enforcement Directorate chief's name",
+      "A": {"flag": "-", "reason": "The agency leadership role and surname identify the given name."},
+      "B": {"flag": "-", "reason": "The specific agency leadership and surname identify the given name."},
+      "revision": {"order": 73, "id": "1D", "answer": "RAHUL", "article_id": "8bb63639ea6557de", "url": "https://allindia.news/news/ed-chief-rahul-navin-empanelled-at-secretary-rank/", "rule": "role_name", "span": {"end": 381, "field": "body", "start": 202}}
+    },
+    {
+      "item": 49, "date": "2026-12-13", "letters": 5, "clue": "Before Kelly in the Notre Dame coach's name",
+      "A": {"flag": "-", "reason": "The university coaching association and surname narrow the five-letter name."},
+      "B": {"flag": "-", "reason": "Notre Dame and coach Kelly strongly indicate a five-letter given name."},
+      "original": {"order": 24, "id": "6A", "answer": "BRIAN", "article_id": "39ef85a4f70993ab", "url": "https://allindia.news/news/brian-kelly-named-western-michigan-head-coach-on-five-year-deal/", "rule": "role_name", "span": {"end": 91, "field": "body", "start": 0}}
+    },
+    {
+      "item": 50, "date": "2026-12-16", "letters": 6, "clue": "Harsh known for the television show Nazar",
+      "A": {"flag": "-", "reason": "The named television show distinguishes the actor called Harsh."},
+      "B": {"flag": "-", "reason": "The named television show distinguishes the actor called Harsh."},
+      "revision": {"order": 44, "id": "4D", "answer": "RAJPUT", "article_id": "5698ecba43ac1203", "url": "https://allindia.news/news/television-actor-harsh-rajput-marries-kanishka-maheshwari-in-red-wedding-outfits/", "rule": "cast", "span": {"end": 274, "field": "body", "start": 149}}
+    },
+    {
+      "item": 51, "date": "2026-12-13", "letters": 8, "clue": "West Bengal chief minister Suvendu",
+      "A": {"flag": "-", "reason": "The state office and given name identify the surname."},
+      "B": {"flag": "-", "reason": "The office, state and given name identify the surname."},
+      "revision": {"order": 20, "id": "3A", "answer": "ADHIKARI", "article_id": "a3b9f601ab6c8996", "url": "https://allindia.news/news/mamata-shows-papers-to-reject-adhikaris-port-land-claim/", "rule": "role_name", "span": {"end": 172, "field": "body", "start": 0}}
+    },
+    {
+      "item": 52, "date": "2026-12-20", "letters": 4, "clue": "India won the U-19 Women's Asia Cup final by 65 of these",
+      "A": {"flag": "-", "reason": "The tournament final and large victory margin make the four-letter unit clear."},
+      "B": {"flag": "-", "reason": "The 65-unit margin in the named final points to runs."},
+      "original": {"order": 77, "id": "5A", "answer": "RUNS", "article_id": "962e4b4d52a34304", "url": "https://allindia.news/news/india-u-19-women-beat-sri-lanka-by-65-runs-to-win/", "rule": "run_margin", "span": {"end": 104, "field": "body", "start": 0}}
+    },
+    {
+      "item": 53, "date": "2026-12-15", "letters": 8, "clue": "Before Smith in the Ohio State wide receiver's name",
+      "A": {"flag": "-", "reason": "The university and position distinguish this player among those named Smith."},
+      "B": {"flag": "-", "reason": "The school and playing position distinguish this Smith."},
+      "revision": {"order": 38, "id": "5A", "answer": "JEREMIAH", "article_id": "f5e0c98b733e1a69", "url": "https://allindia.news/news/miami-dolphins-weigh-jeremiah-smith-or-drew-mestemaker-in-2027-draft/", "rule": "role_name", "span": {"end": 348, "field": "body", "start": 184}}
+    },
+    {
+      "item": 54, "date": "2026-12-13", "letters": 4, "clue": "Before Randhawa in the Punjabi singer's name",
+      "A": {"flag": "-", "reason": "The singer's surname and genre point to a particular four-letter first name."},
+      "B": {"flag": "-", "reason": "The Punjabi singer's surname and four-letter length identify the given name."},
+      "revision": {"order": 22, "id": "5D", "answer": "GURU", "article_id": "e5e4842b14c3cc86", "url": "https://allindia.news/news/guru-randhawa-waves-flag-at-delhi-show-says-no-country-better-than/", "rule": "role_name", "span": {"end": 310, "field": "body", "start": 192}}
+    },
+    {
+      "item": 55, "date": "2026-12-11", "letters": 8, "clue": "Israel's prime minister Gadi",
+      "A": {"flag": "-", "reason": "The national office and first name identify the prime minister."},
+      "B": {"flag": "-", "reason": "The national office and given name specify the surname."},
+      "revision": {"order": 2, "id": "2D", "answer": "EISENKOT", "article_id": "6a00d5ee83e35430", "url": "https://allindia.news/news/pm-modi-congratulates-israels-new-prime-minister-gadi-eisenkot/", "rule": "role_name", "span": {"end": 63, "field": "title", "start": 0}}
+    },
+    {
+      "item": 56, "date": "2026-12-11", "letters": 6, "clue": "___ says IPL 2027 auction key for Malik and Unadkat",
+      "A": {"flag": "S", "reason": "The auction opinion could be attributed to many commentators or coaches."},
+      "B": {"flag": "S", "reason": "The two players identify the subject of the remark but give no clue to the speaker's role."},
+      "original": {"order": 2, "id": "2D", "answer": "CHOPRA", "article_id": "af2f5a9ba3e8dc4f", "url": "https://allindia.news/news/chopra-says-ipl-2027-auction-key-for-malik-and-unadkat/", "rule": "headline_gap", "span": {"end": 54, "field": "title", "start": 0}}
+    },
+    {
+      "item": 57, "date": "2026-12-12", "letters": 8, "clue": "___ bought and sold SkyVault after concerns about Alice Huang links",
+      "A": {"flag": "-", "reason": "The named business, purchase and sale, and named associate distinguish the transaction."},
+      "B": {"flag": "R", "reason": "The placement of 'after' leaves it unclear whether the concerns preceded both transactions or just the sale."},
+      "revision": {"order": 11, "id": "3D", "answer": "SOFTBANK", "article_id": "2c3f96498d7d44f2", "url": "https://allindia.news/news/softbank-bought-and-sold-skyvault-after-concerns-about-alice-huang-links/", "rule": "headline_gap", "span": {"end": 72, "field": "title", "start": 0}}
+    },
+    {
+      "item": 58, "date": "2026-12-13", "letters": 7, "clue": "State with Yumnam Khemchand Singh as chief minister",
+      "A": {"flag": "-", "reason": "The full name of the officeholder is a precise state identifier."},
+      "B": {"flag": "-", "reason": "The chief minister's full name gives a clear state lookup."},
+      "revision": {"order": 24, "id": "7A", "answer": "MANIPUR", "article_id": "1b281607e38c716c", "url": "https://allindia.news/news/manipur-women-in-self-help-groups-to-get-rs-10-000-seed/", "rule": "state_office", "span": {"end": 380, "field": "body", "start": 198}}
+    },
+    {
+      "item": 59, "date": "2026-12-18", "letters": 8, "clue": "Title with Part One for rent on JioHotstar",
+      "A": {"flag": "RS", "reason": "It is unclear whether 'Part One' belongs to the title, and the rental platform offers little distinction."},
+      "B": {"flag": "RS", "reason": "It is unclear how 'Part One' fits the title, and the rental platform alone leaves many titles possible."},
+      "original": {"order": 59, "id": "3A", "answer": "RAMAYANA", "article_id": "918f9e5e9f19ccce", "url": "https://allindia.news/news/ramayana-and-call-me-bae-season-2-lead-new-ott-releases/", "rule": "part_title", "span": {"end": 575, "field": "body", "start": 460}}
+    },
+    {
+      "item": 60, "date": "2026-12-18", "letters": 7, "clue": "After Rakesh in the IndiGo co-founder's name",
+      "A": {"flag": "-", "reason": "The airline, founding role and first name identify the surname."},
+      "B": {"flag": "-", "reason": "The airline, founding role and Rakesh identify the surname."},
+      "original": {"order": 63, "id": "6A", "answer": "GANGWAL", "article_id": "c9b41c6b346e1ee0", "url": "https://allindia.news/news/adani-in-early-talks-with-indigo-co-founder-gangwal-for-airline-plan/", "rule": "role_name", "span": {"end": 121, "field": "body", "start": 0}}
+    },
+    {
+      "item": 61, "date": "2026-12-20", "letters": 6, "clue": "City of the BRICS handover from India to China",
+      "A": {"flag": "-", "reason": "The organisation and both countries identify a particular handover ceremony."},
+      "B": {"flag": "-", "reason": "The named organisation and both parties identify the handover event."},
+      "original": {"order": 80, "id": "7A", "answer": "JAIPUR", "article_id": "519a10f8aa7716fe", "url": "https://allindia.news/news/india-passes-brics-leadership-to-china-after-jaipur-meeting/", "rule": "handover_site", "span": {"end": 119, "field": "body", "start": 0}}
+    },
+    {
+      "item": 62, "date": "2026-12-19", "letters": 6, "clue": "Company proposing the orbital data centre called Starmind",
+      "A": {"flag": "-", "reason": "The named orbital project clearly anchors the company sought."},
+      "B": {"flag": "-", "reason": "The distinctive project name and orbital purpose identify the proposer."},
+      "original": {"order": 69, "id": "5D", "answer": "SPACEX", "article_id": "1cc3a29cda043193", "url": "https://allindia.news/news/spacex-starmind-plan-raises-questions-on-reliance-on-private-satellites/", "rule": "proposal", "span": {"end": 319, "field": "body", "start": 181}},
+      "revision": {"order": 69, "id": "5D", "answer": "SPACEX", "article_id": "1cc3a29cda043193", "url": "https://allindia.news/news/spacex-starmind-plan-raises-questions-on-reliance-on-private-satellites/", "rule": "proposal", "span": {"end": 319, "field": "body", "start": 181}}
+    },
+    {
+      "item": 63, "date": "2026-12-15", "letters": 5, "clue": "After Jeremiah in the receiver's name",
+      "A": {"flag": "S", "reason": "Jeremiah and receiver leave the team, league and even sport unspecified."},
+      "B": {"flag": "S", "reason": "The receiver has no team or league to distinguish him from others named Jeremiah."},
+      "original": {"order": 36, "id": "3D", "answer": "SMITH", "article_id": "f5e0c98b733e1a69", "url": "https://allindia.news/news/miami-dolphins-weigh-jeremiah-smith-or-drew-mestemaker-in-2027-draft/", "rule": "role_name", "span": {"end": 125, "field": "body", "start": 0}}
+    },
+    {
+      "item": 64, "date": "2026-12-15", "letters": 7, "clue": "Before Yadav in the India spinner's name",
+      "A": {"flag": "-", "reason": "The national side, bowling type, surname and length narrow the given name."},
+      "B": {"flag": "-", "reason": "The national side, bowling role and surname point to a seven-letter given name."},
+      "revision": {"order": 34, "id": "1D", "answer": "KULDEEP", "article_id": "a2127cb5a4eae8e3", "url": "https://allindia.news/news/kuldeep-yadav-turns-32-tributes-for-indias-wrist-spin-star/", "rule": "role_name", "span": {"end": 58, "field": "body", "start": 0}}
+    },
+    {
+      "item": 65, "date": "2026-12-17", "letters": 4, "clue": "India beat Sri Lanka by 96 of these in the second ODI",
+      "A": {"flag": "-", "reason": "The ODI and large margin specify the scoring unit."},
+      "B": {"flag": "-", "reason": "The large ODI margin makes the scoring unit unambiguous."},
+      "revision": {"order": 55, "id": "6A", "answer": "RUNS", "article_id": "1620ebbf2b76ffc7", "url": "https://allindia.news/news/rohits-179-helps-india-beat-sri-lanka-by-96-runs-to-level/", "rule": "run_margin", "span": {"end": 90, "field": "body", "start": 0}}
+    },
+    {
+      "item": 66, "date": "2026-12-14", "letters": 6, "clue": "Before Kleinberg in the Mexican director's name",
+      "A": {"flag": "-", "reason": "The surname, nationality and directing profession distinguish the given name."},
+      "B": {"flag": "-", "reason": "The director's nationality and distinctive surname identify the given name."},
+      "revision": {"order": 27, "id": "3D", "answer": "SHARON", "article_id": "bb2fed4bbb6b641d", "url": "https://allindia.news/news/mexican-director-sharon-kleinberg-brings-trans-mans-story-to-iffk/", "rule": "role_name", "span": {"end": 66, "field": "title", "start": 0}}
+    },
+    {
+      "item": 67, "date": "2026-12-14", "letters": 6, "clue": "Company that has launched the Yoga Tab Gen 2",
+      "A": {"flag": "-", "reason": "The exact tablet line and generation identify its maker."},
+      "B": {"flag": "-", "reason": "The exact Yoga tablet model identifies the manufacturer."},
+      "revision": {"order": 32, "id": "7A", "answer": "LENOVO", "article_id": "c5764a5ea1e26102", "url": "https://allindia.news/news/lenovo-brings-yoga-tab-gen-2-to-india-with-4k-screen/", "rule": "typed_subject", "span": {"end": 62, "field": "body", "start": 0}}
+    },
+    {
+      "item": 68, "date": "2026-12-17", "letters": 6, "clue": "Hyderabad writer S.S. Krishna",
+      "A": {"flag": "-", "reason": "Two initials, a name component, city and occupation give a specific biographical lead."},
+      "B": {"flag": "-", "reason": "The initials, partial name, profession and city distinguish the writer."},
+      "original": {"order": 50, "id": "2D", "answer": "KIRITI", "article_id": "63371dbb4c96b972", "url": "https://allindia.news/news/hyderabad-writer-s-s-krishna-kiriti-launches-first-book-of-historical-trilogy/", "rule": "role_name", "span": {"end": 78, "field": "title", "start": 0}},
+      "revision": {"order": 51, "id": "3A", "answer": "KIRITI", "article_id": "63371dbb4c96b972", "url": "https://allindia.news/news/hyderabad-writer-s-s-krishna-kiriti-launches-first-book-of-historical-trilogy/", "rule": "role_name", "span": {"end": 78, "field": "title", "start": 0}}
+    },
+    {
+      "item": 69, "date": "2026-12-14", "letters": 8, "clue": "After Gadi in the name of Israel's PM",
+      "A": {"flag": "-", "reason": "The office, country and given name point to a particular surname."},
+      "B": {"flag": "-", "reason": "The office and Gadi give a clear eight-letter surname."},
+      "original": {"order": 28, "id": "3D", "answer": "EISENKOT", "article_id": "e8d55131d5c34626", "url": "https://allindia.news/news/moroccos-king-welcomes-israeli-pm-eisenkot-hopes-for-calmer-ties/", "rule": "role_name", "span": {"end": 90, "field": "body", "start": 0}},
+      "revision": {"order": 26, "id": "2D", "answer": "EISENKOT", "article_id": "e8d55131d5c34626", "url": "https://allindia.news/news/moroccos-king-welcomes-israeli-pm-eisenkot-hopes-for-calmer-ties/", "rule": "role_name", "span": {"end": 90, "field": "body", "start": 0}}
+    },
+    {
+      "item": 70, "date": "2026-12-14", "letters": 3, "clue": "Diljit Dosanjh ___ Dhabi New Year show moved to November 2027",
+      "A": {"flag": "-", "reason": "The fixed place name ending in Dhabi supplies a clear three-letter completion."},
+      "B": {"flag": "R", "reason": "The musician's name runs into the city and event without a possessive or linking word."},
+      "revision": {"order": 25, "id": "1D", "answer": "ABU", "article_id": "242ef4dd8390db2d", "url": "https://allindia.news/news/diljit-dosanjh-abu-dhabi-new-year-show-moved-to-november-2027/", "rule": "headline_gap", "span": {"end": 61, "field": "title", "start": 0}}
+    },
+    {
+      "item": 71, "date": "2026-12-12", "letters": 4, "clue": "After Shubman in the India captain's name",
+      "A": {"flag": "-", "reason": "The captaincy and distinctive first name identify the surname."},
+      "B": {"flag": "-", "reason": "The captaincy and distinctive given name identify the surname."},
+      "original": {"order": 14, "id": "6A", "answer": "GILL", "article_id": "6b95ac84a6979b02", "url": "https://allindia.news/news/gill-wants-three-odi-world-cups-before-retirement-shares-captaincy-lessons/", "rule": "role_name", "span": {"end": 89, "field": "body", "start": 0}},
+      "revision": {"order": 14, "id": "6A", "answer": "GILL", "article_id": "6b95ac84a6979b02", "url": "https://allindia.news/news/gill-wants-three-odi-world-cups-before-retirement-shares-captaincy-lessons/", "rule": "role_name", "span": {"end": 89, "field": "body", "start": 0}}
+    },
+    {
+      "item": 72, "date": "2026-12-13", "letters": 4, "clue": "Cameo Star takes Godolphin ___ Million at Hyderabad",
+      "A": {"flag": "-", "reason": "The named winner, race title fragments and venue distinguish the event."},
+      "B": {"flag": "-", "reason": "The winner, race venue and remaining title words distinguish the race."},
+      "original": {"order": 23, "id": "5D", "answer": "BARB", "article_id": "67e20324b39dd53f", "url": "https://allindia.news/news/cameo-star-takes-godolphin-barb-million-at-hyderabad/", "rule": "headline_gap", "span": {"end": 52, "field": "title", "start": 0}}
+    },
+    {
+      "item": 73, "date": "2026-12-16", "letters": 9, "clue": "After Claudia in the Mexican president's name",
+      "A": {"flag": "-", "reason": "The presidency and first name identify the surname."},
+      "B": {"flag": "-", "reason": "The presidency and given name identify the nine-letter surname."},
+      "original": {"order": 45, "id": "5A", "answer": "SHEINBAUM", "article_id": "1e151a7a43d883a3", "url": "https://allindia.news/news/modi-meets-mexicos-sheinbaum-at-miami-g20-says-india-values-friendship/", "rule": "role_name", "span": {"end": 96, "field": "body", "start": 0}}
+    },
+    {
+      "item": 74, "date": "2026-12-18", "letters": 3, "clue": "Aam Aadmi Party, in initials",
+      "A": {"flag": "-", "reason": "The party's three words give an unambiguous set of initials."},
+      "B": {"flag": "-", "reason": "The three party initials follow directly from the words."},
+      "original": {"order": 57, "id": "1D", "answer": "AAP", "article_id": "3c5f6e868330f568", "url": "https://allindia.news/news/punjab-speaker-disqualifies-two-aap-mlas-who-joined-bjp-sad/", "rule": "expansion", "span": {"end": 344, "field": "body", "start": 172}}
+    },
+    {
+      "item": 75, "date": "2026-12-19", "letters": 5, "clue": "Shraddha Kapoor film released on 4 December",
+      "A": {"flag": "-", "reason": "The performer and exact release date narrow the film."},
+      "B": {"flag": "-", "reason": "The star and precise release date distinguish the film."},
+      "original": {"order": 68, "id": "4D", "answer": "EETHA", "article_id": "cb0ff365ee332365", "url": "https://allindia.news/news/eetha-holds-steady-in-third-week-as-box-office-estimates-differ/", "rule": "release", "span": {"end": 234, "field": "body", "start": 157}},
+      "revision": {"order": 68, "id": "4D", "answer": "EETHA", "article_id": "cb0ff365ee332365", "url": "https://allindia.news/news/eetha-holds-steady-in-third-week-as-box-office-estimates-differ/", "rule": "release", "span": {"end": 234, "field": "body", "start": 157}}
+    },
+    {
+      "item": 76, "date": "2026-12-19", "letters": 6, "clue": "Ather and ___ lead $3.2 Bn rise in new-age tech market value",
+      "A": {"flag": "S", "reason": "The market-wide gain and Ather leave many possible co-leaders without a sector or exchange."},
+      "B": {"flag": "S", "reason": "Several six-letter tech stocks could accompany Ather in a rise across an unspecified market."},
+      "original": {"order": 71, "id": "7A", "answer": "HONASA", "article_id": "4f5d96c19e2532eb", "url": "https://allindia.news/news/ather-and-honasa-lead-3-2-bn-rise-in-new-age-tech/", "rule": "headline_gap", "span": {"end": 63, "field": "title", "start": 0}},
+      "revision": {"order": 71, "id": "7A", "answer": "HONASA", "article_id": "4f5d96c19e2532eb", "url": "https://allindia.news/news/ather-and-honasa-lead-3-2-bn-rise-in-new-age-tech/", "rule": "headline_gap", "span": {"end": 63, "field": "title", "start": 0}}
+    },
+    {
+      "item": 77, "date": "2026-12-14", "letters": 7, "clue": "Side that beat Bournemouth 4-1",
+      "A": {"flag": "S", "reason": "Several seven-letter clubs could beat Bournemouth by this score, with no venue or competition given."},
+      "B": {"flag": "S", "reason": "Several seven-letter clubs could beat Bournemouth, with no ground or competition given."},
+      "original": {"order": 31, "id": "6A", "answer": "ARSENAL", "article_id": "163b6ef051e475cd", "url": "https://allindia.news/news/odegaard-double-helps-arsenal-go-six-points-clear/", "rule": "sports_result", "span": {"end": 117, "field": "body", "start": 0}}
+    },
+    {
+      "item": 78, "date": "2026-12-17", "letters": 6, "clue": "Modi and ___ greet each other with a bow and salute",
+      "A": {"flag": "S", "reason": "A greeting with Modi gives no occasion, office or nationality to identify the other person."},
+      "B": {"flag": "S", "reason": "A greeting with Modi gives no location, event or office to identify the other person."},
+      "revision": {"order": 53, "id": "5A", "answer": "MELONI", "article_id": "110568d3c897ea04", "url": "https://allindia.news/news/modi-and-meloni-greet-each-other-with-a-bow-and-salute/", "rule": "headline_gap", "span": {"end": 54, "field": "title", "start": 0}}
+    },
+    {
+      "item": 79, "date": "2026-12-11", "letters": 6, "clue": "Former India all-rounder Ravichandran",
+      "A": {"flag": "-", "reason": "The distinctive given name and all-rounder role identify the cricketer."},
+      "B": {"flag": "-", "reason": "The role and distinctive given name identify the former player."},
+      "original": {"order": 1, "id": "1D", "answer": "ASHWIN", "article_id": "957403d0170e1e30", "url": "https://allindia.news/news/ashwin-tips-england-pacer-sonny-baker-to-top-ipl-2027-auction-bids/", "rule": "role_name", "span": {"end": 397, "field": "body", "start": 202}}
+    },
+    {
+      "item": 80, "date": "2026-12-12", "letters": 8, "clue": "Organisation with Masayoshi Son as chief executive",
+      "A": {"flag": "-", "reason": "The named chief executive gives a clear lead to the organisation."},
+      "B": {"flag": "-", "reason": "The named chief executive has a distinctive eight-letter company association."},
+      "original": {"order": 11, "id": "3D", "answer": "SOFTBANK", "article_id": "2c3f96498d7d44f2", "url": "https://allindia.news/news/softbank-bought-and-sold-skyvault-after-concerns-about-alice-huang-links/", "rule": "company_role", "span": {"end": 777, "field": "body", "start": 611}}
+    },
+    {
+      "item": 81, "date": "2026-12-20", "letters": 5, "clue": "India passes BRICS leadership to ___ after Jaipur meeting",
+      "A": {"flag": "-", "reason": "The outgoing chair, summit city and date identify a particular BRICS succession."},
+      "B": {"flag": "-", "reason": "The BRICS transfer, outgoing country and meeting city identify the successor."},
+      "revision": {"order": 78, "id": "5D", "answer": "CHINA", "article_id": "519a10f8aa7716fe", "url": "https://allindia.news/news/india-passes-brics-leadership-to-china-after-jaipur-meeting/", "rule": "headline_gap", "span": {"end": 59, "field": "title", "start": 0}}
+    },
+    {
+      "item": 82, "date": "2026-12-20", "letters": 5, "clue": "Mitchell whose Hyderabad Kingsmen deal was worth $8.4 million",
+      "A": {"flag": "-", "reason": "The team and precise contract value distinguish the player named Mitchell."},
+      "B": {"flag": "-", "reason": "The named team and precise deal value distinguish this Mitchell."},
+      "revision": {"order": 79, "id": "6A", "answer": "MARSH", "article_id": "bb8c7bca7a383d98", "url": "https://allindia.news/news/mitchell-marsh-signs-8-4-million-psl-deal-after-ipl-exit/", "rule": "contract", "span": {"end": 375, "field": "body", "start": 199}}
+    },
+    {
+      "item": 83, "date": "2026-12-16", "letters": 5, "clue": "Andhra Pradesh chief minister N. Chandrababu",
+      "A": {"flag": "-", "reason": "The state office and supplied parts of the name fix the surname."},
+      "B": {"flag": "-", "reason": "The state office and partial name identify the five-letter surname."},
+      "revision": {"order": 45, "id": "5A", "answer": "NAIDU", "article_id": "345ce892fef8fbfd", "url": "https://allindia.news/news/naidu-calls-chartered-accountants-guardians-of-economic-trust/", "rule": "role_name", "span": {"end": 191, "field": "body", "start": 0}}
+    },
+    {
+      "item": 84, "date": "2026-12-18", "letters": 6, "clue": "Side that beat India 2-1 in squash",
+      "A": {"flag": "S", "reason": "The squash score gives no tournament, round or team category to distinguish the opponent."},
+      "B": {"flag": "S", "reason": "The score gives no tournament, round or team category to distinguish India's opponent."},
+      "original": {"order": 61, "id": "4D", "answer": "FRANCE", "article_id": "1650e67ad7af3136", "url": "https://allindia.news/news/france-edge-india-2-1-in-squash-world-team-championships-semifinal/", "rule": "sports_result", "span": {"end": 124, "field": "body", "start": 0}}
+    },
+    {
+      "item": 85, "date": "2026-12-16", "letters": 8, "clue": "___ and Bangladesh presidents talk about reviving SAARC",
+      "A": {"flag": "S", "reason": "More than one eight-letter SAARC member has a president who could hold these talks."},
+      "B": {"flag": "S", "reason": "Several eight-letter SAARC countries have presidents who could hold these talks."},
+      "revision": {"order": 43, "id": "3D", "answer": "MALDIVES", "article_id": "a792ecfe6c4cfc87", "url": "https://allindia.news/news/maldives-and-bangladesh-presidents-talk-about-reviving-saarc/", "rule": "headline_gap", "span": {"end": 60, "field": "title", "start": 0}}
+    },
+    {
+      "item": 86, "date": "2026-12-18", "letters": 7, "clue": "___ Hamstring Improves Ahead of Chiefs Game Against Patriots",
+      "A": {"flag": "RS", "reason": "Title case and a missing possessive impede reading, and the fixture alone does not identify the injured player."},
+      "B": {"flag": "RS", "reason": "The missing possessive and headline capitals jar, and the player has no position or team specified."},
+      "revision": {"order": 59, "id": "3D", "answer": "MAHOMES", "article_id": "002399d1b3a30c65", "url": "https://allindia.news/news/mahomes-hamstring-improves-ahead-of-chiefs-game-against-patriots/", "rule": "headline_gap", "span": {"end": 64, "field": "title", "start": 0}}
+    },
+    {
+      "item": 87, "date": "2026-12-14", "letters": 7, "clue": "Side that beat Bournemouth 4-1 at the Emirates Stadium",
+      "A": {"flag": "-", "reason": "The stadium gives a decisive club identifier alongside the score."},
+      "B": {"flag": "-", "reason": "The Emirates Stadium detail distinguishes the home side."},
+      "revision": {"order": 31, "id": "6A", "answer": "ARSENAL", "article_id": "163b6ef051e475cd", "url": "https://allindia.news/news/odegaard-double-helps-arsenal-go-six-points-clear/", "rule": "sports_result", "span": {"end": 117, "field": "body", "start": 0}}
+    },
+    {
+      "item": 88, "date": "2026-12-12", "letters": 6, "clue": "State with Mohan Charan Majhi as chief minister",
+      "A": {"flag": "-", "reason": "The full name of the chief minister identifies the state."},
+      "B": {"flag": "-", "reason": "The chief minister's full name identifies the state."},
+      "revision": {"order": 10, "id": "2A", "answer": "ODISHA", "article_id": "6f4354dff948cb89", "url": "https://allindia.news/news/majhi-sets-odisha-500-billion-economy-goal-for-2036/", "rule": "state_office", "span": {"end": 148, "field": "body", "start": 0}}
+    },
+    {
+      "item": 89, "date": "2026-12-15", "letters": 5, "clue": "Tamil Nadu chief minister C. Joseph",
+      "A": {"flag": "-", "reason": "The state office and partial name give a specific five-letter completion."},
+      "B": {"flag": "-", "reason": "The state office and partial name point to one five-letter completion."},
+      "original": {"order": 38, "id": "5A", "answer": "VIJAY", "article_id": "d6e020441f06bb31", "url": "https://allindia.news/news/vijay-opens-music-academys-100th-festival-and-presents-veena-award/", "rule": "role_name", "span": {"end": 208, "field": "body", "start": 0}},
+      "revision": {"order": 37, "id": "4D", "answer": "VIJAY", "article_id": "d6e020441f06bb31", "url": "https://allindia.news/news/vijay-opens-music-academys-100th-festival-and-presents-veena-award/", "rule": "role_name", "span": {"end": 208, "field": "body", "start": 0}}
+    },
+    {
+      "item": 90, "date": "2026-12-14", "letters": 9, "clue": "After Sharon in the Mexican director's name",
+      "A": {"flag": "-", "reason": "The given name, nationality and profession identify the director."},
+      "B": {"flag": "-", "reason": "The nationality, profession and given name distinguish the director."},
+      "original": {"order": 25, "id": "1A", "answer": "KLEINBERG", "article_id": "bb2fed4bbb6b641d", "url": "https://allindia.news/news/mexican-director-sharon-kleinberg-brings-trans-mans-story-to-iffk/", "rule": "role_name", "span": {"end": 66, "field": "title", "start": 0}}
+    },
+    {
+      "item": 91, "date": "2026-12-17", "letters": 5, "clue": "After Alex in the Australia wicketkeeper's name",
+      "A": {"flag": "-", "reason": "The wicketkeeping role and national side distinguish the player called Alex."},
+      "B": {"flag": "-", "reason": "The national wicketkeeping role and Alex identify the player."},
+      "original": {"order": 51, "id": "3D", "answer": "CAREY", "article_id": "38efdec966d7011f", "url": "https://allindia.news/news/careys-wayward-throw-strikes-umpire-in-adelaide-test/", "rule": "role_name", "span": {"end": 150, "field": "body", "start": 0}}
+    },
+    {
+      "item": 92, "date": "2026-12-14", "letters": 5, "clue": "___ Venture Partners sells Delhivery shares worth ₹253.9 crore",
+      "A": {"flag": "-", "reason": "The company sold, value and remaining fund name anchor the transaction."},
+      "B": {"flag": "-", "reason": "The partial firm name, company sold and exact proceeds distinguish the investor."},
+      "original": {"order": 27, "id": "2D", "answer": "NEXUS", "article_id": "00d806bb67f00fe4", "url": "https://allindia.news/news/nexus-venture-partners-sells-delhivery-shares-worth-253-9-crore/", "rule": "headline_gap", "span": {"end": 64, "field": "title", "start": 0}}
+    },
+    {
+      "item": 93, "date": "2026-12-17", "letters": 5, "clue": "Revanth ___ asks civil servants to adapt to new challenges",
+      "A": {"flag": "-", "reason": "Revanth and the address to civil servants point to a familiar public figure."},
+      "B": {"flag": "-", "reason": "The distinctive first name and address to civil servants identify the public figure."},
+      "original": {"order": 56, "id": "8A", "answer": "REDDY", "article_id": "1fc735dc8c10aa78", "url": "https://allindia.news/news/revanth-reddy-asks-civil-servants-to-adapt-to-new-challenges/", "rule": "headline_gap", "span": {"end": 60, "field": "title", "start": 0}}
+    },
+    {
+      "item": 94, "date": "2026-12-18", "letters": 7, "clue": "Glenn who made 53 off 34 balls",
+      "A": {"flag": "-", "reason": "The given name and precise score and ball count distinguish the batting performance."},
+      "B": {"flag": "-", "reason": "Glenn and the precise 53 off 34 give a distinctive seven-letter batting surname."},
+      "original": {"order": 58, "id": "2D", "answer": "MAXWELL", "article_id": "e347b3e2b0657c24", "url": "https://allindia.news/news/maxwell-fifty-gives-stars-tense-five-wicket-win-over-strikers/", "rule": "batting", "span": {"end": 148, "field": "body", "start": 0}}
+    },
+    {
+      "item": 95, "date": "2026-12-11", "letters": 8, "clue": "Hammer who leads the way in Mumbai morning track work",
+      "A": {"flag": "R", "reason": "The wording treats Hammer like a person's name and obscures that a racing name needs completing."},
+      "B": {"flag": "R", "reason": "Opening with 'Hammer who' makes a racehorse's name sound like a person's surname."},
+      "original": {"order": 3, "id": "3D", "answer": "MIDNIGHT", "article_id": "92c6cfb633d4f6b2", "url": "https://allindia.news/news/midnight-hammer-leads-the-way-in-mumbai-morning-track-work/", "rule": "named_subject", "span": {"end": 58, "field": "title", "start": 0}}
+    },
+    {
+      "item": 96, "date": "2026-12-13", "letters": 8, "clue": "State with Neiphiu Rio as chief minister",
+      "A": {"flag": "-", "reason": "The named chief minister supplies a direct state identifier."},
+      "B": {"flag": "-", "reason": "The full name and chief minister role distinguish the state."},
+      "original": {"order": 19, "id": "3D", "answer": "NAGALAND", "article_id": "b67af84dd5baa47f", "url": "https://allindia.news/news/nagaland-cm-rio-warns-of-fiscal-strain-as-central-grant-ends/", "rule": "state_office", "span": {"end": 187, "field": "body", "start": 0}}
+    },
+    {
+      "item": 97, "date": "2026-12-15", "letters": 5, "clue": "Former Indian cricket captain Mahendra Singh",
+      "A": {"flag": "-", "reason": "The full given names and captaincy specify the former cricketer."},
+      "B": {"flag": "-", "reason": "The two given names and former captaincy clearly identify the cricketer."},
+      "revision": {"order": 40, "id": "7A", "answer": "DHONI", "article_id": "923b66696e0afa8d", "url": "https://allindia.news/news/amitabh-bachchan-uses-dhoni-and-rajinikanth-stories-to-encourage-kbc-contestant/", "rule": "role_name", "span": {"end": 463, "field": "body", "start": 397}}
+    },
+    {
+      "item": 98, "date": "2026-12-18", "letters": 5, "clue": "YSRCP district president Kakani Govardhan",
+      "A": {"flag": "-", "reason": "The party role and two supplied parts of the name narrow the completion."},
+      "B": {"flag": "-", "reason": "The party role and two supplied names identify the missing surname."},
+      "original": {"order": 64, "id": "7A", "answer": "REDDY", "article_id": "35aec38ea5f49b81", "url": "https://allindia.news/news/ysrcp-leader-kakani-govardhan-reddy-to-fast-for-somasila-water-release/", "rule": "role_name", "span": {"end": 186, "field": "body", "start": 0}},
+      "revision": {"order": 58, "id": "2D", "answer": "REDDY", "article_id": "35aec38ea5f49b81", "url": "https://allindia.news/news/ysrcp-leader-kakani-govardhan-reddy-to-fast-for-somasila-water-release/", "rule": "role_name", "span": {"end": 186, "field": "body", "start": 0}}
+    },
+    {
+      "item": 99, "date": "2026-12-17", "letters": 7, "clue": "Country that joined NATO in 2023",
+      "A": {"flag": "-", "reason": "The accession year identifies a single NATO entrant."},
+      "B": {"flag": "-", "reason": "The accession year identifies a single NATO entrant."},
+      "revision": {"order": 49, "id": "1D", "answer": "FINLAND", "article_id": "391df61c1d5ca24d", "url": "https://allindia.news/news/finland-says-russian-intelligence-tried-to-hijack-officials-signal-accounts/", "rule": "typed_subject", "span": {"end": 1375, "field": "body", "start": 1347}}
+    },
+    {
+      "item": 100, "date": "2026-12-16", "letters": 3, "clue": "Group proposing Easier rules for early withdrawal of NBFC deposits (abbr.)",
+      "A": {"flag": "R", "reason": "The capital E in 'Easier' is distracting in the middle of the phrase."},
+      "B": {"flag": "R", "reason": "The stray capital on Easier breaks an ordinary noun phrase."},
+      "original": {"order": 42, "id": "2A", "answer": "RBI", "article_id": "67d4325e5d25ad44", "url": "https://allindia.news/news/rbi-proposes-easier-rules-for-early-withdrawal-of-nbfc-deposits/", "rule": "proposal", "span": {"end": 63, "field": "title", "start": 0}}
+    },
+    {
+      "item": 101, "date": "2026-12-14", "letters": 5, "clue": "Mahomes built Missouri base and kept ___ homes as NFL pay rose",
+      "A": {"flag": "S", "reason": "The blank could indicate how many homes, where they were or what kind they were."},
+      "B": {"flag": "S", "reason": "The gap could give a location, a count or a description of the homes."},
+      "original": {"order": 30, "id": "5A", "answer": "TEXAS", "article_id": "21431d9b09c0a42e", "url": "https://allindia.news/news/mahomes-built-missouri-base-and-kept-texas-homes-as-nfl-pay-rose/", "rule": "headline_gap", "span": {"end": 64, "field": "title", "start": 0}}
+    },
+    {
+      "item": 102, "date": "2026-12-18", "letters": 6, "clue": "Organisation with Brendan Foody as CEO",
+      "A": {"flag": "-", "reason": "The full name and executive role identify the company."},
+      "B": {"flag": "-", "reason": "The chief executive's full name identifies the organisation."},
+      "revision": {"order": 63, "id": "6A", "answer": "MERCOR", "article_id": "486ab59a2c0bf9e7", "url": "https://allindia.news/news/mercor-confirms-security-incident-some-customer-projects-paused/", "rule": "company_role", "span": {"end": 120, "field": "body", "start": 0}}
+    },
+    {
+      "item": 103, "date": "2026-12-19", "letters": 5, "clue": "Siddarth who was unbeaten on 170",
+      "A": {"flag": "S", "reason": "A first name and unbeaten score lack a team or opponent to distinguish the innings."},
+      "B": {"flag": "S", "reason": "The innings lacks a team, opponent or event to place the batter named Siddarth."},
+      "original": {"order": 66, "id": "2A", "answer": "ANDRE", "article_id": "d3af564e73db5c36", "url": "https://allindia.news/news/andre-siddarths-170-helps-tamil-nadu-beat-madhya-pradesh/", "rule": "batting", "span": {"end": 138, "field": "body", "start": 0}},
+      "revision": {"order": 66, "id": "2A", "answer": "ANDRE", "article_id": "d3af564e73db5c36", "url": "https://allindia.news/news/andre-siddarths-170-helps-tamil-nadu-beat-madhya-pradesh/", "rule": "batting", "span": {"end": 138, "field": "body", "start": 0}}
+    },
+    {
+      "item": 104, "date": "2026-12-16", "letters": 5, "clue": "Before Rajput in the Television actor's name",
+      "A": {"flag": "R", "reason": "The common adjective 'Television' is needlessly capitalised."},
+      "B": {"flag": "RS", "reason": "Television has a stray capital, and no show or role separates actors named Rajput."},
+      "original": {"order": 46, "id": "6D", "answer": "HARSH", "article_id": "5698ecba43ac1203", "url": "https://allindia.news/news/television-actor-harsh-rajput-marries-kanishka-maheshwari-in-red-wedding-outfits/", "rule": "role_name", "span": {"end": 80, "field": "title", "start": 0}}
+    },
+    {
+      "item": 105, "date": "2026-12-16", "letters": 6, "clue": "Side that lost to Karnataka by one run as Smaran scored 115",
+      "A": {"flag": "-", "reason": "Smaran's individual score adds a distinctive detail to the one-run result."},
+      "B": {"flag": "-", "reason": "The named scorer and his 115 distinguish the one-run Karnataka fixture."},
+      "revision": {"order": 48, "id": "8A", "answer": "BENGAL", "article_id": "c86d86c923e8c840", "url": "https://allindia.news/news/karnataka-beat-bengal-by-one-run-as-smaran-hits-115/", "rule": "sports_result", "span": {"end": 51, "field": "title", "start": 0}}
+    },
+    {
+      "item": 106, "date": "2026-12-20", "letters": 8, "clue": "Former India captain Sunil",
+      "A": {"flag": "-", "reason": "The eight-letter length distinguishes the likely Sunil among former India captains."},
+      "B": {"flag": "-", "reason": "The former captaincy and eight-letter length distinguish this Sunil."},
+      "original": {"order": 76, "id": "4D", "answer": "GAVASKAR", "article_id": "ab9e3c1958c4f658", "url": "https://allindia.news/news/gavaskar-backs-bcci-ban-on-ipl-pullouts-who-join-psl/", "rule": "apposition", "span": {"end": 345, "field": "body", "start": 135}}
+    },
+    {
+      "item": 107, "date": "2026-12-15", "letters": 9, "clue": "State with D.K. Shivakumar as chief minister",
+      "A": {"flag": "-", "reason": "The named officeholder identifies the state directly."},
+      "B": {"flag": "-", "reason": "The chief minister's full name identifies the nine-letter state."},
+      "original": {"order": 34, "id": "1D", "answer": "KARNATAKA", "article_id": "ee690671e9da7a33", "url": "https://allindia.news/news/karnataka-cm-says-bjp-should-back-cow-protection-bill/", "rule": "state_office", "span": {"end": 163, "field": "body", "start": 0}}
+    },
+    {
+      "item": 108, "date": "2026-12-20", "letters": 7, "clue": "Language of Father, due out on January 1",
+      "A": {"flag": "S", "reason": "The generic title and release date leave the medium and production unclear."},
+      "B": {"flag": "S", "reason": "Father is a generic title and the release date gives no medium, cast or region."},
+      "original": {"order": 73, "id": "1D", "answer": "KANNADA", "article_id": "3eef86cfcc9964b8", "url": "https://allindia.news/news/kannada-film-father-to-release-on-january-1-2027/", "rule": "language", "span": {"end": 49, "field": "title", "start": 0}}
+    },
+    {
+      "item": 109, "date": "2026-12-18", "letters": 5, "clue": "Shraddha Kapoor's film on its 15th day in cinemas",
+      "A": {"flag": "-", "reason": "The actress and precise day of the theatrical run tie the title to this date."},
+      "B": {"flag": "-", "reason": "The dated fifteenth day in cinemas and the star distinguish the release."},
+      "revision": {"order": 64, "id": "7A", "answer": "EETHA", "article_id": "18092588377bcf4e", "url": "https://allindia.news/news/eetha-day-15-net-collection-reported-between-rs-106-6-crore/", "rule": "cinema_run", "span": {"end": 238, "field": "body", "start": 149}}
+    },
+    {
+      "item": 110, "date": "2026-12-13", "letters": 7, "clue": "___ Finance raises fixed deposit rates from 15 December",
+      "A": {"flag": "S", "reason": "Many lenders end in Finance and could change rates on the same date."},
+      "B": {"flag": "S", "reason": "Several seven-letter lenders fit before Finance, with no rate or deposit term to distinguish them."},
+      "revision": {"order": 19, "id": "2D", "answer": "SHRIRAM", "article_id": "7efa40f14208cf42", "url": "https://allindia.news/news/shriram-finance-raises-fixed-deposit-rates-from-15-december/", "rule": "headline_gap", "span": {"end": 59, "field": "title", "start": 0}}
+    },
+    {
+      "item": 111, "date": "2026-12-19", "letters": 7, "clue": "Jr NTR and Varun Tripuraneni open ___ biryani kitchen in Delhi",
+      "A": {"flag": "-", "reason": "The two named partners, city and cuisine identify the kitchen launch."},
+      "B": {"flag": "-", "reason": "The two named partners, city and cuisine distinguish the kitchen."},
+      "original": {"order": 67, "id": "3D", "answer": "DUMROOH", "article_id": "ad73ef195d5705e0", "url": "https://allindia.news/news/jr-ntr-and-varun-tripuraneni-open-dumrooh-biryani-kitchen-in-delhi/", "rule": "headline_gap", "span": {"end": 66, "field": "title", "start": 0}},
+      "revision": {"order": 67, "id": "3D", "answer": "DUMROOH", "article_id": "ad73ef195d5705e0", "url": "https://allindia.news/news/jr-ntr-and-varun-tripuraneni-open-dumrooh-biryani-kitchen-in-delhi/", "rule": "headline_gap", "span": {"end": 66, "field": "title", "start": 0}}
+    },
+    {
+      "item": 112, "date": "2026-12-20", "letters": 6, "clue": "Season naming the seven-sitting session from 21 to 30 December",
+      "A": {"flag": "R", "reason": "The phrase 'season naming the seven-sitting session' makes a simple seasonal reference hard to read."},
+      "B": {"flag": "R", "reason": "The phrase 'Season naming the seven-sitting session' is a strained way to ask for a seasonal term."},
+      "original": {"order": 74, "id": "2D", "answer": "WINTER", "article_id": "5e0e3fdf67d252db", "url": "https://allindia.news/news/all-party-meeting-begins-ahead-of-winter-session-of-parliament/", "rule": "session", "span": {"end": 172, "field": "body", "start": 0}}
+    },
+    {
+      "item": 113, "date": "2026-12-18", "letters": 5, "clue": "Vile ___ BMC IB school parents take teacher shortage to minister",
+      "A": {"flag": "R", "reason": "The pileup of a place name, two abbreviations and 'school parents' obscures the subject."},
+      "B": {"flag": "R", "reason": "Two consecutive initialisms make the chain of place, school and parent labels hard to parse."},
+      "revision": {"order": 62, "id": "5D", "answer": "PARLE", "article_id": "d90f1cf683ab4b35", "url": "https://allindia.news/news/vile-parle-bmc-ib-school-parents-take-teacher-shortage-to-minister/", "rule": "headline_gap", "span": {"end": 66, "field": "title", "start": 0}}
+    },
+    {
+      "item": 114, "date": "2026-12-14", "letters": 3, "clue": "Side that beat Delhi by 24 runs",
+      "A": {"flag": "S", "reason": "Delhi and a margin alone leave the competition and whether the answer is a team abbreviation unclear."},
+      "B": {"flag": "S", "reason": "The result lacks a competition or team category and could even call for an abbreviated side."},
+      "original": {"order": 29, "id": "4D", "answer": "GOA", "article_id": "37f3e6bb0641c976", "url": "https://allindia.news/news/khutkars-94-helps-goa-defeat-delhi-by-24-runs/", "rule": "sports_result", "span": {"end": 81, "field": "body", "start": 0}}
+    },
+    {
+      "item": 115, "date": "2026-12-17", "letters": 7, "clue": "Site of Khelo India Youth Games archery at Sardar Patel Stadium",
+      "A": {"flag": "S", "reason": "The stadium is already named, leaving the level of location sought unclear."},
+      "B": {"flag": "-", "reason": "The games, sport and named stadium identify the location."},
+      "revision": {"order": 52, "id": "4D", "answer": "KHAMMAM", "article_id": "8f80a8ae3f713060", "url": "https://allindia.news/news/archery-events-of-khelo-india-youth-games-begin-in-khammam/", "rule": "games_site", "span": {"end": 348, "field": "body", "start": 192}}
+    },
+    {
+      "item": 116, "date": "2026-12-15", "letters": 9, "clue": "___ to press for half of Godavari-Cauvery link water",
+      "A": {"flag": "S", "reason": "Several nine-letter states have an interest in the link, and no speaker or location distinguishes them."},
+      "B": {"flag": "S", "reason": "Several nine-letter states have a stake in the river link, and the claimant has no other identifier."},
+      "original": {"order": 35, "id": "2D", "answer": "TELANGANA", "article_id": "2d5a727a365e5ffb", "url": "https://allindia.news/news/telangana-to-press-for-half-of-godavari-cauvery-link-water/", "rule": "headline_gap", "span": {"end": 58, "field": "title", "start": 0}}
+    },
+    {
+      "item": 117, "date": "2026-12-16", "letters": 4, "clue": "India beat Sri Lanka by 96 of these",
+      "A": {"flag": "-", "reason": "The large cricket margin and four-letter length identify the unit."},
+      "B": {"flag": "-", "reason": "The large winning margin and four-letter length indicate runs."},
+      "original": {"order": 41, "id": "1D", "answer": "RUNS", "article_id": "45ab1aab237c15c3", "url": "https://allindia.news/news/rohits-179-helps-india-beat-sri-lanka-by-96-runs-and-level/", "rule": "run_margin", "span": {"end": 162, "field": "body", "start": 0}}
+    },
+    {
+      "item": 118, "date": "2026-12-17", "letters": 3, "clue": "Pakistan Super League, in initials",
+      "A": {"flag": "-", "reason": "The league name supplies the three initials directly."},
+      "B": {"flag": "-", "reason": "Each word of the league name supplies one initial."},
+      "original": {"order": 49, "id": "1D", "answer": "PSL", "article_id": "9d82352bda1a31bd", "url": "https://allindia.news/news/mumbai-indians-pay-rs-28-crore-for-pathirana-as-ipl-and-psl/", "rule": "expansion", "span": {"end": 463, "field": "body", "start": 357}}
+    },
+    {
+      "item": 119, "date": "2026-12-11", "letters": 3, "clue": "Lakshya who beat reigning world champion Alex Lanier 21-12",
+      "A": {"flag": "-", "reason": "The given name, named opponent and score identify the player."},
+      "B": {"flag": "-", "reason": "The given name, named opponent and score identify the player."},
+      "revision": {"order": 7, "id": "7A", "answer": "SEN", "article_id": "e979847d28e3dd04", "url": "https://allindia.news/news/lakshya-sen-beats-world-champion-alex-lanier-to-reach-world-tour-finals/", "rule": "named_subject", "span": {"end": 180, "field": "body", "start": 0}}
+    },
+    {
+      "item": 120, "date": "2026-12-12", "letters": 4, "clue": "Zayn who retains WWE title at Wrestlepalooza in Perth",
+      "A": {"flag": "-", "reason": "The ring surname, promotion and event identify the wrestler."},
+      "B": {"flag": "-", "reason": "The WWE title and Zayn make the four-letter given name clear."},
+      "original": {"order": 16, "id": "8A", "answer": "SAMI", "article_id": "60e02a3180fcc116", "url": "https://allindia.news/news/sami-zayn-retains-wwe-title-at-wrestlepalooza-in-perth/", "rule": "named_subject", "span": {"end": 54, "field": "title", "start": 0}},
+      "revision": {"order": 16, "id": "8A", "answer": "SAMI", "article_id": "60e02a3180fcc116", "url": "https://allindia.news/news/sami-zayn-retains-wwe-title-at-wrestlepalooza-in-perth/", "rule": "named_subject", "span": {"end": 54, "field": "title", "start": 0}}
+    },
+    {
+      "item": 121, "date": "2026-12-20", "letters": 4, "clue": "The film ___ is directed by Siddharth Anand",
+      "A": {"flag": "-", "reason": "The director and four-letter limit narrow the film title."},
+      "B": {"flag": "-", "reason": "The director and four-letter length point to a distinctive film title."},
+      "original": {"order": 75, "id": "3A", "answer": "KING", "article_id": "8f4364b8cf7a947a", "url": "https://allindia.news/news/jaideep-ahlawat-praises-suhana-khan-as-king-release-nears/", "rule": "detail_gap", "span": {"end": 705, "field": "body", "start": 660}}
+    },
+    {
+      "item": 122, "date": "2026-12-17", "letters": 8, "clue": "Matt Short top scored for ___ with 78 off 40 balls",
+      "A": {"flag": "S", "reason": "The team's city and nickname both fit eight letters, and either completes the sentence."},
+      "B": {"flag": "S", "reason": "Both Adelaide and Strikers fit the eight-letter team slot for Matt Short."},
+      "revision": {"order": 50, "id": "2D", "answer": "STRIKERS", "article_id": "614320ee11f69bfd", "url": "https://allindia.news/news/adelaide-strikers-beat-sydney-thunder-by-18-runs-in-canberra/", "rule": "detail_gap", "span": {"end": 460, "field": "body", "start": 404}}
+    },
+    {
+      "item": 123, "date": "2026-12-14", "letters": 6, "clue": "Anshul who took five for 58",
+      "A": {"flag": "S", "reason": "The bowling figures and first name lack a team or opponent to locate the match."},
+      "B": {"flag": "-", "reason": "The distinctive first name and precise five-wicket figures identify the bowler."},
+      "original": {"order": 32, "id": "7A", "answer": "KAMBOJ", "article_id": "277621ee9002583f", "url": "https://allindia.news/news/kamboj-records-five-wickets-for-haryana-versus-hyderabad/", "rule": "bowling", "span": {"end": 113, "field": "body", "start": 0}}
+    },
+    {
+      "item": 124, "date": "2026-12-11", "letters": 5, "clue": "Andhra Pradesh chief minister N. Chandrababu",
+      "A": {"flag": "-", "reason": "The state office and partial full name identify the surname."},
+      "B": {"flag": "-", "reason": "The state office and partial name identify the surname."},
+      "revision": {"order": 6, "id": "6A", "answer": "NAIDU", "article_id": "b483f9fd9634b24b", "url": "https://allindia.news/news/naidu-asks-officials-for-green-hydrogen-action-plan-in-andhra-pradesh/", "rule": "role_name", "span": {"end": 177, "field": "body", "start": 0}}
+    },
+    {
+      "item": 125, "date": "2026-12-11", "letters": 6, "clue": "Company with Jensen Huang as CEO",
+      "A": {"flag": "-", "reason": "The named chief executive and length identify the company."},
+      "B": {"flag": "-", "reason": "Jensen Huang and the CEO role identify the six-letter company."},
+      "original": {"order": 7, "id": "7A", "answer": "NVIDIA", "article_id": "2b2e6ca0f648f8db", "url": "https://allindia.news/news/nvidia-ceo-jensen-huang-apologises-to-us-lawmakers-over-security-lapses/", "rule": "company_role", "span": {"end": 71, "field": "title", "start": 0}}
+    },
+    {
+      "item": 126, "date": "2026-12-11", "letters": 6, "clue": "Index down 292 points to 83,547.40",
+      "A": {"flag": "-", "reason": "The exact index level and drop give a precise market reference."},
+      "B": {"flag": "-", "reason": "The exact level and point decline distinguish the index."},
+      "original": {"order": 4, "id": "4D", "answer": "SENSEX", "article_id": "f0651af64d7bb3bd", "url": "https://allindia.news/news/sensex-and-nifty-open-lower-as-us-inflation-worries-hit-markets/", "rule": "market", "span": {"end": 483, "field": "body", "start": 384}}
+    },
+    {
+      "item": 127, "date": "2026-12-20", "letters": 7, "clue": "Language of the family drama Father, starring Prakash Raj and Darling Krishna",
+      "A": {"flag": "-", "reason": "The genre and two cast members distinguish the film and its language."},
+      "B": {"flag": "-", "reason": "The two stars, genre and film title distinguish the language."},
+      "revision": {"order": 76, "id": "4D", "answer": "KANNADA", "article_id": "3eef86cfcc9964b8", "url": "https://allindia.news/news/kannada-film-father-to-release-on-january-1-2027/", "rule": "language", "span": {"end": 121, "field": "body", "start": 0}}
+    },
+    {
+      "item": 128, "date": "2026-12-13", "letters": 8, "clue": "Maharashtra chief minister Devendra",
+      "A": {"flag": "-", "reason": "The office and first name specify the state leader's surname."},
+      "B": {"flag": "-", "reason": "The state leadership and Devendra identify the surname."},
+      "original": {"order": 18, "id": "2D", "answer": "FADNAVIS", "article_id": "2593d65ac50983a3", "url": "https://allindia.news/news/fadnavis-starts-work-on-raigad-pen-city-planned-as-plug-and-play/", "rule": "role_name", "span": {"end": 366, "field": "body", "start": 201}}
+    },
+    {
+      "item": 129, "date": "2026-12-20", "letters": 7, "clue": "Before Singh in the defence minister's name",
+      "A": {"flag": "-", "reason": "The defence portfolio and surname narrow the seven-letter given name."},
+      "B": {"flag": "-", "reason": "The defence portfolio, surname and length point to the minister's given name."},
+      "original": {"order": 78, "id": "5D", "answer": "RAJNATH", "article_id": "9813167661217d01", "url": "https://allindia.news/news/egypt-defence-chief-to-hold-delhi-talks-with-rajnath-singh/", "rule": "role_name", "span": {"end": 444, "field": "body", "start": 357}}
+    },
+    {
+      "item": 130, "date": "2026-12-13", "letters": 5, "clue": "Sharma who made 116 off 108 balls",
+      "A": {"flag": "S", "reason": "The common surname and batting figures lack a team or opponent to identify the player reliably."},
+      "B": {"flag": "S", "reason": "Sharma is common among batters and the innings lacks a team or opponent."},
+      "original": {"order": 21, "id": "4D", "answer": "ROHIT", "article_id": "2ab5f31b9f43e8e1", "url": "https://allindia.news/news/kohli-and-rohit-hit-centuries-in-same-odi-for-fifth-time/", "rule": "batting", "span": {"end": 667, "field": "body", "start": 542}}
+    },
+    {
+      "item": 131, "date": "2026-12-16", "letters": 8, "clue": "Ayushmann ___ spy comedy Udta Teer sets Netflix date",
+      "A": {"flag": "-", "reason": "The actor's first name, genre and film title make the surname clear in headline form."},
+      "B": {"flag": "-", "reason": "The given name and named spy comedy identify the eight-letter surname."},
+      "original": {"order": 44, "id": "4D", "answer": "KHURRANA", "article_id": "0502b74620c5b1f1", "url": "https://allindia.news/news/ayushmann-khurrana-spy-comedy-udta-teer-sets-netflix-date/", "rule": "headline_gap", "span": {"end": 57, "field": "title", "start": 0}},
+      "revision": {"order": 41, "id": "1D", "answer": "KHURRANA", "article_id": "0502b74620c5b1f1", "url": "https://allindia.news/news/ayushmann-khurrana-spy-comedy-udta-teer-sets-netflix-date/", "rule": "headline_gap", "span": {"end": 57, "field": "title", "start": 0}}
+    },
+    {
+      "item": 132, "date": "2026-12-17", "letters": 7, "clue": "Gloucestershire head coach Mark",
+      "A": {"flag": "-", "reason": "The county, coaching role and first name distinguish this Mark."},
+      "B": {"flag": "-", "reason": "The county and head coaching role identify the surname of this Mark."},
+      "original": {"order": 54, "id": "6D", "answer": "ALLEYNE", "article_id": "816241a65d72364d", "url": "https://allindia.news/news/gloucestershire-head-coach-mark-alleyne-leaves-club-by-agreement/", "rule": "role_name", "span": {"end": 64, "field": "title", "start": 0}}
+    },
+    {
+      "item": 133, "date": "2026-12-14", "letters": 7, "clue": "Adani port in ___ completes mechanised coal handling at North Berth-5",
+      "A": {"flag": "-", "reason": "The port operator, numbered berth and specific upgrade anchor the location."},
+      "B": {"flag": "-", "reason": "The operator and numbered berth distinguish the coal-handling site."},
+      "revision": {"order": 30, "id": "5D", "answer": "NELLORE", "article_id": "8666181752c19097", "url": "https://allindia.news/news/adani-port-in-nellore-completes-mechanised-coal-handling-at-north-berth-5/", "rule": "headline_gap", "span": {"end": 73, "field": "title", "start": 0}}
+    },
+    {
+      "item": 134, "date": "2026-12-17", "letters": 4, "clue": "Securities and Exchange Board of India, in initials",
+      "A": {"flag": "-", "reason": "The full regulator name and length indicate the conventional initials omitting 'of'."},
+      "B": {"flag": "-", "reason": "The regulator's four main words supply the initials once the linking words are dropped."},
+      "original": {"order": 52, "id": "4A", "answer": "SEBI", "article_id": "fe0f1e8d626ac52c", "url": "https://allindia.news/news/sebi-tells-exchanges-and-regulated-firms-to-stop-sharing-ipo-gmp-data/", "rule": "expansion", "span": {"end": 491, "field": "body", "start": 209}}
+    },
+    {
+      "item": 135, "date": "2026-12-19", "letters": 3, "clue": "Pakistan Super League, in initials",
+      "A": {"flag": "-", "reason": "Each word in the league name contributes one initial."},
+      "B": {"flag": "-", "reason": "The three league initials are explicit in the wording."},
+      "original": {"order": 70, "id": "6A", "answer": "PSL", "article_id": "fe094bf964251c14", "url": "https://allindia.news/news/psl-team-owner-offers-virat-kohli-rs-462-crore-for-three-years/", "rule": "expansion", "span": {"end": 345, "field": "body", "start": 182}},
+      "revision": {"order": 70, "id": "6A", "answer": "PSL", "article_id": "fe094bf964251c14", "url": "https://allindia.news/news/psl-team-owner-offers-virat-kohli-rs-462-crore-for-three-years/", "rule": "expansion", "span": {"end": 345, "field": "body", "start": 182}}
+    },
+    {
+      "item": 136, "date": "2026-12-12", "letters": 8, "clue": "First word of Marvel's film title ending in Doomsday",
+      "A": {"flag": "-", "reason": "The studio and final title word clearly identify the requested first word."},
+      "B": {"flag": "-", "reason": "Marvel and the distinctive title ending identify the first word."},
+      "original": {"order": 12, "id": "4D", "answer": "AVENGERS", "article_id": "6f6381b3f97a163e", "url": "https://allindia.news/news/avengers-doomsday-set-for-india-release-on-17-december-2026/", "rule": "series_title", "span": {"end": 113, "field": "body", "start": 0}},
+      "revision": {"order": 12, "id": "4D", "answer": "AVENGERS", "article_id": "6f6381b3f97a163e", "url": "https://allindia.news/news/avengers-doomsday-set-for-india-release-on-17-december-2026/", "rule": "series_title", "span": {"end": 113, "field": "body", "start": 0}}
+    },
+    {
+      "item": 137, "date": "2026-12-15", "letters": 5, "clue": "___ Money For White Days is a Bulgarian tragicomedy",
+      "A": {"flag": "-", "reason": "The title fragment, nationality and genre tightly constrain the missing word."},
+      "B": {"flag": "-", "reason": "The remaining title and Bulgarian genre give a distinctive film reference."},
+      "revision": {"order": 35, "id": "2A", "answer": "BLACK", "article_id": "9c345e5e01faca61", "url": "https://allindia.news/news/review-black-money-for-white-days-a-tragicomedy-about-corruption/", "rule": "detail_gap", "span": {"end": 228, "field": "body", "start": 174}}
+    },
+    {
+      "item": 138, "date": "2026-12-20", "letters": 8, "clue": "Khan who was unbeaten on 91",
+      "A": {"flag": "S", "reason": "The common surname and unbeaten score offer no team, opponent or match identifier."},
+      "B": {"flag": "S", "reason": "Several eight-letter given names fit Khan, and the innings has no team or opponent."},
+      "revision": {"order": 80, "id": "7A", "answer": "SARFARAZ", "article_id": "2117ae658bded61c", "url": "https://allindia.news/news/jaiswal-and-sarfaraz-steer-mumbai-to-seven-wicket-win-over-jharkhand/", "rule": "batting", "span": {"end": 766, "field": "body", "start": 669}}
+    }
+  ]
+}

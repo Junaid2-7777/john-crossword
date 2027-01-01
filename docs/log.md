@@ -192,3 +192,8 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - The new [decision replay](build/decision.md) is available from both Replay and Learning. The browser test saved and resumed 20 five-day trials, checked the resulting grid and forecasts with the Python output and confirmed the journal totals did not change while flipping the five switches.
 - The first run caught 184 pixels of overflow at phone width when all eight clues were expanded. The drawer had inherited a single-line style. Isolated the dialog and retested from 320 to 1,280 pixels. All 12 browser checks passed with the local Next.js bundle. No production results were used.
+
+### 08:18–08:27 · Second blind wording review
+
+- Took every proposed word in two five-day practice runs from each revision. [Two AI reviewers](build/wording_review.md) saw only date, length and clue, in the same mixed order. They had no key, version, score or story. The reviewers agreed exactly on 129 of 138 distinct clues. Neither reviewer flagged 58 of 80 original slots and 61 of 80 revised slots. Both cleared four of the nine original clues where only the wording changed and eight of the nine replacements. Different answer choices accounted for one fewer clear in the other 49. No claims about human enjoyment or out-of-sample improvement.
+- Preserved the two sets of marks and article spans. The offline check recovered both sheets, confirmed their digests and recalculated all three tables. Three reporting tests passed. Kept the two writer revisions separate until the original comparison completes. No change to the running schedule or player.
