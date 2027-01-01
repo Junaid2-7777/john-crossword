@@ -130,11 +130,11 @@ class Site:
         raise RuntimeError(f"Publisher unavailable for {path}. Rerun later to resume.")
 
 
-def acquire(site: Site, day: str, *, refresh_index=False, cap=0, core=False):
+def acquire(site: Site, day: str, *, refresh_index=False, cap=0, core=False, cache: Path | None = None):
     d = dt.date.fromisoformat(day)
     if d.isoformat() != day or d > dt.datetime.now(IST).date() or d < dt.date(2026, 12, 11):
         raise ValueError("Outside the available original-story archive")
-    home = CACHE / day
+    home = (CACHE if cache is None else cache) / day
     index = home / "index.json"
     if not index.exists() or refresh_index:
         md = site.get(f"/news/{d:%Y/%m/%d}/index.md")

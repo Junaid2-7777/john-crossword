@@ -76,8 +76,11 @@ def article(md: str, day: str, row: dict) -> dict:
     for key in ("published", "updated"):
         same_day(meta.get(key, ""), day)
     instant = dt.datetime.fromisoformat(meta["published"]).astimezone(IST)
-    date_label = f"Published {english_day(instant)}, {instant:%H:%M} IST by AllIndia.news."
-    if date_label not in md or instant.strftime("%H:%M") != row["time"]:
+    label = english_day(instant)
+    dates = (label, f"0{label}") if instant.day < 10 else (label,)
+    minute = instant.strftime("%H:%M")
+    bylines = (f"Published {date}, {minute} IST by AllIndia.news." for date in dates)
+    if not any(byline in md for byline in bylines) or minute != row["time"]:
         raise ValueError("byline")
     title = md.split("\n", 1)[0].removeprefix("# ").strip()
     if title != row["title"] or not 12 <= len(title) <= 180:
@@ -135,13 +138,27 @@ def article(md: str, day: str, row: dict) -> dict:
     }
 
 
-def build(day: str, cache: Path = CACHE, *, allow_partial=False) -> dict:
+def _index_cutoff(when: str, day: str) -> dt.datetime:
+    if not isinstance(when, str) or not when.endswith("+05:30"):
+        raise ValueError("Index retrieval must have an IST offset of +05:30")
+    instant = dt.datetime.fromisoformat(when)
+    if instant.tzinfo != IST or instant.date().isoformat() != day:
+        raise ValueError("Index retrieval must be on the edition day in IST")
+    return instant
+
+
+def _after_index(page: dict, cutoff: dt.datetime) -> bool:
+    return any(dt.datetime.fromisoformat(page[key]) > cutoff for key in ("published_at", "updated_at"))
+
+
+def build(day: str, cache: Path = CACHE, *, allow_partial=False, as_indexed=False) -> dict:
     if dt.date.fromisoformat(day).isoformat() != day:
         raise ValueError("Use YYYY-MM-DD")
     home = cache / day
     index = json.loads((home / "index.json").read_bytes())
     if index["date"] != day:
         raise ValueError("Index date mismatch")
+    cutoff = _index_cutoff(index.get("retrieved"), day) if as_indexed else None
     counts = collections.Counter()
     raw = []
     for row in index["rows"]:
@@ -150,7 +167,12 @@ def build(day: str, cache: Path = CACHE, *, allow_partial=False) -> dict:
             counts["missing"] += 1
             continue
         try:
-            raw.append(article(gzip.decompress(path.read_bytes()).decode(), day, row))
+            page = article(gzip.decompress(path.read_bytes()).decode(), day, row)
+            # A later revision could otherwise displace a timely report during deduplication.
+            if cutoff is not None and _after_index(page, cutoff):
+                counts["after_index"] += 1
+                continue
+            raw.append(page)
         except ValueError as exc:
             counts[str(exc)] += 1
     if not allow_partial and counts["missing"]:
@@ -170,6 +192,8 @@ def build(day: str, cache: Path = CACHE, *, allow_partial=False) -> dict:
         "articles": pages,
         "counts": dict(collections.Counter(row["topic"] for row in pages)),
     }
+    if as_indexed:
+        pack["coverage_through"] = index["retrieved"]
     pack["digest"] = digest(pack)
     return pack
 
@@ -181,6 +205,11 @@ def verify(pack: dict):
         raise ValueError("Edition content differs from its manifest")
     pages = pack["articles"]
     day = pack["date"]
+    cutoff = None
+    if "coverage_through" in pack:
+        if pack["coverage_through"] != pack.get("retrieved_at"):
+            raise ValueError("Coverage cutoff differs from index retrieval")
+        cutoff = _index_cutoff(pack["coverage_through"], day)
     if pack["excluded"].get("missing"):
         raise ValueError("Incomplete edition. Finish acquisition first")
     if not pages or len({a["id"] for a in pages}) != len(pages):
@@ -197,6 +226,8 @@ def verify(pack: dict):
             raise ValueError("Article missing its date, title or body")
         same_day(a["published_at"], day)
         same_day(a["updated_at"], day)
+        if cutoff is not None and _after_index(a, cutoff):
+            raise ValueError("Article published or updated after index retrieval")
         if a["text_hash"] != digest([a["title"], a["body"]]):
             raise ValueError("Modified article text")
         text = a["title"] + "\n" + a["body"]
