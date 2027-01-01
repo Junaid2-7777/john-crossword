@@ -314,3 +314,15 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - **Studies → Five rates** can now show actual score changes alongside the separate prediction analysis. The toggles share a fixed chart scale across all 32 combinations for the selected reader or date. The breakdown includes improvements, ties, regressions and all 120 switch orders. The link to an example uses the first decision with at least three distinct choices regardless of outcome.
 - An isolated desktop browser test traversed the 32 combinations and matched the synthetic table at every position. The 14 preview browser checks passed twice. The second build passed TypeScript and lint and included the stable bar scale. End-to-end study and release checks will run again with real results once available. The study requires the complete third archive. It does not count any simulated example as news evidence.
+
+### 13:34 · Full reading on the final development revision
+
+- The full-reading archive passed the five sampled replays and the content check. Its digest is `c088aeca0ffbb65a7ebda77479cefd4eb162ceadebe1010ba1e0a0f7ab1aab74`. Across all five rounds the 10,000 trials used 253,794 reader sessions and 2,025,555 guesses. The 50,000 pairs included 17,922 distinct puzzles and 15,129 answer sets.
+- After the common first day, the learner averaged 0.29941 words outside the target per reader against 0.79351 for the control. All three readers reached five or six on 15,694 of 40,000 learning boards and 3,204 control boards. The learner came closer on 24,747 pairs, tied on 12,437 and did worse on 2,816. The joint result hides a cost. Readers skipped 4,058 slots after reaching their consecutive miss limits against 1,897 for the control.
+- Both capped schedules still need a complete archive check. All three use the same ten practice dates. No reserved story or outcome is needed here.
+
+### 13:45 · Play the same clues under a stopping rule
+
+- Added the [reader challenge](build/play.md) with a locked reading list, one attempt per slot, confirmed crossings, streaks, tab recovery and a side-by-side comparison. The referee validates the complete attempt sequence on each turn and has no persistent human history. Free play stays separate.
+- Eight referee checks passed. The first browser run blocked the new localhost request. Allowed the specific POST alongside the previous checks while still rejecting external traffic. All 15 preview checks passed. The additional keyboard run found a reader button whose accessible name left out visible instructions. Using the visible words fixed it. Both challenge cases passed, including all eight correct guesses, the three different limits, restoring and resetting, 1280 × 720 controls and automated accessibility checks.
+- Identified a separate navigation issue. A person choosing to play a control replay can land on the learning board. The next check will follow both choices through play and back.

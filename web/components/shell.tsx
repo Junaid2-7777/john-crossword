@@ -78,7 +78,8 @@ function Help() {
     <section>
       <h3><ScanSearch />Step through a decision</h3>
       <p>Select a reader, then a word on the grid. A correct guess confirms letters for future crossings. A blank counts as a miss. Open <b>Inspect guess</b> to compare all three readers on one clue and see the text they matched.</p>
-      <p>Playback starts partway through a saved puzzle. Restart to begin with an empty grid. In <b>Play</b>, choose <b>Reader’s news</b> to solve the same clues with a reader’s headlines and articles.</p>
+      <p>Playback starts partway through a saved puzzle. Restart to begin with an empty grid.</p>
+      <p>Open <b>Play → Reader challenge</b> for one attempt per clue with a single reader’s news and miss limit. Compare your guesses when you finish. Free play lets you retry, reveal answers or print a blank grid.</p>
     </section>
     <section>
       <h3><GraduationCap />Only the creator learns</h3>

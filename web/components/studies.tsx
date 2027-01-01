@@ -173,11 +173,11 @@ function ScoreStudy({ data }: { data: RateStudy }) {
       {cells.map((key, i) => {
         const on = !!(mask & (1 << i)), delta = effects[i];
         return <button type="button" key={key} role="switch" aria-label={CELL[key]} aria-checked={on}
-          aria-description={`Turning on this rate changes mean distance by ${signed(delta, 4)} words.`}
+          aria-describedby={`rate-effect-${key}`}
           className={delta < 0 ? "down" : delta ? "up" : ""} onClick={() => choose(mask ^ (1 << i))}>
           <span>{CELL[key]}</span>
           <span className="change-track" aria-hidden="true"><i style={{ width: pct(Math.abs(delta) / (range * 2), 4) }} /></span>
-          <strong>{signed(delta, 4)}</strong>
+          <strong id={`rate-effect-${key}`}><span className="sr-only">Change in mean distance when on </span>{signed(delta, 4)}</strong>
           <span aria-hidden="true" className="toggle-lamp">{on && <Check />}</span>
         </button>;
       })}

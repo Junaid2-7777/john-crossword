@@ -59,23 +59,24 @@ function ListOfStories({ data, query, fullOnly, offset, turn, person }: {
     <div className="reading-list" key={JSON.stringify([person, query, fullOnly, offset])}>
       {items.length ? items.slice(offset, offset + limit).map(({ story }, i) =>
         <Story key={i} story={story} terms={terms} />)
-        : <p>No match in this reader’s news. Try fewer words or switch readers.</p>}
+        : <p>No match in this reader’s news. Try fewer words.</p>}
     </div>
     <Disclosure title="What can this reader see?">
       <p>The {PERSON[person].name.toLowerCase()} gets {n(data.reading.length)} headlines and {n(full)} complete articles.
         {" "}Full access covers {PERSON[person].reads.toLowerCase()}. Each search uses only visible text.</p>
       <p>The engine checks these articles and the blank board against the original reader’s input.
-        This reader stops after {boot.rules.limits[person]} consecutive misses. You can use any reader’s view and try again.</p>
+        This reader stops after {boot.rules.limits[person]} consecutive misses.</p>
       <Fingerprint text={data.view_hash} label="Reader input" />
     </Disclosure>
   </>;
 }
 
-export function PlayTools({ children, url, word, returnToBoard }: {
-  children: ReactNode; url: string; word: BlankSlot; returnToBoard: () => void;
+export function PlayTools({ children, url, word, returnToBoard, fixedReader }: {
+  children: ReactNode; url: string; word: BlankSlot; returnToBoard: () => void; fixedReader?: Person;
 }) {
   const [open, setOpen] = useState(false);
-  const [person, choose] = useState<Person>("sports_fan");
+  const [selected, choose] = useState<Person>("sports_fan");
+  const person = fixedReader ?? selected;
   const [fullOnly, restrict] = useState(false);
   const [query, search] = useState("");
   const [start, turn] = useState(0);
@@ -98,10 +99,11 @@ export function PlayTools({ children, url, word, returnToBoard }: {
           <span><b>{longId(word.id)}</b> {word.clue} ({word.length})</span>
           <ArrowUp /><span className="sr-only">Return to grid</span>
         </button>
+        {fixedReader ? <h2 className="fixed-reader"><ReaderIcon who={person} />{PERSON[person].name}</h2> :
         <div className="reading-tabs" role="group" aria-label="Read as">
           {PEOPLE.map(who => <button key={who} type="button" className={who} aria-pressed={person === who}
             onClick={() => { choose(who); turn(0); }}><ReaderIcon who={who} />{PERSON[who].label}</button>)}
-        </div>
+        </div>}
         <div className="reading-search">
           <div className="search">
             <Search aria-hidden="true" />

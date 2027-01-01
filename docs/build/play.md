@@ -1,6 +1,14 @@
 # Play with the reader’s news
 
-Open **Play**, pick a date and choose **Reader’s news** beside the grid. On a phone the reading panel sits below the grid. The clue at the top returns to the active square. Enter a name or a few clue words, then switch readers. A sentence about a player’s record may be visible in Sports and disappear in Entertainment. A headline stays available to all three.
+Open **Play**, pick a date and choose **Reader’s news** beside the grid. Enter a name or a few clue words, then switch readers. A sentence about a player’s record may be visible in Sports and disappear in Entertainment. A headline stays available to all three.
+
+## Try to beat a reader
+
+Choose **Reader challenge** and a reader. The news panel stays with that reader for the whole round. Pick any untried clue on the board or list, type the entire answer and press **Enter**. A correct guess locks the letters and resets the streak. **Blank** counts as a miss after confirmation. **Esc** cancels it. Sports stops after three consecutive misses, Entertainment after four and Current affairs after six. Using all eight attempts ends the challenge too.
+
+At the finish, check the guesses side by side. Select a row to see the clue or switch between **Yours** and the reader’s grid to see the confirmed crossings. **Watch replay** opens that reader’s actual sequence. **Change reader** starts or resumes the other reader’s attempt on this board. **Reset** affects only this reader on this puzzle in the current tab.
+
+The tab remembers submitted attempts in session storage. Each turn sends the ordered attempts to the local `/challenge` endpoint. The referee starts from an empty grid, reconstructs all the hits and checks the stopping rule. It returns the reader’s recorded guesses only when the human round ends. These personal attempts have no effect on scores, the benchmark log or the trained creator. This is an exercise on a machine that already holds the solutions. You can always spoil it by opening a replay elsewhere.
 
 ## What the page receives
 
@@ -10,7 +18,7 @@ Open **Play**, pick a date and choose **Reader’s news** beside the grid. On a 
 4. Search stays in the browser. It ignores case and accents, and requires every entered word fragment to occur somewhere in the permitted text of one story. Full text only limits results to stories this reader could read in full. Expand a result to see each highlighted match.
 5. **Check** submits only complete guesses to the local referee and returns one Boolean per submitted entry. **Reveal** requests the replay, which includes the solution. Opening the separate Replay or News sections can also spoil the puzzle. This is a way to try the clues, with the whole application under the user’s control.
 
-## How personal play differs
+## Free play
 
 The entries are stored by puzzle and local address in this browser. Word and grid reveals mark the changed letters. **Undo** reverses recent edits. **Clear puzzle** asks before clearing the saved board. The print layout contains only a numbered empty grid and the eight clues.
 

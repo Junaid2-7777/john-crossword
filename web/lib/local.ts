@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { Action, Boot, Cell, Kind, Live, Mark, Person, Run, RunSpec, SourceRef, Status, Topic, View } from "./model";
-import { VIEWS } from "./model";
+import { PEOPLE, VIEWS } from "./model";
 
 export const PERSON: Record<Person, { name: string; label: string; topic: Topic; reads: string }> = {
   sports_fan: { name: "Sports fan", label: "Sports", topic: "sports", reads: "Sport, including cricket and football" },
@@ -72,7 +72,8 @@ export function useLocation(boot: Boot) {
   const run = /^[a-z0-9-]{1,64}$/.test(r || "") ? r : boot.default_run || "";
   const position = /^[1-9]\d{0,6}$/.test(p || "") ? Number(p) : boot.position || 1;
   const day = boot.library.editions.some(e => e.date === d) ? d : undefined;
-  return { view, mark: { run, position }, day };
+  const reader = view === "replay" ? PEOPLE.find(who => who === d) : undefined;
+  return { view, mark: { run, position }, day, reader };
 }
 
 export async function request<T>(url: string, options?: RequestInit): Promise<T> {

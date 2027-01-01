@@ -25,7 +25,7 @@ from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS, project
 
-from . import decision, formal, jobs, results, studies, verification
+from . import challenge, decision, formal, jobs, results, studies, verification
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -506,6 +506,9 @@ class App:
             raise ValueError("Expected an object")
         if m := re.fullmatch(_GAME + "/check", path):
             return self._game(m[1], int(m[2]), body)
+        if m := re.fullmatch(_GAME + "/challenge", path):
+            detail = jobs.resolve(self.library, self.store, m[1], int(m[2]))
+            return Reply(challenge.grade(detail["puzzle"], body))
         # The CPU worker and the verifier are mutually exclusive even when two
         # browser tabs send requests at once. Checking a personal guess is cheap.
         with self._operations:

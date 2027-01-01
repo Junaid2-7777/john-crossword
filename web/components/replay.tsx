@@ -95,8 +95,8 @@ function AttemptList({ ordered, moves, index, pick, inspect, who, control }: {
 }
 
 export function Stage({ trace, control = false }: { trace: Replay; control?: boolean }) {
-  const { mark, boot, open } = useApp();
-  const [who, setWho] = useState<Person>("sports_fan");
+  const { mark, boot, open, reader } = useApp();
+  const [who, setWho] = useState<Person>(reader ?? "sports_fan");
   const result = control && trace.control ? trace.control : trace;
   const { choice, audits, puzzle } = result;
   const moves = audits[who].attempts;
@@ -276,9 +276,9 @@ function Round({ trace }: { trace: Replay }) {
 }
 
 export function ReplayView() {
-  const { mark } = useApp();
+  const { mark, reader } = useApp();
   const trace = useData<Replay>(pathFor(mark));
   return <Remote value={trace} pending="Reconstructing the puzzle and its three plays…">
-    {data => <Round trace={data} key={mark.run + mark.position} />}
+    {data => <Round trace={data} key={mark.run + mark.position + (reader ?? "")} />}
   </Remote>;
 }

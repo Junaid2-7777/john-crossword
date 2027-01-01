@@ -2,10 +2,11 @@ import {
   ArrowDown, ArrowRight, Check, CheckCheck, ChevronLeft, ChevronRight, CircleX, Eye,
   Keyboard, Printer, RotateCcw, StepForward, Trophy, Undo2,
 } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Game, Replay } from "@/lib/model";
 import { href, message, pathFor, post, request, useApp, useData } from "@/lib/local";
 import { Board, cells, longId, path, type BoardCell } from "./board";
+import { GameModes } from "./challenge";
 import { Paper } from "./paper";
 import { PuzzleTitle } from "./puzzle";
 import { PlayTools } from "./reading";
@@ -30,7 +31,7 @@ function restore(id: string, game: Game): Entry {
   } catch { return empty; }
 }
 
-function Solve({ game, url }: { game: Game; url: string }) {
+function Solve({ game, url, start }: { game: Game; url: string; start: ReactNode }) {
   const { boot, mark } = useApp();
   const storageKey = "john/v1/" + url;
   const { slots } = game;
@@ -163,6 +164,7 @@ function Solve({ game, url }: { game: Game; url: string }) {
   const correct = checks && Object.values(checks.matches).filter(Boolean).length;
   return <>
     <PuzzleTitle title="Play a puzzle" date={game.date}>
+      {start}
       <IconButton label="Print a blank puzzle" icon={Printer} onClick={() => window.print()} />
     </PuzzleTitle>
     <div className="studio solve-mode">
@@ -234,5 +236,7 @@ export function PlayView() {
   const { mark } = useApp();
   const url = `/api/play/${mark.run}/${mark.position}`;
   const value = useData<Game>(url);
-  return <Remote value={value}>{game => <Solve key={url} game={game} url={url} />}</Remote>;
+  return <Remote value={value}>{game => <GameModes key={url} game={game} url={url}>
+    {start => <Solve game={game} url={url} start={start} />}
+  </GameModes>}</Remote>;
 }

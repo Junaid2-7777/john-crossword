@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Overview } from "../components/results";
 import type { Decision } from "../components/decision";
+import type { ChallengeResult } from "../components/challenge";
+import { path as slotPath } from "../components/board";
 import type { Reading } from "../components/reading";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -29,7 +31,7 @@ const test = base.extend<{ offlineGuard: void; saved: Saved }>({
     await context.route("**/*", async route => {
       const url = new URL(route.request().url());
       const method = route.request().method();
-      const check = method === "POST" && (/^\/api\/play\/[a-z0-9-]+\/\d+\/check$/.test(url.pathname)
+      const check = method === "POST" && (/^\/api\/play\/[a-z0-9-]+\/\d+\/(check|challenge)$/.test(url.pathname)
         || url.pathname === "/api/verification");
       if (url.origin === origin && (check || method === "GET" || method === "HEAD")) return route.continue();
       problems.push(`Blocked ${method} ${url}`);
@@ -184,6 +186,133 @@ test("masked play saves keyboard input, reloads, and checks a full solution loca
   for (const label of await sheet.locator(".paper-grid text").allTextContents()) expect(label).toMatch(/^[1-8]$/);
   for (const slot of game.slots) await expect(sheet).toContainText(slot.clue);
   expect(leaks).toEqual([]);
+});
+
+test("reader challenge keeps misses, crossings and comparison separate from free play", async ({ page, saved }) => {
+  test.setTimeout(90_000);
+  const words = saved.trace.puzzle.words;
+  const leaks: string[] = [];
+  const readings: string[] = [];
+  const url = "/api/play/" + saved.mark;
+  page.on("request", req => {
+    const u = new URL(req.url());
+    if (/^\/api\/runs\/.+\/(rounds|report)/.test(u.pathname)) leaks.push(u.pathname);
+    if (u.pathname === url + "/reading") readings.push(u.searchParams.get("reader")!);
+  });
+  const button = (name: string) => page.getByRole("button", { name, exact: !name.startsWith("Play as ") });
+  const submit = async (name: string) => {
+    const sent = page.waitForResponse(r => r.url().endsWith(url + "/challenge"));
+    await button(name).click();
+    const response = await sent;
+    expect(response.status()).toEqual(200);
+    const result: ChallengeResult = await response.json();
+    expect(response.request().postDataJSON().attempts).toEqual(
+      result.attempts.map(({ word, guess }) => ({ word, guess })));
+    if (!result.complete) expect(result.comparison).toBeNull();
+    return result;
+  };
+  const blank = async () => { await button("Blank").click(); return submit("Count a miss"); };
+  await page.goto("/#play/" + saved.mark);
+  await button("Reader challenge").click();
+  const sports = await submit("Play as Sports fan");
+  expect(sports.attempts).toHaveLength(0);
+  expect(sports.limit).toBe(3);
+  await button("Reader’s news").click();
+  await expect(page.locator(".fixed-reader")).toContainText("Sports fan");
+  await expect(page.locator(".reading-tabs")).toHaveCount(0);
+  await expect.poll(() => readings).toEqual(["sports_fan"]);
+  await button("Clues").click();
+  const input = page.getByRole("textbox", { name: /Your guess/ });
+  expect((await blank()).streak).toBe(1);
+  await expect(page.getByText("7 left", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(input).toBeEnabled();
+  await expect(page.locator(".streak")).toContainText("1 / 3");
+  const untried = await page.locator(".challenge-clues .clue-row:enabled strong").allInnerTexts();
+  const remaining = words.filter(w => untried.includes(w.id));
+  const crossing = remaining.flatMap(a => remaining.map(b => ({ a, b }))).find(({ a, b }) =>
+    a.id !== b.id && slotPath(a).some(at => slotPath(b).includes(at)))!;
+  const { a: toSolve, b: intersecting } = crossing;
+  const chosen = page.locator(".challenge-clues .clue-row").filter({ hasText: toSolve.clue });
+  await chosen.click();
+  await input.fill(toSolve.answer.toLowerCase());
+  const hit = await submit("Submit");
+  expect([hit.solved, hit.streak]).toEqual([1, 0]);
+  await expect(chosen).toBeDisabled();
+  await expect(page.locator(".board .letter")).toHaveCount(toSolve.answer.length);
+  const value = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(c => !toSolve.answer.includes(c))!;
+  const intersection = slotPath(toSolve).find(at => slotPath(intersecting).includes(at))!;
+  await page.locator(`.tile[data-index="${intersection}"]`).click();
+  await input.fill(value.repeat(intersecting.answer.length));
+  await expect(button("Submit")).toBeDisabled();
+  await expect(page.locator(".contest-result")).toContainText("from a crossing");
+  await input.clear();
+  expect((await blank()).streak).toBe(1);
+  expect((await blank()).streak).toBe(2);
+  const result = await blank();
+  expect(result.gave_up).toBe(true);
+  expect(result.comparison!.solved).toEqual(saved.trace.metrics.solved.sports_fan);
+  await expect(page.getByRole("heading", { name: "Challenge complete" })).toBeVisible();
+  await expect(page.locator(".duel-table button")).toHaveCount(8);
+  await expect(button("Submit")).toHaveCount(0);
+  await button("Sports").click();
+  if (result.comparison!.solved) await expect(page.locator(".board .letter").first()).toBeVisible();
+  await button("Yours").click();
+  await expect(page.locator(".board .letter")).toHaveCount(toSolve.answer.length);
+  await button("Change reader").click();
+  const entertainment = await submit("Play as Entertainment fan");
+  expect([entertainment.limit, entertainment.attempts.length]).toEqual([4, 0]);
+  for (let i = 0; i < 4; i++) await blank();
+  await expect(page.locator(".duel")).toContainText("Entertainment fan");
+  expect(leaks).toEqual([]);
+  await page.getByRole("link", { name: "Watch replay" }).click();
+  const replay = page.getByRole("group", { name: "Choose a reader to replay" });
+  await expect(replay.getByRole("button", { name: /^Entertainment/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("complete a challenge by keyboard, compare all eight and reset this reader", async ({ page, saved }) => {
+  const button = (name: string) => page.getByRole("button", { name, exact: !name.startsWith("Play as ") });
+  const input = page.getByRole("textbox", { name: /Your guess/ });
+  const audit = async () => {
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(result.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+  };
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/#play/" + saved.mark);
+  await button("Reader challenge").click();
+  await button("Play as Current affairs fan").waitFor();
+  await audit();
+  await button("Play as Current affairs fan").click();
+  await expect(input).toBeFocused();
+  await expect(page.locator(".streak")).toContainText("0 / 6");
+  await expect(button("Blank")).toBeInViewport({ ratio: 1 });
+  await audit();
+  await button("Blank").press("Enter");
+  await expect(button("Count a miss")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(input).toBeFocused();
+  for (let i = 0; i < 8; i++) {
+    await expect(page.getByText(`${8 - i} left`, { exact: true })).toBeVisible();
+    const id = await page.locator('.challenge-clues button[aria-pressed="true"] strong').innerText();
+    const answer = saved.trace.puzzle.words.find(w => w.id === id)!.answer;
+    await expect(input).toBeFocused();
+    await page.keyboard.type(answer.toLowerCase());
+    await page.keyboard.press("Enter");
+  }
+  await expect(page.locator(".duel > div").first()).toContainText("8 / 8");
+  await expect(page.locator(".duel-table button .right:first-of-type")).toHaveCount(8);
+  await expect(page.locator(".challenge-review")).toContainText("You tried every clue");
+  await audit();
+  await page.reload();
+  await expect(page.locator(".duel > div").first()).toContainText("8 / 8");
+  await button("Reset").click();
+  await button("Start over").click();
+  await expect(page.getByText("8 left", { exact: true })).toBeVisible();
+  await expect(page.locator(".board .letter")).toHaveCount(0);
+  await button("Free play").click();
+  await expect(button("Reader challenge")).toBeVisible();
+  await expect(page.locator(".board .letter")).toHaveCount(0);
 });
 
 test("reader news uses only the selected projection while solving", async ({ page, request, saved }) => {
