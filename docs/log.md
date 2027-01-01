@@ -248,3 +248,8 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - Documented the [ten-day continuation design](build/scale.md#what-if-the-creator-keeps-learning--1207-ist) to answer how much the creator gains or loses by learning past five dates. It uses the same ten practice editions, 256 grid-search offsets, four different uses of the existing counts and no new data. It cannot affect the assignment procedure. No results yet.
 - Clarified two statistical distinctions raised by independent review. The historical four-versus-five study compares different selected boards in each arm. The 30,000-trial schedules allow up to 16 retained layouts per draw. The registered five days use the whole retained pool.
+
+### 12:12 · Which changes account for a difference?
+
+- Added two separate, offline studies without changing a player or a selection. [Per-date results](../tools/learning_breakdown.py) will use the full-reading practice index to separate undershoots, overshoots and contributions to the change in forecast error. Dropping a date in that table changes only how scores are averaged. It retains the original learning history.
+- The [ten-day continuation](../tools/ten_day_study.py) will check the full practice inputs, compare four strategies and commit every day’s choices before play. Twelve focused tests using invented cases passed across the two studies on Python 3.11 and 3.14. Both real reports await the last practice run.
