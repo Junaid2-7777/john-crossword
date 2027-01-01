@@ -1,0 +1,69 @@
+.sequence-study { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.sequence-study .select { min-width: 204px; }
+.sequence-study .study-delta b { font-size: 1.25rem; }
+.sequence-curve { margin-top: 3px; }
+.sequence-plot {
+  --height: 96px;
+  --labels: 28px;
+  --headroom: 30px;
+  position: relative;
+  margin: 5px 0 0 40px;
+  padding-block: var(--headroom) 26px;
+}
+.sequence-plot > [role="img"] { height: var(--height); position: relative; }
+.sequence-guide {
+  position: absolute; background: var(--line); color: var(--gray); width: 100%; height: 1px;
+  line-height: 1px; text-indent: -40px; font-size: .8rem;
+}
+.sequence-cursor { position: absolute; inset-block: 0; border-left: 1px dashed var(--blue); }
+/* Centers of the six equal columns line up with the chart and the native range. */
+.sequence-plot svg {
+  position: absolute; left: calc(100% / 12); width: calc(100% * 5 / 6); height: 100%;
+  overflow: visible; stroke: var(--blue); stroke-width: 2.5px; stroke-linejoin: round;
+}
+.sequence-point {
+  position: absolute; translate: -50% 50%; width: 11px; height: 11px;
+  background: var(--blue); border-radius: 50%; box-shadow: 0 0 0 2px var(--surface);
+}
+.sequence-point b {
+  position: absolute; bottom: 15px; left: 50%; translate: -50%;
+  font-size: .83rem; font-weight: 580; padding-inline: 3px; background: var(--surface);
+}
+.sequence-point[data-selected] { background: var(--surface); box-shadow: 0 0 0 3px var(--blue); }
+.sequence-point[data-selected] b { color: var(--deep); font-weight: 710; }
+.sequence-scale {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: var(--labels);
+  align-items: end; text-align: center; color: var(--gray); font-size: .88rem; font-weight: 600;
+}
+.sequence-scale [data-selected] { color: var(--deep); text-decoration: underline 2px; text-underline-offset: 3px; }
+.sequence-plot .slider {
+  position: absolute; inset: 0; height: 100%;
+  padding-top: calc(var(--headroom) + var(--height) + var(--labels));
+  padding-inline: calc(100% / 12 - var(--knob) / 2);
+}
+.sequence-plot .slider:focus-visible { outline-offset: 3px; }
+.sequence-step { padding: 14px 16px; border-radius: 10px; background: var(--paper); }
+.sequence-step strong { font-size: .91rem; }
+.sequence-step .pair-bar { margin-top: 10px; }
+.sequence-step .pair-key { margin: 5px 0 9px; }
+.sequence-step p { font-size: .9rem; }
+.sequence-step .between + p { margin-top: 8px; }
+.sequence-study tr[aria-current] { background: var(--sky); }
+.sequence-order { border-top: 1px solid var(--line); margin-top: -12px; padding-top: 15px; }
+.sequence-order p { margin: 8px 0; font-size: .91rem; }
+.sequence-order-row {
+  display: grid; grid-template-columns: 8.1rem minmax(0, 1fr) 3.5rem 3.6rem;
+  align-items: center; gap: 8px; padding-block: 4px; font-size: .9rem;
+}
+.sequence-order-row > div { background: var(--wash); border-radius: 3px; }
+.sequence-order-row i { display: block; height: 10px; background: var(--blue); border-radius: 3px; }
+.sequence-order-row b, .sequence-order-row span:last-child { text-align: right; }
+.sequence-order-row span:last-child { color: var(--gray); }
+@media (max-height: 820px) {
+  .sequence-study { gap: 9px; }
+  .sequence-study .select select { min-height: 36px; padding-block: 7px; }
+  .sequence-study .study-delta { padding-block: 9px; }
+  .sequence-curve { margin-top: 0; }
+  .sequence-plot { --height: 84px; margin-top: 2px; }
+  .sequence-order { margin-top: -9px; }
+}

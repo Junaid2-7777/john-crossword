@@ -8,6 +8,7 @@ import type { Arm, Breakdown, Comparison, Impact, RateStudy, Revision, Studies, 
 import { Disclosure, External, Fingerprint, ReaderIcon, Select } from "./ui";
 import { RateSettings } from "./rate-settings";
 import { ClueOrderStudy } from "./order-study";
+import { LearningCurve } from "./sequence-study";
 
 type Item = { id: string; label: string; delta: number };
 const mean = (x: number) => x.toFixed(3);
@@ -377,29 +378,48 @@ export function StudyExplorer({ value }: { value: Studies }) {
   const [key, select] = useState<(typeof topics)[number][0]>("ten");
   const [measure, setMeasure] = useState<"score" | "forecast">("score");
   const [clue, setClue] = useState<"swap" | "order">("swap");
+  const [dateView, setDateView] = useState<"paired" | "curve">("paired");
   const scores = key === "rates" && measure === "score" && value.rates;
   const orders = key === "clues" && clue === "order" && value.orders;
+  const sequence = key === "days" && dateView === "curve" && value.sequence;
+  const command = sequence ? "sequence_study" : orders ? "order_study" : scores ? "rate_study" : commands[key];
+  function content() {
+    switch (key) {
+      case "ten": return <Continuation value={value.ten} />;
+      case "days": return sequence ? <LearningCurve data={sequence} /> : <ImpactStudy value={value.breakdown} />;
+      case "rates": return scores ? <ScoreStudy data={scores} /> : <ForecastStudy value={value.breakdown.forecast} />;
+      case "clues": return orders ? <ClueOrderStudy data={orders} /> : <ClueSwap value={value.variants} />;
+      case "news": return <MoreNews value={value.reading} />;
+      case "revisions": return <Versions data={value.revisions} />;
+    }
+  }
   return <>
     <div className="study-menu" role="group" aria-label="Practice study">
       {topics.map(([id, label, Icon]) => <button type="button" key={id} aria-pressed={key === id}
         onClick={() => select(id)}><Icon />{id === "clues" && value.orders ? "Clues" : label}</button>)}
     </div>
     <section className="study-block explore-study" key={key}>
+      {key === "days" && value.sequence && <Switch name="Practice date comparison" selected={dateView}
+        onChange={setDateView} items={[["paired", "Paired scores"], ["curve", "Learning curve"]]} />}
       {key === "rates" && value.rates && <Switch name="Rate comparison" selected={measure}
         onChange={setMeasure} items={[["score", "Reader scores"], ["forecast", "Prediction error"]]} />}
       {key === "clues" && value.orders && <Switch name="Clue comparison" selected={clue}
         onChange={setClue} items={[["swap", "Clue swap"], ["order", "Clue order"]]} />}
-      {key === "ten" ? <Continuation value={value.ten} /> : key === "days" ? <ImpactStudy value={value.breakdown} /> :
-        scores ? <ScoreStudy data={scores} /> : key === "rates" ? <ForecastStudy value={value.breakdown.forecast} /> :
-          orders ? <ClueOrderStudy data={orders} /> : key === "clues" ? <ClueSwap value={value.variants} /> :
-          key === "news" ? <MoreNews value={value.reading} /> : <Versions data={value.revisions} />}
+      {content()}
       <Disclosure title="Check this study">
         <p>The studies use the same ten practice dates, 11–20 December. They are separate from the required five updates and the three final puzzles.</p>
         {orders && <p>{n(orders.trials)} full-reading trials used {n(orders.distinct_boards)} distinct dated boards in rounds 2–5.
           Repeated boards retain their original weight. Only the order changes. Each ordering of untried clues after a stop counts separately.
           These calculations add no training data and cannot predict human play.</p>}
+        {sequence && <>
+          <p>Each of the {n(sequence.schedules)} schedules holds one date out of training. The scoring date never updates the creator.
+            All schedules use the same puzzle options for each date. Reordering the dates creates no new evidence about future news.</p>
+          <p>The {n(sequence.scored_positions)} scored positions use {n(sequence.prefix_positions)} distinct training histories paired with a scoring date.
+            Reusing identical puzzles left {n(sequence.distinct_boards)} distinct boards, {n(sequence.actual_plays)} reader plays
+            and {n(sequence.actual_attempts)} attempts.</p>
+        </>}
         <p>From the repository root, run</p>
-        <code>python -B -m tools.{orders ? "order_study" : scores ? "rate_study" : commands[key]} --check</code>
+        <code>python -B -m tools.{command} --check</code>
         {orders && <Fingerprint label="Clue order study" text={orders.digest} />}
         <Fingerprint label="Study index" text={value.digest} />
         <a href="/api/results/studies.json" className="text-action" download><Download />Study tables · JSON</a>

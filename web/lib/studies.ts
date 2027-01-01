@@ -82,8 +82,22 @@ export type OrderStudy = {
   digest: string; trials: number; distinct_boards: number; orders_per_reader: number;
   overall: OrderScope; dates: Record<string, OrderScope>; readers: PerReader<OrderScope>;
 };
+export type SequenceRow = {
+  updates: number; schedules: number; reader_cases: number; distance_sum: number; distance: number;
+  joint: number; below: number; in_band: number; above: number; skipped: number;
+  changed: number; closer: number; tied: number; worse: number;
+};
+export type SequenceStudy = {
+  schedules: number; scored_positions: number; prefix_positions: number;
+  actual_plays: number; actual_attempts: number; distinct_boards: number;
+  overall: SequenceRow[]; dates: Record<string, SequenceRow[]>; readers: PerReader<SequenceRow[]>;
+  order_effect: {
+    groups: number; orders_per_group: number; choice_changed: number; scores_changed: number;
+    joint_changed: number; mean_range: number; max_range: number;
+  };
+};
 export type Studies = {
   digest: string; variants: Swap; reading: Reading; breakdown: Breakdown; ten: TenDays;
-  rates?: RateStudy; orders?: OrderStudy;
+  rates?: RateStudy; orders?: OrderStudy; sequence?: SequenceStudy;
   revisions: Record<Revision, Record<Budget, Setting>>;
 };
