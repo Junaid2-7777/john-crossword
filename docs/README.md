@@ -15,6 +15,7 @@ Start with [one local command](../README.md), then follow the question you want 
 | --- | --- |
 | Does a fifth group of clues help? | [Development and confirmation studies](build/learning_study.md) compare keeping partial hints separate with pooling them. |
 | Why stop at five updates? | The brief specifies five. A [ten-day test](build/ten_day.md) compares continuing, freezing, restarting and keeping the initial estimates. |
+| Does learning help when the scoring day stays fixed? | The [learning curve](build/sequence_study.md) checks every ordering of five training dates and a separate scoring date, with [the same news and search](build/sequence_plan.md) at zero through five updates. |
 | Could the amount of news explain a change? | [Reading study](build/reading_study.md) changes the news on fixed puzzles. [Practice schedules](build/scale.md) also let the creator choose new puzzles. |
 | How often do all three readers land in range? | [Three practice runs](build/scale_registered.md) compare 450,000 paired choices over ten distinct dates, including skipped clues and prediction errors. |
 | Which readers had a harder puzzle? | [Scores by reader and date](build/breakdown.md) show undershoots, overshoots and how the result changes when one date is omitted from scoring. |

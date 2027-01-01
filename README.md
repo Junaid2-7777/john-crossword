@@ -49,6 +49,8 @@ Learning moved the average closer and more than doubled the number of untried cl
 
 **Do extra rounds help?** In [256 ten-day trials](docs/build/ten_day.md), the creator that kept learning got all three readers in range on 686 of 1,024 puzzles on days seven to ten. Freezing after five updates got 671, restarting got 679 and keeping the original estimates got 13. Continuing made a small difference on these dates. The assignment uses exactly five updates.
 
+**Was a later date simply easier?** We also kept the [scoring day fixed](docs/build/sequence_study.md) and tried every ordering of five other practice dates. Mean distance fell from 0.867 at the start to 0.237 after one update and 0.211 after five. The lowest mean was at three updates. Five updates gave the most joint successes. Over all 151,200 schedules, the single search per date produced just 78 distinct puzzles. The result improved on seven dates, tied on one and worsened on two.
+
 ## Repeat a practice run
 
 ```sh

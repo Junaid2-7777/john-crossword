@@ -476,3 +476,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - **Results → Studies → By date → Learning curve** includes a zero-to-five update slider, a distance chart, reader and date filters, changes at the selected step and the effect of training order. The default paired results remain available.
 - Type checks, lint and the local export passed. The final four synthetic browser tests covered changing direction, zero effects, a missing optional report and older clue comparisons. No overflow or automated accessibility errors appeared at the tested desktop widths of 968 through 1,440 pixels. The full slider was visible on a 768-pixel-high display. The real-data check will follow the complete index.
+
+### 15:41 · Every five-date order with a sixth scoring date
+
+- The [complete result](build/sequence_study.md) passed a recount and a fresh rebuild and replay. All three runs produced `8757cc562a874956f6c984f73dc889844d6d56a9360897e2019cfe4f7a1f9c65`. The [portable archive check](build/benchmarks.md) matched the entire compressed table’s contents with the checkpoints.
+- Mean distance on a held-out practice date was 0.866667 before updates, 0.237037 after one, 0.210648 after two, 0.208796 after three, 0.210384 after four and 0.210664 after five. The last two updates slightly worsened mean distance. The number of joint successes kept rising to 76,938 of 151,200. Untried slots rose to 6,438.
+- At five updates the mean improved on seven dates and was unchanged on 13 December. Distance rose on 14 and 15 December. Reordering the same five training dates could change the joint outcome in 131 of 1,260 groups. The fixed grid search per date led to just 78 distinct puzzles, 234 actual reader plays and 1,868 attempts. The many different training schedules reuse those outcomes.
