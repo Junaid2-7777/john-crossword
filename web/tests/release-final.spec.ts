@@ -110,20 +110,29 @@ test("the five individual downloads match the ZIP, report receipt and puzzle pro
   await page.goto("/");
   const sheet = await openResults(page);
   await sheet.getByRole("button", { name: "Files", exact: true }).click();
-  const attachment = (name: string) =>
-    download(page, sheet.locator(`a[download][href="/api/results/${name}"]`), name);
-  const pdf = await attachment("one-page.pdf");
-  const receipt = JSON.parse((await attachment("report_receipt.json")).toString("utf8"));
+  // Keep the six user-facing downloads in Chromium. Read the supporting receipts
+  // through their displayed URLs so rapid downloads don't trigger browser throttling.
+  const fileLink = (name: string) => sheet.locator(`a[download][href="/api/results/${name}"]`);
+  const metadata = async (name: string) => {
+    const link = fileLink(name);
+    await expect(link).toBeVisible();
+    const response = await request.get(await link.getAttribute("href") as string);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-disposition"]).toContain(name);
+    return response.json();
+  };
+  const pdf = await download(page, fileLink("one-page.pdf"), "one-page.pdf");
+  const receipt = await metadata("report_receipt.json");
   expect(receipt).toMatchObject({ filename: "one-page.pdf", bytes: pdf.length, sha256: sha(pdf) });
   expect(pdf.toString("latin1")).toContain("/Subject (John Crossword evidence " + receipt.source.digest + ")");
-  const decision = JSON.parse((await attachment("date_decision.json")).toString("utf8"));
+  const decision = await metadata("date_decision.json");
   expect(decision).toMatchObject({ digest: receipt.source.date_decision, send_date: finals.send_date });
   for (const kind of ["training", "audit"]) {
-    const saved = JSON.parse((await attachment("proof-" + kind + ".json")).toString("utf8"));
+    const saved = await metadata("proof-" + kind + ".json");
     expect(saved.digest).toBe(receipt.source.proofs[kind]);
     expect(saved.digest).toBe(data.experiments.find(e => e.kind === kind)!.receipt!.digest);
   }
-  const proof = JSON.parse((await attachment("proof-finals.json")).toString("utf8"));
+  const proof = await metadata("proof-finals.json");
   expect(proof.digest).toBe(receipt.source.proofs.finals);
   expect(proof.digest).toBe(finals.receipt!.digest);
   expect(proof.receipts).toHaveLength(3);
