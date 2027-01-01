@@ -8,6 +8,8 @@ In the dashboard open **Runs → Benchmark log**. The first totals count journal
 
 Open **Saved checkpoints** on any multi-entry result. Move the slider or use the arrow keys to find the original measurement, including entries written between other jobs. **Latest checkpoint** returns to the live end. The horizontal axis follows save order. An equal distance between saves can cover different amounts of work and time. Each step holds the last recorded count until another measurement arrives. A run’s untried count is eight slots per actual play minus attempts. A single puzzle’s interim record never replaces a cumulative count. **Save entry** downloads the full JSON at the selected sequence number.
 
+Under **Scores by puzzle**, expand a row to replay either creator’s choice. Links appear when this checkout contains the original execution or its published copy. The server checks the run ID, creation time, input identity, settings, scores and complete record fingerprints for the batches covering the visible rows. An older revision or a different local journal can still show scores even if the corresponding puzzles are unavailable. Large integer fields in the saved entries arrive as exact decimal text for display. Downloads preserve their original integer values.
+
 ```sh
 python -B -m tools.benchmarks check
 python -B -m tools.benchmarks check --archives

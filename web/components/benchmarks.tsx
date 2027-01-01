@@ -1,9 +1,9 @@
 import {
-  ArrowLeft, ArrowRight, BookOpenCheck, ChartNoAxesCombined, ChevronDown, Database,
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpenCheck, ChartNoAxesCombined, ChevronDown, Database,
   Download, FileJson, FlaskConical, History, ListChecks, Search, SearchX, X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { duration, human, n, stamp, useData, when } from "@/lib/local";
+import { duration, href, human, n, stamp, useApp, useData, when } from "@/lib/local";
 import type { Page, Scores } from "@/lib/model";
 import { Disclosure, Empty, Fingerprint, IconButton, Pager, Problem, Remote, ScoreTriplet } from "./ui";
 import { Checkpoints } from "./checkpoints";
@@ -56,7 +56,7 @@ function notes(e: Entry) {
 function keyValue(value: unknown) {
   if (value === null) return "Not recorded";
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "number") return value.toLocaleString("en-US", { maximumFractionDigits: 8 });
+  if (typeof value === "number") return value.toLocaleString("en-US", { maximumSignificantDigits: 17 });
   return String(value);
 }
 
@@ -80,7 +80,7 @@ function Group({ name, value }: { name: string; value: object }) {
 }
 
 function SavedEvent({ seq }: { seq: number }) {
-  const query = useData<Event>(`${url}/${seq}`);
+  const query = useData<Event>(`${url}/${seq}?format=display`);
   return <Remote value={query}>{result => <div className="record-data">
     <div className="between"><strong>{friendly(result.event)} · #{n(result.sequence)}</strong>
       <a className="text-action" download href={`${url}/${seq}.json`}><FileJson />Save entry</a>
@@ -92,9 +92,11 @@ function SavedEvent({ seq }: { seq: number }) {
 }
 
 function DailyResults({ entry }: { entry: Entry }) {
+  const { show } = useApp();
   const [offset, page] = useState(0);
   const size = 10;
-  const query = useData<Page<Row>>(`${url}/${entry.id}/rounds?offset=${offset}&limit=${size}`, entry.through);
+  const query = useData<Page<Row> & { replay?: string }>(
+    `${url}/${entry.id}/rounds?offset=${offset}&limit=${size}&replay=1`, entry.through);
   const total = entry.through!;
   const paired = entry.config?.kind !== "practice" && entry.config?.kind !== "finals";
   return <section className="record-results">
@@ -124,6 +126,13 @@ function DailyResults({ entry }: { entry: Entry }) {
             {row[11] != null && <div><dt>Layout seed</dt><dd>{row[11]}</dd></div>}
             <div><dt>Choice prefix</dt><dd><code>{row[12]}</code></dd></div>
           </dl>
+          {result.replay && <div className="archive-open">
+            <a className="text-action" href={href("replay", { run: result.replay, position: result.offset + index + 1 })}
+              onClick={() => show(null)}>{row[4] ? "Replay learning" : "Replay puzzle"}<ArrowUpRight /></a>
+            {row[4] && <a className="text-action" onClick={() => show(null)}
+              href={href("replay", { run: result.replay, position: result.offset + index + 1, control: true })}>
+              Replay fixed<ArrowUpRight /></a>}
+          </div>}
         </details>)}
       </div>
       <Pager offset={offset} limit={size} total={result.total} onChange={page} />

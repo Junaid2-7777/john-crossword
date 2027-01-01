@@ -66,7 +66,24 @@ export type RateStudy = {
   actual_plays: number; replayed_plays: number; added_plays: number; added_attempts: number;
   overall: RateScope; dates: Record<string, RateScope>; readers: PerReader<RateScope>;
 };
+type OrderSide = {
+  actual_histogram: number[]; score_histogram: number[]; actual_distance: number; uniform_distance: number;
+  // The exact joint counts can exceed Number.MAX_SAFE_INTEGER. Use the verified rate.
+  actual_joint: number; uniform_joint_rate: number; joint_possible: number;
+  no_order: number; order_dependent: number; every_order: number; low: number; high: number;
+  first_wave: number; crossing_hits: number; ceiling_hits: number; actual_hits: number; gap_to_max: number;
+  uniform_stop_rate: number; uniform_early_stop_rate: number; uniform_mean_untried: number;
+};
+export type OrderScope = {
+  pairs: number; reader_cases: number; fixed: OrderSide; learning: OrderSide;
+  actual_delta: number; uniform_delta: number;
+};
+export type OrderStudy = {
+  digest: string; trials: number; distinct_boards: number; orders_per_reader: number;
+  overall: OrderScope; dates: Record<string, OrderScope>; readers: PerReader<OrderScope>;
+};
 export type Studies = {
-  digest: string; variants: Swap; reading: Reading; breakdown: Breakdown; ten: TenDays; rates?: RateStudy;
+  digest: string; variants: Swap; reading: Reading; breakdown: Breakdown; ten: TenDays;
+  rates?: RateStudy; orders?: OrderStudy;
   revisions: Record<Revision, Record<Budget, Setting>>;
 };

@@ -330,15 +330,23 @@ class Ledger:
                 raise LookupError("Unknown benchmark timeline")
             return {"first": first, "latest": points[-1]["sequence"], "items": deepcopy(points)}
 
-    def rounds(self, key, *, offset=0, limit=10):
+    def rounds(self, key, *, offset=0, limit=10, evidence=False):
+        """Optionally return the complete batches for a page to check after releasing the lock."""
         with self._locked(), self.path.open("rb") as file:
+            batches = []
 
             def read(seq):
                 start, size = self._records[seq - 1]
                 file.seek(start)
-                return json.loads(file.read(size))
+                row = json.loads(file.read(size))
+                if evidence:
+                    batches.append(row["data"])
+                return row
 
-            return self._catalogue.page(key, offset, limit, read)
+            page = self._catalogue.page(key, offset, limit, read)
+            if evidence:
+                return page, batches, self._runs[key]["configuration"]
+            return page
 
     def add(self, key: str, event: str, data: dict) -> bool:
         return self.add_many([(key, event, data)]) == 1

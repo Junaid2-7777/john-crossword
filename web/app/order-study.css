@@ -1,0 +1,63 @@
+.order-study { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.order-study .select { min-width: 204px; }
+.order-study > p[role="status"] { font-weight: 630; }
+.order-study > table td:last-child { font-weight: 680; }
+.order-study .disclosure + .disclosure, .order-study + .disclosure { margin-top: -12px; }
+.order-study .disclosure table { font-size: .89rem; }
+.order-study .disclosure tbody td { min-width: 94px; }
+.order-study .disclosure p { font-size: .9rem; }
+.order-frequency { padding: 6px 0; display: grid; gap: 7px; }
+.order-frequency .segment { width: auto; }
+.order-frequency .segment button { padding: 5px 12px; min-height: 27px; }
+
+/* The slider is also the graph's hit area, with its endpoints centered on 0 and 8. */
+.order-frequency-plot {
+  --height: 94px;
+  --labels: 24px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  margin: 7px 0 0;
+  font-size: .81rem;
+}
+.order-frequency-plot > div:first-child {
+  color: var(--gray);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  line-height: 0;
+  height: var(--height);
+}
+.order-frequency-plot > div:last-child { position: relative; padding-bottom: 26px; }
+.order-frequency-bars { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.order-frequency-bars > div { border-radius: 5px; text-align: center; }
+.order-frequency-bars [data-selected] { background: var(--sky); }
+.order-frequency-bars .target { background: var(--mint); color: var(--leaf); }
+.order-frequency-bars [data-selected] b { color: var(--deep); text-decoration: underline 2px; text-underline-offset: 2px; }
+.order-frequency-bars span {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 3px;
+  height: var(--height);
+  border-block: 1px solid var(--line);
+  background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+}
+.order-frequency-bars b { display: block; line-height: var(--labels); }
+.order-frequency i.fixed { background: var(--gray); }
+.order-frequency i.learning { background: var(--blue); }
+.order-frequency-bars i { width: 30%; border-radius: 3px 3px 0 0; transition: height .22s var(--ease); }
+.order-frequency-plot .slider {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  padding-top: calc(var(--height) + var(--labels));
+  padding-inline: calc(100% / 18 - var(--knob) / 2);
+}
+.order-frequency-plot .slider:focus-visible { outline-offset: 3px; }
+.order-frequency-values, .order-frequency-values span {
+  display: flex; align-items: center; gap: 5px; font-size: .88rem;
+}
+.order-frequency-values { flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; }
+.order-frequency-values span { color: var(--gray); }
+.order-frequency-values i { width: 10px; height: 10px; border-radius: 2px; }
+.order-frequency-values b { color: var(--ink); }

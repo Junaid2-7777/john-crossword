@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from engine import jobs, server
+from engine import history, jobs, server
 from engine.ledger import Ledger
 from engine.recording import RecordingHistory
 from tests.test_history import FixtureLibrary
@@ -69,6 +69,57 @@ class CatalogueTest(unittest.TestCase):
                 self._get(url, **params)
         with self.assertRaises(LookupError):
             self._get("/" + "f" * 24 + "/rounds")
+
+    def test_replay_links_require_matching_identity_settings_and_source_records(self):
+        self._run()
+        entry = self._get()["items"][0]
+        route = f"/{entry['id']}/rounds"
+        self.app.included = set()
+
+        def page():
+            return self._get(route, replay="1", offset="3", limit="5")
+
+        raw = self._get(route, offset="3", limit="5")
+        self.assertEqual(page(), {**raw, "replay": "run"})
+        run = self.store.get("run")
+        for altered in (
+            {"created": "a different start"},
+            {"config": {**run["config"], "seed": 45}},
+            {"done": 4},
+            {"unavailable": True},
+        ):
+            with patch.object(self.app, "runs", return_value=[{**run, **altered}]):
+                self.assertEqual(page(), raw)
+        self.lib.fingerprint = "another engine"
+        self.assertEqual(page(), raw)
+        self.lib.fingerprint = "local-1"
+        with patch.object(self.app, "runs", return_value=[]):
+            self.assertEqual(page(), raw)
+        self.assertNotIn("replay", self._get(route, replay="1", offset="10"))
+        ref = jobs.bundle(self.store, "run", "ref-run")
+        self.store.install(ref)
+        with patch.object(self.app, "runs", return_value=[ref["meta"]]):
+            self.assertEqual(page(), {**raw, "replay": "ref-run"})
+            saved = ref["items"][5].copy()
+            # Even an apparently identical result cannot link if the full digest changed.
+            for field, replacement in (("digest", "0" * 64), ("attempts", 0)):
+                ref["items"][5] = {**saved, field: replacement}
+                ref["digest"] = history.reference_digest(ref)
+                self.store.install(ref)
+                self.assertEqual(page(), raw)
+
+    def test_displays_large_order_counts_exactly_and_exports_original_integers(self):
+        number = 40320**3 * 40000 - 1
+        data = {"nested": [{"joint": number}, 2**53 - 1, 2**53, -(2**53), True, None]}
+        self.log.add("exact", "study", data)
+        display = self._get("/1", format="display")["data"]
+        self.assertEqual(
+            display["nested"],
+            [{"joint": f"{number:,}"}, 2**53 - 1, f"{2**53:,}", f"{-(2**53):,}", True, None],
+        )
+        self.assertEqual(self._get("/1")["data"], data)
+        self.assertEqual(self._get("/1.json", format="display")["data"], data)
+        self.assertEqual(self.log.inspect(1)[0]["data"], data)
 
     def test_timeline_resolves_interleaved_jobs_without_copying_score_tables(self):
         self.log.add("a", "study-start", {"run_id": "s", "tool": "probe"})

@@ -1095,7 +1095,7 @@ test("included results match the saved experiments, metrics and verified files",
     await expect(panel.locator(".inside").last()).toHaveText(
       String(studies.reading.totals.full.sports_fan.in_band));
     await fit();
-    await tab("Clue swap");
+    await tab(studies.orders ? "Clues" : "Clue swap");
     await expect(panel.locator("blockquote")).toHaveText([
       studies.variants.example.arms.indirect.clue, studies.variants.example.arms.direct.clue,
     ]);

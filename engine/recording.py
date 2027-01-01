@@ -387,6 +387,39 @@ class RecordingHistory(History):
                 self.recording_error = None
             self._checkpoint = time.monotonic()
 
+    def replay_page(self, uid, runs, **paging):
+        """Link only the same execution, including its shipped copy, to a logged score page."""
+        # Readers must release the ledger before touching SQLite. A writer can already
+        # hold the journal lock when publishing its next checkpoint.
+        page, batches, configuration = self.ledger.rounds(uid, evidence=True, **paging)
+        if not batches:
+            return page
+        for run in runs:
+            if run.get("unavailable") or run["done"] < batches[-1]["through"]:
+                continue
+            key = original = run["id"]
+            if run["source"] == "reference":
+                original = key.removeprefix("ref-")
+                if run["kind"] != "suite":
+                    original = "official-" + original
+            if execution_id({**run, "id": original}) != uid or digest(run["config"]) != configuration:
+                continue
+            # Equal scores and a short choice prefix are insufficient. Check every
+            # original record fingerprint in each batch touching this page.
+            try:
+                for batch in batches:
+                    with self._lock:
+                        rows, _, _, source = _batch(self.db, key, batch["first"], batch["through"])
+                    if source != batch["source_digest"] or rows != batch["rows"]:
+                        break
+                else:
+                    page["replay"] = key
+                    return page
+            except (sqlite3.Error, LookupError, ValueError, TypeError):
+                # A stale or damaged local copy must not hide the preserved scores.
+                continue
+        return page
+
     def create(self, key, *args, **kwargs):
         super().create(key, *args, **kwargs)
         self._publish(key)

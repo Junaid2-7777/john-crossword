@@ -95,6 +95,7 @@
 .archive-scores small { font-weight: 480; }
 .archive-scores summary:hover, .record-group summary:hover { color: var(--blue); }
 .archive-scores .record-fields { background: var(--paper); padding: 8px 14px; }
+.archive-open { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 6px 14px 12px; background: var(--paper); }
 @media (max-width: 720px) {
   .run-totals { justify-content: flex-start; }
 }

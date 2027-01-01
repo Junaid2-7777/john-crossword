@@ -460,3 +460,8 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - The [new comparison](build/sequence_plan.md) addresses confounding between a date and its position in a practice block. All 30,240 ways of choosing and ordering five training dates from ten will be tested against every remaining date. Keep each scoring date fixed at zero through five updates. Count exactly which decisions improve or get worse.
 - All positions, order comparisons and metrics are fixed here before gathering results. Only the ten practice dates are eligible. The 21 December training index was still downloading at the time of this decision. No formal puzzle has been played.
+
+### 15:29 · Open the original puzzle from the benchmark record
+
+- A score page now checks every source fingerprint in its batches after releasing the benchmark file lock. An available reference or local run must match the original execution, configuration and scores. A browser test at puzzle 49,999 correctly withheld the link on the original revision and opened the registered fixed choice at the exact position. Full integer counts survive the browser’s precision limit. Machine-readable exports retain their numeric types.
+- All 52 focused tests passed on each of Python 3.11 and 3.14. The [Clues comparison](build/studies.md) has reader and date filters, a slider over scores 0–8 and separate measures of recorded results, uniform expectations and attainable totals. A synthetic reversal by date and an older index passed the browser tests twice. Desktop checks covered all nine score positions and automated accessibility checks. The comparison stays hidden until the real evidence is indexed.

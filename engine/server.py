@@ -64,6 +64,17 @@ def _download(data, name):
     return Reply(pretty(data), name=name)
 
 
+def _display_numbers(value):
+    """Preserve exact large counts for the browser without changing any raw JSON export."""
+    if isinstance(value, dict):
+        return {k: _display_numbers(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_display_numbers(item) for item in value]
+    if type(value) is int and abs(value) >= 2**53:
+        return f"{value:,}"
+    return value
+
+
 def _progress(live):
     """Keep answers out of the status requests shared with the human Play view."""
     if live is None:
@@ -466,6 +477,8 @@ class App:
             if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})/timeline", path):
                 return Reply(self.ledger.timeline(int(m[1])))
             if m := re.fullmatch(r"/api/benchmarks/([a-f0-9]{24})/rounds", path):
+                if query.get("replay") == "1":
+                    return Reply(self.store.replay_page(m[1], self.runs(), **_paging(query)))
                 return Reply(self.ledger.rounds(m[1], **_paging(query)))
             if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})(\.json)?", path):
                 entries = self.ledger.inspect(int(m[1]))
@@ -473,6 +486,8 @@ class App:
                     raise LookupError("Unknown benchmark event")
                 if m[2]:
                     return _download(entries[0], f"benchmark-{m[1]}.json")
+                if query.get("format") == "display":
+                    return Reply(_display_numbers(entries[0]))
                 return Reply(entries[0])
         if path in {"/api/results", "/api/results/studies.json", "/api/results/transfer.json"}:
             public = (

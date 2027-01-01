@@ -7,6 +7,7 @@ import { PEOPLE, type Budget, type Cell, type Person } from "@/lib/model";
 import type { Arm, Breakdown, Comparison, Impact, RateStudy, Revision, Studies, TenDays } from "@/lib/studies";
 import { Disclosure, External, Fingerprint, ReaderIcon, Select } from "./ui";
 import { RateSettings } from "./rate-settings";
+import { ClueOrderStudy } from "./order-study";
 
 type Item = { id: string; label: string; delta: number };
 const mean = (x: number) => x.toFixed(3);
@@ -375,23 +376,31 @@ const commands = {
 export function StudyExplorer({ value }: { value: Studies }) {
   const [key, select] = useState<(typeof topics)[number][0]>("ten");
   const [measure, setMeasure] = useState<"score" | "forecast">("score");
+  const [clue, setClue] = useState<"swap" | "order">("swap");
   const scores = key === "rates" && measure === "score" && value.rates;
+  const orders = key === "clues" && clue === "order" && value.orders;
   return <>
     <div className="study-menu" role="group" aria-label="Practice study">
       {topics.map(([id, label, Icon]) => <button type="button" key={id} aria-pressed={key === id}
-        onClick={() => select(id)}><Icon />{label}</button>)}
+        onClick={() => select(id)}><Icon />{id === "clues" && value.orders ? "Clues" : label}</button>)}
     </div>
     <section className="study-block explore-study" key={key}>
       {key === "rates" && value.rates && <Switch name="Rate comparison" selected={measure}
         onChange={setMeasure} items={[["score", "Reader scores"], ["forecast", "Prediction error"]]} />}
+      {key === "clues" && value.orders && <Switch name="Clue comparison" selected={clue}
+        onChange={setClue} items={[["swap", "Clue swap"], ["order", "Clue order"]]} />}
       {key === "ten" ? <Continuation value={value.ten} /> : key === "days" ? <ImpactStudy value={value.breakdown} /> :
         scores ? <ScoreStudy data={scores} /> : key === "rates" ? <ForecastStudy value={value.breakdown.forecast} /> :
-          key === "clues" ? <ClueSwap value={value.variants} /> :
+          orders ? <ClueOrderStudy data={orders} /> : key === "clues" ? <ClueSwap value={value.variants} /> :
           key === "news" ? <MoreNews value={value.reading} /> : <Versions data={value.revisions} />}
       <Disclosure title="Check this study">
         <p>The studies use the same ten practice dates, 11–20 December. They are separate from the required five updates and the three final puzzles.</p>
+        {orders && <p>{n(orders.trials)} full-reading trials used {n(orders.distinct_boards)} distinct dated boards in rounds 2–5.
+          Repeated boards retain their original weight. Only the order changes. Each ordering of untried clues after a stop counts separately.
+          These calculations add no training data and cannot predict human play.</p>}
         <p>From the repository root, run</p>
-        <code>python -B -m tools.{scores ? "rate_study" : commands[key]} --check</code>
+        <code>python -B -m tools.{orders ? "order_study" : scores ? "rate_study" : commands[key]} --check</code>
+        {orders && <Fingerprint label="Clue order study" text={orders.digest} />}
         <Fingerprint label="Study index" text={value.digest} />
         <a href="/api/results/studies.json" className="text-action" download><Download />Study tables · JSON</a>
       </Disclosure>
