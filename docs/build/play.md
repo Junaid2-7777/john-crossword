@@ -2,6 +2,8 @@
 
 Open **Play**, pick a date and choose **Reader’s news** beside the grid. Enter a name or a few clue words, then switch readers. A sentence about a player’s record may be visible in Sports and disappear in Entertainment. A headline stays available to all three.
 
+On a paired run, **Learning** and **Control** let you play either creator’s choice from the same pool. The selected version follows you between Replay and Play. Each has its own clues, reader checks and saved personal game. The control version adds `/control` after the position in the local address and each play request. Its reader input is checked against that control’s own saved hash. Practice singles and the three final puzzles have one version.
+
 ## Try to beat a reader
 
 Choose **Reader challenge** and a reader. The news panel stays with that reader for the whole round. Pick any untried clue on the board or list, type the entire answer and press **Enter**. A correct guess locks the letters and resets the streak. **Blank** counts as a miss after confirmation. **Esc** cancels it. Sports stops after three consecutive misses, Entertainment after four and Current affairs after six. Using all eight attempts ends the challenge too.

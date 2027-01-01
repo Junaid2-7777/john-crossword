@@ -31,7 +31,7 @@ const test = base.extend<{ offlineGuard: void; saved: Saved }>({
     await context.route("**/*", async route => {
       const url = new URL(route.request().url());
       const method = route.request().method();
-      const check = method === "POST" && (/^\/api\/play\/[a-z0-9-]+\/\d+\/(check|challenge)$/.test(url.pathname)
+      const check = method === "POST" && (/^\/api\/play\/[a-z0-9-]+\/\d+\/(control\/)?(check|challenge)$/.test(url.pathname)
         || url.pathname === "/api/verification");
       if (url.origin === origin && (check || method === "GET" || method === "HEAD")) return route.continue();
       problems.push(`Blocked ${method} ${url}`);
@@ -89,9 +89,71 @@ test("replay follows each reader and steps through the saved attempts", async ({
     const versions = page.getByRole("group", { name: "Creator version" });
     await versions.getByRole("button", { name: "Control" }).click();
     await expect(page.getByRole("heading", { name: "Fixed control" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Current affairs attempts" })).toBeVisible();
     await versions.getByRole("button", { name: "Learning" }).click();
     await expect(page.getByRole("heading", { name: "Creator update" })).toBeVisible();
   }
+});
+
+test("control play, news, reveals and challenges stay on the replayed board", async ({ page, request }) => {
+  const boot = await get<Boot>(request, "/api/bootstrap");
+  const run = boot.runs.find(r => r.source === "reference" && r.kind === "suite" && r.config.budget === "full");
+  test.skip(!run, "Requires the full reading reference");
+  const rows = await get<{ items: { position: number; changed: boolean }[] }>(
+    request, `/api/runs/${run!.id}/rounds?offset=0&limit=10`);
+  const position = rows.items.find(row => row.changed)!.position;
+  const mark = run!.id + "/" + position;
+  const trace = await get<Replay>(request, `/api/runs/${run!.id}/rounds/${position}`);
+  const control = trace.control!;
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const url = "/api/play/" + mark + "/control";
+  const loaded = (suffix = "") => page.waitForResponse(r => r.url().endsWith(url + suffix));
+  await page.goto("/#replay/" + mark);
+  await button("Control").click();
+  await expect(page.getByRole("heading", { name: "Fixed control" })).toBeVisible();
+  const play = page.getByRole("link", { name: "Play this puzzle" });
+  await expect(play).toHaveAttribute("href", "#play/" + mark + "/control");
+  const response = loaded();
+  await play.click();
+  const game: Game = await (await response).json();
+  expect(game.mask.join("")).toEqual(control.puzzle.grid.join("").replace(/[A-Z]/g, "."));
+  expect(game.slots.map(w => w.clue).sort()).toEqual(control.puzzle.words.map(w => w.clue).sort());
+  await expect(button("Control")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".paper-credit")).toContainText("Control");
+  const reading = loaded("/reading?reader=sports_fan");
+  await button("Reader’s news").click();
+  expect((await (await reading).json()).view_hash).toBe(control.audits.sports_fan.view_hash);
+  await button("Clues").click();
+  await button("Reveal").click();
+  await button("Whole grid").click();
+  await button("Reveal all").click();
+  const checked = loaded("/check");
+  await button("Check 8").click();
+  expect((await (await checked).json()).complete).toBe(true);
+  await button("Learning").click();
+  await expect(button("Learning")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".board .letter")).toHaveCount(0);
+  await button("Control").click();
+  await expect(button("Check 8")).toBeEnabled();
+  await button("Reader challenge").click();
+  await page.getByRole("button", { name: /^Play as Sports fan/ }).click();
+  await expect(page.locator(".board .letter")).toHaveCount(0);
+  for (let i = 1; i <= 3; i++) {
+    await button("Blank").click();
+    const turn = loaded("/challenge");
+    await button("Count a miss").click();
+    const result: ChallengeResult = await (await turn).json();
+    expect(result.streak).toBe(i);
+    if (i === 3) {
+      expect(result.comparison!.solved).toBe(control.metrics.solved.sports_fan);
+      expect(result.comparison!.attempts.map(m => m.guess)).toEqual(control.audits.sports_fan.attempts.map(m => m.guess));
+    }
+  }
+  await page.getByRole("link", { name: "Watch replay" }).click();
+  await expect(page.getByRole("heading", { name: "Fixed control" })).toBeVisible();
+  await page.reload();
+  await expect(button("Control")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Sports attempts" })).toBeVisible();
 });
 
 test("inspect a real decision and follow the exact source passage", async ({ page, request, saved }) => {

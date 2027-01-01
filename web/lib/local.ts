@@ -56,8 +56,11 @@ export function runTitle(r: Run) {
   return label(r) + (r.source === "reference" ? " · Included" : ` · ${stamp(r.created)} · ${r.id.slice(-4)}`);
 }
 export const pathFor = (m: Mark) => `/api/runs/${m.run}/rounds/${m.position}`;
+export const hasControl = (r?: Run) => r?.kind === "suite" || r?.kind === "training" || r?.kind === "audit";
 export const href = (view: View, m: Mark, day?: string) =>
-  `#${view}/${m.run}/${m.position}${day && view === "news" ? "/" + day : ""}`;
+  `#${view}/${m.run}/${m.position}` +
+  (m.control && (view === "replay" || view === "play") ? "/control" : "") +
+  (day && view === "news" ? "/" + day : "");
 export function go(view: View, m: Mark, day?: string) {
   window.location.hash = href(view, m, day);
 }
@@ -67,13 +70,15 @@ function watchHash(fn: () => void) {
 }
 export function useLocation(boot: Boot) {
   const hash = useSyncExternalStore(watchHash, () => location.hash, () => "");
-  const [v, r, p, d] = hash.slice(1).split("/");
+  const [v, r, p, d, extra] = hash.slice(1).split("/");
   const view = VIEWS.find(x => x === v) || "replay";
   const run = /^[a-z0-9-]{1,64}$/.test(r || "") ? r : boot.default_run || "";
   const position = /^[1-9]\d{0,6}$/.test(p || "") ? Number(p) : boot.position || 1;
   const day = boot.library.editions.some(e => e.date === d) ? d : undefined;
-  const reader = view === "replay" ? PEOPLE.find(who => who === d) : undefined;
-  return { view, mark: { run, position }, day, reader };
+  const control = (view === "replay" || view === "play") && d === "control";
+  const reader = view === "replay" ? PEOPLE.find(who => who === (control ? extra : d)) : undefined;
+  const mark: Mark = { run, position, control };
+  return { view, mark, day, reader };
 }
 
 export async function request<T>(url: string, options?: RequestInit): Promise<T> {

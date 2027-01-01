@@ -17,7 +17,8 @@ export type Decision = {
 
 function DecisionBody({ data, trace }: { data: Decision; trace: Replay }) {
   const { groups, boards, picks, enabled, smallest } = data;
-  const [mask, setMask] = useState(enabled);
+  const { mark } = useApp();
+  const [mask, setMask] = useState(mark.control ? 0 : enabled);
   const chosen = picks[mask];
   const board = boards[chosen.id];
   const base = boards[picks[0].id];

@@ -36,7 +36,7 @@ _DATE = r"(\d{4}-\d\d-\d\d)"
 _RUN = r"([a-z0-9-]{1,64})"
 _PREFIX = "/api/runs/" + _RUN
 _ROUND = _PREFIX + r"/rounds/([1-9]\d{0,6})"
-_GAME = r"/api/play/" + _RUN + r"/([1-9]\d{0,6})"
+_GAME = r"/api/play/" + _RUN + r"/([1-9]\d{0,6})(/control)?"
 _STATIC_TYPES = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
@@ -333,11 +333,25 @@ class App:
             )
         raise LookupError("This export is unavailable for the selected run")
 
-    def _reading(self, key, number, reader):
+    def _play_detail(self, key, number, *, control):
+        """Keep the puzzle, reader traces and audits on the requested side of a saved pair."""
+        if self.included is not None and key.startswith("ref-") and key not in self.included:
+            raise LookupError("This reference is unavailable in the current revision")
+        detail = jobs.resolve(self.library, self.store, key, number)
+        if not control:
+            return detail
+        target = detail.get("control")
+        if not target or not target.get("puzzle"):
+            raise LookupError("There is no control for this puzzle")
+        if target["puzzle"]["news_date"] != detail["puzzle"]["news_date"]:
+            raise ValueError("Control and learning puzzles have different news dates")
+        return target
+
+    def _reading(self, key, number, reader, *, control=False):
         """Give a human exactly one reader's texts, including non-puzzle news."""
         if reader not in PERSONAS:
             raise ValueError("Choose a reader")
-        detail = jobs.resolve(self.library, self.store, key, number)
+        detail = self._play_detail(key, number, control=control)
         puzzle = detail["puzzle"]
         day = puzzle["news_date"]
         manifests = self._meta(key)["manifests"] or {}
@@ -353,8 +367,8 @@ class App:
             raise ValueError("This edition differs from the recorded reader input")
         return Reply({"reading": view["reading"], "view_hash": expected})
 
-    def _game(self, key, number, body=None):
-        detail = jobs.resolve(self.library, self.store, key, number)
+    def _game(self, key, number, body=None, *, control=False):
+        detail = self._play_detail(key, number, control=control)
         puzzle = detail["puzzle"]
         if body is None:
             board = project(puzzle, [], PERSONAS[0])
@@ -467,9 +481,9 @@ class App:
         if m := re.fullmatch(_GAME + "/reading", path):
             if set(query) != {"reader"}:
                 raise ValueError("Choose a reader without additional filters")
-            return self._reading(m[1], int(m[2]), query["reader"])
+            return self._reading(m[1], int(m[2]), query["reader"], control=bool(m[3]))
         if m := re.fullmatch(_GAME, path):
-            return self._game(m[1], int(m[2]))
+            return self._game(m[1], int(m[2]), control=bool(m[3]))
         if m := re.fullmatch("/api/news/" + _DATE + r"/([a-f0-9]{16})", path):
             return Reply(self.library.day(m[1]).story(m[2]))
         if m := re.fullmatch("/api/news/" + _DATE, path):
@@ -505,9 +519,9 @@ class App:
         if not isinstance(body, dict):
             raise ValueError("Expected an object")
         if m := re.fullmatch(_GAME + "/check", path):
-            return self._game(m[1], int(m[2]), body)
+            return self._game(m[1], int(m[2]), body, control=bool(m[3]))
         if m := re.fullmatch(_GAME + "/challenge", path):
-            detail = jobs.resolve(self.library, self.store, m[1], int(m[2]))
+            detail = self._play_detail(m[1], int(m[2]), control=bool(m[3]))
             return Reply(challenge.grade(detail["puzzle"], body))
         # The CPU worker and the verifier are mutually exclusive even when two
         # browser tabs send requests at once. Checking a personal guess is cheap.

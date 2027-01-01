@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Manifest, Page, Row, Run, RunDetail } from "@/lib/model";
-import { active, canResume, duration, go, href, label, message, n, pct, runTitle, signed, stamp, STATUS, useApp, useData, when } from "@/lib/local";
+import { active, canResume, duration, go, hasControl, href, label, message, n, pct, runTitle, signed, stamp, STATUS, useApp, useData, when } from "@/lib/local";
 import {
   Disclosure, Empty, Fingerprint, OpenLink, Pager, Problem, Remote, ScoreTriplet, Select,
 } from "./ui";
@@ -20,7 +20,7 @@ export function Picker() {
   const run = completed.find(x => x.id === id);
   const play = view === "play";
   function choose(at: number) {
-    go(view, { run: id, position: at }); show(null);
+    go(view, { run: id, position: at, control: mark.control && hasControl(run) }); show(null);
   }
   return <div className="form-stack">
     <label className="field">Saved run

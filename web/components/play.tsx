@@ -151,7 +151,9 @@ function Solve({ game, url, start }: { game: Game; url: string; start: ReactNode
       const trace = await request<Replay>(pathFor(mark));
       const updating = { ...letters };
       const shown = new Set(revealed);
-      const answers = trace.puzzle.grid.join("");
+      const side = mark.control ? trace.control : trace;
+      if (!side) throw new Error("There is no control for this puzzle.");
+      const answers = side.puzzle.grid.join("");
       for (const c of info) {
         if (!c.slots.length || (confirm === "word" && !indices.includes(c.index))) continue;
         if (updating[c.index] !== answers[c.index]) shown.add(c.index);
@@ -234,7 +236,7 @@ function Solve({ game, url, start }: { game: Game; url: string; start: ReactNode
 }
 export function PlayView() {
   const { mark } = useApp();
-  const url = `/api/play/${mark.run}/${mark.position}`;
+  const url = `/api/play/${mark.run}/${mark.position}` + (mark.control ? "/control" : "");
   const value = useData<Game>(url);
   return <Remote value={value}>{game => <GameModes key={url} game={game} url={url}>
     {start => <Solve game={game} url={url} start={start} />}

@@ -94,9 +94,10 @@ function AttemptList({ ordered, moves, index, pick, inspect, who, control }: {
   </section>;
 }
 
-export function Stage({ trace, control = false }: { trace: Replay; control?: boolean }) {
-  const { mark, boot, open, reader } = useApp();
-  const [who, setWho] = useState<Person>(reader ?? "sports_fan");
+function Stage({ trace, control, who, setWho }: {
+  trace: Replay; control: boolean; who: Person; setWho: (who: Person) => void;
+}) {
+  const { mark, boot, open } = useApp();
   const result = control && trace.control ? trace.control : trace;
   const { choice, audits, puzzle } = result;
   const moves = audits[who].attempts;
@@ -263,15 +264,14 @@ export function Stage({ trace, control = false }: { trace: Replay; control?: boo
 }
 
 function Round({ trace }: { trace: Replay }) {
-  const [control, set] = useState(false);
+  const { mark, reader } = useApp();
+  const [who, setWho] = useState<Person>(reader ?? "sports_fan");
+  const control = !!mark.control;
+  if (control && !trace.control) return <p>This puzzle has no control.{" "}
+    <a href={href("replay", { ...mark, control: false })}>Open the saved puzzle</a></p>;
   return <>
-    <PuzzleTitle title="Puzzle replay" date={trace.date}>
-      {trace.control && <div className="segment policy-switch" role="group" aria-label="Creator version">
-        <button aria-pressed={!control} onClick={() => set(false)}>Learning</button>
-        <button aria-pressed={control} onClick={() => set(true)}>Control</button>
-      </div>}
-    </PuzzleTitle>
-    <Stage key={control ? "control" : "adaptive"} trace={trace} control={control} />
+    <PuzzleTitle title="Puzzle replay" date={trace.date} />
+    <Stage key={control ? "control" : "adaptive"} trace={trace} control={control} who={who} setWho={setWho} />
   </>;
 }
 

@@ -15,7 +15,7 @@ export type Kind = "training" | "suite" | "practice" | "finals" | "audit";
 export type Budget = "full" | "10" | "100";
 export type Status = "preparing" | "running" | "pausing" | "paused" | "stopping" | "cancelled" |
   "interrupted" | "completed" | "failed";
-export type Mark = { run: string; position: number };
+export type Mark = { run: string; position: number; control?: boolean };
 export type SourceRef = { day: string; id: string; span?: Span; answer?: string };
 export type Page<T> = { items: T[]; total: number; offset: number };
 

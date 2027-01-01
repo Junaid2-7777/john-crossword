@@ -26,7 +26,7 @@ export function Paper({ game, mark }: { game: Game; mark: Mark }) {
     </div>
     <div className="paper-credit">
       <span>Clues adapted from AllIndia.news · CC BY 4.0<br />{archive}</span>
-      <span>Check answers in Play<br />{mark.run} · puzzle {mark.position}</span>
+      <span>Check answers in Play{mark.control && " · Control"}<br />{mark.run} · puzzle {mark.position}</span>
     </div>
   </div>;
 }
