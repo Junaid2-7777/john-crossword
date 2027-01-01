@@ -1,0 +1,216 @@
+import {
+  ArrowUpRight, BookMarked, Check, ChevronRight, CircleCheck, Download,
+  FileArchive, FileCheck2, FileJson, FileText, FlaskConical, GraduationCap,
+  Newspaper, Play, ShieldCheck, Target, type LucideIcon,
+} from "lucide-react";
+import { useState } from "react";
+import type { Config, Kind, Row, Summary, View } from "@/lib/model";
+import { PEOPLE } from "@/lib/model";
+import { href, KIND, n, pct, PERSON, target, useApp, useData, when } from "@/lib/local";
+import { Disclosure, Empty, Fingerprint, ReaderIcon, Remote } from "./ui";
+
+type Receipt = { digest: string; wire_checks: number; replayed_plays: number; attempts: number };
+export type Experiment = {
+  id: string; kind: Kind; config: Config; plays: number; attempts: number; total: number;
+  articles: number; summary: Summary; rows: Row[]; receipt: Receipt | null; send_date: string | null;
+};
+export type Overview = { experiments: Experiment[]; files: string[] };
+
+function Visit({ exp, view, name }: { exp: Experiment; view: View; name: string }) {
+  const { show } = useApp();
+  return <a href={href(view, { run: exp.id, position: Math.min(5, exp.total) })}
+    className="text-action" onClick={() => show(null)}>{name}<ArrowUpRight /></a>;
+}
+
+function Scores({ item }: { item: Experiment }) {
+  const { show } = useApp();
+  return <div className="study-scores">
+    <div className="study-line">
+      <span>Edition</span>
+      {PEOPLE.map(p => <span key={p}><ReaderIcon who={p} />{PERSON[p].label}</span>)}
+    </div>
+    {item.rows.map(row => <a className="study-line" key={row.position}
+      href={href("replay", { run: item.id, position: row.position })} onClick={() => show(null)}>
+      <span><Play />{when(row.date, "tiny")}</span>
+      {PEOPLE.map(p => <span key={p} className={target(row.scores[p]) ? "in" : ""}>
+        <span className="sr-only">{PERSON[p].label}{", "}</span>{row.scores[p]}
+        {target(row.scores[p]) && <><Check /><span className="sr-only"> in range</span></>}
+      </span>)}
+      <ChevronRight />
+    </a>)}
+    <p className="quiet">Select a date to replay it. Checks mark 5 or 6 solves out of 8.</p>
+  </div>;
+}
+
+function Comparison({ exp }: { exp: Experiment }) {
+  const paired = exp.summary.matched!;
+  const training = exp.kind === "training";
+  const delta = paired.mean_distance_delta;
+  return <section className="study-block">
+    <div className="between">
+      <h3>{training ? <GraduationCap /> : <BookMarked />}{training ? "Training" : "Follow-up"}</h3>
+      <Visit view="learning" exp={exp} name="Inspect" />
+    </div>
+    <p>{training ? "Both started alike. Compare rounds 2–5." :
+      "Two new days with the learned rates held fixed."}</p>
+    <div className="study-delta">
+      <div><small>Control</small><b>{paired.control.mean_distance.toFixed(3)}</b></div>
+      <div><small>{training ? "Learning" : "Trained"}</small><b>{paired.adaptive.mean_distance.toFixed(3)}</b></div>
+      <div className={delta < 0 ? "better" : delta > 0 ? "worse" : ""}>
+        <small>{delta < 0 ? "Closer by" : delta > 0 ? "Farther by" : "No change"}</small>
+        <b>{Math.abs(delta).toFixed(3)}</b>
+      </div>
+    </div>
+    <p className="quiet">Mean words outside the target per reader. Lower is better.</p>
+    <Disclosure title={training ? "All five training puzzles" : "Both follow-up puzzles"}>
+      <Scores item={exp} />
+      <p>The creator came closer on {paired.improved} dates, tied on {paired.tied} and was farther away on {paired.regressed}.</p>
+    </Disclosure>
+  </section>;
+}
+
+function Evaluation({ data }: { data: Overview }) {
+  const end = data.experiments.find(e => e.kind === "finals");
+  const inBand = end?.rows.reduce((sum, row) => sum + row.in_band, 0);
+  const learning = data.experiments.find(e => e.kind === "training");
+  const audit = data.experiments.find(e => e.kind === "audit");
+  return <>
+    {end && <section className="study-block">
+      <h3><Target />Final puzzles</h3>
+      <div className="study-lead"><b>{inBand} / {end.rows.length * 3}</b> reader scores in range</div>
+      <p>Three unseen dates. All choices were fixed before the first play.</p>
+      <Scores item={end} />
+      <Visit exp={end} view="runs" name="Final files and sources" />
+    </section>}
+    {learning && <Comparison exp={learning} />}
+    {audit && <Comparison exp={audit} />}
+    <p className="quiet">These results describe three simulated readers. The small number of dates limits what we can infer about future news or human solvers.</p>
+  </>;
+}
+
+const metrics = {
+  distance: { label: "Distance", note: "Mean words outside the 5–6 target per reader. Lower is better." },
+  together: { label: "All three", note: "Share of puzzles where all three readers solved 5 or 6 words. Higher is better." },
+  error: { label: "Prediction error", note: "Mean squared error using updated and initial rates on the same attempted entries from the learning puzzles. Lower is better." },
+} as const;
+type Metric = keyof typeof metrics;
+const budget = (exp: Experiment) => exp.config.budget === "full" ? "All articles" : `Up to ${exp.config.budget} per topic`;
+
+function Budgets({ suites }: { suites: Experiment[] }) {
+  const [metric, change] = useState<Metric>("distance");
+  const trials = suites.reduce((a, e) => a + e.config.trials, 0);
+  const plays = suites.reduce((a, e) => a + e.plays, 0);
+  const attempts = suites.reduce((a, e) => a + e.attempts, 0);
+  const dates = new Set(suites.flatMap(e => e.config.days));
+  const series = suites.map(exp => {
+    const pair = exp.summary.matched!;
+    const read = (side: "adaptive" | "control") => metric === "together" ? pair[side].all_in_band / pair.pairs :
+      metric === "distance" ? pair[side].mean_distance : side === "adaptive" ? pair.adaptive.brier : pair.adaptive.frozen_brier!;
+    return { exp, values: [read("adaptive"), read("control")] };
+  });
+  const max = metric === "together" ? 1 : Math.max(0.001, ...series.flatMap(s => s.values));
+  return <section className="study-block">
+    <h3><FlaskConical />Reading budgets</h3>
+    <div className="study-lead"><b>{n(trials)}</b> five-day trials</div>
+    <p>{n(dates.size)} dates · {n(plays)} reader plays · {n(attempts)} attempts</p>
+    <div className="segment study-measures" role="group" aria-label="Benchmark metric">
+      {(Object.keys(metrics) as Metric[]).map(m => <button key={m} aria-pressed={metric === m}
+        onClick={() => change(m)}>{metrics[m].label}</button>)}
+    </div>
+    <p className="quiet">{metrics[metric].note} Rounds 2–5 only.</p>
+    <div aria-live="polite">
+      {series.map(({ exp, values }) => <div className="budget-group" key={exp.id}>
+        <div className="between">
+          <strong>{budget(exp)}</strong>
+          <Visit exp={exp} view="learning" name={n(exp.config.trials) + " trials"} />
+        </div>
+        <p className="quiet">{n(exp.articles)} reports · {n(exp.summary.unique_puzzles!.combined)} distinct puzzles</p>
+        {values.map((value, i) => <div key={i} className="budget-row">
+          <span>{metric === "error" ? (i ? "Initial" : "Updated") : (i ? "Control" : "Learning")}</span>
+          <div aria-hidden="true"><i style={{ width: pct(value / max, 4) }} /></div>
+          <b>{metric === "together" ? pct(value, 1) : value.toFixed(4)}</b>
+        </div>)}
+      </div>)}
+    </div>
+    <p className="quiet">Each trial starts from the same rates. The cap changes both the material readers see and the puzzles the creator can build. Repeating dates tests more choices on the same news.</p>
+    <Disclosure title="Counts and settings">
+      {suites.map(e => <div key={e.id} className="study-counts">
+        <Visit exp={e} view="runs" name={budget(e)} />
+        <span>{n(e.total)} puzzle pairs · {n(e.plays)} plays · {n(e.attempts)} attempts</span>
+        <span>Seed {e.config.seed} · {e.config.sample_size || "All"} layouts per search · {e.config.refresh
+          ? `New search every ${e.config.refresh} trials per block` : "Fixed search"}</span>
+      </div>)}
+      <p>Identical control choices reuse the same plays. Reused plays are excluded from the totals.</p>
+    </Disclosure>
+  </section>;
+}
+
+function File({ name, icon: Icon, path, label }: { name: string; icon: LucideIcon; path?: string; label?: string }) {
+  return <a download href={path || "/api/results/" + name} className="result-file">
+    <Icon /><span>{label || name}</span><Download />
+  </a>;
+}
+
+function Files({ data }: { data: Overview }) {
+  const training = data.experiments.find(e => e.kind === "training");
+  const finals = data.experiments.find(e => e.kind === "finals");
+  const receipts = data.experiments.filter(e => e.receipt);
+  const available = new Set(data.files);
+  return <>
+    {(training || finals) && <section className="study-block">
+      <h3><FileCheck2 />Assignment files</h3>
+      {available.has("submission.zip") && <a download className="primary result-zip" href="/api/results/submission.zip">
+        <FileArchive />Download all five files
+      </a>}
+      {available.has("one-page.pdf") && <File name="one-page.pdf" label="One-page report · PDF" icon={FileText} />}
+      {training && <File name="improvement.md" label="Improvement log · Markdown" icon={FileText}
+        path={`/api/runs/${training.id}/improvement.md`} />}
+      {finals?.rows.map(r => <File name={`final-${r.position}.json`} key={r.position} icon={FileJson}
+        label={`final-${r.position}.json · ${when(r.date)}`}
+        path={`/api/runs/${finals.id}/rounds/${r.position}/puzzle.json`} />)}
+    </section>}
+    {!!receipts.length && <section className="study-block">
+      <h3><ShieldCheck />Verification records</h3>
+      <p>Saved when generated. Every checked board includes all three plays.</p>
+      {receipts.map(e => <div key={e.id} className="proof-row">
+        <div className="between">
+          <strong><CircleCheck />{KIND[e.kind]}</strong>
+          <a className="text-action" href={`/api/results/proof-${e.kind}.json`} download>
+            <Download />Proof<span className="sr-only"> for {KIND[e.kind]}</span>
+          </a>
+        </div>
+        <small>{e.receipt!.wire_checks} boards · {e.receipt!.replayed_plays} replays · {n(e.receipt!.attempts)} attempts</small>
+        <Fingerprint label="Proof digest" text={e.receipt!.digest} />
+      </div>)}
+      {finals && <p className="quiet">Rebuild the evidence locally with <code>python run.py verify</code>.</p>}
+    </section>}
+    {available.has("experiment.json") && <File name="experiment.json" label="Frozen settings · JSON" icon={FileJson} />}
+    {available.has("date_decision.json") && <File name="date_decision.json" label="Date selection · JSON" icon={Newspaper} />}
+    {available.has("report_receipt.json") && <File name="report_receipt.json" label="Report verification · JSON" icon={FileCheck2} />}
+  </>;
+}
+
+function Contents({ data }: { data: Overview }) {
+  const suites = data.experiments.filter(e => e.kind === "suite").sort((a, b) => {
+    const size = (e: Experiment) => e.config.budget === "full" ? Infinity : Number(e.config.budget);
+    return size(a) - size(b);
+  });
+  const pages = [
+    { name: "Evaluation", visible: data.experiments.some(e => e.kind !== "suite"), view: <Evaluation data={data} /> },
+    { name: "Benchmarks", visible: suites.length > 0, view: <Budgets suites={suites} /> },
+    { name: "Files", visible: data.files.length > 0 || data.experiments.some(e => e.kind === "training"), view: <Files data={data} /> },
+  ].filter(t => t.visible);
+  const [index, select] = useState(0);
+  if (!pages.length) return <Empty icon={FlaskConical}>No included results are available in this checkout.</Empty>;
+  return <div className="study">
+    {pages.length > 1 && <div className="segment study-tabs" role="group" aria-label="Included results">
+      {pages.map(({ name }, i) => <button key={name} aria-pressed={i === index} onClick={() => select(i)}>{name}</button>)}
+    </div>}
+    <div key={index} className="study-section">{pages[index].view}</div>
+  </div>;
+}
+
+export function Results() {
+  const data = useData<Overview>("/api/results");
+  return <Remote value={data} pending="Reading included results…">{value => <Contents data={value} />}</Remote>;
+}

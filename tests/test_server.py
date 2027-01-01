@@ -95,6 +95,22 @@ class ServerTests(unittest.TestCase):
             self.request("/api/bootstrap", headers=headers, expected=403)
         self.assertEqual(self.request("/api/info")["app"], "john-crossword")
 
+    def test_results_never_list_local_runs_or_read_an_arbitrary_file(self):
+        with patch.object(server.results, "overview", return_value={"experiments": [], "files": []}):
+            self.assertEqual(self.request("/api/results"), {"experiments": [], "files": []})
+        with patch.object(
+            server.results, "download", return_value=(b"archive", "application/zip")
+        ) as download:
+            self.assertEqual(self.request("/api/results/submission.zip"), b"archive")
+            download.assert_called_once_with(self.library, self.app.store, "submission.zip")
+        for path in (
+            "../init/sample_puzzle.json",
+            "%2e%2e%2fdocs%2fexperiment.json",
+            "secret.json",
+            "a.b.zip",
+        ):
+            self.request("/api/results/" + path, expected=404)
+
     def test_no_cross_origin_runs_or_unapproved_parameters(self):
         for headers in (
             {"X-John-Session": ""},

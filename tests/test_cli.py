@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from engine import cli, delivery, jobs, local
+from engine import brief, cli, delivery, jobs, local
 from tests.test_history import FixtureLibrary
 from tools import protocol
 
@@ -69,16 +69,22 @@ class CommandTests(unittest.TestCase):
             patch.object(cli, "Library", return_value="test library"),
             patch.object(delivery, "verify", return_value=receipts) as verify,
             patch.object(protocol, "verify_delivery", return_value="registration digest") as check,
+            patch.object(brief, "verify", return_value="verified page") as page,
         ):
             self.assertEqual(cli.main(["verify"]), 0)
             self.assertIn("registration digest", self.output.getvalue())
             check.assert_called_once_with("test library", receipts)
+            self.assertIn("verified page", self.output.getvalue())
+            page.assert_called_once_with(cli.ROOT, "registration digest", receipts)
+            page.side_effect = ValueError("wrong PDF")
+            self.assertEqual(cli.main(["verify"]), 1)
+            self.assertIn("wrong PDF", self.error.getvalue())
             check.side_effect = ValueError("changed evidence")
             self.assertEqual(cli.main(["verify"]), 1)
             self.assertIn("changed evidence", self.error.getvalue())
             verify.side_effect = FileNotFoundError("missing result")
             self.assertEqual(cli.main(["verify"]), 1)
-            self.assertEqual(check.call_count, 2)
+            self.assertEqual(check.call_count, 3)
             self.assertIn("missing result", self.error.getvalue())
 
     def test_interruption_recovers_the_same_journal_and_output(self):

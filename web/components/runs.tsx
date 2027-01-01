@@ -1,6 +1,6 @@
 import {
   ArrowRight, ArrowUpRight, BookOpen, ChartNoAxesCombined, ChevronDown, Download, FileCheck2,
-  FileJson, FileSpreadsheet, History, ListFilter, Play, Plus, RefreshCcw, SearchX, SquarePen,
+  FileJson, FileSpreadsheet, History, ListFilter, Play, Plus, RefreshCcw, SearchX, SquarePen, ClipboardCheck,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Manifest, Page, Row, Run, RunDetail } from "@/lib/model";
@@ -232,11 +232,18 @@ export function Runs() {
   const { runs, mark, run, busy, show } = useApp();
   const result = useData<RunDetail>(`/api/runs/${mark.run}`, run?.updated);
   const local = runs.filter(r => r.source === "local");
+  const trials = runs.filter(r => r.source === "reference" && r.kind === "suite")
+    .reduce((sum, run) => sum + run.config.trials, 0);
   const total = (items: Run[], key: "done" | "plays") => n(items.reduce((sum, r) => sum + r[key], 0));
   return <>
     <div className="section-head">
       <h1>Run history</h1>
-      <div className="quiet">{total(local, "done")} local {total(local, "done") === "1" ? "puzzle" : "puzzles"} · {total(local, "plays")} local plays</div>
+      <div className="run-totals">
+        {local.length > 0 && <span className="quiet">{total(local, "done")} local {total(local, "done") === "1" ? "puzzle" : "puzzles"} · {total(local, "plays")} local plays</span>}
+        {trials > 0 && <button className="text-action" onClick={() => show("results")}>
+          <ClipboardCheck />Results from {n(trials)} included trials
+        </button>}
+      </div>
     </div>
     <div className="split-view">
       <Index runs={runs} selected={mark.run} />

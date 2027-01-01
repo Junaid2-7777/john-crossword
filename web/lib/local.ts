@@ -108,7 +108,7 @@ export function useData<T>(url: string | null, revision?: number | string) {
   const current = value?.url === url ? value : undefined;
   return { data: current?.data, error: current?.error, retry: () => setRev(r => r + 1) };
 }
-export type Overlay = "start" | "help" | "pick" | "live" | "engine" | null;
+export type Overlay = "start" | "help" | "pick" | "live" | "engine" | "results" | null;
 export type App = ReturnType<typeof useLocation> & {
   boot: Boot; runs: Run[]; live: Live | null; run?: Run; busy: boolean; offline: boolean;
   show: (o: Overlay) => void; open: (s: SourceRef) => void;

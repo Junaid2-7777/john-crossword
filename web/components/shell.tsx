@@ -1,5 +1,5 @@
 import {
-  Activity, BookOpen, ChartNoAxesCombined, CircleHelp, GraduationCap, History, Monitor,
+  Activity, BookOpen, ChartNoAxesCombined, CircleHelp, ClipboardCheck, GraduationCap, History, Monitor,
   Newspaper, PencilLine, Play, Plus, ScanSearch, StepForward, UsersRound,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -12,6 +12,7 @@ import { Article, News } from "./news";
 import { PlayView } from "./play";
 import { ReplayView } from "./replay";
 import { Learning } from "./learning";
+import { Results } from "./results";
 
 const destinations = [
   { id: "replay", icon: StepForward, label: "Replay", page: ReplayView },
@@ -38,6 +39,10 @@ function Header() {
         </nav>
         <div className="toolbar">
           <IconButton icon={CircleHelp} label="How it works" onClick={() => show("help")} />
+          {boot.runs.some(r => r.source === "reference") &&
+            <button className="results-button" aria-label="Study results" title="Study results" onClick={() => show("results")}>
+              <ClipboardCheck /><span>Results</span>
+            </button>}
           <button type="button" className="primary" onClick={() => show(busy ? "live" : "start")}>
             {busy ? <><Activity />View live</> : <><Plus />Run tests</>}
           </button>
@@ -78,6 +83,8 @@ function Help() {
       <h3><GraduationCap />Only the creator learns</h3>
       <p>After each of five puzzles the creator updates five hit rates for different levels of access and headline support. These shape the next grid and clues. The control keeps its initial rates. The final three days use the fifth update without further learning.</p>
       <p>A benchmark repeats five-day practice trials. It uses the same reader logic and reuses identical control plays. Every trial starts over. Repeated dates do not create new evidence about other days.</p>
+      {boot.runs.some(r => r.source === "reference") &&
+        <button className="text-action" onClick={() => show("results")}><ClipboardCheck />Study results and files</button>}
       <button className="text-action" onClick={() => show("engine")}><Monitor />Engine details</button>
     </section>
   </div>;
@@ -177,15 +184,16 @@ function Dashboard({ boot }: { boot: Boot }) {
     if (o === "live" || o === null) markStale(false);
     show(o);
   }
-  const titles = { start: "Run tests", help: "How it works", engine: "About this engine", live: "Run progress", pick: "Choose a puzzle" };
+  const titles = { start: "Run tests", help: "How it works", engine: "About this engine", live: "Run progress", pick: "Choose a puzzle", results: "Study results" };
   return <Workspace.Provider value={{ ...route, boot, runs, live, run, busy, show: panel, offline, open, start, control }}>
     <Header />
     <Viewport view={view} key={view}>
       <Page key={view === "news" ? day || "library" : view === "runs" ? mark.run : `${mark.run}/${mark.position}`} />
       <Footer />
     </Viewport>
-    {overlay && <Drawer key={overlay} close={() => panel(null)} title={titles[overlay]}>
+    {overlay && <Drawer key={overlay} close={() => panel(null)} title={titles[overlay]} wide={overlay === "results"}>
       {overlay === "start" ? <Start /> : overlay === "help" ? <Help /> : overlay === "engine" ? <EngineInfo /> :
+        overlay === "results" ? <Results /> :
         overlay === "pick" ? <Picker /> : live ? <LivePanel live={live} /> : <Loading />}
     </Drawer>}
     {source && <Article source={source} close={() => open(null)} />}

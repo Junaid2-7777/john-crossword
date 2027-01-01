@@ -14,7 +14,7 @@ from pathlib import Path
 
 from solver.referee import PERSONAS
 
-from . import delivery, jobs, local, suite
+from . import brief, delivery, jobs, local, suite
 from .history import ACTIVE, History
 from .library import BUDGETS, ROOT, Library
 
@@ -198,6 +198,7 @@ def dispatch(args):
         receipts = delivery.verify(library)
         stamp = protocol.verify_delivery(library, receipts)
         print(f"PASS  Date selection, all three receipts and registered procedure {stamp}")
+        print(f"PASS  One-page report {brief.verify(ROOT, stamp, receipts)}")
         return
     if args.command == "reproduce":
         training, finals = delivery.reproduce(library, on_event=log_round)

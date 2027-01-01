@@ -24,7 +24,7 @@ from creator.validation import LIMITS
 from news.acquire import canonical
 from solver.referee import PERSONAS, project
 
-from . import decision, formal, jobs
+from . import decision, formal, jobs, results
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -300,6 +300,11 @@ class App:
             )
         if path == "/api/bootstrap":
             return Reply(self.bootstrap())
+        if path == "/api/results":
+            return Reply(results.overview(self.library, self.store))
+        if m := re.fullmatch(r"/api/results/([a-zA-Z0-9_-]+\.[a-z]+)", path):
+            content, mime = results.download(self.library, self.store, m[1])
+            return Reply(content, mime, name=m[1])
         if path == "/api/live":
             return Reply({"live": _progress(self.manager.live())})
         if path == "/api/runs":

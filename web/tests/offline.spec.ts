@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Overview } from "../components/results";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { CELLS, PEOPLE, type Boot, type Game, type Replay, type Run, type Story } from "../lib/model";
@@ -299,3 +300,78 @@ for (const [view, width, height] of [
     }))).toEqual([]);
   });
 }
+
+test("included results match the saved experiments, metrics and verified files", async ({ page, request }) => {
+  const overview = await get<Overview>(request, "/api/results");
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Puzzle replay" })).toBeVisible();
+  const button = page.getByRole("button", { name: "Study results", exact: true });
+  const suites = overview.experiments.filter(e => e.kind === "suite");
+  if (!overview.experiments.length) {
+    await expect(button).toHaveCount(0);
+    return;
+  }
+  await button.click();
+  const sheet = page.getByRole("dialog", { name: "Study results" });
+  await expect(sheet.locator(".study")).toBeVisible();
+  const tab = async (name: string) => {
+    const choice = sheet.getByRole("button", { name, exact: true });
+    if (await choice.count()) await choice.click();
+  };
+  const fit = async () => {
+    for (const width of [620, 320]) {
+      await page.setViewportSize({ width, height: 760 });
+      expect(await sheet.locator(".sheet-body").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    }
+    await page.setViewportSize({ width: 1366, height: 900 });
+    const check = await new AxeBuilder({ page }).include("dialog")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(check.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+  };
+  if (overview.experiments.some(e => e.kind !== "suite")) {
+    for (const exp of overview.experiments.filter(e => e.kind !== "suite")) {
+      for (const row of exp.rows) {
+        const link = sheet.locator(`a[href="#replay/${exp.id}/${row.position}"]`);
+        await expect(link).toHaveCount(1);
+        await expect(link.locator("span.in")).toHaveCount(row.in_band);
+      }
+    }
+    await fit();
+  }
+  if (suites.length) {
+    await tab("Benchmarks");
+    await expect(sheet.locator(".budget-group")).toHaveCount(suites.length);
+    for (const metric of ["All three", "Prediction error", "Distance"]) {
+      await tab(metric);
+      for (const suite of suites) {
+        const group = sheet.locator(".budget-group").filter({ has: page.locator(`a[href^="#learning/${suite.id}/"]`) });
+        const pair = suite.summary.matched!;
+        await expect(group.locator(".budget-row b")).toHaveText([pair.adaptive, pair.control].map((side, i) => (
+          metric === "Distance" ? side.mean_distance.toFixed(4) : metric === "Prediction error" ?
+            (i ? pair.adaptive.frozen_brier! : side.brier).toFixed(4) : (100 * (side.all_in_band / pair.pairs)).toFixed(1) + "%"
+        )));
+      }
+    }
+    await sheet.getByText("Counts and settings", { exact: true }).click();
+    await fit();
+  }
+  if (overview.files.length) {
+    await tab("Files");
+    for (const file of overview.files) {
+      const url = "/api/results/" + file;
+      const link = sheet.locator(`a[download][href="${url}"]`);
+      await expect(link).toBeVisible();
+      const response = await request.get(url);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-disposition"]).toContain(file);
+      expect((await response.body()).length).toBeGreaterThan(1);
+    }
+    await fit();
+  }
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.getByRole("button", { name: "How it works", exact: true }).click();
+  await page.getByRole("button", { name: "Study results and files" }).click();
+  await expect(sheet).toBeVisible();
+});
