@@ -1,11 +1,12 @@
 import {
   ArrowDown, ArrowRight, Check, CheckCheck, ChevronLeft, ChevronRight, CircleX, Eye,
-  Keyboard, RotateCcw, StepForward, Trophy, Undo2,
+  Keyboard, Printer, RotateCcw, StepForward, Trophy, Undo2,
 } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Game, Replay } from "@/lib/model";
 import { href, message, pathFor, post, request, useApp, useData } from "@/lib/local";
 import { Board, cells, longId, path, type BoardCell } from "./board";
+import { Paper } from "./paper";
 import { PuzzleTitle } from "./puzzle";
 import { Disclosure, IconButton, Problem, Remote } from "./ui";
 
@@ -160,7 +161,9 @@ function Solve({ game, url }: { game: Game; url: string }) {
   }
   const correct = checks && Object.values(checks.matches).filter(Boolean).length;
   return <>
-    <PuzzleTitle title="Play a puzzle" date={game.date} />
+    <PuzzleTitle title="Play a puzzle" date={game.date}>
+      <IconButton label="Print a blank puzzle" icon={Printer} onClick={() => window.print()} />
+    </PuzzleTitle>
     <div className="studio solve-mode">
       <div className="board-column solve-board">
         <div className="current-clue">
@@ -218,6 +221,7 @@ function Solve({ game, url }: { game: Game; url: string }) {
         <a href={href("replay", mark)} className="text-action"><StepForward />Watch the readers solve this grid</a>
       </div>
     </div>
+    <Paper game={game} mark={mark} />
   </>;
 }
 export function PlayView() {

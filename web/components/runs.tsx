@@ -155,6 +155,7 @@ export function Inputs({ item, run }: { item: Manifest; run: string }) {
     <div className="between"><strong>{when(item.date)}</strong>
       <OpenLink href={href("news", { run, position: 1 }, item.date)}>Read {n(item.article_ids.length)} articles</OpenLink></div>
     <p>{n(item.answers.length)} answers · {n(item.pool.layout_count)} layouts · {n(item.pool.combination_count)} clue sets · Grid seed {item.layout_seed}</p>
+    {item.reuse && <p className="notice">No valid layout in {n(item.reuse.failure.total_nodes)} search nodes. Both creators used the original pool from seed {item.reuse.source_seed}.</p>}
     {item.fallback && <p className="notice">Limited coverage. The regular pool had no eligible puzzle. The creator kept {3 - item.fallback.tier.missing_topics} core topics and allowed up to {item.fallback.tier.gap_limit} fill-in clues.</p>}
     <Fingerprint text={item.digest} label="Manifest" />
   </div>;

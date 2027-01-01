@@ -12,7 +12,8 @@ export const TOPIC: Record<Topic, string> = {
 };
 export const CELL: Record<Cell, string> = {
   full_direct: "Full article · direct", full_indirect: "Full article · indirect",
-  headline_direct: "Headline · direct", headline_indirect: "Headline · indirect",
+  headline_direct: "Headline · strong", headline_indirect: "Headline · low",
+  headline_partial: "Headline · partial",
 };
 export const KIND: Record<Kind, string> = {
   training: "Training", suite: "Benchmark", practice: "Practice", finals: "Finals", audit: "Follow-up",

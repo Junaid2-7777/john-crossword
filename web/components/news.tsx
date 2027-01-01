@@ -54,7 +54,7 @@ function ArticleText({ data, source }: { data: Story; source: SourceRef }) {
         <strong>{c.answer}</strong>
         {c.variants.map((v, index) => <button className="variant-item" key={index}
           onClick={() => { set({ span: v.evidence, answer: c.answer }); setMoved(true); }}>
-          <span>{v.clue}<small>{human(v.rule)} · {v.cue}</small></span><TextSearch />
+          <span>{v.clue}<small>{human(v.rule)} · {v.cue}{v.partial && " · partial headline hint"}</small></span><TextSearch />
         </button>)}
       </div>)}
     </Disclosure>}
@@ -117,7 +117,7 @@ function Candidates({ edition, search, topic, ids }: { edition: Day; search: str
           <div className="between"><b>{c.answer}</b><TopicName topic={c.topic} /></div>
           {c.variants.map((v,i) => <button className="variant-item" key={i}
             onClick={() => open({ day: edition.date, id: c.article_id, span: v.evidence, answer: c.answer })}>
-            <span>{v.clue}<small>{human(v.rule)} · {human(v.cue)}</small></span><TextSearch />
+            <span>{v.clue}<small>{human(v.rule)} · {human(v.cue)}{v.partial && " · partial headline hint"}</small></span><TextSearch />
           </button>)}
         </div>)}
       </div>

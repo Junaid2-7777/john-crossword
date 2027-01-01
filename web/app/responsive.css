@@ -228,6 +228,8 @@ footer a { display: inline-flex; align-items: center; }
   .section-head h1 { font-size: 2.15rem; }
   .section-head > .quiet { font-size: .9rem; }
   .puzzle-controls { width: 100%; justify-content: space-between; }
+  .page-play .puzzle-head { position: relative; }
+  .page-play .puzzle-controls > .icon-button { position: absolute; top: 0; right: 0; }
   .policy-switch { order: 1; }
   .puzzle-switch { width: 100%; justify-content: space-between; gap: 4px; }
   .choose { flex: 1; justify-content: center; padding-inline: 8px; min-height: 40px; }
@@ -364,7 +366,8 @@ footer a { display: inline-flex; align-items: center; }
 @media (max-width: 405px) {
   .puzzle-head:has(.policy-switch) h1 { font-size: 1.66rem; }
   .policy-switch button { padding-inline: 6px; font-size: .74rem; min-height: 26px; }
-  .game-tools > span { width: 100%; }
+  .game-tools > span { margin-top: 0; }
+  .game-tools .secondary, .game-tools .primary { padding-inline: 8px; gap: 5px; }
   .reader-tabs button { padding-inline: 7px; }
   .reader-title { font-size: .755rem; }
   .step-heading, .move-actions button { font-size: .83rem; }
@@ -374,6 +377,7 @@ footer a { display: inline-flex; align-items: center; }
   .triplet svg.lucide { width: 13px; height: 13px; margin-right: 2px; }
 }
 @media (max-width: 365px) {
+  .game-tools > span { width: 100%; }
   .brand { font-size: 1.04rem; gap: 6px; }
   .brand-mark { width: 25px; height: 25px; }
   .toolbar .primary { padding-inline: 8px; }

@@ -105,6 +105,18 @@ test("inspect a real decision and follow the exact source passage", async ({ pag
   await expect(record).toContainText(move.reason);
   if (move.evidence) await expect(record).toContainText(move.evidence);
   await expect(record).toContainText(excerpt);
+  const controls = record.getByRole("group", { name: "Compare readers on this clue" });
+  for (const who of PEOPLE) {
+    const select = controls.getByRole("button", { name: new RegExp("^" + readerNames[who] + ",") });
+    const attempt = trace.audits[who].attempts.find(a => a.word === word.id);
+    await select.click();
+    await expect(select).toHaveAttribute("aria-pressed", "true");
+    await expect(select).toContainText(attempt ? attempt.guess || "Blank" : "Skipped");
+    await expect(record).toContainText(attempt ? attempt.reason : "The reader stopped");
+    const candidates = !attempt ? [] : [...(attempt.guess ? [attempt.guess] : []), ...attempt.alternatives.map(a => a.word)];
+    await expect(record.locator(".ranks strong")).toHaveText(candidates);
+    await expect(record).toContainText(word.clue);
+  }
   await expect(record.getByRole("link", { name: "Original" })).toHaveAttribute("href", story.article.url);
   await record.getByRole("button", { name: "Read article" }).click();
   const article = page.getByRole("dialog", { name: /^Article/ });
@@ -157,6 +169,16 @@ test("masked play saves keyboard input, reloads, and checks a full solution loca
   expect(result.request().postDataJSON()).toEqual({ entries: answers });
   expect((await result.json()).complete).toBe(true);
   await expect(page.getByRole("status")).toContainText("entries correct");
+  await expect(page.getByRole("button", { name: "Print a blank puzzle" })).toBeVisible();
+  const sheet = page.locator(".paper-copy");
+  await expect(sheet).not.toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator(".board")).not.toBeVisible();
+  await expect(sheet.locator(".paper-line")).toHaveCount(8);
+  await expect(sheet.locator(".paper-grid g")).toHaveCount(game.mask.join("").replaceAll("#", "").length);
+  for (const label of await sheet.locator(".paper-grid text").allTextContents()) expect(label).toMatch(/^[1-8]$/);
+  for (const slot of game.slots) await expect(sheet).toContainText(slot.clue);
   expect(leaks).toEqual([]);
 });
 

@@ -71,12 +71,12 @@ function Help() {
     </section>
     <section>
       <h3><ScanSearch />Step through a decision</h3>
-      <p>Select a reader, then a word on the grid. A correct guess confirms letters for future crossings. A blank counts as a miss. Open <b>Inspect guess</b> for the exact text and other matches.</p>
+      <p>Select a reader, then a word on the grid. A correct guess confirms letters for future crossings. A blank counts as a miss. Open <b>Inspect guess</b> to compare all three readers on one clue and see the text they matched.</p>
       <p>Playback starts partway through a saved puzzle. Use the restart button to begin with an empty grid. Choose Play in the navigation to solve a puzzle yourself.</p>
     </section>
     <section>
       <h3><GraduationCap />Only the creator learns</h3>
-      <p>After each of five puzzles the creator updates four hit rates and uses them when choosing the next grid and clues. The control keeps its initial rates. The final three days use the fifth update without further learning.</p>
+      <p>After each of five puzzles the creator updates five hit rates for different levels of access and headline support. These shape the next grid and clues. The control keeps its initial rates. The final three days use the fifth update without further learning.</p>
       <p>A benchmark repeats five-day practice trials. It uses the same reader logic and reuses identical control plays. Every trial starts over. Repeated dates do not create new evidence about other days.</p>
       <button className="text-action" onClick={() => show("engine")}><Monitor />Engine details</button>
     </section>

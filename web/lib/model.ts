@@ -1,6 +1,6 @@
 export const PEOPLE = ["sports_fan", "entertainment_fan", "current_affairs_fan"] as const;
 export const TOPICS = ["sports", "entertainment", "current_affairs", "other"] as const;
-export const CELLS = ["full_direct", "full_indirect", "headline_direct", "headline_indirect"] as const;
+export const CELLS = ["full_direct", "full_indirect", "headline_direct", "headline_indirect", "headline_partial"] as const;
 export const VIEWS = ["replay", "learning", "runs", "news", "play"] as const;
 
 export type Person = (typeof PEOPLE)[number];
@@ -53,7 +53,7 @@ export type Summary = Partial<Side> & {
   dates?: string[]; rounds?: (Pairs & { round: number })[];
   unique_puzzles?: { adaptive: number; control: number; combined: number }; unique_plays?: number;
   unique_answer_sets?: number;
-  construction?: { cycles: number; pools: number; layouts: number; combinations: number; nodes: number };
+  construction?: { cycles: number; pools: number; layouts: number; combinations: number; nodes: number; reused_pools?: number };
   calibration?: { adaptive: Calibration; control: Calibration };
   blocks?: { dates: string[]; pairs: number; matched: Pairs }[];
   exposure?: { adaptive: { unique_answers: number; unique_articles: number; repeated_puzzles: number } };
@@ -64,6 +64,7 @@ export type Manifest = {
   pool: { combination_count: number; layout_count: number; signature_count: number; rejected_layouts: number };
   layout: { nodes: number; layouts: number; budget_exhausted: boolean }; layout_seed: number;
   max_nodes: number; layout_limit: number;
+  reuse?: { source_seed: number; source_manifest: string; failure: { total_nodes: number } };
   fallback?: { reason: string; total_nodes: number; tier: { missing_topics: number; gap_limit: number; detail_gaps: number } };
 };
 export type RunDetail = Run & {
@@ -164,7 +165,7 @@ export type NewsRow = {
 export type Span = { field: "body" | "title"; start: number; end: number };
 export type Variant = {
   anchors: string[]; clue: string; cue: string; excerpt?: string; evidence: Span;
-  quality: number; rule: string;
+  quality: number; rule: string; terms?: number; partial?: boolean;
 };
 export type Candidate = {
   answer: string; article_id: string; event_id: string; kind: string; mentions: number; quality: number;

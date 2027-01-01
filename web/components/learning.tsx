@@ -18,7 +18,7 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
   const lines = scores ? PEOPLE.map(who => ({
     color: `var(--${who})`, label: PERSON[who].label, values: rounds.map(row => row.scores[who]),
   })) : [
-    { label: "Learning", color: "var(--blue)", values: avg ? avg.map(r => r.adaptive.mean_distance) : rounds.map(r => r.distance) },
+    { label: run.kind === "audit" ? "After training" : "Learning", color: "var(--blue)", values: avg ? avg.map(r => r.adaptive.mean_distance) : rounds.map(r => r.distance) },
     { label: "Control", color: "var(--gray)", values: avg ? avg.map(r => r.control.mean_distance) : rounds.map(r => r.distance - (r.delta || 0)) },
   ];
   const length = lines[0].values.length;
@@ -72,24 +72,26 @@ function Timeline({ rounds, run, trace }: { rounds: Row[]; run: RunDetail; trace
   </section>;
 }
 
-function Paired({ matched: m }: { matched: Pairs }) {
+function Paired({ matched: m, audit }: { matched: Pairs; audit: boolean }) {
   const a = m.adaptive, c = m.control;
   const diff = m.mean_distance_delta;
   return <section className="compare panel-section">
     <h2>Did learning help?</h2>
-    <p className="quiet">Rounds 2–5 only. Both creators started with the same puzzle.</p>
+    <p className="quiet">{audit
+      ? "Both follow-up dates. Each creator chose with fixed rates before either saw the results."
+      : "Rounds 2–5 only. Both creators started with the same puzzle."}</p>
     <div className="effect">
       <b className={diff < 0 ? "better" : diff > 0 ? "worse" : ""}>{signed(diff, 3)}</b>
       <span>words from target<br />relative to control</span>
     </div>
-    <p>The learning creator averaged <b>{a.mean_distance.toFixed(3)}</b> words outside the target. The control averaged <b>{c.mean_distance.toFixed(3)}</b>.</p>
+    <p>The {audit ? "trained" : "learning"} creator averaged <b>{a.mean_distance.toFixed(3)}</b> words outside the target. The control averaged <b>{c.mean_distance.toFixed(3)}</b>.</p>
     <div className="pair-bar" aria-hidden="true">
       <span style={{ flex: m.improved }} /><span style={{ flex: m.tied }} /><span style={{ flex: m.regressed }} />
     </div>
     <div className="pair-key"><span>{n(m.improved)} better</span><span>{n(m.tied)} tied</span><span>{n(m.regressed)} worse</span></div>
     <p className="quiet">The choice changed in {n(m.changed)} of {n(m.pairs)} comparisons.</p>
     <Disclosure title="More outcomes">
-      <table><thead><tr><th>Outcome</th><th>Learning</th><th>Control</th></tr></thead><tbody>
+      <table><thead><tr><th>Outcome</th><th>{audit ? "Trained" : "Learning"}</th><th>Control</th></tr></thead><tbody>
         <tr><th>In target</th><td>{pct(a.in_band_rate, 1)}</td><td>{pct(c.in_band_rate, 1)}</td></tr>
         <tr><th>All three in target</th><td>{n(a.all_in_band)}</td><td>{n(c.all_in_band)}</td></tr>
         <tr><th>Reached miss limit</th><td>{n(a.gave_up)}</td><td>{n(c.gave_up)}</td></tr>
@@ -123,6 +125,7 @@ function Breadth({ summary }: { summary: Summary }) {
     <p className="quiet">Each trial starts from the same rates. Repetition tests different layout samples on these dates. It cannot establish performance on fresh news.</p>
     {summary.construction && <Disclosure title="Grid searches and variety">
       <p>Across {n(summary.construction.pools)} daily searches, the creator kept {n(summary.construction.layouts)} layouts with {n(summary.construction.combinations)} eligible clue combinations. Totals include repeats across searches.</p>
+      {!!summary.construction.reused_pools && <p>In {n(summary.construction.reused_pools)} searches, no new valid layouts were available. Both creators used the original pool for that date.</p>}
       <p>Both creators together chose {n(summary.unique_answer_sets!)} distinct sets of eight answers. Changing only the grid or a clue counts as a different puzzle with the same answer set.</p>
       {summary.exposure && <p>Learning draws on {n(summary.exposure.adaptive.unique_answers)} distinct answers from {n(summary.exposure.adaptive.unique_articles)} articles.</p>}
     </Disclosure>}
@@ -147,13 +150,14 @@ function Breadth({ summary }: { summary: Summary }) {
 
 function Rates({ data }: { data: Replay }) {
   const { update, state_after, state_before } = data;
+  const groups = CELLS.filter(key => state_after.counts[key]);
   const rate = (counts: Policy["counts"][keyof Policy["counts"]]) => counts[0] / (counts[1] + counts[0]);
   return <div className="rates">
     <div className="between"><h3>{update ? "What changed" : state_after.round ? "Rates after five updates" : "Initial rates"}</h3>
       <span className="quiet">Round {state_after.round}</span>
     </div>
     {update && <p>{update.explanation}</p>}
-    {CELLS.map(cell => {
+    {groups.map(cell => {
       const a = rate(state_before.counts[cell]), b = rate(state_after.counts[cell]);
       const counts = state_after.counts[cell];
       const delta = update?.delta[cell];
@@ -166,10 +170,11 @@ function Rates({ data }: { data: Replay }) {
       </div>;
     })}
     <Disclosure title="How the rates work">
-      <p>The editor labels a clue direct when it uses enough headline wording. The reader’s topic determines whether the full story is available. Crossing the two gives four groups.</p>
+      <p>The editor counts the clue’s informative words that also appear in the headline. A reader with the full story gets a direct or indirect clue. A direct clue quotes the headline with a blank or shares at least two terms and 40% of its words.</p>
+      {groups.includes("headline_partial") && <p>For readers with just the headline, a blank in the title or at least two shared terms covering half the clue gives strong support. Of the rest, those with at least 20% shared terms are partial. The others have low support.</p>}
       <p>Each rate is hits divided by attempts, starting with a small prior count. Each confirmed answer adds a hit. A wrong answer or blank adds a miss. Stopping leaves later entries uncounted.</p>
       <table><thead><tr><th>Including prior</th><th>Hits</th><th>Misses</th></tr></thead>
-        <tbody>{CELLS.map(key => <tr key={key}><th>{CELL[key]}</th>
+        <tbody>{groups.map(key => <tr key={key}><th>{CELL[key]}</th>
           {state_after.counts[key].map((v, i) => <td key={i}>{v}</td>)}</tr>)}</tbody>
       </table>
     </Disclosure>
@@ -218,7 +223,7 @@ function LearningBody({ trace, run, rounds }: { trace: Replay; run: RunDetail; r
       {summary?.unique_puzzles && <div className="context-note"><Info />Run-wide comparisons include every saved trial. The selected puzzle is trial {n(row.trial)}, round {row.round}.</div>}
       <div className={rounds.length > 1 ? "insights" : ""}>
         <Timeline trace={trace} run={run} rounds={rounds} />
-        {comparisonReady ? <Paired matched={summary!.matched!} /> :
+        {comparisonReady ? <Paired matched={summary!.matched!} audit={run.kind === "audit"} /> :
         <section className="panel-section overview">
           <h2>{run.kind === "finals" ? "Frozen evaluation" : "One puzzle"}</h2>
           <p>{summary?.explanation || "The creator used its initial rates for this puzzle. Training updates the rates after each day."}</p>

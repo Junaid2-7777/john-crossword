@@ -29,7 +29,7 @@
   display: block; padding-top: .9cqi; transform-origin: 50% 80%;
 }
 .tile .number {
-  color: inherit; font-size: 2.25cqi; line-height: 1; font-weight: 650; position: absolute;
+  color: inherit; font-size: clamp(9px, 2.55cqi, 13px); line-height: 1; font-weight: 650; position: absolute;
   left: .61cqi; top: .47cqi; letter-spacing: -.02em;
 }
 .tile.selected { background: var(--lime); }

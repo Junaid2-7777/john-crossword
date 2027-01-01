@@ -32,7 +32,7 @@ function Readers({ who, select, result }: { who: Person; select: (id: Person) =>
 function Change({ trace, control }: { trace: Replay; control: boolean }) {
   const { mark, run } = useApp();
   const update = trace.update;
-  const top = update && [...CELLS].sort((a, b) =>
+  const top = update && CELLS.filter(cell => update.delta[cell]).sort((a, b) =>
     Math.abs(update.rates_after[b] - update.rates_before[b]) -
     Math.abs(update.rates_after[a] - update.rates_before[a]))[0];
   const scores = (control ? trace.control! : trace).metrics;
@@ -47,6 +47,7 @@ function Change({ trace, control }: { trace: Replay; control: boolean }) {
       : <><div className="shift"><span>Readers in the 5–6 target</span><strong>{scores.in_band} of 3</strong></div>
         <p>{control ? "The control always chooses from the initial rates." : run?.kind === "practice"
           ? "One puzzle using initial rates. Run a five-round test to update them."
+          : run?.kind === "audit" ? "Both follow-up puzzles use the rates learned after round five."
           : "All final puzzles use the rates learned after round five."}</p></>}
   </div>;
 }
@@ -252,7 +253,7 @@ export function Stage({ trace, control = false }: { trace: Replay; control?: boo
     </div>
     <AttemptList ordered={ordered} moves={moves} index={index} who={who} control={control}
       pick={i => show(i, true)} inspect={i => show(i, false)} />
-    {inspecting && <Inspect result={result} who={who} word={word} move={move} close={() => inspect(false)} />}
+    {inspecting && <Inspect result={result} who={who} word={word} close={() => inspect(false)} />}
     <div className="below-links"><a href={href("play", mark)}>Play this puzzle <ArrowRight /></a></div>
   </>;
 }
