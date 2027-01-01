@@ -312,11 +312,12 @@ class History:
     def stream(self, key, *, headers=False):
         """Bounded reads leave the worker free to append during a large export."""
         end = self.get(key)["done"]
+        columns = "position,header" if headers else "position,header,payload"
         for start in range(1, end + 1, 128):
             stop = min(start + 127, end)
             with self._lock:
                 batch = self.db.execute(
-                    "SELECT position,header,payload FROM items WHERE run_id=? AND position BETWEEN ? AND ? "
+                    f"SELECT {columns} FROM items WHERE run_id=? AND position BETWEEN ? AND ? "
                     "ORDER BY position",
                     (key, start, stop),
                 ).fetchall()

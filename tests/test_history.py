@@ -1,6 +1,7 @@
 """SQLite recovery, immutable package import, exact detail replay, and live controls."""
 
 import json
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -185,6 +186,25 @@ class HistoryTests(unittest.TestCase):
             result = self._run()
         self.assertEqual(result["status"], "failed")
         self.assertIn("Missing round", result["error"])
+
+    def test_header_stream_does_not_read_sqlite_payloads(self):
+        self._create(trials=1)
+        self._run()
+        expected = self.store.page("test")["items"]
+
+        def deny_payload(action, table, column, db, caller):
+            if action == sqlite3.SQLITE_READ and table == "items" and column == "payload":
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        self.store.db.set_authorizer(deny_payload)
+        try:
+            self.assertEqual(list(self.store.stream("test", headers=True)), expected)
+            with self.assertRaises(sqlite3.DatabaseError):
+                list(self.store.stream("test"))
+        finally:
+            self.store.db.set_authorizer(None)
+        self.assertEqual(len(list(self.store.stream("test"))), 5)
 
     def test_read_only_reference_requires_checked_reconstruction(self):
         self._create(trials=2)

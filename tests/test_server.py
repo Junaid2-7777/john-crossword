@@ -1,14 +1,18 @@
 """Exercise the local app over real loopback HTTP, including a fresh isolated game."""
 
+import csv
 import gzip
 import http.client
+import io
 import json
 import tempfile
 import threading
 import time
 import unittest
 import zipfile
+from itertools import repeat
 from pathlib import Path
+from unittest.mock import patch
 
 from engine import server
 from engine.history import History
@@ -132,6 +136,94 @@ class ServerTests(unittest.TestCase):
         self.request(self.base + "/improvement.md", expected=404)
         self.request(self.base + "/rounds/350", expected=404)
         self.request(self.base + "/rounds?limit=1000", expected=400)
+
+    def test_csv_stream_starts_early_and_escapes_only_unsafe_text(self):
+        sample = next(self.app.store.stream(self.key, headers=True))
+        cells = ["=SUM(1,2)", " +1", "-1", "@x", "\ttext", "\rtext", "\ntext", "＝SUM(1,2)"]
+        consumed = []
+
+        def rows(key, *, headers):
+            self.assertEqual((key, headers), (self.key, True))
+            for i in range(259):
+                consumed.append(i)
+                value = cells[i] if i < len(cells) else 'café, "quoted"'
+                yield {**sample, "position": i + 1, "choice_id": value, "delta": -0.5}
+
+        with patch.object(self.app.store, "stream", rows):
+            chunks = server._summary_csv(self.app.store, self.key)
+            first = next(chunks)
+            self.assertEqual(len(consumed), 128)
+            body = first + b"".join(chunks)
+        data = list(csv.DictReader(io.StringIO(body.decode(), newline="")))
+        self.assertEqual([int(row["position"]) for row in data], list(range(1, 260)))
+        self.assertEqual([row["choice"] for row in data[: len(cells)]], ["'" + v for v in cells])
+        self.assertEqual(data[-1]["choice"], 'café, "quoted"')
+        self.assertEqual(data[-1]["adaptive_minus_control"], "-0.5")
+        self.assertEqual(data[-1]["control_sports_fan"], "")
+        self.assertEqual(data[-1]["record_sha256"], sample["digest"])
+
+    def test_csv_head_get_and_json_reuse_one_connection(self):
+        path = self.base + "/rounds.csv"
+        conn = http.client.HTTPConnection("127.0.0.1", self.http.server_port, timeout=10)
+        self.addCleanup(conn.close)
+        conn.connect()
+        original = conn.sock
+        sample = next(self.app.store.stream(self.key, headers=True))
+        for encoding in ("identity", "gzip", "gzip;q=0"):
+            headers = {"Accept-Encoding": encoding}
+            with patch.object(self.app.store, "stream", side_effect=AssertionError("HEAD read rows")):
+                conn.request("HEAD", path, headers=headers)
+                head = conn.getresponse()
+                self.assertEqual(head.status, 200)
+                self.assertEqual(head.read(), b"")
+            with patch.object(self.app.store, "stream", return_value=repeat(sample, 259)):
+                conn.request("GET", path, headers=headers)
+                response = conn.getresponse()
+                body = response.read()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.getheader("Transfer-Encoding"), "chunked")
+            self.assertIsNone(response.getheader("Content-Length"))
+            self.assertEqual(response.getheader("Content-Type"), "text/csv; charset=utf-8")
+            self.assertEqual(
+                response.getheader("Content-Disposition"),
+                f'attachment; filename="{self.key}-rounds.csv"',
+            )
+            for header in ("Content-Encoding", "Content-Type", "Content-Disposition"):
+                self.assertEqual(head.getheader(header), response.getheader(header))
+            if encoding == "gzip":
+                self.assertEqual(response.getheader("Content-Encoding"), "gzip")
+                body = gzip.decompress(body)
+            else:
+                self.assertIsNone(response.getheader("Content-Encoding"))
+            rows = list(csv.reader(io.StringIO(body.decode(), newline="")))
+            self.assertEqual(len(rows), 260)
+            self.assertEqual(
+                ",".join(rows[0]),
+                "position,trial,round,date,sports_fan,entertainment_fan,current_affairs_fan,"
+                "control_sports_fan,control_entertainment_fan,control_current_affairs_fan,"
+                "in_band,mean_distance,adaptive_minus_control,gave_up,plays,attempts,choice,record_sha256",
+            )
+            self.assertEqual(rows[1][:4], ["1", "1", "1", "2026-12-18"])
+            conn.request("GET", "/api/info")
+            self.assertEqual(json.loads(conn.getresponse().read())["app"], "john-crossword")
+            self.assertIs(conn.sock, original)
+        for method in ("GET", "HEAD"):
+            self.request("/api/runs/missing/rounds.csv", method=method, expected=404)
+
+    def test_csv_midstream_failure_cannot_appear_complete(self):
+        sample = next(self.app.store.stream(self.key, headers=True))
+
+        def broken(key, *, headers):
+            for _ in range(128):
+                yield sample
+            raise ValueError("Missing round in journal")
+
+        with (
+            patch.object(self.app.store, "stream", broken),
+            self.assertLogs(level="ERROR"),
+            self.assertRaises(http.client.IncompleteRead),
+        ):
+            self.request(self.base + "/rounds.csv", headers={"Accept-Encoding": "identity"})
 
     def test_optional_human_game_has_a_mask_and_no_key(self):
         public = self.request(self.game)

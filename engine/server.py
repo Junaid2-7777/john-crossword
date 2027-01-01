@@ -13,6 +13,7 @@ import re
 import secrets
 import threading
 import zipfile
+import zlib
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -47,8 +48,11 @@ _MAX_BODY = 32_768
 
 
 class Reply:
-    def __init__(self, data, kind="application/json; charset=utf-8", name=None, status=200):
-        self.body = data if isinstance(data, bytes) else canonical(data)
+    def __init__(
+        self, data, kind="application/json; charset=utf-8", name=None, status=200, *, stream=False
+    ):
+        self.stream = stream
+        self.body = data if stream or isinstance(data, bytes) else canonical(data)
         self.kind = kind
         self.name = name
         self.status = status
@@ -72,7 +76,17 @@ def _paging(query):
     return {"offset": _number(query, "offset", 0), "limit": _number(query, "limit", 25)}
 
 
+def _csv_cell(value):
+    # Imported headers can contain arbitrary strings. Keep negative numeric deltas numeric.
+    if isinstance(value, str) and value.lstrip(" \ufeff").startswith(
+        ("=", "+", "-", "@", "\t", "\r", "\n", "＝", "＋", "－", "＠")
+    ):
+        return "'" + value
+    return value
+
+
 def _summary_csv(store, key):
+    """Yield UTF-8 batches while the worker can continue appending to the journal."""
     result = io.StringIO(newline="")
     writer = csv.writer(result)
     writer.writerow(
@@ -93,26 +107,45 @@ def _summary_csv(store, key):
             "record_sha256",
         ]
     )
-    for r in store.stream(key, headers=True):
-        writer.writerow(
-            [
-                r["position"],
-                r["trial"],
-                r["round"],
-                r["date"],
-                *(r["scores"][who] for who in PERSONAS),
-                *((r["control_scores"] or {}).get(who) for who in PERSONAS),
-                r["in_band"],
-                r["distance"],
-                r["delta"],
-                r["gave_up"],
-                r["plays"],
-                r["attempts"],
-                r["choice_id"],
-                r["digest"],
-            ]
+    for i, r in enumerate(store.stream(key, headers=True), 1):
+        row = (
+            r["position"],
+            r["trial"],
+            r["round"],
+            r["date"],
+            *(r["scores"][who] for who in PERSONAS),
+            *((r["control_scores"] or {}).get(who) for who in PERSONAS),
+            r["in_band"],
+            r["distance"],
+            r["delta"],
+            r["gave_up"],
+            r["plays"],
+            r["attempts"],
+            r["choice_id"],
+            r["digest"],
         )
-    return result.getvalue().encode("utf8")
+        writer.writerow(_csv_cell(value) for value in row)
+        if i % 128 == 0:
+            yield result.getvalue().encode()
+            result.seek(0)
+            result.truncate(0)
+    if result.tell():
+        yield result.getvalue().encode()
+
+
+def _gzip_chunks(chunks):
+    compressor = zlib.compressobj(level=4, wbits=31)
+    for chunk in chunks:
+        yield compressor.compress(chunk) + compressor.flush(zlib.Z_SYNC_FLUSH)
+    yield compressor.flush()
+
+
+def _accepts_gzip(header):
+    for entry in header.lower().split(","):
+        encoding, _, options = entry.partition(";")
+        if encoding.strip() == "gzip":
+            return not re.fullmatch(r"\s*q\s*=\s*0(?:\.0*)?\s*", options)
+    return False
 
 
 class App:
@@ -197,7 +230,13 @@ class App:
 
     def _download_run(self, key, which):
         if which == "rounds.csv":
-            return Reply(_summary_csv(self.store, key), "text/csv; charset=utf-8", key + "-rounds.csv")
+            self.store.get(key)  # Return 404 for unknown runs before sending headers, including HEAD.
+            return Reply(
+                _summary_csv(self.store, key),
+                "text/csv; charset=utf-8",
+                key + "-rounds.csv",
+                stream=True,
+            )
         record = self.store.get(key, detail=True)
         report = record.pop("report")
         if which == "summary.json":
@@ -236,7 +275,9 @@ class App:
         if not path.startswith("/api/"):
             return self.static(path)
         if path == "/api/info":
-            return Reply({"app": APP_ID, "engine": self.library.code["digest"], "instance": self.instance})
+            return Reply(
+                {"app": APP_ID, "engine": self.library.code["digest"], "instance": self.instance}
+            )
         if path == "/api/bootstrap":
             return Reply(self.bootstrap())
         if path == "/api/live":
@@ -356,16 +397,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def _reply(self, response):
         data = response.body
+        chunked = response.stream and self.request_version == "HTTP/1.1"
         compressed = (
-            len(data) > 2048
-            and "gzip" in self.headers.get("Accept-Encoding", "")
+            (response.stream or len(data) > 2048)
+            and _accepts_gzip(self.headers.get("Accept-Encoding", ""))
             and (response.kind.startswith(("text/", "application/json", "image/svg")))
         )
         if compressed:
-            data = gzip.compress(data, compresslevel=4, mtime=0)
+            data = (
+                _gzip_chunks(data) if response.stream else gzip.compress(data, compresslevel=4, mtime=0)
+            )
         self.send_response(response.status)
         self.send_header("Content-Type", response.kind)
-        self.send_header("Content-Length", str(len(data)))
+        if not response.stream:
+            self.send_header("Content-Length", str(len(data)))
+        elif chunked:
+            self.send_header("Transfer-Encoding", "chunked")
+        else:
+            self.send_header("Connection", "close")
+            self.close_connection = True
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -384,8 +434,18 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Invalid file name")
             self.send_header("Content-Disposition", f'attachment; filename="{response.name}"')
         self.end_headers()
-        if self.command != "HEAD":
+        if self.command == "HEAD":
+            return
+        if not response.stream:
             self.wfile.write(data)
+            return
+        for chunk in data:
+            if chunk:
+                if chunked:
+                    chunk = f"{len(chunk):X}\r\n".encode() + chunk + b"\r\n"
+                self.wfile.write(chunk)
+        if chunked:
+            self.wfile.write(b"0\r\n\r\n")
 
     def _route(self):
         self._check()
@@ -428,6 +488,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self._reply(response)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
+            self.close_connection = True
+        except Exception:
+            # Headers are already committed. An incomplete chunked body signals
+            # failure to the client without mixing error text into its download.
+            logging.exception("Local response interrupted")
             self.close_connection = True
 
     do_POST = do_GET
