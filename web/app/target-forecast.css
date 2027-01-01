@@ -1,0 +1,85 @@
+/* The headline counts refer to puzzles and to individual plays respectively. */
+/* Keep offscreen reader labels inside the scrolling sheet, below its fixed header. */
+.study-block.evaluation { position: relative; gap: 9px; }
+.evaluation + .evaluation { padding-top: 18px; }
+.evaluation .disclosure summary { min-height: 43px; padding-block: 9px; }
+.target-check + .disclosure { margin-top: -9px; }
+.target-finals {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  column-gap: 12px; row-gap: 10px; margin-block: 7px;
+}
+.target-finals dt { color: var(--gray); font-size: .89rem; font-weight: 560; }
+.target-finals dd {
+  display: flex; align-items: baseline; gap: 7px;
+  font: 550 1.55rem/1.3 var(--display); letter-spacing: -.025em;
+}
+.target-finals dd small { font: 490 .875rem/1 var(--font); letter-spacing: 0; color: var(--ink); }
+.target-finals > div { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.target-finals > div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.target-finals > div:first-child dt { color: var(--ink); font-weight: 670; }
+.target-finals > div:first-child dd { font-size: 2.15rem; line-height: 1.1; color: var(--deep); }
+
+.target-choices, .target-errors {
+  width: 100%; border-collapse: collapse; font-size: .915rem; text-align: right; line-height: 1.35;
+}
+.evaluation :is(th, td) { padding: 6px 10px; }
+.evaluation th:first-child { text-align: left; }
+.evaluation th { font-weight: 530; }
+.evaluation thead th { color: var(--gray); font-size: .855rem; font-weight: 580; }
+.evaluation thead tr { border-bottom: 1px solid var(--line); }
+.evaluation tbody tr + tr { border-top: 1px solid var(--line); }
+.evaluation tbody tr:first-child { background: var(--paper); }
+.evaluation tbody tr:first-child :is(th, td) { font-weight: 690; }
+.evaluation .target-choices tbody tr:first-child { font-size: .99rem; }
+.target-choices td { width: 24%; }
+.target-choices :is(th, td):nth-child(2) { color: var(--deep); }
+.target-check summary small { margin-left: auto; color: var(--ink); text-align: right; }
+.target-check summary:hover small { color: inherit; }
+.target-check .disclosure[open] { scroll-margin-top: 12px; }
+.target-check .disclosure > div { gap: 11px; padding-block: 4px 16px; }
+.target-check .disclosure > div > p:first-child { font-size: .925rem; }
+.study .target-dates button { min-height: 30px; padding-block: 6px; }
+.target-plot { display: grid; gap: 2px; }
+.target-row {
+  display: grid; align-items: center; grid-template-columns: 134px minmax(0, 1fr) 65px 74px 55px;
+  gap: 7px; min-height: 38px; padding: 4px 8px; border-radius: 7px;
+  font-size: .91rem; text-align: right; line-height: 1.35;
+}
+.target-row:first-child { padding-block: 2px; min-height: 25px; font-size: .82rem; color: var(--gray); }
+.target-row > span:first-child, .target-row > span:last-child {
+  display: flex; gap: 5px; align-items: center; font-weight: 600; text-align: left;
+}
+.target-row > span:last-child { justify-content: center; }
+.target-row .reader-icon svg.lucide { height: 16px; width: 16px; }
+.target-row .right svg.lucide { color: var(--leaf); width: 16px; height: 16px; stroke-width: 2.6; }
+.target-row:not(:first-child) > span:last-child { font-weight: 680; }
+.target-row:first-child > span:nth-child(n+3) { display: flex; gap: 5px; align-items: center; }
+.target-row:first-child > span:is(:nth-child(3), :nth-child(4)) { justify-content: flex-end; }
+button.target-row:hover { background: var(--paper); }
+button.target-row[aria-pressed=true] { color: var(--deep); background: var(--sky); font-weight: 660; }
+.target-axis { display: flex; justify-content: space-between; font-size: .78rem; }
+.target-track {
+  position: relative; display: block; height: 2px; margin-inline: 7px;
+  background: var(--rule); border-radius: 1px;
+}
+.target-track::before {
+  content: ""; position: absolute; top: -5px; height: 12px;
+  left: 50%; width: 1px; background: #9fa6b1;
+}
+.target-track i { display: block; position: absolute; top: -1px; height: 4px; background: #7187d5; }
+.target-initial, .target-updated { display: block; border-radius: 50%; }
+.target-initial { width: 12px; height: 12px; border: 2px solid var(--gray); background: white; }
+.target-updated { width: 8px; height: 8px; background: var(--blue); }
+.target-track span { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.target-track .target-updated { box-shadow: 0 0 0 1px var(--surface); }
+.target-result { padding: 10px 9px; border-block: 1px solid var(--line); }
+.target-result > div { display: grid; gap: 2px; }
+.target-result span { font-size: .87rem; color: var(--gray); }
+.target-errors td { width: 21%; }
+.target-errors td:last-child { font-weight: 620; }
+.target-errors .better { color: var(--leaf); }
+.target-errors .worse { color: var(--red); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .target-track :is(i, span) { transition: left .25s var(--ease), width .25s var(--ease); }
+}

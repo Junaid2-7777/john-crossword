@@ -10,6 +10,7 @@ import type { Studies } from "@/lib/studies";
 import { StudyExplorer } from "./studies";
 import { comparison, ComparisonRounds, recordedRounds, type RoundScope } from "./comparison-rounds";
 import { Transfer, type TransferResult } from "./transfer";
+import { TargetForecast, type TargetReport } from "./target-forecast";
 import { VerifyResults } from "./verification";
 import { Wording, type WordingReport } from "./wording";
 import { href, KIND, n, pct, PERSON, signed, stamp, target, useApp, useData, when } from "@/lib/local";
@@ -19,6 +20,7 @@ type Receipt = { digest: string; wire_checks: number; replayed_plays: number; at
 export type Experiment = {
   id: string; kind: Kind; config: Config; plays: number; attempts: number; total: number;
   articles: number; summary: Summary; rows: Row[]; receipt: Receipt | null; send_date: string | null;
+  target_forecast?: TargetReport;
 };
 export type Overview = {
   experiments: Experiment[]; files: string[]; studies?: Studies; transfer?: TransferResult; wording?: boolean;
@@ -53,23 +55,32 @@ function Scores({ item }: { item: Experiment }) {
 function Comparison({ exp }: { exp: Experiment }) {
   const paired = exp.summary.matched!;
   const training = exp.kind === "training";
+  const label = training ? "Training" : "Follow-up";
+  const creator = training ? "Learning" : "Trained";
   const delta = paired.mean_distance_delta;
-  return <section className="study-block">
+  const sides = [paired.adaptive, paired.control];
+  return <section className="study-block evaluation" aria-label={label}>
     <div className="between">
-      <h3>{training ? <GraduationCap /> : <BookMarked />}{training ? "Training" : "Follow-up"}</h3>
+      <h3>{training ? <GraduationCap /> : <BookMarked />}{label}</h3>
       <Visit view="learning" exp={exp} name="Inspect" />
     </div>
-    <p>{training ? "Both started alike. Compare rounds 2–5." :
-      "Two new days with the learned rates held fixed."}</p>
-    <div className="study-delta">
-      <div><small>Control</small><b>{paired.control.mean_distance.toFixed(3)}</b></div>
-      <div><small>{training ? "Learning" : "Trained"}</small><b>{paired.adaptive.mean_distance.toFixed(3)}</b></div>
-      <div className={delta < 0 ? "better" : delta > 0 ? "worse" : ""}>
-        <small>{delta < 0 ? "Closer by" : delta > 0 ? "Farther by" : "No change"}</small>
-        <b>{Math.abs(delta).toFixed(3)}</b>
-      </div>
-    </div>
-    <p className="quiet">Mean words outside the target per reader. Lower is better.</p>
+    <p>{training ? "Both creators started alike. Compare their puzzle choices in rounds 2–5." :
+      "Two new dates. Each creator chose puzzles with its rates held fixed."}</p>
+    <table className="target-choices" aria-label={label + " puzzle choices"}>
+      <thead><tr><th scope="col">Target of 5–6 solves</th><th scope="col">{creator}</th><th scope="col">Fixed control</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">All three readers in range</th>
+          {sides.map((s, i) => <td key={i}>{s.all_in_band} / {paired.pairs}</td>)}</tr>
+        <tr><th scope="row">Reader scores in range</th>
+          {sides.map((s, i) => <td key={i}>{s.in_band} / {s.plays}</td>)}</tr>
+        <tr><th scope="row">Mean words outside 5–6</th>
+          {sides.map((s, i) => <td key={i}>{s.mean_distance.toFixed(3)}</td>)}</tr>
+      </tbody>
+    </table>
+    <p className="quiet">{delta === 0 ? "Both creators had the same mean distance per reader." :
+      <>With {training ? "learning" : "trained rates"}, the mean gap per reader was{" "}
+        <b className={delta < 0 ? "better" : "worse"}>{Math.abs(delta).toFixed(3)} words {delta < 0 ? "smaller" : "larger"}</b>.</>}</p>
+    <TargetForecast data={exp.target_forecast} run={exp.id} kind={exp.kind} />
     <Disclosure title={training ? "All five training puzzles" : "Both follow-up puzzles"}>
       <Scores item={exp} />
       <p>The creator came closer on {paired.improved} dates, tied on {paired.tied} and was farther away on {paired.regressed}.</p>
@@ -77,22 +88,37 @@ function Comparison({ exp }: { exp: Experiment }) {
   </section>;
 }
 
+function FinalScores({ item }: { item: Experiment }) {
+  const { target_forecast: report, rows } = item;
+  if (!rows.length) return null;
+  const joint = report?.all_in_band ?? rows.filter(row => row.in_band === PEOPLE.length).length;
+  const individual = report?.in_band ?? rows.reduce((sum, row) => sum + row.in_band, 0);
+  const distance = report?.mean_distance ?? rows.reduce((sum, row) => sum + row.distance, 0) / rows.length;
+  return <dl className="target-finals" aria-label="Final puzzle outcomes">
+    <div><dt>All three in range</dt><dd>{joint} / {rows.length} <small>puzzles</small></dd></div>
+    <div><dt>Scores in range</dt><dd>{individual} / {rows.length * PEOPLE.length} <small>plays</small></dd></div>
+    <div><dt>Mean gap from 5–6</dt><dd>{distance.toFixed(3)} <small>words</small></dd></div>
+  </dl>;
+}
+
 function Evaluation({ data }: { data: Overview }) {
   const { boot } = useApp();
   const end = data.experiments.find(e => e.kind === "finals");
   const last = boot.library.editions.find(row => row.date === end?.rows.at(-1)?.date);
-  const inBand = end?.rows.reduce((sum, row) => sum + row.in_band, 0);
   const learning = data.experiments.find(e => e.kind === "training");
   const audit = data.experiments.find(e => e.kind === "audit");
   return <>
-    {end && <section className="study-block">
-      <h3><Target />Final puzzles</h3>
-      <div className="study-lead"><b>{inBand} / {end.rows.length * 3}</b> reader scores in range</div>
-      <p>All three dates were held out of training. The creator chose every board before the first final play.</p>
+    {end && <section className="study-block evaluation" aria-label="Final puzzles">
+      <div className="between">
+        <h3><Target />Final puzzles</h3>
+        <Visit exp={end} view="runs" name="Final files and sources" />
+      </div>
+      <FinalScores item={end} />
+      <p>All three dates were held out of training. The creator chose every board before the first final play. There were no final control puzzles.</p>
       {last && last.retrieved_at.startsWith(last.date) && <p className="quiet">The last edition covers the start of {when(last.date)} through {stamp(last.retrieved_at, true)}. Later stories are outside the snapshot.</p>}
       {end.send_date === "2027-01-02" && <p className="quiet">Both scheduled inventory checks failed. Early research had exposed some 1 January headlines to the author. The engine first used this edition for the final run.</p>}
       <Scores item={end} />
-      <Visit exp={end} view="runs" name="Final files and sources" />
+      <TargetForecast data={end.target_forecast} run={end.id} kind={end.kind} />
     </section>}
     {learning && <Comparison exp={learning} />}
     {audit && <Comparison exp={audit} />}
