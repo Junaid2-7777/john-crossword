@@ -51,6 +51,7 @@ _FIELDS = {
     "editorial_review": "sheet_digest dates slots",
     "final_review": "finals_digest packet_digest review_digests totals flags",
     "source_audit": "training_digest finals_digest state inventory totals digest",
+    "feedback_audit": "training_digest first_changed decisions overall groups outcomes digest",
     "subject_review": "packet_digest tables_digest sampled changed_before changed_after",
     "wording_review": "packet_digest tables_digest original revision distinct",
 }
@@ -62,6 +63,7 @@ _DERIVED = {
     "editorial_review",
     "final_review",
     "source_audit",
+    "feedback_audit",
     "subject_review",
     "wording_review",
 }

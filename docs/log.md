@@ -504,3 +504,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Added a [feedback check](build/feedback_plan.md) before the training choices. It uses one earlier checkpoint at a time, then tests what changes if one recorded observation is left out of the counts. All other observations stay fixed. The check never plays a hypothetical alternative.
 - The [reader of saved feedback](../engine/feedback.py) verifies the recorded updates and both exact endpoint choices. In the first trial at all three practice budgets, round five had 96 earlier attempts. With ten articles per topic, 27 distinct omissions across the checkpoints still produced one puzzle. The 100 and full budgets each produced two puzzles across 24 distinct omissions and the intact checkpoints.
 - The 25 focused tests passed on both Python 3.11 and 3.14. These include a new grid search on trial two, independent recalculation after each omitted observation, evidence restricted to earlier rounds and rejection of a changed input. The log includes the first requests which used incomplete archive IDs and received a rejection.
+
+### 16:00 · Check individual outcomes without pooling
+
+- Finished 23 December with 344 retained articles out of 618 indexed, bringing the first three training dates to 1,042 articles. Collection moved to the 599 indexed stories for 24 December. The training choices still await all five days.
+- Added a [second count](../tools/feedback_audit.py) that starts from the original priors and rebuilds every omission independently from the recorded guesses and answer key. It checks the rate, sample, exact selection and forecast loss against the grouped method. It never plays a proposed alternative.
+- All 27 feedback, decision and HTTP tests passed on Python 3.11 and 3.14, including corrupt group counts, a changed forecast and a return to an earlier choice.

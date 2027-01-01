@@ -11,6 +11,8 @@ from creator import policy
 from engine import feedback, formal, history, jobs
 from engine.edition import Edition
 from tests.test_history import FixtureLibrary
+from tools import feedback_audit
+from tools.benchmark_study import _evidence
 
 
 class FeedbackTests(unittest.TestCase):
@@ -182,3 +184,36 @@ class FeedbackTests(unittest.TestCase):
             store.one.assert_not_called()
         with patch.object(self.library, "fingerprint", "different"), self.assertRaises(ValueError):
             feedback.inspect(self.library, self.db, "test", 5)
+
+    def test_full_audit_recounts_each_actual_attempt_and_keeps_recurring_choices(self):
+        with patch.object(Edition, "play", side_effect=AssertionError("no new play")):
+            report = feedback_audit.build(self.library, self.training)
+        decisions = report["decisions"]
+        self.assertEqual([r["round"] for r in decisions], [2, 3, 4, 5])
+        for i, item in enumerate(decisions, 1):
+            self.assertEqual(len(item["selections"]), i + 1)
+            self.assertEqual(item["selections"][-1]["id"], self.train_rows[i]["choice"]["id"])
+            tested = sum(
+                len(play["attempts"]) for row in self.train_rows[:i] for play in row["puzzle"]["plays"]
+            )
+            self.assertEqual(tested, item["tested"])
+            self.assertTrue(item["smallest"])
+        for key, value in report["overall"].items():
+            self.assertEqual(sum(r[key] for r in decisions), value)
+            self.assertEqual(sum(r[key] for r in report["groups"].values()), value)
+            self.assertEqual(sum(r[key] for r in report["outcomes"].values()), value)
+        self.assertIn("Back to control", feedback_audit.markdown(report))
+        self.assertEqual(_evidence("feedback_audit", report)["result"], report)
+        path = {"selections": [{"id": x} for x in "XYXZX"]}
+        self.assertEqual(feedback_audit._path(path), "A → B → A → C → A")
+
+    def test_recount_catches_altered_omission_even_if_profile_counts_agree(self):
+        earlier, target = self.train_rows[:2], self.train_rows[2]
+        book = self.library.edition(target["date"])
+        last = feedback.trace(book, earlier, target)["checkpoints"][-1]
+        last["omissions"][0]["pick"]["loss"] += 1
+        with self.assertRaisesRegex(ValueError, "actual outcome"):
+            feedback_audit._confirm(book, earlier, target, last)
+        last["omissions"].pop()
+        with self.assertRaisesRegex(ValueError, "attempted slots"):
+            feedback_audit._confirm(book, earlier, target, last)

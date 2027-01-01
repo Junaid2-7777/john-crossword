@@ -11,6 +11,18 @@ Each switch answers one question. Holding the date, news, search, eligible layou
 
 The evidence concerns this particular search and the choice it produced. The smallest reproducing set does not establish a uniquely important rate, and forecasts are estimates. The experiment never runs on held-back dates or during an active session.
 
+## Trace one guess
+
+In **Learning**, choose **Trace feedback** after round one of a completed trial. Keep the scoring day fixed. Move the slider back to **Start** for the control puzzle. Each step forward uses one more completed round of feedback. The last step must recover the stored learning choice.
+
+The five lines show how the estimates changed. In the grid of recorded attempts, choose a reader and step to see the original clue, guess and hit or miss. Arrow keys move through attempts. Use the replay link to return to that exact guess. The remaining slots after an early stop contribute nothing.
+
+Leaving out that observation decreases just one count by one. The [engine](../../engine/feedback.py) asks the selector which puzzle it would choose with the changed rate, using the exact same options. All other guesses stay fixed. This deliberately answers a narrower question than replaying an alternate history. Another hit in the same group has exactly the same effect as any other hit there. A skipped slot can never be removed as a miss.
+
+Download **Feedback JSON** for the checkpoint counts, observations, alternative choices and forecasts. All displayed scores in this view come from an exact match with the saved learning or control puzzle. The [training check](feedback_plan.md) defines which omissions count and which dates are out of scope.
+
 ## Checks
 
 `python -B -m unittest tests.test_decision` uses invented articles to compare each subset with an independent call to the selector, check a rotated search, verify endpoints, reject mismatched inputs and protect the saved journal. The [browser test](../../web/tests/workflow.spec.ts) pauses a real practice run, saves it, resumes the same ID and compares the grid, scores, forecasts and counters with the Python output.
+
+`python -B -m unittest tests.test_feedback` checks every omission on an invented trial. A separate pass through the original attempts rebuilds the counts from scratch while leaving out each one in turn. It must agree with grouping equivalent hits and misses.
