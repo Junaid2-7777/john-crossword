@@ -262,6 +262,40 @@ class ServerTests(unittest.TestCase):
         self.request(self.game + "/check", body={"entries": {"99A": "ZZZ"}}, expected=400)
         self.assertEqual(self.request(self.base)["plays"], 3)
 
+    def test_human_can_search_exactly_one_recorded_reading_at_a_time(self):
+        run = self.request(self.base)
+        trace = self.request(self.round)
+        day = trace["puzzle"]["news_date"]
+        reading = self.library.day(day).articles
+        articles = [reading[k] for k in run["manifests"][day]["article_ids"]]
+        for person, audit in trace["audits"].items():
+            with self.subTest(person=person):
+                response = self.request(self.game + "/reading?reader=" + person)
+                self.assertEqual(set(response), {"reading", "view_hash"})
+                self.assertEqual(response["view_hash"], audit["view_hash"])
+                expected = [
+                    {"title": a["title"], "body": a["body"]}
+                    if a["topic"] == person.removesuffix("_fan")
+                    else {"title": a["title"]}
+                    for a in articles
+                ]
+                expected.sort(key=lambda a: (a["title"], a.get("body", "")))
+                self.assertEqual(response["reading"], expected)
+                self.assertEqual(len(expected), audit["evidence_counts"]["headlines"])
+                self.assertEqual(
+                    sum("body" in item for item in expected), audit["evidence_counts"]["full_articles"]
+                )
+        self.assertEqual(run["plays"], self.request(self.base)["plays"])
+
+    def test_reading_refuses_an_unrecognised_or_modified_projection(self):
+        path = self.game + "/reading"
+        for query in ("", "?reader=all", "?reader=sports", "?reader=sports_fan&answers=1"):
+            self.request(path + query, expected=400)
+        with patch.object(server, "digest", return_value="wrong"):
+            error = self.request(path + "?reader=sports_fan", expected=400)
+        self.assertIn("differs", error["error"])
+        self.assertEqual(set(error), {"error"})
+
     def test_polling_cannot_prefill_a_finished_human_puzzle(self):
         for endpoint in ("/api/bootstrap", "/api/live", "/api/runs"):
             with self.subTest(endpoint=endpoint):

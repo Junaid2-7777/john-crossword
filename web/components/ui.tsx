@@ -90,7 +90,7 @@ export function Fingerprint({ text, label }: { text: string; label: string }) {
     catch { set("select"); }
   }
   return <div className="hash"><span>{label}</span>
-    {state !== "select" ? <button type="button" onClick={copy} title={text} aria-label={`Copy ${label} ${text}`}>
+    {state !== "select" ? <button type="button" onClick={copy} title={text} aria-label={state === "copied" ? `Copied ${label}` : `Copy ${label} ${text.slice(0, 12)}…`}>
       {state === "copied" ? <><Check />Copied</> : <><code>{text.slice(0, 12)}…</code><Copy /></>}
     </button> : <input aria-label={label} readOnly value={text} onFocus={e => e.target.select()} />}
   </div>;

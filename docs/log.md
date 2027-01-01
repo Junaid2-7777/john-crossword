@@ -237,3 +237,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - A complete isolated rehearsal on ten development dates rebuilt and checked 17 boards, 51 reader sessions and 407 attempts across the three phases. The training comparison tied at 0.417 mean words outside the target. Updated and initial forecasts on identical attempts scored 0.064 and 0.128 mean squared error respectively. These are practice runs only.
 - Added the [offline report printer](build/report.md). The example always uses the earliest changed training decision. It shows measured results in either direction. Five report tests passed. Two renderings of the rehearsal yielded the same bytes. Inspected the one-page A4 image and six links. Kept all rehearsal outputs outside the submission.
+
+### 12:06 · Play beside a reader
+
+- Added [the reading panel](build/play.md). Its server checks the entire masked input against the original reader’s hash before sending that reader’s titles and permitted text. In Play, users can switch readers without clearing their search, inspect matches and enter letters. The page never requests a full replay or unrestricted news while searching.
+- All 13 server tests passed. A screen-reader naming check caught a shortened copy label that differed from the visible button. Corrected the shared control and ran TypeScript, lint, packaging and all 14 browser tests. The new test found a detail available only in a sports report, changed readers, saw no match and returned to the board on a 320-pixel phone.
+- The second full-budget benchmark sealed 50,000 pairs, 253,599 reader plays and 2,023,985 attempts. The 10-per-topic study is underway. On this laptop, the first 50,000-row index took 0.39 s to import in an independent temporary store, 0.06 s to reopen and 0.15 s to inventory the ten editions.

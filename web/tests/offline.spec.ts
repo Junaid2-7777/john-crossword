@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Overview } from "../components/results";
+import type { Reading } from "../components/reading";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { CELLS, PEOPLE, type Boot, type Game, type Replay, type Run, type Story } from "../lib/model";
@@ -180,6 +181,74 @@ test("masked play saves keyboard input, reloads, and checks a full solution loca
   await expect(sheet.locator(".paper-grid g")).toHaveCount(game.mask.join("").replaceAll("#", "").length);
   for (const label of await sheet.locator(".paper-grid text").allTextContents()) expect(label).toMatch(/^[1-8]$/);
   for (const slot of game.slots) await expect(sheet).toContainText(slot.clue);
+  expect(leaks).toEqual([]);
+});
+
+test("reader news uses only the selected projection while solving", async ({ page, request, saved }) => {
+  const path = `/api/play/${saved.mark}/reading?reader=`;
+  const [sports, screen] = await Promise.all([
+    get<Reading>(request, path + "sports_fan"),
+    get<Reading>(request, path + "entertainment_fan"),
+  ]);
+  const leaks: string[] = [];
+  const opens: string[] = [];
+  page.on("request", req => {
+    const { pathname, search } = new URL(req.url());
+    if (/^\/api\/(news|bank|runs\/.+\/(rounds|report))/.test(pathname)) leaks.push(req.url());
+    if (pathname.endsWith("/reading")) opens.push(search);
+  });
+  await page.goto(`/#play/${saved.mark}`);
+  const tools = page.getByRole("group", { name: "Puzzle resources" });
+  await expect(tools).toBeVisible();
+  expect(opens).toEqual([]);
+  await tools.getByRole("button", { name: "Reader’s news" }).click();
+  const panel = page.getByRole("region", { name: "Reader’s news" });
+  const search = panel.getByRole("searchbox");
+  const counts = saved.trace.audits.sports_fan.evidence_counts;
+  await expect(panel.getByRole("status")).toHaveText(`${counts.headlines} headlines · ${counts.full_articles} full articles`);
+  await panel.getByText("What can this reader see?").click();
+  await expect(panel.getByRole("button", { name: /Copy reader input/i })).toHaveAttribute(
+    "title", saved.trace.audits.sports_fan.view_hash);
+  expect(sports.view_hash).toBe(saved.trace.audits.sports_fan.view_hash);
+  expect(screen.view_hash).toBe(saved.trace.audits.entertainment_fan.view_hash);
+  await panel.getByRole("button", { name: "Next page" }).click();
+  await expect(panel.getByRole("button", { name: "Previous page" })).toBeEnabled();
+  // Derive a sports-only word without loading the key or unrestricted news in the page.
+  const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const other = fold(screen.reading.map(row => row.title + "\n" + (row.body || "")).join("\n"));
+  const words = fold(sports.reading.map(row => row.body || "").join("\n")).match(/[a-z]{5,}/g) || [];
+  const unique = words.find(t => !other.includes(t));
+  if (!unique) throw new Error("This edition has no distinct sports detail");
+  await search.fill(unique.toUpperCase());
+  const first = panel.locator(".news-body").first();
+  await expect(first).toBeVisible();
+  await first.locator("summary").click();
+  await expect(first.locator("p mark").first()).toBeVisible();
+  await panel.getByRole("button", { name: "Entertainment", exact: true }).click();
+  await expect(panel.getByText(/No match in this reader/)).toBeVisible();
+  await expect(search).toHaveValue(unique.toUpperCase());
+  await panel.getByRole("button", { name: "Clear search" }).click();
+  await panel.getByRole("button", { name: "Full text only" }).click();
+  await expect(panel.getByRole("status")).toContainText(`${saved.trace.audits.entertainment_fan.evidence_counts.full_articles} match`);
+  await expect(panel.getByText("Headline only")).toHaveCount(0);
+  await panel.getByRole("button", { name: "Current affairs", exact: true }).click();
+  await panel.getByText("What can this reader see?").click();
+  await expect(panel.getByRole("button", { name: /Copy reader input/i })).toHaveAttribute(
+    "title", saved.trace.audits.current_affairs_fan.view_hash);
+  expect(opens).toEqual(PEOPLE.map(who => "?reader=" + who));
+  for (const width of [1440, 1024, 790, 620, 390, 320]) {
+    await page.setViewportSize({ width, height: 812 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  const audit = await new AxeBuilder({ page }).withTags([
+    "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa",
+  ]).analyze();
+  expect(audit.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+  await panel.getByRole("button", { name: /Return to grid/ }).click();
+  await expect(page.locator(".board-input")).toBeFocused();
+  await page.keyboard.press("R");
+  await tools.getByRole("button", { name: "Clues", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^(?:\d+ )?R, row /i })).toHaveCount(1);
   expect(leaks).toEqual([]);
 });
 

@@ -8,6 +8,7 @@ import { href, message, pathFor, post, request, useApp, useData } from "@/lib/lo
 import { Board, cells, longId, path, type BoardCell } from "./board";
 import { Paper } from "./paper";
 import { PuzzleTitle } from "./puzzle";
+import { PlayTools } from "./reading";
 import { Disclosure, IconButton, Problem, Remote } from "./ui";
 
 type CheckResult = { matches: Record<string, boolean>; complete: boolean };
@@ -202,6 +203,10 @@ function Solve({ game, url }: { game: Game; url: string }) {
         {notice && <Problem>{notice}</Problem>}
         {!saved && <p className="quiet">Your browser blocked local saves. Keep this page open to continue playing.</p>}
       </div>
+      <PlayTools url={url} word={word} returnToBoard={() => {
+        hidden.current?.closest(".solve-board")?.scrollIntoView({ block: "start" });
+        hidden.current?.focus({ preventScroll: true });
+      }}>
       <div className="clues">
         {(["across", "down"] as const).map(direction => <div key={direction}>
           <h2>{direction === "across" ? <ArrowRight /> : <ArrowDown />}{direction}</h2>
@@ -220,6 +225,7 @@ function Solve({ game, url }: { game: Game; url: string }) {
         </Disclosure>
         <a href={href("replay", mark)} className="text-action"><StepForward />Watch the readers solve this grid</a>
       </div>
+      </PlayTools>
     </div>
     <Paper game={game} mark={mark} />
   </>;

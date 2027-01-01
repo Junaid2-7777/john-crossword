@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from creator import policy
 from creator.validation import LIMITS
 from news.acquire import canonical
+from news.edition import digest
 from solver.referee import PERSONAS, project
 
 from . import decision, formal, jobs, results
@@ -269,6 +270,26 @@ class App:
             )
         raise LookupError("This export is unavailable for the selected run")
 
+    def _reading(self, key, number, reader):
+        """Give a human exactly one reader's texts, including non-puzzle news."""
+        if reader not in PERSONAS:
+            raise ValueError("Choose a reader")
+        detail = jobs.resolve(self.library, self.store, key, number)
+        puzzle = detail["puzzle"]
+        day = puzzle["news_date"]
+        manifests = self._meta(key)["manifests"] or {}
+        if day not in manifests:
+            raise LookupError("Missing reading edition")
+        available = self.library.day(day).articles
+        ids = manifests[day]["article_ids"]
+        if not all(item in available for item in ids):
+            raise ValueError("The recorded articles are unavailable")
+        view = project(puzzle, [available[item] for item in ids], reader)
+        expected = detail["audits"][reader]["view_hash"]
+        if digest(view) != expected:
+            raise ValueError("This edition differs from the recorded reader input")
+        return Reply({"reading": view["reading"], "view_hash": expected})
+
     def _game(self, key, number, body=None):
         detail = jobs.resolve(self.library, self.store, key, number)
         puzzle = detail["puzzle"]
@@ -339,6 +360,10 @@ class App:
                 raise LookupError("There is no control for this puzzle")
             puzzle = target["puzzle"]
             return _download(puzzle, puzzle["puzzle_id"] + ".json")
+        if m := re.fullmatch(_GAME + "/reading", path):
+            if set(query) != {"reader"}:
+                raise ValueError("Choose a reader without additional filters")
+            return self._reading(m[1], int(m[2]), query["reader"])
         if m := re.fullmatch(_GAME, path):
             return self._game(m[1], int(m[2]))
         if m := re.fullmatch("/api/news/" + _DATE + r"/([a-f0-9]{16})", path):
