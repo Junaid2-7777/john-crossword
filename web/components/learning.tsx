@@ -102,6 +102,22 @@ function Timeline({ rounds, run, trace, cursor, preview, inspect }: LearningData
   </section>;
 }
 
+function PredictionError({ matched, audit }: { matched: Pairs; audit: boolean }) {
+  const { attempts, brier, frozen_brier: initial } = matched.adaptive;
+  if (initial == null || !attempts) return null;
+  const max = Math.max(initial, brier, 1e-12);
+  return <div className="same-attempts" role="group" aria-label="Prediction error on the same attempts">
+    <div className="between"><strong>Prediction error</strong><span>Lower is better</span></div>
+    <small>Same {n(attempts)} attempts · {audit ? "trained" : "learning"} puzzles</small>
+    {[initial, brier].map((value, i) =>
+      <div className="error-bar" key={i}>
+        <span>{i === 0 ? "Initial" : audit ? "Trained" : "Updated"}</span>
+        <i aria-hidden="true"><i style={{ width: pct(value / max, 4) }} /></i>
+        <b>{value.toFixed(4)}</b>
+      </div>)}
+  </div>;
+}
+
 function Paired({ matched: m, audit }: { matched: Pairs; audit: boolean }) {
   const a = m.adaptive, c = m.control;
   const diff = m.mean_distance_delta;
@@ -110,15 +126,18 @@ function Paired({ matched: m, audit }: { matched: Pairs; audit: boolean }) {
       ? "Both follow-up dates. Each creator chose with fixed rates before either saw the results."
       : "Rounds 2–5 only. Both creators started with the same puzzle."}</p>
     <div className="effect">
-      <b className={diff < 0 ? "better" : diff > 0 ? "worse" : ""}>{signed(diff, 3)}</b>
-      <span>words from target<br />relative to control</span>
+      <b className={diff < 0 ? "better" : diff > 0 ? "worse" : ""}>{diff === 0 ? "Tie" : Math.abs(diff).toFixed(3)}</b>
+      <span>{diff === 0 ? "Same mean distance" : diff < 0 ? "words closer to target" : "words farther from target"}<br />
+        {diff === 0 ? "as the control" : "than the control"}</span>
     </div>
-    <p>The {audit ? "trained" : "learning"} creator averaged <b>{a.mean_distance.toFixed(3)}</b> words outside the target. The control averaged <b>{c.mean_distance.toFixed(3)}</b>.</p>
+    <p>{diff === 0 ? <>Both averaged <b>{a.mean_distance.toFixed(3)}</b> words outside 5–6.</> :
+      <>{audit ? "Trained" : "Learning"} <b>{a.mean_distance.toFixed(3)}</b> vs control <b>{c.mean_distance.toFixed(3)}</b> words outside 5–6.</>}</p>
     <div className="pair-bar" aria-hidden="true">
       <span style={{ flex: m.improved }} /><span style={{ flex: m.tied }} /><span style={{ flex: m.regressed }} />
     </div>
     <div className="pair-key"><span>{n(m.improved)} better</span><span>{n(m.tied)} tied</span><span>{n(m.regressed)} worse</span></div>
     <p className="quiet">The choice changed in {n(m.changed)} of {n(m.pairs)} comparisons.</p>
+    <PredictionError matched={m} audit={audit} />
     <Disclosure title="More outcomes">
       <table><thead><tr><th>Outcome</th><th>{audit ? "Trained" : "Learning"}</th><th>Control</th></tr></thead><tbody>
         <tr><th>In target</th><td>{pct(a.in_band_rate, 1)}</td><td>{pct(c.in_band_rate, 1)}</td></tr>
@@ -129,9 +148,13 @@ function Paired({ matched: m, audit }: { matched: Pairs; audit: boolean }) {
           <tr><th>Entries left untried</th><td>{n(a.skipped)}</td><td>{n(c.skipped)}</td></tr>
         </>}
         <tr><th>Worst distance</th><td>{a.worst_distance}</td><td>{c.worst_distance}</td></tr>
-        <tr><th>Prediction error</th><td>{a.brier.toFixed(4)}</td><td>{c.brier.toFixed(4)}</td></tr>
+        {a.mean_worst_distance != null && c.mean_worst_distance != null && <>
+          <tr><th>Daily worst, averaged</th><td>{a.mean_worst_distance.toFixed(3)}</td><td>{c.mean_worst_distance.toFixed(3)}</td></tr>
+          <tr><th>Weighted loss</th><td>{a.loss.toFixed(3)}</td><td>{c.loss.toFixed(3)}</td></tr>
+        </>}
+        <tr><th>Error on own puzzles</th><td>{a.brier.toFixed(4)}</td><td>{c.brier.toFixed(4)}</td></tr>
       </tbody></table>
-      <p className="quiet">On the same {n(a.attempts)} attempted entries, initial rates would have had a mean squared error of {a.frozen_brier?.toFixed(4)}. The control column describes the control’s own boards.</p>
+      <p className="quiet">Weighted loss adds half the daily worst distance to the daily mean, then averages over puzzles. Prediction error measures the mean squared gap between the estimated hit rate and each result. This table uses each creator’s own puzzles.</p>
     </Disclosure>
   </>;
 }
@@ -285,9 +308,10 @@ function LearningBody({ trace, run, rounds }: LearningData) {
           <span>{comparison.changed ?
             (comparison.layout_changed ? "Learning changed the selected grid." : "Learning changed the wording on the same grid.") :
             "Both creators selected the same puzzle."}{" "}
-            {comparison.answers_added.length > 0 && `The new answers were ${comparison.answers_added.join(", ")}. `}
-            {comparison.clues_changed.length > 0 && `New clues for ${comparison.clues_changed.join(", ")}. `}
-            Mean distance changed by {signed(comparison.mean_distance_delta, 3)} words.
+            {comparison.answers_added.length > 0 && `${comparison.answers_added.length === 1 ? "The new answer was" : "The new answers were"} ${comparison.answers_added.join(", ")}. `}
+            {comparison.clues_changed.length > 0 && `New ${comparison.clues_changed.length === 1 ? "clue" : "clues"} for ${comparison.clues_changed.join(", ")}. `}
+            {comparison.mean_distance_delta === 0 ? "Mean distance stayed the same." :
+              `Mean distance changed by ${signed(comparison.mean_distance_delta, 3)} words.`}
           </span>
         </div>}
         <div className="two-col"><Rates data={trace} /><Prediction trace={trace} /></div>

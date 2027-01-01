@@ -567,3 +567,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - The run sealed both creators’ choices for both days before play. The trained scores were 6, 6, 7 then 6, 6, 8. The controls scored 6, 5, 8 then 7, 7, 8. The primary distance fell from 1.000 to 0.500 per reader. Neither creator achieved all three targets at once. The results are for these two dates only.
 - Four boards, 12 plays and 96 attempts passed the [proof](../data/results/proof-audit.json). The archive check matched the five public run files. The separate evidence check reproduced 409 displayed spans on the follow-up. Across training and controls, a second check found 60 printed gaps and four abstentions among those 60 attempts. All 660 Python 3.11 tests passed.
 - Began the [predeclared order calculation](build/order_plan.md) using only the ten practice editions and the full-reading results. It cannot affect any held-out choice.
+
+### 16:49 · Inspect the reader’s actual alternatives
+
+- Added **Explain match** inside Inspect guess. It shows which words fit, which crossing rejected each close alternative, the weighted terms, four score contributions and the original passage. The result for another reader is rebuilt from that reader's view. Switching to the source and returning preserves the selected word.
+- On the Learning screen, compare mean distance, worst-reader loss and probability error on the same guesses. The first two compare separate boards. The last one scores two sets of predictions against the same outcomes.
+- Browser checks matched all 1,062 selectable alternatives in the five-day training and control replays. Crossings rejected 492. No candidate fit on 23 attempts and one attempt had no candidate text. A width overrun and a reader label failed early checks. Corrections passed desktop checks between 968 and 1,440 pixels. The packaged build passed 52 tests. The study that needs the upcoming rate table skipped.

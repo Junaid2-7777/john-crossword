@@ -38,6 +38,32 @@ async function accessible(page: Page, selector: string) {
   expect(result.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
 }
 
+test("paired distance and error on identical attempts stay separate for each creator", async ({ page, request }) => {
+  const { experiments } = await read<Overview>(request, "/api/results");
+  const references = experiments.filter(e => e.summary.matched && (e.kind !== "suite" || e.config.budget === "full"));
+  expect(references.length).toBeGreaterThan(0);
+  for (const exp of references) {
+    const m = exp.summary.matched!;
+    const { adaptive: a, control: c } = m;
+    await page.goto(`/#learning/${exp.id}/2`);
+    const summary = page.locator(".insights .compare");
+    const forecast = summary.getByRole("group", { name: "Prediction error on the same attempts" });
+    await expect(forecast).toContainText(`Same ${n(a.attempts)} attempts`);
+    await expect(forecast.locator("b")).toHaveText([a.frozen_brier!.toFixed(4), a.brier.toFixed(4)]);
+    await expect(summary.locator(".effect b")).toHaveText(
+      m.mean_distance_delta === 0 ? "Tie" : Math.abs(m.mean_distance_delta).toFixed(3));
+    await expect(summary).toContainText(a.mean_distance.toFixed(3));
+    await expect(summary).toContainText(c.mean_distance.toFixed(3));
+    await summary.getByText("More outcomes", { exact: true }).click();
+    const loss = summary.getByRole("row").filter({ hasText: "Weighted loss" });
+    await expect(loss.getByRole("cell")).toHaveText([a.loss.toFixed(3), c.loss.toFixed(3)]);
+    const own = summary.getByRole("row").filter({ hasText: "Error on own puzzles" });
+    await expect(own.getByRole("cell")).toHaveText([a.brier.toFixed(4), c.brier.toFixed(4)]);
+    await accessible(page, ".insights .compare");
+    await page.goto("about:blank");
+  }
+});
+
 test("news volume charts the full archive and fetches an edition only on release", async ({ page, request }) => {
   const boot = await read<Boot>(request, "/api/bootstrap");
   const days = boot.library.editions;

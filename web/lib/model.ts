@@ -34,7 +34,7 @@ export type Run = {
 };
 export type Side = {
   days: number; plays: number; mean_solved: number; solved_histogram: number[]; mean_distance: number;
-  worst_distance: number; loss: number; in_band: number; in_band_rate: number; all_in_band: number;
+  worst_distance: number; mean_worst_distance?: number; loss: number; in_band: number; in_band_rate: number; all_in_band: number;
   gave_up: number; early_stops: number; attempts: number; skipped: number; blanks: number; brier: number;
   frozen_brier?: number; brier_delta?: number;
 };
@@ -158,6 +158,7 @@ export type Library = {
 export type Boot = {
   token: string; python: string; library: Library; runs: Run[]; live: Live | null; warnings?: string[];
   default_run: string | null; position: number | null; rules: { limits: Scores; training_available: boolean;
+    reader: { minimum_score: number; minimum_lead: number };
     max_trials: number; max_seed: number; target: [number, number]; prior: Policy };
 };
 export type NewsRow = {

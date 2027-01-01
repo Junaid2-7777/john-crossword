@@ -267,11 +267,17 @@ dialog::backdrop { background: #101b334f; animation: veil .23s ease-out; }
 blockquote { margin: 3px 0; background: var(--paper); border-radius: var(--radius); padding: 16px 18px; font-size: 1.015rem; line-height: 1.58; overflow-wrap: anywhere; }
 mark { color: var(--ink); background: var(--lime); }
 .ranks { display: grid; gap: 10px; font-size: .83rem; }
-.ranks > div { display: grid; align-items: center; grid-template-columns: 98px 1fr 46px; gap: 12px; }
+.ranks > div { display: grid; align-items: center; grid-template-columns: 98px 1fr 4.5rem; gap: 12px; }
 .ranks > div > span:last-child { text-align: right; }
 .track { height: 8px; overflow: hidden; border-radius: 3px; background: var(--wash); }
 .track span { display: block; height: 100%; border-radius: inherit; background: var(--rule); }
 .ranks > div:first-child .track span { background: var(--blue); }
+.ranks .track { position: relative; overflow: visible; }
+.ranks .track i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); box-shadow: 0 0 0 1px var(--surface); }
+.rank-limits { display: flex; gap: 6px 24px; flex-wrap: wrap; align-items: center; font-size: .84rem; color: var(--gray); }
+.rank-limits span { display: inline-flex; align-items: center; gap: 6px; }
+.rank-limits b { color: var(--ink); }
+.rank-limits i { width: 2px; height: 14px; background: var(--ink); }
 .source-title { font-size: 1.05rem; font-weight: 650; }
 .disclosure { border-top: 1px solid var(--line); }
 .disclosure summary {

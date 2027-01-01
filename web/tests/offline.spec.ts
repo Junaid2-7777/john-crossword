@@ -350,6 +350,7 @@ test("control play, news, reveals and challenges stay on the replayed board", as
 
 test("inspect a real decision and follow the exact source passage", async ({ page, request, saved }) => {
   const { trace } = saved;
+  const { rules } = await get<Boot>(request, "/api/bootstrap");
   const move = trace.audits.sports_fan.attempts[0];
   const word = trace.choice.words.find(item => item.id === move.word)!;
   const option = trace.evidence[word.id].variants[word.variant_index];
@@ -375,6 +376,13 @@ test("inspect a real decision and follow the exact source passage", async ({ pag
     await expect(record).toContainText(attempt ? attempt.reason : "The reader stopped");
     const candidates = !attempt ? [] : [...(attempt.guess ? [attempt.guess] : []), ...attempt.alternatives.map(a => a.word)];
     await expect(record.locator(".ranks strong")).toHaveText(candidates);
+    const thresholds = record.getByRole("group", { name: "Reader thresholds" });
+    if (attempt?.pattern.includes(".") && candidates.length) {
+      await expect(thresholds.locator("b")).toHaveText([
+        rules.reader.minimum_score.toFixed(3), rules.reader.minimum_lead.toFixed(3),
+      ]);
+      await expect(record.locator(".ranks .track i")).toHaveCount(candidates.length);
+    } else await expect(thresholds).toHaveCount(0);
     await expect(record).toContainText(word.clue);
   }
   await expect(record.getByRole("link", { name: "Original" })).toHaveAttribute("href", story.article.url);
