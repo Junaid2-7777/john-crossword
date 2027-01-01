@@ -9,7 +9,8 @@ person and drops the reverse clue when it would imply a current appointment.
 
 These generated clues adapt the linked AllIndia.news articles under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The examples come
-from the isolated comparison below. Additional writers can offer other clues.
+from the isolated comparison below at [the wording revision](https://github.com/Junaid2-7777/john-crossword/commit/b32e5ec).
+Additional writers can offer other clues.
 
 | December 2026 | Answer and source | Selected clue |
 | --- | --- | --- |

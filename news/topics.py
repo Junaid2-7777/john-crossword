@@ -38,6 +38,8 @@ LEXICON = {
         equestrian cycling marathon gymnasts gymnastics swimmers swimming
         assists rebounds kicker injured-reserve touchdown touchdowns knockout
         linebacker cornerback fullback midfielder batsmen jockey
+        defensive-coordinator offensive-coordinator defensive-line head-coach
+        formula-e racing sports-federation football-federation cricket-board
     """,
     "entertainment": """
         film films actor actress actors actresses starring starrer cinema cinemas
@@ -50,7 +52,8 @@ LEXICON = {
         screenwriter producer comedian bigg-boss showbiz superstar entertainment
         debutant screenplay superstar amazon-prime zee5 jiohotstar doomsday
         concerts musicals theatre tv-series drama sitcoms comedy vocals
-        playback-singer director-producer documentary
+        playback-singer director-producer documentary quiz-show game-show
+        reality-show tv-host streamer streamers
     """,
     "current_affairs": """
         economy economic finance company companies banking bank banks investment
@@ -79,7 +82,7 @@ LEXICON = {
         gold-prices gold-rates silver-prices mergers ipos securities lending
         fintech savings-accounts fixed-deposits trade-pact monetary co-founder
         electronics semiconductor semiconductors wearable wearables
-        quantum-computing console consoles
+        quantum-computing console consoles youth-wing
     """,
 }
 TERMS = {name: frozenset(group.split()) for name, group in LEXICON.items()}
@@ -91,7 +94,21 @@ _OUTLET = re.compile(
     r"(?:[A-Z][a-z]+ ){1,3}(?:Sports|Business|Tech) Desk)\b"
 )
 _AMBIGUOUS = {
-    "sports": {"goals", "goal", "coach", "race", "matches", "match", "penalty", "rebounds", "assists"},
+    "sports": {
+        "goals",
+        "goal",
+        "coach",
+        "race",
+        "matches",
+        "match",
+        "penalty",
+        "rebounds",
+        "assists",
+        "racing",
+        "league",
+        "century",
+        "stadium",
+    },
     "entertainment": {"director", "producer", "band"},
 }
 _GAME = frozenset(
@@ -103,7 +120,26 @@ _GAME = frozenset(
 _PRODUCTION = frozenset(
     """
     cinemas box-office concert concerts films cinema movie film movies
-    song music album composer singer screenplay ott bigg-boss
+    song music album composer singer screenplay ott bigg-boss episode game-show quiz-show reality-show
+    """.split()
+)
+# At a general desk a term repeated throughout one story can otherwise earn
+# full access on its own. Check the surrounding meaning before counting it.
+_FINANCE = frozenset(
+    """
+    trade-deal trade-pact trade-agreement trade-agreements trade-talks trade-policy
+    trade-union trade-deficit trade-ties trade-tariffs trade-negotiations trade-war
+    merchandise exports imports export tariffs tariff bilateral foreign-trade
+    global-trade international-trade free-trade traders market markets trading
+    stocks stock dividend investors price prices equity shares-rise shares-fall
+    percent crore stock-exchange ipo rupee bse nse investment
+    """.split()
+)
+_PLAYERS = frozenset(
+    """
+    scores scored goals scoreboard wicket unbeaten wickets batsman cricket-match
+    toss innings matchday fixtures playoff playoffs semifinal semi-final finals
+    wins-title win-title home-run standings touchdown hat-trick tournament
     """.split()
 )
 NEUTRAL = frozenset(
@@ -192,15 +228,30 @@ def topic(title: str, body: str, section: str) -> tuple[str, list[str]]:
     desk = EDITORIAL.get(section)
     # A train coach, a career goal or an executive director requires separate
     # supporting evidence to justify full access outside a specialist section.
+    opening = heading | lead
     for subject, weak in _AMBIGUOUS.items():
+        if subject == "sports" and opening & _PLAYERS:
+            weak = weak - {"century", "league", "stadium"}
         if desk != subject and not (heading | lead) & (TERMS[subject] - weak):
             heading -= weak
             lead -= weak
             report -= weak
-    if (heading | lead) & {"photo", "photos", "instagram", "selfie", "selfies"}:
-        heading.discard("shares")
-        lead.discard("shares")
-        report.discard("shares")
+    skip = set()
+    if opening & {"photo", "photos", "instagram", "selfie", "selfies"}:
+        skip.add("shares")
+    if desk != "current_affairs":
+        if not opening & _FINANCE:
+            skip.update(("trade", "shares"))
+        if opening & {"camera-trap", "camera-traps", "cctv", "security-camera", "security-cameras"}:
+            skip.add("camera")
+    if (
+        desk != "sports"
+        and opening & {"swimming-pool", "swimming-pools"}
+        and not opening & (_PLAYERS | (TERMS["sports"] - _AMBIGUOUS["sports"] - {"swimming"}))
+    ):
+        skip.add("swimming")
+    for words in heading, lead, report:
+        words -= skip
 
     scores = {}
     for subject, terms in TERMS.items():
@@ -210,11 +261,16 @@ def topic(title: str, body: str, section: str) -> tuple[str, list[str]]:
     # A concert can have a clash with a summit. A film can report earnings.
     # A production cue corroborated by its desk counts as one more lead term.
     if desk == "entertainment" and (heading | lead) & _PRODUCTION:
-        scores[desk] += 2
+        # A guest athlete on a running TV show does not turn the report into a match report.
+        scores[desk] += 2 + int(bool(opening & {"host", "contestant", "episode", "audience"}))
     best = max(scores, key=scores.get)
     signal = (heading | lead) & TERMS[best]
     if not signal or scores[best] < 4:
-        if personalities := heading & {"streamer", "streamers"}:
+        creators = {"streamer", "streamers"}
+        personalities = heading & creators
+        if opening & {"livestream", "twitch", "youtube"}:
+            personalities |= lead & creators
+        if personalities:
             return "entertainment", sorted(personalities)
         # A specialist desk needs more evidence because both desks also carry
         # general-interest wire stories.

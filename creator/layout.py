@@ -143,11 +143,18 @@ def _start(step, line, axis):
 
 
 class _Search:
-    def __init__(self, entries, components, limit, max_nodes, min_topics=_CORE_COUNT):
+    def __init__(self, entries, components, limit, max_nodes, min_topics=_CORE_COUNT, group_caps=()):
         self.entries = entries
         self.limit = limit
         self.max_nodes = max_nodes
         self.min_topics = min_topics
+        self.group_caps = []
+        for members, cap in group_caps:
+            if type(cap) is not int or cap < 1:
+                raise ValueError("Expected positive integer group limits")
+            bits = sum(1 << i for i, entry in enumerate(entries) if entry.answer in members)
+            if bits.bit_count() > cap:
+                self.group_caps.append((bits, cap))
         self.nodes = 0
         self.first = None
         self.rejected = Counter()
@@ -187,6 +194,16 @@ class _Search:
 
     def _eligible(self, available):
         slots = WORD_COUNT - len(self.path)
+        if self.group_caps:
+            used = sum(1 << i for i, _, _ in self.path)
+            for group, cap in self.group_caps:
+                left = cap - (used & group).bit_count()
+                if left + (available & ~group).bit_count() < slots:
+                    self.rejected["group_limit"] += 1
+                    return 0
+                if left == 0 and available & group:
+                    self.rejected["group_full"] += 1
+                    available &= ~group
         if available.bit_count() < slots:
             self.rejected["shortage"] += 1
             return 0
@@ -519,6 +536,7 @@ def generate(
     limit: int = 256,
     max_nodes: int = 50_000,
     min_topics: int = _CORE_COUNT,
+    group_caps=(),
 ) -> tuple[list[dict], dict]:
     """Return a reproducible, ranked bank of distinct eight-answer sets and diagnostics."""
     if type(seed) is not int or type(limit) is not int or type(max_nodes) is not int:
@@ -543,7 +561,7 @@ def generate(
             components.append(group)
 
     possible = sum(math.comb(len(group), WORD_COUNT) for group in components)
-    search = _Search(entries, components, min(limit, possible), max_nodes, min_topics)
+    search = _Search(entries, components, min(limit, possible), max_nodes, min_topics, group_caps)
     reserve = min(4_000, max_nodes // 5) if 0 < len(search.group) <= 64 and max_nodes >= 40 else 0
     if components:
         search.grow(max_nodes - reserve)

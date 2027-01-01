@@ -415,6 +415,10 @@ def _business(text):
 
 
 _SIDE = rf"{_CAP}(?: (?:of |and )?{_CAP}){{0,3}}"
+# A game can have a tie-break in parentheses. Keep all games together even
+# when the parser separates their digits, dashes and commas into tokens.
+_GAME_SCORE = r"\d{1,3}\s?[-\u2010-\u2014\u2212]\s?\d{1,3}(?:\s?\(\d{1,3}(?:[-–]\d{1,3})?\))?"
+_SCORELINE = re.compile(rf"(?<![\w-]){_GAME_SCORE}(?:(?:\s?,\s*|\s+)(?:and\s+)?{_GAME_SCORE})*(?![\w-])")
 _RESULT = re.compile(
     rf"(?:^|, while | as |, and |, )(?:The |the )?(?P<win>{_SIDE})(?P<women> women)? "
     rf"(?:beat|defeated|edged) (?:the )?(?P<lose>{_SIDE})(?P<opponents> women)? "
@@ -549,6 +553,12 @@ def _sports(text):
         winner, loser, margin = match["win"], match["lose"], match["margin"]
         if winner.split()[0] in _STOP or match["women"] or match["opponents"]:
             continue
+        if margin[0].isdigit():
+            # This template describes a single winning margin. The first game
+            # of a series can even have been won by the eventual loser.
+            score = _SCORELINE.match(text, match.start("margin"))
+            if score is None or score.end() != match.end():
+                continue
         detail = re.split(r"[,;]", text[match.end() :], maxsplit=1)[0]
         if _INDIVIDUAL.search(text):
             continue

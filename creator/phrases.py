@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from news.topics import SENSITIVE
 
 from .categories import BUSINESSES, CITIES, CLUBS, COUNTRIES, STATES
-from .patterns import _BREAK, _DOUBT, _PERSON, matches_person, omit_amount
+from .patterns import _BREAK, _DOUBT, _PERSON, _SCORELINE, matches_person, omit_amount
 from .syntax import Sentence
 from .terms import BORING, RISK
 
@@ -192,7 +192,7 @@ def _subjects(sentence: Sentence, links: dict, topic: str):
             yield i, i, Label(words[0].text + " team", "that", 0.92)
 
 
-def _tails(sentence: Sentence, subject: int):
+def _tails(sentence: Sentence, subject: int, *, sports: bool):
     """Keep a finite predicate and its complements. Trim only at clause boundaries."""
     words = sentence.tokens
     root = words[subject].head
@@ -276,9 +276,18 @@ def _tails(sentence: Sentence, subject: int):
     end = len(words)
     while end and words[end - 1].text in {".", "!"}:
         end -= 1
+    # Scores can contain comma or dash tokens that normally end the clause.
+    # Use absolute offsets because a sentence can start midway through a report.
+    scores = (
+        tuple(_SCORELINE.finditer(sentence.source, words[root].end, words[end - 1].end))
+        if sports
+        else ()
+    )
     breaks = set()
     for i in range(root + 1, end):
         token = words[i]
+        if any(s.start() <= token.start < s.end() for s in scores):
+            continue
         if token.text in (",", ":", ";", "(", "[", "–", "—") or token.text.lower() in {
             "because",
             "although",
@@ -406,7 +415,7 @@ def proposals(article: dict, sentences: list[Sentence]):
                 article["title"], article["body"], target, s.text
             ):
                 continue
-            for tail, trimmed in _tails(s, subject):
+            for tail, trimmed in _tails(s, subject, sports=article["topic"] == "sports"):
                 if omit_amount(article["title"], article["body"], tail):
                     continue
                 if label.relative == "who" and (

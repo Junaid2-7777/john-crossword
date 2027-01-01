@@ -82,3 +82,11 @@ new rankings, guesses and referee state for every puzzle.
   suites also passed separately on Python 3.14. Tests cover exact source offsets, a
   424-story invented edition at all three budgets, altered choices, cross-process
   agreement, strict final IDs and independent result validation.
+
+## When good grids leave no usable clues
+
+On the revised 17 December practice edition, the ten-per-topic cap yielded 62 candidate answers. Of those, 47 denoted people. The geometric search could fill the grid, but its first 256 proposals and all 512 proposals in the spare search failed the clue rules. Stopping after 6,835 nodes would have omitted that day.
+
+The standard search is unchanged. In the second pass, [the editor](../../creator/policy.py) groups answers that **necessarily** use one of the four slots for people, or one of the two explicit name requests. A possible alternative phrasing is enough to keep an answer out of that group. [Construction](../../creator/layout.py) uses these groups to rule out a fifth person or third name request before trying a crossing. A partial grid also fails when too few alternatives remain to fill its slots. The ordinary checks still run on every complete proposal.
+
+This produced 24 eligible answer sets on the same day with the same inputs, 50,000 total nodes and the original seed. All three subjects and the two-gap limit survived. The rescue appears in the public manifest. [Synthetic tests](../../tests/test_group_limits.py) exercise both search paths, ambiguous variants, order independence, cases that cannot be filled and the budget limit. No reader is called during construction.

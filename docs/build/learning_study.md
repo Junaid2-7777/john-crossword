@@ -46,7 +46,7 @@ Across both blocks, including round one and the control when its board differed,
 
 ## Reproduce
 
-Run these separately in order from a checkout with the included practice inputs. The scripts recompile the practice clues, check identical layouts, draws and search counts, then compare with the saved evidence. They never open the formal dates.
+Use a checkout of [727d526](https://github.com/Junaid2-7777/john-crossword/commit/727d526) for these original studies. They preceded both the wording and topic changes. Run these commands separately in order. The scripts recompile the practice clues, check identical layouts, draws and search counts, then compare with the saved evidence. They never open the formal dates.
 
 ```sh
 python -B -m tools.learning_study design --check

@@ -17,7 +17,9 @@ sentence. This applies to `sports_result` and `run_margin`.
   was levelled, or a complete batting clause. “Ford hits 109” becomes “Ford
   scored 109”. “Ford hit 109 sixes” fails that check.
 
-The writer stops at a comma or semicolon after the result. Each team gets its
+At [the wording checkpoint](https://github.com/Junaid2-7777/john-crossword/commit/b32e5ec)
+the writer stopped at a comma or semicolon after the result. The later
+[score safeguard](score_phrases.md) protects multi-game results. Each team gets its
 own length and answer check. If the extra words reveal that answer, push the
 clue past 14 words or reach 100 characters, the short wording survives. A
 contextual draft gets 0.01 more editorial priority so the editor can prefer it
@@ -43,7 +45,7 @@ to its source. The two Bengal clues use separate passages.
 
 ## Development check on 1 January 2027
 
-I compiled the ten complete cached practice editions for 11–20 December twice
+At that wording checkpoint I compiled all ten editions for 11–20 December twice
 in memory with the same parsed stories, first disabling the context helper and
 then enabling it. Both passes covered 3,178 articles and kept the same 1,630
 date and answer pairs with the same source article for each one. All ten new

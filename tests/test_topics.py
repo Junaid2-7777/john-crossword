@@ -87,6 +87,62 @@ class TopicTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(topic(title, title + ".", "India")[0], "sports")
 
+    def test_specialist_access_needs_the_right_meaning(self):
+        cases = (
+            (
+                "A league elects its chair",
+                "The party's youth wing named its president at a league meeting.",
+                "India",
+                "current_affairs",
+            ),
+            ("A debate spanning a century", "The club has met for a century.", "World", "other"),
+            ("Teacher shares a practical guide", "She shares tips on opening day.", "India", "other"),
+            ("Trade routes in the middle ages", "Two trade routes crossed the hills.", "World", "other"),
+            (
+                "Two creators trade insults",
+                "One Twitch streamer spoke during the stream.",
+                "India Sport",
+                "entertainment",
+            ),
+            ("A camera trap at the reserve", "The camera recorded a cat.", "India", "other"),
+            ("Swimming pools shut", "No mains water for swimming pools.", "India", "other"),
+            (
+                "Host recalls a visit from Dhoni",
+                "The host told the contestant about Dhoni in this episode.",
+                "Entertainment",
+                "entertainment",
+            ),
+            (
+                "Club hires new offensive coordinator",
+                "A hire after a late touchdown.",
+                "World Sport",
+                "sports",
+            ),
+        )
+        for title, body, desk, expected in cases:
+            with self.subTest(title=title):
+                label = topic(title, body, desk)[0]
+                self.assertEqual(label, expected)
+                puzzle, _ = fixture()
+                article = {"title": title, "body": body, "topic": label}
+                for who in PERSONAS:
+                    reading = project(puzzle, [article], who)["reading"][0]
+                    self.assertEqual("body" in reading, who == expected + "_fan")
+
+    def test_corroborated_senses_keep_specialist_access(self):
+        cases = (
+            ("League fixtures announced", "The club released its league fixtures.", "sports"),
+            ("Another unbeaten century", "An unbeaten century at the crease.", "sports"),
+            ("Swimming at the Olympics", "The swimming pool hosted two events.", "sports"),
+            ("Formula E opens racing season", "A new racing season for Formula E.", "sports"),
+            ("Unions approve trade agreement", "The deal will reshape trade.", "current_affairs"),
+            ("Shares fall after dividend cut", "The shares fell again.", "current_affairs"),
+            ("A compact camera for travel", "The camera starts at a lower price.", "current_affairs"),
+        )
+        for title, body, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(topic(title, body, "World")[0], expected)
+
     def test_thin_section_evidence_needs_corroboration(self):
         self.assertEqual(
             topic("Visitors return", "The local park reopens.", "Entertainment"), ("other", [])

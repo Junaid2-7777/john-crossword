@@ -27,6 +27,27 @@ _WORD_FIELDS = (*_GRID_FIELDS, "clue", "topic", "article_id", "cue", "variant_in
 _NAME_REQUEST = re.compile(
     r"\b(?:first|last) name\b|^(?:before|after) .+ in the (?:name of |.+['’]s name\b)", re.IGNORECASE
 )
+_MAX_PERSONAL = 4
+_MAX_NAME_REQUESTS = 2
+_PERSONAL_RULES = frozenset(("role_name", "named_subject", "batting", "bowling", "cast", "contract"))
+
+
+def _personal(item, variant):
+    name = bool(_NAME_REQUEST.search(variant["clue"]))
+    personal = name or item.get("person", False) or str(variant.get("rule", "")) in _PERSONAL_RULES
+    return name, personal
+
+
+def mandatory_groups(candidates):
+    """An answer consumes a slot in a group only if every possible wording does."""
+    names, people = set(), set()
+    for item in candidates:
+        requests, personal = zip(*(_personal(item, v) for v in item["variants"]), strict=True)
+        if all(requests):
+            names.add(item["answer"])
+        if all(personal):
+            people.add(item["answer"])
+    return ((names, _MAX_NAME_REQUESTS), (people, _MAX_PERSONAL))
 
 
 def _digest(value) -> str:
@@ -282,12 +303,7 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
             # Preserve the original rule for tie breaks and personal clue limits.
             rule = str(variant.get("rule", ""))
             pattern_bit = patterns.setdefault(rule, 1 << len(patterns))
-            name = bool(_NAME_REQUEST.search(clue))
-            personal = (
-                name
-                or item.get("person", False)
-                or rule in {"role_name", "named_subject", "batting", "bowling", "cast", "contract"}
-            )
+            name, personal = _personal(item, variant)
             allowed.append(
                 _Option(
                     word,
@@ -329,7 +345,7 @@ def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | Non
             people += option.personal
             mechanical += option.name_request or option.gap or abbreviations[i]
             cue_quality += option.quality
-        if names > 2 or people > 4 or (gaps > 2 and not rescue):
+        if names > _MAX_NAME_REQUESTS or people > _MAX_PERSONAL or (gaps > 2 and not rescue):
             continue
         if rescue:
             # Decide the least relaxation before computing any reader forecasts.

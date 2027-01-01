@@ -116,8 +116,15 @@ def _construct(candidates, *, seed, limit, max_nodes):
     # Retain the original proposals. A second pass can reach past the initial
     # truncation, but it has only the unused nodes from the original budget.
     if len(topics) >= 2 and remaining >= validation.WORD_COUNT:
+        # A geometrically legal grid can still have no usable set of clues.
+        # Prune unavoidable name/people violations before spending more nodes.
         extra, retry = layout.generate(
-            candidates, seed=seed, limit=2 * limit, max_nodes=remaining, min_topics=2
+            candidates,
+            seed=seed,
+            limit=2 * limit,
+            max_nodes=remaining,
+            min_topics=2,
+            group_caps=policy.mandatory_groups(candidates),
         )
         layouts = layouts + extra
     fallback = {

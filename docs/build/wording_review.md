@@ -106,7 +106,9 @@ Offsets start at zero and exclude the end position.
 For a fresh puzzle replay, run `python -B -m tools.editorial_review`
 and repeat with `--reveal` on the corresponding revision. Commit
 [727d526](https://github.com/Junaid2-7777/john-crossword/commit/727d526)
-contains the original engine and the sheet helper. The revised engine
+contains the original engine and the sheet helper. Use
+[b32e5ec](https://github.com/Junaid2-7777/john-crossword/commit/b32e5ec)
+for the wording revision. The revised engine
 manifest is `ec2017ad0452d830f4ac5da7519a74c58b6d3465f819898f1a3aa3e99304172c`.
 
 | Sheet | Original SHA-256 | Revised SHA-256 |
