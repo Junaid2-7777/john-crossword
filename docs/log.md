@@ -624,3 +624,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - Five separate rates brought the mean distance 0.1823 words closer than pooling by access. The [two-date breakdown](build/transfer.md) includes all four alternatives and the extra undershoots. On 30 December 221 learning choices placed exactly two readers in range, none placed all three. All 17 joint hits came on 31 December, from six different boards.
 - A standalone count using only the three saved comparison documents matched every date and aggregate in the report. The 512 searches yielded 446 distinct four-way choices and 654 distinct dated boards. A second count verified score distributions by date and reader. Across all 19 published dates we counted 5,879 articles and 1,620,577 body words.
 - The public-archive and Git check also passed, including 22 separate benchmark versions over 134 commits at the schedule checkpoint. The two prepared final inputs have not been used for selection.
+
+### 17:54 · Compare both selectors on the same searches
+
+- In **Results → Evaluation → Two extra dates**, expand **Compare forecasts and scores** and choose a count under **Who reached 5–6 together?** Each selection shows the two results on the same search IDs. The full totals underneath still cover every pair for that date.
+- Checked all 72 combinations of dates, settings and reader counts against the published rows. Of the 221 two-reader hits on 30 December with five rates, the third reader was entertainment below five 114 times, current affairs above six 104 times and sports above six three times. On 31 December the 17 joint hits came from six boards.
+- Both browser tests passed. The full comparison table loaded once per open view. A simulated service error and an inconsistent report both required an explicit retry, which kept the user’s settings. Desktop screenshots and accessibility checks covered widths from 968 to 1,440 pixels.

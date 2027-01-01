@@ -114,6 +114,49 @@ a.study-line > span:first-child, a.study-line > svg { color: var(--blue); }
 .transfer-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .transfer-detail .text-action { justify-self: start; }
 .transfer-detail code { overflow-wrap: anywhere; }
+
+/* Paired searches on the extra dates. Both columns use the same search filter. */
+.joint-breakdown { border-bottom: 1px solid var(--line); scroll-margin-top: 14px; }
+.joint-breakdown summary { min-height: 46px; color: var(--deep); }
+.joint-breakdown summary small { margin-left: auto; font-size: .85rem; }
+.joint-breakdown:not([open]) > summary svg { transform: none; }
+.joint-breakdown > div { gap: 9px; padding-bottom: 15px; }
+.joint-breakdown .loading { min-height: 70px; }
+.joint-breakdown .problem { font-size: .9rem; }
+.joint-breakdown .joint-counts :is(th, td) { padding-block: 4px; }
+.joint-breakdown .joint-counts tbody td { width: 33%; padding: 1px 0 1px 8px; }
+.joint-counts tbody button {
+  display: grid; grid-template-columns: 1fr 34px; align-items: center; gap: 4px;
+  width: 100%; min-height: 32px; padding: 3px 8px; font-size: .91rem; border-radius: 6px;
+}
+.joint-counts tbody button > span { display: block; height: 9px; border-radius: 3px; background: var(--wash); }
+.joint-counts tbody i { display: block; height: 100%; background: #84909f; border-radius: inherit; }
+.joint-counts tbody td:first-of-type i { background: var(--blue); }
+.joint-counts tbody button:hover { background: var(--paper); }
+.joint-counts tbody button[aria-pressed="true"] { background: var(--sky); color: var(--deep); }
+.joint-counts tbody button[aria-pressed="true"] > span { background: var(--surface); }
+.joint-breakdown .joint-counts :is(thead, tfoot) :is(th, td):not(:first-child) { padding-inline: 8px; }
+.joint-breakdown .joint-counts tfoot { border-top: 1px solid var(--rule); }
+.joint-breakdown .joint-counts tfoot :is(td, th) { padding-block: 8px 1px; font-weight: 650; }
+.joint-breakdown .joint-counts tfoot th { font-size: .86rem; }
+.joint-selection { margin-top: 4px; }
+.joint-selection strong { font-size: .935rem; flex: 1; }
+.joint-selection .small-button { min-height: 30px; padding: 5px 11px; }
+.joint-breakdown .joint-readers { table-layout: fixed; }
+.joint-breakdown .joint-readers thead tr:first-child th:first-child { width: 25%; text-align: left; }
+.joint-breakdown .joint-readers thead tr + tr th:first-child { text-align: center; padding-left: 3px; }
+.joint-breakdown .joint-readers :is(th, td) { padding: 5px 3px; text-align: center; }
+.joint-breakdown .joint-readers tbody th { text-align: left; font-size: .885rem; }
+.joint-breakdown .joint-readers thead tr:first-child th:nth-child(2) { color: var(--deep); }
+.joint-readers thead tr:first-child th:last-child, .joint-readers thead tr + tr th:nth-child(4),
+.joint-readers tbody td:nth-of-type(4) { border-left: 1px solid var(--line); }
+.joint-readers .reader-icon { margin-right: 3px; vertical-align: middle; }
+.joint-readers .reader-icon svg.lucide { width: 16px; height: 16px; }
+.joint-readers td.inside { background: #f0f8ee; }
+@media (prefers-reduced-motion: no-preference) {
+  .joint-counts tbody i { transition: width .25s var(--ease); }
+}
+
 .study-counts { gap: 3px; font-size: .9rem; }
 .study-counts + .study-counts { border-top: 1px solid var(--line); padding-top: 12px; }
 .result-file {

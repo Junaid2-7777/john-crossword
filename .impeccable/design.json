@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-01T12:27:15.230Z",
+  "title": "Design System: John Crossword",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f8f8f4",
+        "tonalRamp": [
+          "oklch(15% 0.001 60)",
+          "oklch(26% 0.002 60)",
+          "oklch(38% 0.003 60)",
+          "oklch(50% 0.004 60)",
+          "oklch(62% 0.004 60)",
+          "oklch(74% 0.003 60)",
+          "oklch(85% 0.002 60)",
+          "oklch(95% 0.001 60)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(62% 0.000 0)",
+          "oklch(74% 0.000 0)",
+          "oklch(85% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#192232",
+        "tonalRamp": [
+          "oklch(15% 0.005 219)",
+          "oklch(26% 0.011 219)",
+          "oklch(38% 0.018 219)",
+          "oklch(50% 0.023 219)",
+          "oklch(62% 0.023 219)",
+          "oklch(74% 0.018 219)",
+          "oklch(85% 0.010 219)",
+          "oklch(95% 0.003 219)"
+        ]
+      },
+      "board": {
+        "role": "neutral",
+        "displayName": "Board",
+        "canonical": "#1a2333",
+        "tonalRamp": [
+          "oklch(15% 0.005 219)",
+          "oklch(26% 0.011 219)",
+          "oklch(38% 0.018 219)",
+          "oklch(50% 0.023 219)",
+          "oklch(62% 0.023 219)",
+          "oklch(74% 0.018 219)",
+          "oklch(85% 0.010 219)",
+          "oklch(95% 0.003 219)"
+        ]
+      },
+      "gray": {
+        "role": "neutral",
+        "displayName": "Gray",
+        "canonical": "#596273",
+        "tonalRamp": [
+          "oklch(15% 0.005 220)",
+          "oklch(26% 0.012 220)",
+          "oklch(38% 0.019 220)",
+          "oklch(50% 0.024 220)",
+          "oklch(62% 0.024 220)",
+          "oklch(74% 0.019 220)",
+          "oklch(85% 0.011 220)",
+          "oklch(95% 0.004 220)"
+        ]
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Quiet",
+        "canonical": "#606779",
+        "tonalRamp": [
+          "oklch(15% 0.005 224)",
+          "oklch(26% 0.011 224)",
+          "oklch(38% 0.018 224)",
+          "oklch(50% 0.023 224)",
+          "oklch(62% 0.023 224)",
+          "oklch(74% 0.018 224)",
+          "oklch(85% 0.010 224)",
+          "oklch(95% 0.003 224)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#dcdedc",
+        "tonalRamp": [
+          "oklch(15% 0.000 120)",
+          "oklch(26% 0.001 120)",
+          "oklch(38% 0.001 120)",
+          "oklch(50% 0.002 120)",
+          "oklch(62% 0.002 120)",
+          "oklch(74% 0.001 120)",
+          "oklch(85% 0.001 120)",
+          "oklch(95% 0.000 120)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#cdd2d5",
+        "tonalRamp": [
+          "oklch(15% 0.001 202)",
+          "oklch(26% 0.004 202)",
+          "oklch(38% 0.006 202)",
+          "oklch(50% 0.007 202)",
+          "oklch(62% 0.007 202)",
+          "oklch(74% 0.006 202)",
+          "oklch(85% 0.003 202)",
+          "oklch(95% 0.001 202)"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Wash",
+        "canonical": "#eff0ed",
+        "tonalRamp": [
+          "oklch(15% 0.001 79)",
+          "oklch(26% 0.001 79)",
+          "oklch(38% 0.002 79)",
+          "oklch(50% 0.003 79)",
+          "oklch(62% 0.003 79)",
+          "oklch(74% 0.002 79)",
+          "oklch(85% 0.001 79)",
+          "oklch(95% 0.000 79)"
+        ]
+      },
+      "blue": {
+        "role": "primary",
+        "displayName": "Blue",
+        "canonical": "#294bca",
+        "tonalRamp": [
+          "oklch(15% 0.029 228)",
+          "oklch(26% 0.073 228)",
+          "oklch(38% 0.117 228)",
+          "oklch(50% 0.146 228)",
+          "oklch(62% 0.146 228)",
+          "oklch(74% 0.117 228)",
+          "oklch(85% 0.066 228)",
+          "oklch(95% 0.022 228)"
+        ]
+      },
+      "deep": {
+        "role": "secondary",
+        "displayName": "Deep",
+        "canonical": "#203da9",
+        "tonalRamp": [
+          "oklch(15% 0.025 228)",
+          "oklch(26% 0.062 228)",
+          "oklch(38% 0.100 228)",
+          "oklch(50% 0.125 228)",
+          "oklch(62% 0.125 228)",
+          "oklch(74% 0.100 228)",
+          "oklch(85% 0.056 228)",
+          "oklch(95% 0.019 228)"
+        ]
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "#e9eeff",
+        "tonalRamp": [
+          "oklch(15% 0.004 227)",
+          "oklch(26% 0.010 227)",
+          "oklch(38% 0.016 227)",
+          "oklch(50% 0.020 227)",
+          "oklch(62% 0.020 227)",
+          "oklch(74% 0.016 227)",
+          "oklch(85% 0.009 227)",
+          "oklch(95% 0.003 227)"
+        ]
+      },
+      "lime": {
+        "role": "secondary",
+        "displayName": "Lime",
+        "canonical": "#c3ef72",
+        "tonalRamp": [
+          "oklch(15% 0.023 80)",
+          "oklch(26% 0.057 80)",
+          "oklch(38% 0.091 80)",
+          "oklch(50% 0.114 80)",
+          "oklch(62% 0.114 80)",
+          "oklch(74% 0.091 80)",
+          "oklch(85% 0.051 80)",
+          "oklch(95% 0.017 80)"
+        ]
+      },
+      "leaf": {
+        "role": "secondary",
+        "displayName": "Leaf",
+        "canonical": "#266243",
+        "tonalRamp": [
+          "oklch(15% 0.011 149)",
+          "oklch(26% 0.027 149)",
+          "oklch(38% 0.044 149)",
+          "oklch(50% 0.055 149)",
+          "oklch(62% 0.055 149)",
+          "oklch(74% 0.044 149)",
+          "oklch(85% 0.025 149)",
+          "oklch(95% 0.008 149)"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#e0f3d9",
+        "tonalRamp": [
+          "oklch(15% 0.005 105)",
+          "oklch(26% 0.012 105)",
+          "oklch(38% 0.019 105)",
+          "oklch(50% 0.024 105)",
+          "oklch(62% 0.024 105)",
+          "oklch(74% 0.019 105)",
+          "oklch(85% 0.011 105)",
+          "oklch(95% 0.004 105)"
+        ]
+      },
+      "rose": {
+        "role": "secondary",
+        "displayName": "Rose",
+        "canonical": "#fde9e5",
+        "tonalRamp": [
+          "oklch(15% 0.004 9)",
+          "oklch(26% 0.011 9)",
+          "oklch(38% 0.017 9)",
+          "oklch(50% 0.022 9)",
+          "oklch(62% 0.022 9)",
+          "oklch(74% 0.017 9)",
+          "oklch(85% 0.010 9)",
+          "oklch(95% 0.003 9)"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Red",
+        "canonical": "#a3302f",
+        "tonalRamp": [
+          "oklch(15% 0.021 0)",
+          "oklch(26% 0.053 0)",
+          "oklch(38% 0.084 0)",
+          "oklch(50% 0.105 0)",
+          "oklch(62% 0.105 0)",
+          "oklch(74% 0.084 0)",
+          "oklch(85% 0.047 0)",
+          "oklch(95% 0.016 0)"
+        ]
+      },
+      "sports_fan": {
+        "role": "tertiary",
+        "displayName": "Sports fan",
+        "canonical": "#2e52cf",
+        "tonalRamp": [
+          "oklch(15% 0.029 228)",
+          "oklch(26% 0.073 228)",
+          "oklch(38% 0.117 228)",
+          "oklch(50% 0.146 228)",
+          "oklch(62% 0.146 228)",
+          "oklch(74% 0.117 228)",
+          "oklch(85% 0.066 228)",
+          "oklch(95% 0.022 228)"
+        ]
+      },
+      "entertainment_fan": {
+        "role": "tertiary",
+        "displayName": "Entertainment fan",
+        "canonical": "#914996",
+        "tonalRamp": [
+          "oklch(15% 0.014 297)",
+          "oklch(26% 0.035 297)",
+          "oklch(38% 0.056 297)",
+          "oklch(50% 0.070 297)",
+          "oklch(62% 0.070 297)",
+          "oklch(74% 0.056 297)",
+          "oklch(85% 0.032 297)",
+          "oklch(95% 0.011 297)"
+        ]
+      },
+      "current_affairs_fan": {
+        "role": "tertiary",
+        "displayName": "Current affairs fan",
+        "canonical": "#137364",
+        "tonalRamp": [
+          "oklch(15% 0.017 172)",
+          "oklch(26% 0.044 172)",
+          "oklch(38% 0.070 172)",
+          "oklch(50% 0.087 172)",
+          "oklch(62% 0.087 172)",
+          "oklch(74% 0.070 172)",
+          "oklch(85% 0.039 172)",
+          "oklch(95% 0.013 172)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles"
+      },
+      "clue": {
+        "displayName": "Clue",
+        "purpose": "Active clue"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "General reading"
+      },
+      "letter": {
+        "displayName": "Letter",
+        "purpose": "Crossword cells"
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Buttons"
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "-12px 0 40px #19223214",
+        "purpose": "Open dialog"
+      },
+      {
+        "name": "segment",
+        "value": "0 1px 4px #1922321a",
+        "purpose": "Pressed segment"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.19, 1, .22, 1)",
+        "purpose": "Letter reveal and sheets"
+      },
+      {
+        "name": "ink-in",
+        "value": "370ms",
+        "purpose": "Selected letters"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-height",
+        "value": "830px"
+      },
+      {
+        "name": "forecast",
+        "value": "961px"
+      },
+      {
+        "name": "narrow-desktop",
+        "value": "1190px"
+      },
+      {
+        "name": "wide",
+        "value": "1350px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Run tests",
+      "kind": "button",
+      "refersTo": "primary",
+      "description": "Run tests in John Crossword.",
+      "html": "<button class=\"ds-primary\" >Run tests</button>",
+      "css": ".ds-primary{font:640 .95rem/1.25 var(--font,system-ui);border:0;color:var(--ink,#192232);background:var(--surface,#fff);padding:10px 16px;min-height:42px;border-radius:10px;background:var(--blue,#294bca);color:white}.ds-primary:hover{background:var(--deep,#203da9)}.ds-primary:focus-visible{outline:3px solid var(--blue,#294bca);outline-offset:3px}.ds-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Grid search",
+      "kind": "button",
+      "refersTo": "secondary",
+      "description": "Grid search in John Crossword.",
+      "html": "<button class=\"ds-secondary\" >Grid search</button>",
+      "css": ".ds-secondary{font:640 .95rem/1.25 var(--font,system-ui);border:0;color:var(--ink,#192232);background:var(--surface,#fff);padding:10px 16px;min-height:42px;border-radius:10px;border:1px solid var(--rule,#cdd2d5)}.ds-secondary:hover{background:var(--wash,#eff0ed)}.ds-secondary:focus-visible{outline:3px solid var(--blue,#294bca);outline-offset:3px}.ds-secondary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Trial count",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Trial count in John Crossword.",
+      "html": "<input class=\"ds-field\" type=\"number\" aria-label=\"Trial count\" value=\"5\">",
+      "css": ".ds-field{font:640 .95rem/1.25 var(--font,system-ui);border:0;color:var(--ink,#192232);background:var(--surface,#fff);padding:.65rem .8rem;border:1px solid var(--rule,#cdd2d5);border-radius:9px;font-weight:500}.ds-field:hover{border-color:#8b94a1}.ds-field:focus-visible{outline:3px solid var(--blue,#294bca);outline-offset:3px}.ds-field:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Current route",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Current route in John Crossword.",
+      "html": "<a class=\"ds-navigation\" aria-current=\"page\" href=\"#replay\">Replay</a>",
+      "css": ".ds-navigation{font:640 .95rem/1.25 var(--font,system-ui);border:0;color:var(--ink,#192232);background:var(--surface,#fff);display:inline-flex;align-items:center;height:74px;color:var(--blue,#294bca);border-bottom:3px solid currentColor;text-decoration:none;font-weight:690}.ds-navigation:hover{color:var(--blue,#294bca)}.ds-navigation:focus-visible{outline:3px solid var(--blue,#294bca);outline-offset:3px}.ds-navigation:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Selected letter",
+      "kind": "custom",
+      "refersTo": "selected",
+      "description": "Selected letter in John Crossword.",
+      "html": "<button class=\"ds-selected\" >J</button>",
+      "css": ".ds-selected{font:640 .95rem/1.25 var(--font,system-ui);border:0;color:var(--ink,#192232);background:var(--surface,#fff);width:54px;height:54px;background:var(--lime,#c3ef72);font:650 30px/1 var(--letters,system-ui);border:1px solid var(--board,#1a2333)}.ds-selected:hover{outline:3px solid var(--blue,#294bca);outline-offset:-3px}.ds-selected:focus-visible{outline:3px solid var(--blue,#294bca);outline-offset:3px}.ds-selected:active{outline-offset:-3px}"
+    },
+    {
+      "name": "Reader tab",
+      "kind": "button",
+      "refersTo": "reader",
+      "description": "Reader tab in John Crossword.",
+      "html": "<button class=\"ds-reader\" aria-pressed=\"false\">Sports</button>",
+      "css": ".ds-reader{font:640 .95rem/1.25 var(--font,system-ui);border:0;color:var(--ink,#192232);background:var(--surface,#fff);padding:14px 15px;border:1px solid var(--line,#dcdedc);border-radius:12px 12px 0 0}.ds-reader:hover{background:#e4ebff}.ds-reader:focus-visible{outline:3px solid var(--blue,#294bca);outline-offset:3px}.ds-reader:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Correct verdict",
+      "kind": "chip",
+      "refersTo": "verdict",
+      "description": "Correct verdict in John Crossword.",
+      "html": "<span class=\"ds-verdict\" ><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m8 12 3 3 5-6\"/></svg>Correct</span>",
+      "css": ".ds-verdict{font:640 .95rem/1.25 var(--font,system-ui);border:0;color:var(--ink,#192232);background:var(--surface,#fff);display:inline-flex;align-items:center;gap:5px;background:var(--mint,#e0f3d9);color:var(--leaf,#266243);border-radius:20px;padding:5px 10px;font-size:.83rem}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Library accession labels",
+    "overview": "The crossword opens on the page like a printed puzzle. Three reader tabs file different accounts of the same board beside it. A reviewer can trace one letter from the active clue to the credited passage.",
+    "keyCharacteristics": [
+      "Square cells divided by ink rules",
+      "Reader tabs joined to a shared facts strip",
+      "Tabular figures for comparing runs"
+    ],
+    "rules": [],
+    "dos": [
+      "Do keep reset and eight entries aligned with the nine slider stops.",
+      "Do pair verdict icons with explicit outcome labels."
+    ],
+    "donts": [
+      "Don't use the reader tint to signal correctness.",
+      "Don't animate letter reveals while scrubbing or when reduced motion is requested."
+    ]
+  }
+}
