@@ -10,6 +10,8 @@ from itertools import product
 
 from .validation import CORE_TOPICS, SIZE, TOPICS, WORD_COUNT, scan
 
+_CORE_COUNT = len(CORE_TOPICS)
+
 # A translated partial grid can extend eight cells on either side of its root.
 # One clear cell around that envelope keeps bit shifts from wrapping a row.
 STRIDE = 2 * SIZE + 1
@@ -141,10 +143,11 @@ def _start(step, line, axis):
 
 
 class _Search:
-    def __init__(self, entries, components, limit, max_nodes):
+    def __init__(self, entries, components, limit, max_nodes, min_topics=_CORE_COUNT):
         self.entries = entries
         self.limit = limit
         self.max_nodes = max_nodes
+        self.min_topics = min_topics
         self.nodes = 0
         self.first = None
         self.rejected = Counter()
@@ -187,11 +190,12 @@ class _Search:
         if available.bit_count() < slots:
             self.rejected["shortage"] += 1
             return 0
-        required = [self.topics[t] & available for t in CORE_TOPICS if not self.counts[t]]
-        if len(required) > slots or not all(required):
+        unseen = [self.topics[t] & available for t in CORE_TOPICS if not self.counts[t]]
+        needed = self.min_topics - (_CORE_COUNT - len(unseen))
+        if needed > slots or sum(map(bool, unseen)) < needed:
             self.rejected["topic"] += 1
             return 0
-        return sum(required) if len(required) == slots else available
+        return sum(unseen) if needed == slots else available
 
     def _record(self):
         key = tuple(sorted(i for i, _, _ in self.path))
@@ -509,13 +513,20 @@ class _Search:
 
 
 def generate(
-    candidates: list[dict], *, seed: int = 0, limit: int = 256, max_nodes: int = 50_000
+    candidates: list[dict],
+    *,
+    seed: int = 0,
+    limit: int = 256,
+    max_nodes: int = 50_000,
+    min_topics: int = _CORE_COUNT,
 ) -> tuple[list[dict], dict]:
     """Return a reproducible, ranked bank of distinct eight-answer sets and diagnostics."""
     if type(seed) is not int or type(limit) is not int or type(max_nodes) is not int:
         raise ValueError("seed, limit and max_nodes must be integers")
     if limit < 1 or max_nodes < 1:
         raise ValueError("limit and max_nodes must be positive")
+    if type(min_topics) is not int or not 2 <= min_topics <= _CORE_COUNT:
+        raise ValueError("Expected two or three core topics")
     entries = _prepare(candidates, random.Random(seed))
     components = []
     rejected = Counter()
@@ -526,13 +537,13 @@ def generate(
             rejected["article"] += 1
         elif len({entries[i].event for i in group}) < WORD_COUNT:
             rejected["event"] += 1
-        elif not set(CORE_TOPICS).issubset(entries[i].topic for i in group):
+        elif len(set(CORE_TOPICS).intersection(entries[i].topic for i in group)) < min_topics:
             rejected["topic"] += 1
         else:
             components.append(group)
 
     possible = sum(math.comb(len(group), WORD_COUNT) for group in components)
-    search = _Search(entries, components, min(limit, possible), max_nodes)
+    search = _Search(entries, components, min(limit, possible), max_nodes, min_topics)
     reserve = min(4_000, max_nodes // 5) if 0 < len(search.group) <= 64 and max_nodes >= 40 else 0
     if components:
         search.grow(max_nodes - reserve)

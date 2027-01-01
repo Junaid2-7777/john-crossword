@@ -96,6 +96,48 @@ def _subset(day, articles, by_article, cap):
     return picked
 
 
+def _construct(candidates, *, seed, limit, max_nodes):
+    """Freeze the least permissive usable pool before any selection or play."""
+    layouts, stats = layout.generate(candidates, seed=seed, limit=limit, max_nodes=max_nodes)
+    if layouts:
+        try:
+            return policy.Pool(layouts, candidates), stats, None
+        except policy.NoEligibleLayouts:
+            reason = "clue_checks"
+    else:
+        reason = "layout_search"
+
+    present = {item["topic"] for item in candidates}
+    topics = [t for t in validation.CORE_TOPICS if t in present]
+    if len(topics) < len(validation.CORE_TOPICS):
+        reason = "missing_candidate_topic"
+    remaining = max_nodes - stats["nodes"]
+    retry = None
+    # Retain the original proposals. A second pass can reach past the initial
+    # truncation, but it has only the unused nodes from the original budget.
+    if len(topics) >= 2 and remaining >= validation.WORD_COUNT:
+        extra, retry = layout.generate(
+            candidates, seed=seed, limit=2 * limit, max_nodes=remaining, min_topics=2
+        )
+        layouts = layouts + extra
+    fallback = {
+        "reason": reason,
+        "candidate_topics": topics,
+        "search": retry,
+        "total_nodes": stats["nodes"] + (retry["nodes"] if retry else 0),
+        "proposals": len(layouts),
+    }
+    if layouts:
+        try:
+            pool = policy.Pool(layouts, candidates, rescue_limit=limit)
+        except policy.NoEligibleLayouts:
+            pass
+        else:
+            fallback["tier"] = dict(pool.rescue_tier)
+            return pool, stats, fallback
+    return None, stats, fallback
+
+
 class Edition:
     """Own a fixed pool. All choices and results are independent of previous plays."""
 
@@ -127,15 +169,14 @@ class Edition:
             (item for item in candidates if item["article_id"] in self._by_id),
             key=lambda item: item["answer"],
         )
-        layouts, stats = layout.generate(
+        self.pool, stats, fallback = _construct(
             self._candidates, seed=layout_seed, limit=layout_limit, max_nodes=max_nodes
         )
-        if not layouts:
+        if self.pool is None:
             raise ValueError(
                 f"No valid layout for {day} with budget {budget}, "
-                f"{len(self._candidates)} answers and {stats['nodes']} search nodes"
+                f"{len(self._candidates)} answers and {fallback['total_nodes']} search nodes"
             )
-        self.pool = policy.Pool(layouts, self._candidates)
         counts = Counter(story["topic"] for story in self._articles)
         self._manifest = {
             "date": day,
@@ -152,6 +193,8 @@ class Edition:
             "layout_seed": layout_seed,
             "max_nodes": max_nodes,
         }
+        if fallback is not None:
+            self._manifest["fallback"] = fallback
         self._manifest["digest"] = news.digest(self._manifest)
         self._prepared = {}
 

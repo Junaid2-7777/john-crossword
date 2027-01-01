@@ -24,6 +24,9 @@ _READERS = tuple(f"{topic}_fan" for topic in CORE_TOPICS)
 _TOLERANCE = 1e-12
 _GRID_FIELDS = ("id", "direction", "row", "col", "answer")
 _WORD_FIELDS = (*_GRID_FIELDS, "clue", "topic", "article_id", "cue", "variant_index")
+_NAME_REQUEST = re.compile(
+    r"\b(?:first|last) name\b|^(?:before|after) .+ in the (?:name of |.+['’]s name\b)", re.IGNORECASE
+)
 
 
 def _digest(value) -> str:
@@ -202,6 +205,14 @@ class _Option(NamedTuple):
     personal: bool
 
 
+class _Tier(NamedTuple):
+    """Smaller is better. Coverage takes priority over the two blank limits."""
+
+    missing_topics: int
+    gap_limit: int
+    detail_gaps: int
+
+
 @dataclass(slots=True)
 class _Layout:
     key: str
@@ -211,17 +222,21 @@ class _Layout:
     combinations: int
     best: dict[tuple, tuple]
     options: list[dict[int, dict]]
+    tier: _Tier | None
 
 
-def _prepare(layout, slots, index, stats, key) -> _Layout | None:
+def _prepare(layout, slots, index, stats, key, *, rescue=False) -> _Layout | None:
     answers = {word["answer"] for word in slots}
     if len(answers) != WORD_COUNT or not answers.issubset(index):
         return None
     items = [index[word["answer"]] for word in slots]
     topics = [item["topic"] for item in items]
-    if not set(CORE_TOPICS).issubset(topics):
+    missing = len(set(CORE_TOPICS).difference(topics))
+    if missing > (len(CORE_TOPICS) - 2 if rescue else 0):
         return None
     if len({item["event_id"] for item in items}) != WORD_COUNT:
+        return None
+    if rescue and len({item["article_id"] for item in items}) != WORD_COUNT:
         return None
 
     counts, mixed = _crossings(slots, topics)
@@ -256,11 +271,10 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
             }
             opening_bit = openings.setdefault(tokens[0], 1 << len(openings))
             direct_bit = 1 << i if variant["cue"] == "direct" else 0
-            # Avoid boards full of missing-word headlines. Two gaps at most,
-            # with varied sentence structures preferred for equal forecasts.
+            # Preserve the original rule for tie breaks and personal clue limits.
             rule = str(variant.get("rule", ""))
             pattern_bit = patterns.setdefault(rule, 1 << len(patterns))
-            name = bool(re.search(r"\b(?:first|last) name\b", clue.lower()))
+            name = bool(_NAME_REQUEST.search(clue))
             personal = name or rule in {"role_name", "named_subject", "batting", "bowling", "cast"}
             allowed.append(
                 _Option(
@@ -275,8 +289,8 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
                 )
             )
         choices.append(allowed)
-    combinations = math.prod(map(len, choices))
-    if not combinations:
+    possible = math.prod(map(len, choices))
+    if not possible:
         return None
 
     # Each bit denotes a slot. A persona sees full text for one topic only.
@@ -286,6 +300,8 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
     quality = _quality(layout)
     base = quality + math.fsum(_quality(item) for item in items) / WORD_COUNT
     best = {}
+    tier = None
+    combinations = 0
     for combination in itertools.product(*choices):
         direct = starts = forms = gaps = names = people = 0
         cue_quality = 0.0
@@ -297,10 +313,24 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
             names += option.name_request
             people += option.personal
             cue_quality += option.quality
-        if gaps > 2 or names > 2 or people > 4:
-            stats["rejected_combinations"] += 1
-            combinations -= 1
+        if names > 2 or people > 4 or (gaps > 2 and not rescue):
             continue
+        if rescue:
+            # Decide the least relaxation before computing any reader forecasts.
+            # Only a marked title extract receives the headline preference.
+            details = sum(
+                option.gap
+                and items[i]["variants"][option.word["variant_index"]].get("rule") != "headline_gap"
+                for i, option in enumerate(combination)
+            )
+            current = _Tier(missing, max(2, gaps), details)
+            if tier is not None and current > tier:
+                continue
+            if tier != current:
+                tier = current
+                best.clear()
+                combinations = 0
+        combinations += 1
         profile = tuple(
             (
                 (mask & direct).bit_count(),
@@ -328,17 +358,21 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
         if profile not in best or rank < best[profile]:
             best[profile] = rank
 
+    stats["rejected_combinations"] += possible - combinations
     if not combinations:
         return None
-    digest = _digest([key, quality, [(item["event_id"], _quality(item)) for item in items], choices])
+    identity = [key, quality, [(item["event_id"], _quality(item)) for item in items], choices]
+    if rescue:
+        identity.append([[v.get("rule") for v in item["variants"]] for item in items])
     return _Layout(
         key,
-        digest,
+        _digest(identity),
         list(layout["grid"]),
         crossings,
         combinations,
         best,
         [{o.word["variant_index"]: o.word for o in row} for row in choices],
+        tier,
     )
 
 
@@ -368,14 +402,21 @@ def _rank(profiles: dict, probabilities: dict) -> tuple:
     return winner, best() if losses else None
 
 
+class NoEligibleLayouts(ValueError):
+    """The inputs were valid but none of the layouts passed the editorial checks."""
+
+
 class Pool:
     """State-independent daily choices, reused across rehearsal seeds and controls."""
 
-    def __init__(self, layouts: list[dict], candidates: list[dict]):
+    def __init__(self, layouts: list[dict], candidates: list[dict], *, rescue_limit: int | None = None):
+        if rescue_limit is not None and (type(rescue_limit) is not int or rescue_limit < 1):
+            raise ValueError("rescue_limit must be a positive integer")
         index = _index(candidates)
         self._layouts = {}
+        self.rescue_tier = None
         qualities = {}
-        answer_sets = set()
+        answers = {}
         stats = {"rejected_variants": 0, "rejected_combinations": 0}
         for layout in layouts:
             grid = layout.get("grid")
@@ -392,15 +433,31 @@ class Pool:
                 if _quality(layout) != qualities[key]:
                     raise ValueError("duplicate layout has conflicting quality")
                 continue
-            prepared = _prepare(layout, slots, index, stats, key)
+            prepared = _prepare(layout, slots, index, stats, key, rescue=rescue_limit is not None)
             if prepared is not None:
                 self._layouts[key] = prepared
                 qualities[key] = _quality(layout)
-                answer_sets.add(tuple(sorted(word["answer"] for word in slots)))
+                answers[key] = tuple(sorted(word["answer"] for word in slots))
         if not self._layouts:
-            raise ValueError("no eligible layouts remain after topic, event and clue checks")
+            raise NoEligibleLayouts("no eligible layouts remain after topic, event and clue checks")
+        if rescue_limit is not None:
+            # A second search can rediscover an answer set in another orientation.
+            # Keep its highest quality grid, and cap the pool before any sampling.
+            tier = min(item.tier for item in self._layouts.values())
+            self.rescue_tier = dict(tier._asdict())
+            kept = {}
+            seen = set()
+            for key in sorted(self._layouts, key=lambda k: (-qualities[k], k)):
+                item = self._layouts[key]
+                if item.tier != tier or answers[key] in seen or len(kept) >= rescue_limit:
+                    stats["rejected_combinations"] += item.combinations
+                    continue
+                seen.add(answers[key])
+                kept[key] = item
+            self._layouts = kept
         self._keys = sorted(self._layouts)
-        self.digest = _digest([self._layouts[key].digest for key in self._keys])
+        digests = [self._layouts[key].digest for key in self._keys]
+        self.digest = _digest(digests if self.rescue_tier is None else [self.rescue_tier, digests])
         self._full_profiles = self._merge(self._keys)
         self.stats = {
             **stats,
@@ -408,7 +465,7 @@ class Pool:
             "combination_count": sum(item.combinations for item in self._layouts.values()),
             "signature_count": len(self._full_profiles),
             "rejected_layouts": len(layouts) - len(self._layouts),
-            "answer_set_count": len(answer_sets),
+            "answer_set_count": len({answers[key] for key in self._keys}),
         }
 
     def _merge(self, keys):
