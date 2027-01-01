@@ -59,10 +59,10 @@ const test = base.extend<{ offlineGuard: void; saved: Saved }>({
 test("checkpoint plots trace one run and one study to their exact saved entries", async ({ page, request }) => {
   test.setTimeout(90_000);
   type Entry = { id: string; family: string; name: string; mode: string; first: number; latest: number;
-    checkpoints: number; origin?: string; config?: { budget?: string } };
+    checkpoints: number; origin?: string; journal_id?: string };
   type Sample = { sequence: number; through?: number; plays?: number; attempts?: number };
   const { items } = await get<{ items: Entry[] }>(request, "/api/benchmarks");
-  const run = items.find(e => e.origin === "registered" && e.config?.budget === "full")!;
+  const run = items.find(e => e.origin === "registered" && e.journal_id === "practice-full-10000")!;
   expect(run.checkpoints).toBeGreaterThan(100);
   const study = items.find(e => e.family === "study" && e.name === "ten_day_study" && e.mode === "write")!;
   expect(study.checkpoints).toBeGreaterThan(5);

@@ -7,8 +7,9 @@ test("only the matching recorded archive can link a benchmark to its exact repla
   page.on("request", r => { if (new URL(r.url()).origin !== new URL(baseURL!).origin) errors.push(r.url()); });
   const response = await request.get("/api/benchmarks");
   expect(response.ok()).toBeTruthy();
-  const data: { items: { id: string; origin?: string; config?: { budget?: string } }[] } = await response.json();
-  const id = (origin: string) => data.items.find(item => item.origin === origin && item.config?.budget === "full")!.id;
+  const data: { items: { id: string; origin?: string; journal_id?: string }[] } = await response.json();
+  const id = (origin: string) => data.items.find(item =>
+    item.origin === origin && item.journal_id === "practice-full-10000")!.id;
   const position = 49999;
   const mark = "#replay/ref-practice-full-10000/" + position;
   const panel = page.getByRole("dialog", { name: "Benchmark log" });
@@ -37,4 +38,38 @@ test("only the matching recorded archive can link a benchmark to its exact repla
     }
   }
   expect(errors).toEqual([]);
+});
+
+test("each published formal run links all its logged choices to the correct replay", async ({ page, request }) => {
+  type Entry = { id: string; first: number; origin?: string; journal_id?: string; through: number };
+  type Experiment = { id: string; kind: string; total: number };
+  const data: { items: Entry[] } = await (await request.get("/api/benchmarks")).json();
+  const results: { experiments: Experiment[] } = await (await request.get("/api/results")).json();
+  const formal = results.experiments.filter(r => ["training", "audit", "finals"].includes(r.kind));
+  test.skip(!formal.length, "This checkout only has practice results.");
+  await page.goto("/#runs");
+  await page.getByRole("button", { name: "Benchmark log" }).click();
+  const panel = page.getByRole("dialog", { name: "Benchmark log" });
+  for (const exp of formal) {
+    const matches = data.items.filter(r =>
+      r.origin === "registered" && r.journal_id === "official-" + exp.kind);
+    expect(matches).toHaveLength(1);
+    const [entry] = matches;
+    expect(entry.through).toBe(exp.total);
+    await panel.getByRole("searchbox").fill(entry.id);
+    await panel.locator(`#logged-${entry.first}`).click();
+    const rows = panel.locator(".archive-scores details");
+    await expect(rows).toHaveCount(exp.total);
+    for (let i = 0; i < exp.total; i++) {
+      const row = rows.nth(i);
+      await row.locator("summary").click();
+      const url = `#replay/${exp.id}/${i + 1}`;
+      await expect(row.getByRole("link", { name: exp.kind === "finals" ? "Replay puzzle" : "Replay learning" }))
+        .toHaveAttribute("href", url);
+      const fixed = row.getByRole("link", { name: "Replay fixed" });
+      if (exp.kind === "finals") await expect(fixed).toHaveCount(0);
+      else await expect(fixed).toHaveAttribute("href", url + "/control");
+    }
+    await panel.getByRole("button", { name: "Back to runs" }).click();
+  }
 });
