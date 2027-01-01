@@ -382,6 +382,21 @@ class LearningTests(unittest.TestCase):
 
 
 class PoolTests(unittest.TestCase):
+    def test_clipped_words_are_limited_before_any_play(self):
+        layout, candidates = _fixture()
+        for item in candidates:
+            item["variants"][0]["clue"] = "___ " + item["variants"][0]["clue"]
+        pool = policy.Pool([layout], candidates)
+        valid = sum(math.comb(8, k) for k in range(3))
+        self.assertEqual(pool.stats["combination_count"], valid)
+        self.assertEqual(pool.stats["rejected_combinations"], 256 - valid)
+        choice = pool.select(policy.initial_state())
+        self.assertLessEqual(sum("___" in word["clue"] for word in choice["words"]), 2)
+        for item in candidates[:3]:
+            item["variants"] = item["variants"][:1]
+        with self.assertRaisesRegex(ValueError, "no eligible"):
+            policy.Pool([layout], candidates)
+
     def test_sampling_is_reproducible_and_blind_to_state(self):
         layouts, candidates = _pool(12)
         pool = policy.Pool(layouts, candidates)

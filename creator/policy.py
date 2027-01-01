@@ -64,7 +64,7 @@ def distance(solved: int) -> int:
 
 
 def _objective(distances) -> float:
-    return sum(distances) / len(_READERS) + 0.5 * max(distances)
+    return math.fsum(distances) / len(_READERS) + 0.5 * max(distances)
 
 
 class _Estimate(NamedTuple):
@@ -99,14 +99,14 @@ def _estimate(ordered: tuple[float, ...], limit: int) -> _Estimate:
     """Propagate mass over (solved, consecutive misses), absorbing every stop."""
     active, stopped = _prefix(ordered, limit)
     totals = list(stopped)
-    stop = sum(totals)  # Includes a last-slot stop.
+    stop = math.fsum(totals)  # Includes a last-slot stop.
     for (solved, _), mass in active.items():
         totals[solved] += mass
     return _Estimate(
         tuple(totals),
         stop,
-        sum(mass * distance(k) for k, mass in enumerate(totals)),
-        sum(mass * k for k, mass in enumerate(totals)),
+        math.fsum(mass * distance(k) for k, mass in enumerate(totals)),
+        math.fsum(mass * k for k, mass in enumerate(totals)),
     )
 
 
@@ -131,7 +131,7 @@ def _forecast(words: list[dict], probabilities: dict[str, float]) -> dict:
             "stop_probability": estimate.stop_probability,
             "expected_distance": estimate.expected_distance,
             "expected_solved": estimate.expected_solved,
-            "in_band_probability": sum(estimate.distribution[5:7]),
+            "in_band_probability": math.fsum(estimate.distribution[5:7]),
         }
     return result
 
@@ -196,6 +196,8 @@ class _Option(NamedTuple):
     quality: float
     direct_bit: int
     opening_bit: int
+    pattern_bit: int
+    gap: bool
 
 
 @dataclass(slots=True)
@@ -226,6 +228,7 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
         raise ValueError("layout crossings differ from the grid")
 
     openings = {}
+    patterns = {}
     choices = []
     for i, (slot, item) in enumerate(zip(slots, items, strict=True)):
         allowed = []
@@ -251,7 +254,13 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
             }
             opening_bit = openings.setdefault(tokens[0], 1 << len(openings))
             direct_bit = 1 << i if variant["cue"] == "direct" else 0
-            allowed.append(_Option(word, _quality(variant), direct_bit, opening_bit))
+            # Avoid boards full of missing-word headlines. Two gaps at most,
+            # with varied sentence structures preferred for equal forecasts.
+            rule = str(variant.get("rule", ""))
+            pattern_bit = patterns.setdefault(rule, 1 << len(patterns))
+            allowed.append(
+                _Option(word, _quality(variant), direct_bit, opening_bit, pattern_bit, "___" in clue)
+            )
         choices.append(allowed)
     combinations = math.prod(map(len, choices))
     if not combinations:
@@ -262,15 +271,21 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
     balanced = sum(mask.bit_count() >= 2 for mask in full)
     one_cross = sum(1 << i for i, count in enumerate(counts) if count == 1)
     quality = _quality(layout)
-    base = quality + sum(_quality(item) for item in items) / WORD_COUNT
+    base = quality + math.fsum(_quality(item) for item in items) / WORD_COUNT
     best = {}
     for combination in itertools.product(*choices):
-        direct = starts = 0
+        direct = starts = forms = gaps = 0
         cue_quality = 0.0
         for option in combination:
             direct |= option.direct_bit
             starts |= option.opening_bit
+            forms |= option.pattern_bit
+            gaps += option.gap
             cue_quality += option.quality
+        if gaps > 2:
+            stats["rejected_combinations"] += 1
+            combinations -= 1
+            continue
         profile = tuple(
             (
                 (mask & direct).bit_count(),
@@ -285,6 +300,8 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
         score = (base + cue_quality / WORD_COUNT) / 3
         rank = (
             -balanced,
+            gaps,
+            -forms.bit_count(),
             (one_cross & ~direct).bit_count(),
             -mixed,
             -starts.bit_count(),
@@ -295,6 +312,8 @@ def _prepare(layout, slots, index, stats, key) -> _Layout | None:
         if profile not in best or rank < best[profile]:
             best[profile] = rank
 
+    if not combinations:
+        return None
     digest = _digest([key, quality, [(item["event_id"], _quality(item)) for item in items], choices])
     return _Layout(
         key,
@@ -341,7 +360,7 @@ class Pool:
         self._layouts = {}
         qualities = {}
         answer_sets = set()
-        stats = {"rejected_variants": 0}
+        stats = {"rejected_variants": 0, "rejected_combinations": 0}
         for layout in layouts:
             grid = layout.get("grid")
             slots = scan(grid)

@@ -13,7 +13,8 @@ and early exits make independent-trial uncertainty estimates unreliable.
    distinct events, and drops clues containing their own normalized answer or a whole
    word matching another answer. It preserves the original zero-based variant index.
    Access and evidence checks belong upstream. The policy never opens an article.
-2. Each layout contributes the Cartesian product of its remaining clue choices.
+2. Enumerate the Cartesian product of remaining clue choices. Reject any combination
+   with more than two fill-in excerpts before forecasting, to keep a variety of clue types.
    A reader's four clue counts determine its sorted sequence of probabilities at
    every checkpoint. Identical count vectors for all three readers always imply
    identical predicted loss. The pool can keep just the editorial winner for each
@@ -29,7 +30,8 @@ and early exits make independent-trial uncertainty estimates unreliable.
    costs plus half the worst cost. This is exact for independent outcomes in the
    forecast order. The blind reader makes its own choices and can use crossings.
 5. Within 1e−12 of minimum loss, prefer more core topics with two or more entries,
-   fewer single-crossing indirect entries, more cross-topic intersections, more distinct
+   fewer fill-in clues, more distinct construction rules, fewer single-crossing
+   indirect entries, more cross-topic intersections, more distinct
    opening words, then higher average quality across layout, answers and chosen clues.
    The final tie is the grid hash followed by the ordered variant indices. The runner-up
    is the best alternative with a different three-reader count profile.

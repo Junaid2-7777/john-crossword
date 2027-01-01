@@ -241,7 +241,7 @@ class _Search:
         leaves = sum(d == 1 for d in degree.values())
         across = sum(step == 1 for _, _, step in self.path)
         quality = (
-            0.50 * sum(self.entries[i].quality for i in key) / WORD_COUNT
+            0.50 * math.fsum(self.entries[i].quality for i in key) / WORD_COUNT
             + 0.15 * sum(min(self.counts[t], 2) for t in CORE_TOPICS) / 6
             + 0.12 * cross_topic / crossings
             + 0.10 * min(crossings / 10, 1)

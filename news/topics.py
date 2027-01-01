@@ -194,8 +194,8 @@ def deduplicate(rows: list[dict]) -> list[dict]:
         if count < 2:
             continue
         left, right = heads[i], heads[j]
-        overlap = sum(weights[k] for k in sorted(left & right))
-        smaller = min(sum(weights[k] for k in sorted(s)) for s in (left, right))
+        overlap = math.fsum(weights[k] for k in sorted(left & right))
+        smaller = min(math.fsum(weights[k] for k in sorted(s)) for s in (left, right))
         support = len(leads[i] & leads[j]) / max(1, min(len(leads[i]), len(leads[j])))
         if smaller and (overlap / smaller >= 0.73 or (overlap / smaller >= 0.40 and support >= 0.30)):
             linked.add((i, j))
