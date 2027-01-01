@@ -13,11 +13,16 @@ Under **Scores by puzzle**, expand a row to replay either creator’s choice. Li
 ```sh
 python -B -m tools.benchmarks check
 python -B -m tools.benchmarks check --archives
+python -B -m tools.benchmarks check --archives --git-history
 python -B -m tools.benchmarks check --journal .local/history.sqlite3
 python -B -m tools.benchmarks sync --journal path/to/history.sqlite3
 ```
 
 The first command streams the file and checks the chain, row order, scores, paired controls and counts. Add **`--archives`** to [compare the published files](../../tools/benchmark_coverage.py) with the log, even on another computer without the original databases. For each included execution it checks the settings, creation time, totals, summary, every score row and the original record fingerprints. For formal results it also checks the proof receipt. It requires each study JSON on disk to match an original measurement or a recorded historical report. For the two additional dates and 32 rate settings it compares the individual outcomes with the saved checkpoints. The design, date decision and PDF receipt are checked separately by [release verification](release.md).
+
+In a full local Git clone, **`--git-history`** also [checks the earlier versions](../../tools/benchmark_versions.py). It follows the first parent of every commit from the beginning to the current revision. From the first appearance of the log onward, any deletion or reduction fails the check, even if a later commit restored the original file. Each different version must equal the current file through a complete event, with the JSON array and object closed at that point. The comparison streams exact bytes and never switches branches or changes files in the index. A running job may append more events while the comparison is in progress.
+
+The result lists how many commits and distinct versions were checked, the first and latest ledger commits, the number of committed events and the count added locally through the snapshot. This verifies the history present in that checkout. It cannot recover an observation a program never saved or detect a rewrite of every copy of the repository. Source ZIPs and shallow clones can use the first two commands without Git history.
 
 Use `--journal` on a **stopped** experiment for an exact comparison against its private database. Repeat the flag for additional journals. The final command imports missing results from an older journal in read-only mode. It never starts or cancels an experiment.
 

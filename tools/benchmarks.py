@@ -174,6 +174,11 @@ def main(argv=None):
         cmd = commands.add_parser(name)
         if name == "check":
             cmd.add_argument(
+                "--git-history",
+                action="store_true",
+                help="check each first-parent version of benchmarks.json against the current event bytes",
+            )
+            cmd.add_argument(
                 "--archives",
                 action="store_true",
                 help="match every published result archive and study report to the original measurements",
@@ -203,7 +208,12 @@ def main(argv=None):
             from engine.library import Library
 
             archives = Library(allowed_days=())
-        print(json.dumps(check(ledger, getattr(args, "journal", ()), archives=archives), indent=2))
+        summary = check(ledger, getattr(args, "journal", ()), archives=archives)
+        if getattr(args, "git_history", False):
+            from tools.benchmark_versions import verify_versions
+
+            summary["git_history"] = verify_versions(ROOT, ledger, summary["events"])
+        print(json.dumps(summary, indent=2))
     except (KeyError, ValueError, OSError, RuntimeError, sqlite3.Error) as exc:
         parser.error(str(exc))
 

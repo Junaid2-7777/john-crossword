@@ -290,6 +290,23 @@ class Ledger:
             length = self._length
         return self._chunks(length)
 
+    def prefix_snapshots(self, sizes, through):
+        """Map historical file sizes to complete event counts and bounded byte streams."""
+        wanted = set(sizes)
+        with self._locked():
+            if not 0 <= through <= len(self._records):
+                raise ValueError("Invalid benchmark checkpoint")
+            offsets = {len(_PREFIX) + len(_END): 0}
+            for n, (start, length) in enumerate(self._records, 1):
+                if n > through:
+                    break
+                size = start + length + len(_END)
+                if size in wanted:
+                    offsets[size] = n
+        if wanted - offsets.keys():
+            raise ValueError("A previous benchmarks.json does not end at a retained event")
+        return {size: (offsets[size], self._chunks(size - len(_END))) for size in wanted}
+
     def _chunks(self, length):
         with self.path.open("rb") as file:
             while length:
