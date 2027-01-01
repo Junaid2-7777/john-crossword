@@ -8,6 +8,7 @@ import { CELLS, PEOPLE } from "@/lib/model";
 import { CELL, go, href, n, pct, PERSON, signed, useApp, useData, when } from "@/lib/local";
 import { PuzzleTitle } from "./puzzle";
 import { ExploreRates } from "./decision";
+import { TraceFeedback } from "./feedback";
 import { ScoreForecast } from "./forecast";
 import { ScoreComparison } from "./score-comparison";
 import { PairedScores, type RoundCursor } from "./paired-scores";
@@ -293,7 +294,8 @@ function LearningBody({ trace, run, rounds }: LearningData) {
       </section>
       <section className="panel-section selection">
         <div className="between decision-entry">
-          <h2><ListChecks />Why this puzzle?</h2><ExploreRates trace={trace} />
+          <h2><ListChecks />Why this puzzle?</h2>
+          <div className="update-links"><TraceFeedback trace={trace} /><ExploreRates trace={trace} /></div>
         </div>
         <p>The creator considered <b>{n(selection.layout_count)} layouts</b> and <b>{n(selection.combination_count)} clue combinations</b>. It compared {n(selection.signature_count)} different difficulty profiles before the first guess.</p>
         <ol className="choice-lines">

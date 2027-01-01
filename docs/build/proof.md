@@ -80,8 +80,9 @@ The return value includes `kind`, `report_digest`, `days`, `puzzles`, `plays`,
 content `digest`. Receipts follow date order, with each training board immediately
 followed by its control. Each records the puzzle ID, date, choice ID, manifest and
 puzzle digests, shared board hash, three view hashes, play and attempt counts and
-the optional `wire` receipt. Mismatches raise an exception. A successful full check
-covers 13 puzzles and 39 plays.
+the optional `wire` receipt. Mismatches raise an exception. Checking the training
+and final reports together covers 13 puzzles and 39 plays. Including the separate
+two-day audit brings the total to 17 puzzles and 51 plays.
 
 ## What the starter checker establishes
 

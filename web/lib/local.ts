@@ -79,7 +79,7 @@ function watchHash(fn: () => void) {
 }
 export function useLocation(boot: Boot) {
   const hash = useSyncExternalStore(watchHash, () => location.hash, () => "");
-  const [v, r, p, d, extra] = hash.slice(1).split("/");
+  const [v, r, p, d, extra, controlStep] = hash.slice(1).split("/");
   const view = VIEWS.find(x => x === v) || "replay";
   const run = /^[a-z0-9-]{1,64}$/.test(r || "") ? r : boot.default_run || "";
   const position = /^[1-9]\d{0,6}$/.test(p || "") ? Number(p) : boot.position || 1;
@@ -87,8 +87,10 @@ export function useLocation(boot: Boot) {
   const control = view === "news" ? (day ? extra : d) === "control" :
     (view === "replay" || view === "play") && d === "control";
   const reader = view === "replay" ? PEOPLE.find(who => who === (control ? extra : d)) : undefined;
+  const attempt = control ? controlStep : extra;
+  const step = reader && /^[1-8]$/.test(attempt || "") ? Number(attempt) : undefined;
   const mark: Mark = { run, position, control };
-  return { view, mark, day, reader };
+  return { view, mark, day, reader, step };
 }
 
 export async function request<T>(url: string, options?: RequestInit): Promise<T> {

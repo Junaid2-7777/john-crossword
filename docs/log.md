@@ -513,6 +513,12 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 ### 16:03 · Explain the model decision and live date in the assessment
 
-- The one-page report explains why the team discarded the local drafting model. In the [visible-answer test](build/news.md#alternatives-tried), it reproduced the answer in 83 of 148 saved drafts. No model output entered a puzzle. Fresh source preparation uses spaCy for grammar and the local app needs no model installation.
+- The one-page report explains why I discarded the local drafting model. In the [visible-answer test](build/news.md#alternatives-tried), it reproduced the answer in 83 of 148 saved drafts. No model output entered a puzzle. Fresh source preparation uses spaCy for grammar and the local app needs no model installation.
 - The report identifies the exact news cutoff in IST for a partial final edition. A new test rejects an altered second, day or UTC offset. Two private practice renders with a simulated timestamp each fit one page with six working link annotations. A 20-test print and delivery run and the seven final page checks passed on Python 3.14. The actual one-page result awaits the date decision and all three proofs.
 - The complete 645-test run on Python 3.14 passed before adding this new cutoff test. The dates under collection remain unavailable in the public dashboard.
+
+### 16:06 · Follow a single recorded guess
+
+- Open Learning, select a completed choice after the first round and click **Trace feedback**. Drag the checkpoint slider to see all five rates. Choose a guess in the earlier rounds to omit just that outcome, see the resulting crossword, then jump to the actual reader and step in Replay. The example shortcut cycles through distinct effects. No alternative receives a simulated score.
+- In the practice archive, all three new browser checks and seven earlier Learning, Replay and News checks passed. The drawer passed Axe checks across the tested states, including empty attempts, skipped guesses and the return to the saved board. Desktop width checks from 968 to 1,440 pixels showed no overflow. The production dashboard has 33 files in an 861,845-byte bundle.
+- The complete Python 3.11 suite passed all 646 tests including the new cutoff test. The [proof guide](build/proof.md) separates the 13 training and final boards from the four boards in the later audit.

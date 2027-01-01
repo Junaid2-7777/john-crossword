@@ -4,10 +4,10 @@ import { go, hasControl, href, KIND, n, useApp, when } from "@/lib/local";
 import { IconButton } from "./ui";
 
 function CreatorVersion() {
-  const { mark, reader, view } = useApp();
+  const { mark, reader, step, view } = useApp();
   function choose(control: boolean) {
     if (control === !!mark.control) return;
-    window.location.hash = href(view, { ...mark, control }) + (reader ? "/" + reader : "");
+    window.location.hash = href(view, { ...mark, control }) + (reader ? "/" + reader : "") + (step ? "/" + step : "");
   }
   return <div className={view === "replay" ? "segment policy-switch" : "segment"} role="group" aria-label="Creator version">
     <button type="button" aria-pressed={!mark.control} onClick={() => choose(false)}>Learning</button>

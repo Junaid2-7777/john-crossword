@@ -315,7 +315,7 @@ function Stage({ trace, control, who, setWho, blocked, index, setIndex, speed, s
 }
 
 function Round({ trace }: { trace: Replay }) {
-  const { mark, reader, covered } = useApp();
+  const { mark, reader, step, covered } = useApp();
   const visible = usePageVisible();
   const [who, setWho] = useState<Person>(reader ?? "sports_fan");
   const [building, build] = useState(false);
@@ -323,7 +323,7 @@ function Round({ trace }: { trace: Replay }) {
   // Keep the playhead and pace when comparing the same step on the other board.
   // Stage remounts to pause playback, close inspectors and clear revealed answers.
   const [index, setIndex] = useState(() =>
-    Math.min(4, (control && trace.control ? trace.control : trace).audits[who].attempts.length - 1));
+    Math.min((step ?? 5) - 1, (control && trace.control ? trace.control : trace).audits[who].attempts.length - 1));
   const [speed, setSpeed] = useState(1);
   if (control && !trace.control) return <p>This puzzle has no control.{" "}
     <a href={href("replay", { ...mark, control: false })}>Open the saved puzzle</a></p>;
@@ -340,9 +340,9 @@ function Round({ trace }: { trace: Replay }) {
 }
 
 export function ReplayView() {
-  const { mark, reader } = useApp();
+  const { mark, reader, step } = useApp();
   const trace = useData<Replay>(pathFor(mark));
   return <Remote value={trace} pending="Reconstructing the puzzle and its three plays…">
-    {data => <Round trace={data} key={mark.run + mark.position + (reader ?? "")} />}
+    {data => <Round trace={data} key={[mark.run, mark.position, reader, step].join("/")} />}
   </Remote>;
 }
