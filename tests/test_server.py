@@ -80,6 +80,25 @@ class ServerTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_cross_date_search_metadata_and_actual_run_scope_agree(self):
+        meta = self.request("/api/news/datasets.json")
+        self.assertEqual(meta, self.request("/api/bootstrap")["library"])
+        search = "/api/news/search?"
+        items = self.request(search + "mode=reports&limit=1")
+        self.assertEqual(items["total"], meta["totals"]["articles"])
+        self.assertEqual(set(items["dates"]), set(DEVELOPMENT))
+        self.assertEqual(items["items"][0]["date"], max(DEVELOPMENT))
+        words = self.request(search + "mode=words")
+        self.assertEqual(words["total"], meta["answers"])
+        scores = self.request(search + "run=" + self.key)
+        manifests = self.request(self.base)["manifests"]
+        self.assertEqual(scores["dates"], {d: len(m["article_ids"]) for d, m in manifests.items()})
+        for row in scores["items"]:
+            self.assertIn(row["id"], manifests[row["date"]]["article_ids"])
+        self.request(search + "run=not-available", expected=404)
+        for query in ("mode=invalid", "offset=-1", "limit=500", "unexpected=hidden"):
+            self.request(search + query, expected=400)
+
     def test_static_assets_are_local_only(self):
         self.assertEqual(self.http.server_address[0], "127.0.0.1")
         self.assertIn(b"local archive", self.request("/"))

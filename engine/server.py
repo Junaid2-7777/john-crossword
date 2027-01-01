@@ -25,7 +25,7 @@ from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS, project
 
-from . import challenge, decision, formal, jobs, results, studies, transfer, verification
+from . import archive_search, challenge, decision, formal, jobs, results, studies, transfer, verification
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -213,6 +213,7 @@ class App:
         self._archive_lock = threading.Lock()
         self._archive = None
         self._catalogue = None
+        self._search = archive_search.Search(self._news_day)
         self.warnings = []
         self.included = None
         self._extra = self._transfer = None
@@ -567,6 +568,27 @@ class App:
             return self._reading(m[1], int(m[2]), query["reader"], control=bool(m[3]))
         if m := re.fullmatch(_GAME, path):
             return self._game(m[1], int(m[2]), control=bool(m[3]))
+        if path == "/api/news/datasets.json":
+            return _download(self.catalogue(), "datasets.json")
+        if path == "/api/news/search":
+            if set(query) - {"mode", "topic", "q", "run", "offset", "limit"}:
+                raise ValueError("Unknown archive filter")
+            manifests = None
+            if query.get("run"):
+                run = self._meta(query["run"])
+                if run.get("unavailable") or not run.get("manifests"):
+                    raise LookupError("The selected run has no available reading list")
+                manifests = run["manifests"]
+            return Reply(
+                self._search.query(
+                    [entry["date"] for entry in self.catalogue()["editions"]],
+                    mode=query.get("mode", "reports"),
+                    term=query.get("q", ""),
+                    topic=query.get("topic", "all"),
+                    manifests=manifests,
+                    **_paging(query),
+                )
+            )
         if m := re.fullmatch("/api/news/" + _DATE + r"/([a-f0-9]{16})", path):
             return Reply(self._news_day(m[1]).story(m[2]))
         if m := re.fullmatch("/api/news/" + _DATE, path):
