@@ -12,7 +12,7 @@ from pathlib import Path
 
 from solver.referee import PERSONAS
 
-from . import delivery, jobs, local
+from . import delivery, jobs, local, suite
 from .history import ACTIVE, History
 from .library import BUDGETS, ROOT, Library
 
@@ -49,6 +49,12 @@ def parser():
                 "--trials", type=int, default=10, help="sequences of five rounds (1 to 100000)"
             )
             task.add_argument("--block", default="all", help="all, 2026-12-11 or 2026-12-16")
+            task.add_argument(
+                "--refresh",
+                type=int,
+                default=suite.DEFAULT_REFRESH,
+                help="new grid search every N trials per date block (default 25, 0 for a fixed pool)",
+            )
     return p
 
 
@@ -63,7 +69,12 @@ def specification(args):
         case "practice":
             options = {"kind": "practice", "day": args.day}
         case "benchmark":
-            options = {"kind": "suite", "trials": args.trials, "block": args.block}
+            options = {
+                "kind": "suite",
+                "trials": args.trials,
+                "block": args.block,
+                "refresh": args.refresh,
+            }
         case _:
             raise ValueError("Unknown experiment")
     return {**options, "seed": args.seed, "budget": args.budget, "sample_size": args.sample}
@@ -117,7 +128,8 @@ def _watch(key, live, status, interrupt):
     if saved["status"] != "completed":
         raise ValueError(saved["error"] or f"Experiment {saved['status']}")
     print(
-        f"Completed {saved['done']:,} puzzles, {saved['plays']:,} reader plays, "
+        f"Completed {saved['done']:,} {'puzzle' if saved['done'] == 1 else 'puzzles'}, "
+        f"{saved['plays']:,} reader plays, "
         f"{saved['attempts']:,} attempts in {saved['elapsed']:.2f} s."
     )
     return saved

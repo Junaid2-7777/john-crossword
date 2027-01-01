@@ -22,10 +22,10 @@ export type Page<T> = { items: T[]; total: number; offset: number };
 export type RunSpec =
   | { kind: "training" }
   | { kind: "practice"; day: string; budget: Budget; seed: number; sample_size: number }
-  | { kind: "suite"; block: string; trials: number; budget: Budget; seed: number; sample_size: number };
+  | { kind: "suite"; block: string; trials: number; budget: Budget; seed: number; sample_size: number; refresh: number };
 export type Config = {
   kind: Kind; days: string[]; budget: Budget; trials: number; seed: number;
-  sample_size: number | null; block?: string; blocks?: string[][];
+  sample_size: number | null; block?: string; blocks?: string[][]; refresh?: number;
 };
 export type Run = {
   id: string; kind: Kind; config: Config; identity: string; status: Status; source: "reference" | "local";
@@ -52,6 +52,8 @@ export type Summary = Partial<Side> & {
   reused_plays?: number; trials?: number; completed_trials?: number; pairs?: number;
   dates?: string[]; rounds?: (Pairs & { round: number })[];
   unique_puzzles?: { adaptive: number; control: number; combined: number }; unique_plays?: number;
+  unique_answer_sets?: number;
+  construction?: { cycles: number; pools: number; layouts: number; combinations: number; nodes: number };
   calibration?: { adaptive: Calibration; control: Calibration };
   blocks?: { dates: string[]; pairs: number; matched: Pairs }[];
   exposure?: { adaptive: { unique_answers: number; unique_articles: number; repeated_puzzles: number } };
@@ -119,7 +121,7 @@ export type Result = {
 };
 export type Replay = Result & {
   header: Row; round: number; date: string; state_before: Policy; state_after: Policy;
-  control?: Result; update?: Update;
+  control?: Result; update?: Update; search_manifest?: Manifest;
   comparison?: { changed: boolean; layout_changed: boolean; answers_added: string[];
     answers_removed: string[]; clues_changed: string[]; mean_distance_delta: number; brier_delta: number };
 };

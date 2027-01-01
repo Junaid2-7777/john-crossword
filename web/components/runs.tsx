@@ -154,7 +154,7 @@ export function Inputs({ item, run }: { item: Manifest; run: string }) {
   return <div className="input-line">
     <div className="between"><strong>{when(item.date)}</strong>
       <OpenLink href={href("news", { run, position: 1 }, item.date)}>Read {n(item.article_ids.length)} articles</OpenLink></div>
-    <p>{n(item.answers.length)} answers · {n(item.pool.layout_count)} layouts · {n(item.pool.combination_count)} clue sets</p>
+    <p>{n(item.answers.length)} answers · {n(item.pool.layout_count)} layouts · {n(item.pool.combination_count)} clue sets · Grid seed {item.layout_seed}</p>
     {item.fallback && <p className="notice">Limited coverage. The regular pool had no eligible puzzle. The creator kept {3 - item.fallback.tier.missing_topics} core topics and allowed up to {item.fallback.tier.gap_limit} fill-in clues.</p>}
     <Fingerprint text={item.digest} label="Manifest" />
   </div>;
@@ -201,11 +201,13 @@ function RunBody({ run }: { run: RunDetail }) {
         <div><dt>Budget per topic</dt><dd>{run.config.budget === "full" ? "All articles" : run.config.budget}</dd></div>
         <div><dt>Seed</dt><dd>{run.config.seed}</dd></div>
         <div><dt>Layout sample</dt><dd>{run.config.sample_size || "All"}</dd></div>
+        {run.kind === "suite" && <div><dt>Trials per grid search</dt><dd>{run.config.refresh || "Fixed"}</dd></div>}
         <div><dt>Reader</dt><dd>{run.kind === "suite" ? "Pre-indexed" : "Isolated"}</dd></div>
       </dl>
       <p className="quiet">Run ID <code>{run.id}</code></p>
       <Fingerprint label="Engine and inputs" text={run.identity} />
       {run.digest && <Fingerprint label="Report" text={run.digest} />}
+      {(summary?.construction?.cycles || 0) > 1 && <p className="quiet">These are the first searches for each date. Open Learning to see the exact search for a selected puzzle.</p>}
       {run.manifests && Object.values(run.manifests).map(d => <Inputs key={d.date} run={run.id} item={d} />)}
       {run.manifests && <a href={href("news", m, run.config.days[0])} className="text-action"><BookOpen />Explore the first date</a>}
     </Disclosure>

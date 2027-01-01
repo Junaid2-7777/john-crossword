@@ -121,6 +121,11 @@ function Breadth({ summary }: { summary: Summary }) {
     <p>{n(summary.pairs!)} pairs across {summary.dates!.length} news dates produced <b>{n(summary.unique_puzzles!.combined)} distinct puzzles</b> across both creators.
       {" "}{n(summary.actual_plays!)} reader plays ran and {n(summary.reused_plays!)} identical control plays were reused.</p>
     <p className="quiet">Each trial starts from the same rates. Repetition tests different layout samples on these dates. It cannot establish performance on fresh news.</p>
+    {summary.construction && <Disclosure title="Grid searches and variety">
+      <p>Across {n(summary.construction.pools)} daily searches, the creator kept {n(summary.construction.layouts)} layouts with {n(summary.construction.combinations)} eligible clue combinations. Totals include repeats across searches.</p>
+      <p>Both creators together chose {n(summary.unique_answer_sets!)} distinct sets of eight answers. Changing only the grid or a clue counts as a different puzzle with the same answer set.</p>
+      {summary.exposure && <p>Learning draws on {n(summary.exposure.adaptive.unique_answers)} distinct answers from {n(summary.exposure.adaptive.unique_articles)} articles.</p>}
+    </Disclosure>}
     <div className="two-col">
       <div><h3>Learning · all rounds</h3><Dist side={summary.adaptive!} /></div>
       <div><h3>Control · all rounds</h3><Dist side={summary.control!} /></div>
@@ -205,7 +210,7 @@ function LearningBody({ trace, run, rounds }: { trace: Replay; run: RunDetail; r
   const { choice, header: row, comparison } = trace;
   const selection = choice.selection;
   const summary = run.summary;
-  const manifest = run.manifests?.[trace.date];
+  const manifest = trace.search_manifest || run.manifests?.[trace.date];
   const comparisonReady = summary?.matched && summary.matched.pairs > 0;
   return <>
     <PuzzleTitle title="Learning" date={trace.date} />

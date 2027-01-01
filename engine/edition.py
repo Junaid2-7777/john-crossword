@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from copy import deepcopy
+from copy import copy, deepcopy
 from datetime import date
 from functools import partial
 
@@ -169,14 +169,6 @@ class Edition:
             (item for item in candidates if item["article_id"] in self._by_id),
             key=lambda item: item["answer"],
         )
-        self.pool, stats, fallback = _construct(
-            self._candidates, seed=layout_seed, limit=layout_limit, max_nodes=max_nodes
-        )
-        if self.pool is None:
-            raise ValueError(
-                f"No valid layout for {day} with budget {budget}, "
-                f"{len(self._candidates)} answers and {fallback['total_nodes']} search nodes"
-            )
         counts = Counter(story["topic"] for story in self._articles)
         self._manifest = {
             "date": day,
@@ -186,17 +178,51 @@ class Edition:
             "article_ids": list(self._by_id),
             "counts": {topic: counts[topic] for topic in validation.TOPICS},
             "answers": [item["answer"] for item in self._candidates],
-            "pool_digest": self.pool.digest,
-            "pool": dict(self.pool.stats),
-            "layout": stats,
             "layout_limit": layout_limit,
             "layout_seed": layout_seed,
             "max_nodes": max_nodes,
         }
-        if fallback is not None:
-            self._manifest["fallback"] = fallback
-        self._manifest["digest"] = news.digest(self._manifest)
+        self._search(layout_seed)
         self._prepared = {}
+        self._alternate = None
+
+    def _search(self, seed):
+        m = self._manifest
+        pool, stats, fallback = _construct(
+            self._candidates, seed=seed, limit=m["layout_limit"], max_nodes=m["max_nodes"]
+        )
+        if pool is None:
+            raise ValueError(
+                f"No valid layout for {m['date']} with budget {m['budget']}, "
+                f"{len(self._candidates)} answers and {fallback['total_nodes']} search nodes"
+            )
+        self.pool = pool
+        m.update(layout_seed=seed, pool_digest=pool.digest, pool=dict(pool.stats), layout=stats)
+        m.pop("digest", None)
+        m.pop("fallback", None)
+        if fallback is not None:
+            m["fallback"] = fallback
+        m["digest"] = news.digest(m)
+
+    def for_search(self, offset: int):
+        """Change only grid construction. Keep exactly one alternative per base edition.
+
+        Practice trials may reuse the news projection and its immutable lexical index.
+        Rebuilding the grid does not change the texts, estimates or earlier choices.
+        """
+        if type(offset) is not int or offset < 0:
+            raise ValueError("Invalid construction search offset")
+        if offset == 0:
+            return self
+        cached = self._alternate
+        if cached is not None and cached[0] == offset:
+            return cached[1]
+        other = copy(self)
+        other._alternate = None
+        other._manifest = dict(self._manifest)
+        other._search(self._manifest["layout_seed"] + offset)
+        self._alternate = (offset, other)
+        return other
 
     @property
     def articles(self):

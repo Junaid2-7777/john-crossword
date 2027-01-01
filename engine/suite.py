@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 
 DEVELOPMENT_WINDOW = (date(2026, 12, 11), date(2026, 12, 20))
 ROUNDS = 5
+DEFAULT_REFRESH = 25
 _SIDES = ("adaptive", "control")
 _READERS = tuple(LIMITS)
 _N = len(_READERS)
@@ -59,6 +60,14 @@ def _selection_seed(seed: int, trial: int, round_number: int) -> int:
     return int(hashlib.sha256(material).hexdigest()[:13], 16)
 
 
+def search_offset(trial: int, blocks: int, refresh: int) -> int:
+    """Number of completed construction cycles, independent of any scores."""
+    _integer(trial, "trial", 0)
+    _integer(blocks, "block count", 1)
+    _integer(refresh, "refresh", 0)
+    return trial // (refresh * blocks) if refresh else 0
+
+
 def _exposure(choice: dict, plays: list[dict]) -> dict:
     words = choice["words"]
     return {
@@ -85,6 +94,7 @@ def _pair(
     sample_size: int,
     isolated: bool,
     detailed: bool,
+    offset: int,
 ) -> dict:
     """Seal both choices before any play, then advance from the adaptive trace alone."""
     selection_seed = _selection_seed(seed, trial, round_number)
@@ -128,6 +138,16 @@ def _pair(
         "sample_size": sample_size,
         "layout_count": selection["layout_count"],
         "combination_count": selection["combination_count"],
+        "search": {
+            "offset": offset,
+            "seed": manifest["layout_seed"],
+            "edition_digest": manifest["edition_digest"],
+            "bank_digest": manifest["bank_digest"],
+            "budget": manifest["budget"],
+            "layouts": manifest["pool"]["layout_count"],
+            "combinations": manifest["pool"]["combination_count"],
+            "nodes": manifest.get("fallback", {}).get("total_nodes", manifest["layout"]["nodes"]),
+        },
         "manifest_digest": manifest["digest"],
         "pool_digest": choice["pool_digest"],
         "sample_digest": choice["sample_digest"],
@@ -166,6 +186,7 @@ def reconstruct(
     sample_size: int,
     isolated: bool = False,
     block_index: int | None = None,
+    offset: int = 0,
 ) -> dict:
     """Replay just the prefix needed to recover one exact puzzle, control and audit."""
     _integer(trial, "trial", 0)
@@ -176,12 +197,14 @@ def reconstruct(
         _integer(block_index, "block index", 0)
     if round_number > ROUNDS or type(isolated) is not bool:
         raise ValueError("Invalid replay round or isolation flag")
-    manifests = _validate_block(block)
+    _integer(offset, "search offset", 0)
+    _validate_block(block)
     state = policy.initial_state()
     for step in range(1, round_number + 1):
+        edition = block[step - 1].for_search(offset)
         result = _pair(
-            block[step - 1],
-            manifests[step - 1],
+            edition,
+            edition.manifest,
             state,
             trial=trial,
             block_index=block_index,
@@ -190,8 +213,10 @@ def reconstruct(
             sample_size=sample_size,
             isolated=isolated,
             detailed=step == round_number,
+            offset=offset,
         )
         state = result["state_after"]
+    result["search_manifest"] = edition.manifest
     return result
 
 
@@ -202,11 +227,13 @@ def run(
     seed: int = 0,
     sample_size: int = 16,
     start: int = 0,
+    refresh: int = DEFAULT_REFRESH,
     on_pair: Callable[[dict], None] | None = None,
 ) -> dict:
     """Execute absolute indices [start, trials). Callback exceptions abort immediately."""
     _integer(trials, "trials", 1)
     _integer(start, "start", 0)
+    _integer(refresh, "refresh", 0)
     _integer(seed, "seed")
     _integer(sample_size, "sample size", 1)
     if not blocks or start > trials:
@@ -216,21 +243,34 @@ def run(
     metadata = [_validate_block(block) for block in blocks]
 
     def records():
+        prepared = {}
         for trial in range(start, trials):
             index = trial % len(blocks)
+            generation = search_offset(trial, len(blocks), refresh)
             state = policy.initial_state()
-            for offset, edition in enumerate(blocks[index]):
+            for step, base in enumerate(blocks[index]):
+                if not generation:
+                    edition, manifest = base, metadata[index][step]
+                else:
+                    # Hold one generation per date. A simultaneous replay of an
+                    # older puzzle must not evict the worker's current search.
+                    current = prepared.get((index, step))
+                    if current is None or current[0] != generation:
+                        edition = base.for_search(generation)
+                        current = prepared[index, step] = generation, edition, edition.manifest
+                    _, edition, manifest = current
                 record = _pair(
                     edition,
-                    metadata[index][offset],
+                    manifest,
                     state,
                     trial=trial,
                     block_index=index,
-                    round_number=offset + 1,
+                    round_number=step + 1,
                     seed=seed,
                     sample_size=sample_size,
                     isolated=False,
                     detailed=False,
+                    offset=generation,
                 )
                 state = record["state_after"]
                 if on_pair is not None:
@@ -639,6 +679,9 @@ class SuiteSummary:
         self._overall = _Block()
         self._blocks = {}
         self._editions = {}
+        self._search_totals = Counter()
+        self._sets = set()
+        self._generation = None
         self._rounds = [_Pairs() for _ in range(ROUNDS)]
         self._readers = {who: _Reader() for who in _READERS}
         self._exposures = {key: _Exposure() for key in _SIDES}
@@ -676,8 +719,33 @@ class SuiteSummary:
             raise ValueError("Inconsistent creator state")
         if not first and (block != self._block or day != self._day + timedelta(days=1)):
             raise ValueError("Each trial requires one block of consecutive days")
-        edition = day, row["manifest_digest"], row["pool_digest"]
-        if self._editions.get((block, step), edition) != edition:
+        search = row["search"]
+        generation = search["offset"]
+        _integer(generation, "construction offset", 0)
+        _integer(search["seed"], "construction seed")
+        for field in ("layouts", "combinations", "nodes"):
+            _integer(search[field], field, 1)
+        for field in ("edition_digest", "bank_digest", "budget"):
+            if not isinstance(search[field], str) or not search[field]:
+                raise ValueError("Missing search inputs")
+        if not 1 <= row["layout_count"] <= min(row["sample_size"], search["layouts"]) or (
+            not 1 <= row["combination_count"] <= search["combinations"]
+        ):
+            raise ValueError("Sample cannot exceed the construction pool")
+        if self._generation is not None and generation not in (
+            self._generation,
+            self._generation + int(first),
+        ):
+            raise ValueError("Construction changed during a trial or skipped a search")
+        sources = (
+            search["edition_digest"],
+            search["bank_digest"],
+            search["budget"],
+            search["seed"] - generation,
+        )
+        edition = day, sources, generation, row["manifest_digest"], row["pool_digest"], dict(search)
+        old = self._editions.get((block, step))
+        if old and (old[:2] != edition[:2] or (old[2] == generation and old != edition)):
             raise ValueError("Changed edition within a block")
         if type(row["changed"]) is not bool or row["changed"] != (row["choice_id"] != row["control_id"]):
             raise ValueError("Mismatched decision IDs")
@@ -750,6 +818,17 @@ class SuiteSummary:
             exposure.add(*identity, row["exposure"][side])
         self._dates[row["date"]] += 1
         self._plays += row["actual_plays"]
+        previous = self._editions.get((block, step))
+        if not previous or previous[2] != edition[2]:
+            self._search_totals["pools"] += 1
+            for name in ("layouts", "combinations", "nodes"):
+                self._search_totals[name] += row["search"][name]
+        if self._generation != edition[2]:
+            self._search_totals["cycles"] += 1
+        self._generation = edition[2]
+        for side in _SIDES:
+            # A different orientation or clue variant need not change the answers.
+            self._sets.add(" ".join(sorted(row["exposure"][side]["answers"])))
         self._editions[block, step] = edition
         self._settings, self._index, self._step = settings, trial, step
         self._day, self._block, self._state = edition[0], block, deepcopy(row["state_after"])
@@ -775,6 +854,11 @@ class SuiteSummary:
             "persona_comparisons": _N * totals["pairs"],
             "reused_plays": 2 * _N * totals["pairs"] - self._plays,
             "unique_puzzles": unique,
+            "unique_answer_sets": len(self._sets),
+            "construction": {
+                k: self._search_totals[k]
+                for k in ("cycles", "pools", "layouts", "combinations", "nodes")
+            },
             "unique_plays": _N * self._unique,
             "rounds": [{"round": i, **group.report()} for i, group in enumerate(self._rounds, 1)],
             "blocks": blocks,

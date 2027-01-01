@@ -129,6 +129,62 @@ class SuiteTests(unittest.TestCase):
             self.assertEqual(group["matched"]["pairs"], 8)
         self.assertNotEqual(self.rows[5]["sample_digest"], self.rows[15]["sample_digest"])
 
+    def test_refreshes_are_paired_and_independent_of_results(self):
+        rows = []
+        report = suite.run(self.blocks, **self.options, refresh=1, on_pair=rows.append)
+        self.assertEqual([r["search"]["offset"] for r in rows], [0] * 10 + [1] * 10)
+        self.assertEqual(report["construction"]["cycles"], 2)
+        self.assertEqual(report["construction"]["pools"], 20)
+        self.assertEqual(report["construction"]["layouts"], sum(r["search"]["layouts"] for r in rows))
+        self.assertEqual(
+            report["unique_answer_sets"],
+            len(
+                {tuple(sorted(exposure["answers"])) for r in rows for exposure in r["exposure"].values()}
+            ),
+        )
+        for old, new in zip(rows[:10], rows[10:], strict=True):
+            self.assertEqual(old["search"]["edition_digest"], new["search"]["edition_digest"])
+            self.assertEqual(old["search"]["bank_digest"], new["search"]["bank_digest"])
+            self.assertEqual(new["search"]["seed"], old["search"]["seed"] + 1)
+            self.assertNotEqual(old["manifest_digest"], new["manifest_digest"])
+        self.assertTrue(
+            any(a["pool_digest"] != b["pool_digest"] for a, b in zip(rows[:10], rows[10:], strict=True))
+        )
+        repeated = _replay(self.blocks[1], rows[-1], offset=1)
+        self.assertEqual(repeated["record"], rows[-1])
+        self.assertEqual(repeated["search_manifest"]["digest"], rows[-1]["manifest_digest"])
+        self.assertEqual(
+            repeated["choice"]["sample_digest"], repeated["control"]["choice"]["sample_digest"]
+        )
+        self.assertEqual(self.blocks[1][-1].manifest["layout_seed"], 11)
+        self.assertEqual(_replay(self.blocks[1], self.rows[-1])["record"], self.rows[-1])
+        for field, value in (
+            ("offset", 2),
+            ("seed", 25),
+            ("budget", "100"),
+            ("edition_digest", "other"),
+        ):
+            row = deepcopy(rows[10])
+            row["search"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                suite.summarize([*rows[:10], row])
+        tail = []
+        suite.run(self.blocks, **self.options, refresh=1, start=2, on_pair=tail.append)
+        self.assertEqual(tail, rows[10:])
+
+    def test_disabling_refresh_keeps_the_original_pool_and_rejects_invalid_offsets(self):
+        self.assertEqual(suite.search_offset(10_000, 2, 0), 0)
+        self.assertEqual(suite.search_offset(49, 2, 25), 0)
+        self.assertEqual(suite.search_offset(50, 2, 25), 1)
+        base = self.blocks[0][0]
+        self.assertIs(base.for_search(0), base)
+        self.assertIs(base.for_search(3), base.for_search(3))
+        for invalid in (-1, True, 2.5):
+            with self.assertRaises(ValueError):
+                base.for_search(invalid)
+            with self.assertRaises(ValueError):
+                suite.run(self.blocks, trials=1, refresh=invalid)
+
     def test_fresh_serialized_replay_seals_both_choices_and_audits(self):
         block = _first_block()
         for row in json.loads(json.dumps(self.rows[:5], sort_keys=True)):

@@ -56,7 +56,7 @@ def configure(spec: dict, library: Library) -> dict:
         }
     base = {"kind", "budget", "seed", "sample_size"}
     if kind == "suite":
-        allowed = base | {"block", "trials"}
+        allowed = base | {"block", "trials", "refresh"}
         block = spec.get("block", "all")
         if block == "all":
             blocks = library.blocks
@@ -69,6 +69,7 @@ def configure(spec: dict, library: Library) -> dict:
             "block": block,
             "days": [d for b in blocks for d in b],
             "trials": _int(spec.get("trials", 1), 1, MAX_TRIALS, "Trials"),
+            "refresh": _int(spec.get("refresh", suite.DEFAULT_REFRESH), 0, MAX_TRIALS, "Refresh"),
         }
     elif kind == "practice":
         allowed = base | {"day"}
@@ -111,6 +112,7 @@ def resolve(library: Library, store: History, key: str, position: int) -> dict:
         editions = [library.edition(d, config["budget"]) for d in config["blocks"][idx]]
         detail = suite.reconstruct(
             editions,
+            offset=suite.search_offset(trial, len(config["blocks"]), config.get("refresh", 0)),
             trial=trial,
             block_index=idx,
             round_number=view["round"],
@@ -437,6 +439,7 @@ class Session:
             suite.run(
                 blocks,
                 trials=cfg["trials"],
+                refresh=cfg.get("refresh", 0),
                 start=start,
                 seed=cfg["seed"],
                 sample_size=cfg["sample_size"],

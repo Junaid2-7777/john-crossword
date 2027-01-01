@@ -80,6 +80,28 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(list(self.store.stream("test")), full)
         self.assertEqual(actual["config"], cfg)
 
+    def test_resume_replays_the_right_search_after_a_refresh(self):
+        self._create(refresh=1)
+        full = []
+        expected = suite.run(
+            [list(self.library.editions.values())],
+            trials=3,
+            sample_size=1,
+            refresh=1,
+            on_pair=full.append,
+        )
+        for row in full[:7]:
+            self.store.add("test", row, 0.1)
+        self.store.close()
+        self.store = History(self.path)
+        self._run()
+        self.assertEqual(self._assert_current("test", 15), expected)
+        self.assertEqual(list(self.store.stream("test")), full)
+        for position in (14, 3, 7):
+            replay = jobs.resolve(self.library, self.store, "test", position)
+            self.assertEqual(replay["record"], full[position - 1])
+            self.assertEqual(replay["search_manifest"]["digest"], full[position - 1]["manifest_digest"])
+
     def test_cancel_and_resume_reproduce_the_same_records(self):
         self._single_tick()
         self._create("partial")
@@ -264,6 +286,9 @@ class HistoryTests(unittest.TestCase):
             {"trials": 0},
             {"trials": 1_000_000},
             {"sample_size": 5},
+            {"refresh": False},
+            {"refresh": -1},
+            {"refresh": 100001},
             {"seed": -2},
             {"seed": 2**60},
             {"kind": "finals"},

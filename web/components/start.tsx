@@ -23,6 +23,7 @@ export function Start() {
   const [block, group] = useState("all");
   const [trials, setTrials] = useState("100");
   const [seed, setSeed] = useState("0");
+  const [refresh, setRefresh] = useState("25");
   const [size, setSize] = useState(String(Math.min(16, library.settings.layout_limit)));
   const [budget, cap] = useState<Budget>("full");
   const [error, setError] = useState("");
@@ -43,7 +44,7 @@ export function Start() {
     const common = { seed: Number(seed), sample_size: Number(size), budget };
     try {
       await start(train ? { kind: "training" } : suite ?
-        { ...common, kind: "suite", trials: Number(trials), block } : { ...common, kind: "practice", day });
+        { ...common, kind: "suite", trials: Number(trials), block, refresh: Number(refresh) } : { ...common, kind: "practice", day });
     } catch (e) { setError(message(e)); submitting(false); }
   }
   if (busy && live) return <LivePanel live={live} />;
@@ -87,7 +88,18 @@ export function Start() {
           <label className="field">Seed
             <input type="number" inputMode="numeric" min={0} max={rules.max_seed} required value={seed} onChange={e => setSeed(e.target.value)} /></label>
         </div>
-        <p className="quiet">Sample up to {library.settings.layout_limit} layouts per puzzle. Reusing the settings reproduces the choices. Sampling the whole pool removes variation across repeats.</p>
+        {suite && <label className="field">New grid search
+          <Select value={refresh} onChange={e => setRefresh(e.target.value)}>
+            <option value="25">Every 25 trials per date block</option>
+            <option value="5">Every 5 trials per date block</option>
+            <option value="1">Every trial · slowest</option>
+            <option value="100">Every 100 trials per date block</option>
+            <option value="0">Keep the first set of layouts</option>
+          </Select>
+        </label>}
+        <p className="quiet">Sample up to {library.settings.layout_limit} layouts per puzzle. {suite ?
+          "A new search builds fresh grids from the same news for both creators. Repeating these settings reproduces each choice." :
+          "Change the seed to draw a different sample."}</p>
       </Disclosure>
     </>}
     {valid && <div className="run-plan">

@@ -27,7 +27,17 @@ With the [planned blocks](../research/scale.md) of 11–15 and 16–20 December,
 500 trials would give 250 sequences per block, 2,500 pairs and ten distinct dates.
 Repetition measures variation under sampling. It cannot supply more independent days.
 
-The default seed is 0 and the default sample size is 16 layouts. Each round takes
+Two decisions introduce variety before play. The first chooses which layouts exist.
+After 25 trials per date block the engine builds another pool from the same articles
+and the same clue bank. For a zero-based trial and a positive refresh interval the
+offset is `trial // (refresh * block_count)`. Add that offset to the original grid
+seed. This changes the search order. `--refresh 0` fixes the original pool throughout
+and `--refresh 1` rebuilds for each visit to a date. Every run stores the base manifests
+and each selection's exact search seed and digest. The journal checks for changes
+in the news, clue bank or budget across searches.
+
+The second decision samples from that pool. The default seed is 0 and the default
+sample size is 16 layouts. Each round takes
 the first 52 bits of SHA-256 over `john-suite-v1:{seed}:{index}:{round}` in UTF-8.
 The resulting `selection_seed` fits exactly in a JavaScript number. Supply browser-safe
 integers for the original seed and indices too. A sample at least as large as the
@@ -73,11 +83,12 @@ detail = suite.reconstruct(
     round_number=row["round"],
     seed=row["seed"],
     sample_size=row["sample_size"],
+    offset=row["search"]["offset"],
 )
 assert detail["record"] == row
 ```
 
-Reconstruction plays only the necessary prefix. It returns `choice`, `puzzle`,
+Reconstruction plays only the necessary prefix. It returns `search_manifest`, `choice`, `puzzle`,
 `audits`, `metrics` and a `control` with the same four fields. `state_before`,
 `state_after`, `update` and `record` belong to the adaptive round. Use
 `isolated=True` to recheck with fresh [reader processes](player.md). Normal development
@@ -97,6 +108,14 @@ runs reuse a read-only index per persona and edition. All guesses start from scr
 | Variety | `exposure[side]` gives `unique_puzzles`, `repeated_puzzles`, `unique_answers`, `unique_articles`, `topics`, `direct`, `indirect` and `top_puzzles`, `top_answers`, `top_articles`. Tied frequencies retain first appearance |
 
 ## Reading the numbers
+
+- **Measure variety two ways.** `unique_answer_sets` ignores order, orientation
+  and wording. The puzzle count also distinguishes clue choices and grids.
+  `construction` counts the daily pools visited and sums layout and combination
+  counts, including items that appear in multiple searches.
+- **Distinguish a stop from a skip.** `gave_up` includes reaching the limit on the
+  last guess. `early_stops` counts plays where the reader actually left a clue
+  untried. `skipped` counts all the entries left out of those plays.
 
 - **Count players once.** Each pair has three `persona_comparisons`. Matching decisions
   require three `actual_plays` and supply three `reused_plays`. Different decisions
