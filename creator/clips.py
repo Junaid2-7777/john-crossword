@@ -11,6 +11,7 @@ import re
 from news.topics import SENSITIVE
 from solver.reader import STOP_WORDS
 
+from .patterns import matches_person, omit_amount
 from .syntax import Sentence
 from .terms import BORING, RISK
 
@@ -19,7 +20,11 @@ _FRAGMENT = re.compile(
     r"\b(?:this|that day|those|these|yesterday|tomorrow|there|then|earlier|here|"
     r"their|they|them|he|his|him|she|her|it|we|you|I|our|reports?|reported|reportedly|alleged|"
     r"reuters|times of india|news18|pti|ndtv|the hindu|quot\w*|journalist|byline|"
-    r"the date|the event|the company|statement|story|confirmed|announcement|agencies|"
+    r"the date|the event|the company|statement|story|confirmed|announcement|agencies|leaks?|leaked|"
+    r"requests? for comment|declined to comment|unavailable for comment|"
+    r"(?:did not|didn['’]t) (?:immediately )?respond|"
+    r"could not be reached|was present as well|drew online attention|sources differ|"
+    r"the (?:commission|committee|panel|board|department|agency) (?:said|says)|"
     r"denies|denied|post|told|fans react|posts|urges|calls for|expect\w*|court|"
     r"the incident|the case|related|likely|also|apparently|claimed|some|amid|"
     r"another|latest|next week|last week|next month|fans react|live updates|"
@@ -57,6 +62,17 @@ def _acceptable(text: str, count: int) -> bool:
 
 def proposals(sentences: list[Sentence], words: set[str]):
     out = {word: [] for word in words}
+    # The parser may retain only a subset of sentences. Its source contains
+    # the entire field, including qualifications in otherwise skipped lines.
+    title = next((s.source for s in sentences if s.field == "title"), "")
+    body = "\n".join(dict.fromkeys(s.source for s in sentences if s.field == "body"))
+    # A single PERSON tag is weak evidence for a place or product in a headline.
+    people = {
+        (a.text, b.text)
+        for s in sentences
+        for a, b in zip(s.tokens, s.tokens[1:], strict=False)
+        if a.entity == b.entity == "PERSON"
+    }
     for s in sentences:
         header = s.field == "title"
         # Use whole parser sentences only. In particular, 'as' or a currency
@@ -64,6 +80,8 @@ def proposals(sentences: list[Sentence], words: set[str]):
         text = s.text.strip().removesuffix(".")
         count = len(text.split())
         if not text or LEADING.search(text) or not _acceptable(text, count):
+            continue
+        if omit_amount(title, body, text):
             continue
         if re.search(r"\b(?:Rs|USD|INR|about|such|described|emerged|over)$", text, re.I):
             continue
@@ -87,6 +105,8 @@ def proposals(sentences: list[Sentence], words: set[str]):
         for i, token in enumerate(s.tokens):
             answer = token.text.upper()
             if answer not in words or token.tag not in {"NNP", "NNPS"} or token.text.isupper():
+                continue
+            if len(people) > 1 and not matches_person(title, body, answer, s.text, people=people):
                 continue
             if not (concrete - {token.text}) or token.dep in {
                 "aux",

@@ -8,12 +8,13 @@ The caller supplies eligible words and decides which drafts reach a puzzle.
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from functools import lru_cache
 
 from news.topics import SENSITIVE
 
 from .categories import BUSINESSES, CITIES, CLUBS, COUNTRIES, STATES
-from .terms import RISK
+from .terms import BORING, RISK
 
 _PLACES = CITIES | COUNTRIES | STATES
 _TEAMS = _PLACES | CLUBS
@@ -32,29 +33,46 @@ _FINISH = r"(?=$|[.,!]|['’]s\b| [a-z])"
 _MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 _DATE = rf"(?:{_MONTH} \d{{1,2}}|\d{{1,2}} {_MONTH})\b"
 _NUMBER = r"(?:[1-9]\d*|one|two|three|four|five|six|seven|eight|nine|ten)"
+_BLOCKED_SEATS = re.compile(r"\b(?:blocked[ -]seats?|seats? (?:were |are )?blocked)\b", re.I)
+_SALES_CAVEAT = re.compile(
+    r"\b(?:exclu(?:ding|des)|revised|disputed|different figures|trackers differ)\b", re.I
+)
+_MONEY = re.compile(r"[$₹€£]|\b(?:rs|usd|inr|rupees?|crores?|lakhs?|dollars?|euros?|pounds?)\b", re.I)
+
+
+def _qualified_sales(title: str, body: str) -> bool:
+    """A qualification elsewhere in the article can change the amount in a headline."""
+    return any(_SALES_CAVEAT.search(s) or _BLOCKED_SEATS.search(s) for s in (title, body))
+
+
+def omit_amount(title: str, body: str, text: str) -> bool:
+    """Skip a monetary excerpt when blocked seats affect the reported amount."""
+    return bool(_MONEY.search(text) and (_BLOCKED_SEATS.search(title) or _BLOCKED_SEATS.search(body)))
+
+
+def _position(anchor, role, where):
+    if "'s" in role:
+        return f"{where} {anchor} in the name of {role}"
+    return f"{where} {anchor} in the {role}'s name"
 
 
 def _names(name, role, *, rule="role_name", quality=0.82, detail=""):
     """Signal which end of the printed name is required. Never expand initials."""
     first, *_, last = name.split()
     before, after = name.rsplit(" ", 1)[0], name.split(" ", 1)[1]
-    if before.endswith(".") and role:
-        yield last, f"Last name of {before}, {role}", rule, quality
-        return
     if role:
         label = role[0].upper() + role[1:]
         direct = f"{label} {before}"
-        if len(direct.split()) >= 4:
+        if len(direct.split()) >= 4 and not before.endswith("."):
             yield last, direct, rule, quality
         else:
-            yield last, f"Last name of {role} {before}", rule, quality
+            yield last, _position(before, role, "After"), rule, quality
         if "." not in first:
-            possessive = "'" if after.endswith("s") else "'s"
-            yield first, f"{label} {after}{possessive} first name", rule, quality
+            yield first, _position(after, role, "Before"), rule, quality
     else:
-        yield last, f"Last name of {before}{detail}", rule, quality
+        yield last, f"{before} {detail}", rule, quality
         if "." not in first:
-            yield first, f"First name of {after}{detail}", rule, quality
+            yield first, f"{after} {detail}", rule, quality
 
 
 _ROLE = (
@@ -95,6 +113,40 @@ _NAME_BLOCK = set(
     Assembly Justice Election Board Manager Chairman Authority State News India Party Committee
 """.split()
 )
+_PAIR = re.compile(rf"(?=(?<![\w.-])({_PERSON}) ({_PERSON})\b)")
+_JOB = re.compile(_ROLE, re.I)
+_PERSON_RULES = frozenset(
+    {"role_name", "apposition", "team_lead", "batting", "bowling", "character", "cast", "performance"}
+)
+
+
+@lru_cache(maxsize=8)
+def _shared_names(title, body):
+    """Look for name parts with two different neighbours on the same side."""
+    links = defaultdict(set)
+    for left, right in _PAIR.findall(title + "\n" + body):
+        if any(
+            part in _STOP or part in _NAME_BLOCK or part.upper() in BORING or _JOB.fullmatch(part)
+            for part in (left, right)
+        ):
+            continue
+        pair = (left, right)
+        links[left.upper(), "after"].add(pair)
+        links[right.upper(), "before"].add(pair)
+    return tuple((word, frozenset(pairs)) for (word, _), pairs in links.items() if len(pairs) > 1)
+
+
+def matches_person(title: str, body: str, answer: str, evidence: str, *, people=None) -> bool:
+    """On a name collision, require the same explicit pairing in title and evidence."""
+    for word, pairs in _shared_names(title, body):
+        if word != answer or (people is not None and len(pairs.intersection(people)) < 2):
+            continue
+        anchored = pairs.intersection(_PAIR.findall(title))
+        if len(anchored) != 1 or anchored != pairs.intersection(_PAIR.findall(evidence)):
+            return False
+    return True
+
+
 _VISIT = re.compile(
     rf"^(?:Prime Minister|Chief Minister|PM|CM|President) (?P<name>{_NAME}) will visit "
     rf"(?P<place>{_CAP}) on (?P<date>{_DATE})"
@@ -110,7 +162,7 @@ def _roles(text):
         clue = f"Destination on {visit['name']}'s schedule for {visit['date']}"
         yield visit["place"], clue, "visit", 0.89
     if lead := _TEAM_LEAD.search(text):
-        detail = f", who led {lead['org']}'s {lead['area']} team"
+        detail = f"who led {lead['org']}'s {lead['area']} team"
         yield from _names(lead["name"], "", detail=detail, rule="team_lead", quality=0.87)
     for match in _BY_ROLE.finditer(text):
         name, role = match["name"], match["role"]
@@ -281,10 +333,10 @@ def _sports(text):
             yield "runs", f"{winner} beat {loser} by {count} of these", "run_margin", 0.85
     for match in _BAT.finditer(text):
         runs, end = match["runs"], match["end"]
-        detail = f"unbeaten on {runs}" if end == "not out" else f"who made {runs} {end}"
-        yield from _names(match["name"], "", detail=f", {detail}", rule="batting", quality=0.91)
+        detail = f"who was unbeaten on {runs}" if end == "not out" else f"who made {runs} {end}"
+        yield from _names(match["name"], "", detail=detail, rule="batting", quality=0.91)
     for match in _BOWL.finditer(text):
-        detail = f", who took {match['haul']} for {match['cost']}"
+        detail = f"who took {match['haul']} for {match['cost']}"
         yield from _names(match["name"], "", detail=detail, rule="bowling", quality=0.93)
     for match in _HUNDRED.finditer(text):
         yield "century", f"Hundred hit by {match['name']} in {match['balls']} balls", "century", 0.93
@@ -297,6 +349,11 @@ _FILM = re.compile(
 _ADVANCE = re.compile(
     r"^(?:has )?(?P<verb>recorded|collected|crossed) (?P<amount>Rs [\d,.]+ (?:crore|lakh)) "
     r"in (?P<market>India )?(?P<kind>opening-day |gross )?advance bookings\b(?P<country> in India\b)?"
+)
+_DUE = re.compile(rf"\bahead of its (?P<date>{_DATE})(?:,? \d{{4}})? release(?=[.,]|$)")
+_DIRECTED = re.compile(
+    rf"^Directed by (?P<director>{_NAME}), (?P<work>{_CAP}) was released "
+    rf"(?:in (?:theatres|cinemas) )?on (?P<date>{_DATE})(?=[.,]|$)"
 )
 _STAR = re.compile(rf"^(?P<work>{_PROPER}), starring (?P<person>{_NAME})(?=,| and )")
 _CHARACTER = re.compile(rf"^(?P<name>{_NAME}) (?:returns as|plays) (?P<role>{_PROPER}){_FINISH}")
@@ -387,6 +444,9 @@ def _screenings(text):
 
 def _arts(text):
     yield from _screenings(text)
+    if directed := _DIRECTED.search(text):
+        clue = f"{directed['director']} film released on {directed['date']}"
+        yield directed["work"], clue, "release", 0.91
     film = _FILM.search(text)
     if film:
         owner, genre, rest = film["owner"], film["genre"], film["rest"]
@@ -394,6 +454,8 @@ def _arts(text):
         advance = _ADVANCE.search(rest)
         day = re.match(r"was in cinemas for its (\d+(?:st|nd|rd|th)) day\b", rest)
         revival = re.match(rf"will return to (?:theatres|cinemas) (?:worldwide )?on ({_DATE})", rest)
+        if due := _DUE.search(rest):
+            yield film["work"], f"{label} due out on {due['date']}", "release", 0.91
         if advance:
             verb = "over" if advance["verb"] == "crossed" else "at"
             kind = advance["kind"] or ""
@@ -413,13 +475,13 @@ def _arts(text):
             yield work, f"{name} film released on {date[1]}", "release", 0.91
     role = _CHARACTER.search(text)
     if role:
-        detail = f", who plays {role['role']}"
+        detail = f"who plays {role['role']}"
         yield from _names(role["name"], "", detail=detail, rule="character", quality=0.89)
     if (praise := _PRAISE.search(text)) and (praise["film"] or "trailer" in text[praise.end() :]):
         person, work, actor = praise["person"], praise["work"], praise["actor"]
-        detail = f", praised by {actor} for {work}"
+        detail = f"who drew {actor}'s praise for {work}"
         yield from _names(person, "", detail=detail, rule="performance", quality=0.90)
-        detail = f", who praised {person}'s work in {work}"
+        detail = f"who praised {person}'s work in {work}"
         yield from _names(actor, "", detail=detail, rule="performance", quality=0.89)
         yield work, f"Film that drew {actor}'s praise for {person}", "performance", 0.90
     stream = _STREAM.search(text)
@@ -468,11 +530,9 @@ def _extract(title, body, topic):
             continue
         for generate in patterns:
             for word, clue, rule, quality in generate(text):
-                if rule in {"advance_sales", "box_office"} and re.search(
-                    r"\b(?:blocked seats?|exclu(?:ding|des)|revised|disputed|different figures|trackers differ)\b",
-                    body,
-                    re.IGNORECASE,
-                ):
+                if rule in {"advance_sales", "box_office"} and _qualified_sales(title, body):
+                    continue
+                if rule in _PERSON_RULES and not matches_person(title, body, word.upper(), text):
                     continue
                 if rule == "company_role" and topic != "current_affairs":
                     continue

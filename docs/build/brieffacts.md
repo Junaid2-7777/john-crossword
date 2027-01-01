@@ -53,12 +53,12 @@ writer alone, before bank selection.
 | 19 Dec | 16 | 20 | 18 | 23 | 10 | 13 | 326bb70e74985067 |
 | 20 Dec | 12 | 19 | 19 | 21 | 9 | 12 | 31a3eee66e5f367e |
 
-The other writers now cover fewer of the same answers. Across all topics,
-this writer supplied 15, 18 and 18 distinct daily spellings missing from the
-raw proposals of both the relation writer and [parsed phrases](../../creator/phrases.py).
-Previously those counts were 15, 17 and 17. Including [gap clues](../../creator/clips.py)
-in the comparison left 8, 10 and 11 unique to this writer, up from 6, 7 and 6.
-The editor now requests gap clues only for entries classified as names.
+Across all topics, this writer supplied 15, 18 and 18 distinct daily spellings
+missing from both the relation writer and [parsed phrases](../../creator/phrases.py).
+Those counts stayed the same after the [wording changes](patterns.md).
+Including [gap clues](../../creator/clips.py) in the comparison left 8, 11
+and 11 spellings unique to this writer, previously 8, 10 and 11. This comparison
+uses raw proposals. The editor requests gaps only for entries classified as names.
 
 With all writers active, the bank kept 16, 21 and 20 current-affairs clues
 from this writer. Those 57 clues covered all 16, 20 and 19 daily answers and

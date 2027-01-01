@@ -25,8 +25,22 @@ guess enters this step.
    one article, and reject answers hidden across spaces or punctuation.
 5. [The bank](../../creator/bank.py) independently checks each draft, records source
    offsets, classifies the clue and compares variants from different writers.
-   The rule writer caches at most eight stories as immutable strings and tuples.
-   Each caller receives fresh dictionaries.
+   The rule writer keeps separate caches for relations and shared names. Each
+   holds at most eight stories. Callers receive fresh dictionaries.
+
+### When people share a name
+
+The writer describes a name's printed order without assigning a family name.
+When an action identifies the person, the clue can pair the other part of the
+name with that action. If two full names share a word, the writer looks for a
+single matching pair of adjacent name parts in the headline and supporting
+sentence. A bare shared surname cannot settle which person the story means.
+
+[Parsed descriptions](../../creator/phrases.py) use the same check for people.
+[Gap clues](../../creator/clips.py) also cover products and places. They require
+two conflicting pairs tagged as people before applying the name check. This
+avoids treating one mistaken tag on a brand as proof of a name collision.
+Gap clues also skip requests for comment and vague institutional attribution.
 
 ## Examples from the development editions
 
@@ -37,11 +51,15 @@ after generation. None is supplied to the writer as an answer or a stored clue.
 | Date in December 2026 | Rule | Clue in the bank | Answer and source |
 | --- | --- | --- | --- |
 | 18 | Role | Kansas City Chiefs quarterback Patrick | [MAHOMES](https://allindia.news/news/mahomes-hamstring-improves-ahead-of-chiefs-game-against-patriots/) |
-| 18 | Apposition | Last name of WWE wrestler Cruz | [MONTANA](https://allindia.news/news/cruz-montana-thanks-australia-and-new-zealand-fans-after-first-wwe-tour/) |
+| 18 | Apposition | After Cruz in the WWE wrestler's name | [MONTANA](https://allindia.news/news/cruz-montana-thanks-australia-and-new-zealand-fans-after-first-wwe-tour/) |
+| 18 | Bowling | Shivam who took four for 49 | [DUBE](https://allindia.news/news/dube-takes-four-as-mumbai-beat-jammu-and-kashmir-in-vijay-hazare/) |
 | 18 | Opponent | Adelaide side that lost to Melbourne Stars by five wickets | [STRIKERS](https://allindia.news/news/maxwell-fifty-gives-stars-tense-five-wicket-win-over-strikers/) |
 | 18 | Purchase | Company acquired by IBM for $4.6 billion | [APPTIO](https://allindia.news/news/ibm-bought-apptio-founded-by-former-ibm-coder-sunny-gupta/) |
 | 19 | Running time | Medium of The Dragon Letter, a 14-minute short | [FILM](https://allindia.news/news/ladakhi-short-film-the-dragon-letter-enters-oscar-shortlist/) |
 | 19 | Planned return | Rajinikanth's 2016 film due back in cinemas on December 31 | [KABALI](https://allindia.news/news/kabali-back-in-cinemas-worldwide-on-december-31/) |
+| 19 | Scheduled release | Shah Rukh Khan's action thriller due out on 24 December | [KING](https://allindia.news/news/shah-rukh-khan-film-king-crosses-rs-8-crore-in-advance-sales/) |
+| 19 | Director and release | Nitesh Tiwari film released on November 5 | [RAMAYANA](https://allindia.news/news/ramayana-day-44-box-office-numbers-differ-across-trackers/) |
+| 20 | Printed order | After Nara in the HRD minister's name | [LOKESH](https://allindia.news/news/naidu-lokesh-to-attend-yemmiganur-school-meet-on-22-december/) |
 | 20 | Screening | Preview the King cast watched on Burj Khalifa | [TRAILER](https://allindia.news/news/king-trailer-shown-on-burj-khalifa-as-shah-rukh-khan-and-suhana/) |
 
 ## Checks on 1 January 2027
@@ -49,29 +67,33 @@ after generation. None is supplied to the writer as an answer or a stored clue.
 All three sealed practice editions had zero missing pages. Counts below cover every
 eligible article and word pair before the bank screens headlines or selects
 variants. One answer may recur in several articles. Each answer counts once per
-day in the distinct column. All 190 drafts passed the bank's individual evidence
+day in the distinct column. All 191 drafts passed the bank's individual evidence
 and formatting checks.
 
 | Day | Eligible pairs | Stories yielding clues | Distinct answers | Drafts | Direct | Indirect | Draft digest prefix |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 18 Dec | 488 | 47 | 72 | 86 | 25 | 61 | d6fff175ab4db498 |
-| 19 Dec | 411 | 37 | 46 | 59 | 24 | 35 | 8a043cd5b4a5e12b |
-| 20 Dec | 295 | 24 | 39 | 45 | 31 | 14 | b474b3e76ae3486d |
+| 18 Dec | 488 | 47 | 72 | 86 | 25 | 61 | fcdfbe93883dac6b |
+| 19 Dec | 411 | 39 | 48 | 61 | 25 | 36 | d355a796fe34f620 |
+| 20 Dec | 295 | 23 | 38 | 44 | 30 | 14 | 6e38af7d27932331 |
 
-The previous run produced 195 drafts. The writer now skips sales and box office
-figures when a report mentions blocked seats or flags other qualifications.
-That removed three direct clues on 18 December and two on 19 December. KING
-dropped out of this writer's answers on both days. AVENGERS and DOOMSDAY
-retained clues about the title on 18 December. The 20 December digest stayed
-the same.
+An earlier screen for disputed sales figures reduced the total from 195 drafts
+to 190. The new release rules recovered KING and added RAMAYANA on 19 December
+without quoting sales figures. The shared-name check removed a YADAV draft on
+20 December that referred to a different person from the one in the headline.
+The new wording changed all three digests.
 
-With all writers active, the bank kept 75, 45 and 39 relation clues for 71, 44
-and 39 distinct answers, respectively. These totals include all seven examples
+With all writers active, the bank kept 75, 47 and 38 relation clues for 71, 46
+and 38 distinct answers, respectively. These totals include all eleven examples
 above. The bank can keep two clues per answer, one direct and one indirect.
 
+Across all writers the daily banks now hold 156, 172 and 127 distinct answers,
+down from 159, 175 and 128. On 19 December four gaps came from a single
+advance-sales headline. The article gave different totals with and without
+blocked seats. Gap and parsed clues now skip monetary excerpts in such stories.
+
 Python 3.11.17 and 3.14.7 produced the same ordered draft digests. Run
-`python -m unittest tests.test_patterns -v` for 15 invented tests without news
-files. The measurement below uses the three local editions under `data/news`
+`python -m unittest tests.test_patterns tests.test_wording -v` for 23 synthetic
+tests. The measurement below uses the three local editions under `data/news`
 and their cached sentence analyses for the final bank comparison.
 
 ```python
@@ -101,6 +123,7 @@ for day in ("2026-12-18", "2026-12-19", "2026-12-20"):
             for e in compiled["candidates"] for v in e["variants"]}
     matched = kept & {(a, w, d["rule"], d["clue"]) for a, w, d in records}
     print("Retained clues and answers", len(matched), len({w for _, w, _, _ in matched}))
+    print("All writers", compiled["stats"]["answers"])
 ```
 
 ## Limits of the evidence
@@ -113,8 +136,8 @@ those cases.
 
 The rules cover a narrow range of English constructions. They can miss a
 relationship expressed across sentences, a transliterated name or a title with
-unusual punctuation. First and last refer to the order in print. A report may
-give no evidence that this order matches given and family names. Earlier or later
+unusual punctuation. The name check can miss people who share two adjacent
+name parts or whose names the parser fails to recognise. Earlier or later
 sentences may qualify a statement, and a different paraphrase can still admit
 another answer. An exact supporting passage makes these choices inspectable.
 The counts measure coverage and repeatability. Human enjoyment and factual

@@ -40,11 +40,28 @@ class PatternsTest(unittest.TestCase):
         rows[0]["clue"] = "changed"
         self.assertNotIn("changed", [d["clue"] for d in propose(story, entry)])
 
-    def test_roles_and_first_names(self):
+    def test_roles_and_printed_name_order(self):
         story = "Former India captain Ravi Ford took the trophy."
         self.assertEqual(clues(story, "FORD"), ["Former India captain Ravi"])
-        self.assertEqual(clues(story, "RAVI"), ["Former India captain Ford's first name"])
+        self.assertEqual(clues(story, "RAVI"), ["Before Ford in the former India captain's name"])
         self.assertEqual(clues(story, "CAPTAIN"), [])
+        story = "Health Minister Rane Meera opened a clinic."
+        self.assertEqual(clues(story, "MEERA"), ["After Rane in the health minister's name"])
+        story = "Coast Party district president Ray Vidya Devi spoke."
+        self.assertEqual(
+            clues(story, "RAY"), ["Before Vidya Devi in the Coast Party district president's name"]
+        )
+
+    def test_different_people_with_the_same_name_part(self):
+        story = "Ravi Reed scored 71 off 40 balls. Nila Reed scored 84 off 51 balls."
+        self.assertFalse(clues(story, "REED", title="Reed powers the chase"))
+        self.assertEqual(
+            clues(story, "REED", title="Ravi Reed powers the chase"),
+            ["Ravi who made 71 off 40 balls"],
+        )
+        self.assertFalse(clues(story, "REED", title="Ravi Reed and Nila Reed score fifties"))
+        story = "Nila Reed scored 71 off 40 balls. Nila Rao scored 84 off 51 balls."
+        self.assertFalse(clues(story, "NILA", title="Nila leads the chase"))
 
     def test_apposition_requires_an_identified_affiliation(self):
         for phrase in ("the captain of Coast Stars", "a Coast Stars captain"):
@@ -130,6 +147,20 @@ class PatternsTest(unittest.TestCase):
         )
         text = "Two trackers differ on Violet's advance bookings."
         self.assertFalse(clues(text, "VIOLET", topic="entertainment"))
+
+    def test_dates_survive_qualified_sales_figures(self):
+        text = (
+            "Riya Das's film Violet has crossed Rs 8 crore in gross advance bookings "
+            "ahead of its 17 June 2027 release. Some seats were blocked."
+        )
+        self.assertEqual(
+            clues(text, "VIOLET", topic="entertainment"), ["Riya Das's film due out on 17 June"]
+        )
+        text = "Directed by Priya Rao, Violet was released in theatres on November 5."
+        self.assertEqual(
+            clues(text, "VIOLET", topic="entertainment"), ["Priya Rao film released on November 5"]
+        )
+        self.assertFalse(clues(text.replace("was", "may be"), "VIOLET", topic="entertainment"))
 
     def test_abbreviation_needs_matching_initials(self):
         text = "The National Cricket League (NCL) starts in Goa."

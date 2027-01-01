@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from news.topics import SENSITIVE
 
 from .categories import BUSINESSES, CITIES, CLUBS, COUNTRIES, STATES
+from .patterns import matches_person, omit_amount
 from .syntax import Sentence
 from .terms import BORING, RISK
 
@@ -368,7 +369,13 @@ def proposals(article: dict, sentences: list[Sentence]):
             continue
         for pos, subject, label in _subjects(s, links, article["topic"]):
             target = s.tokens[pos].text.upper()
+            if label.relative == "who" and not matches_person(
+                article["title"], article["body"], target, s.text
+            ):
+                continue
             for tail, trimmed in _tails(s, subject):
+                if omit_amount(article["title"], article["body"], tail):
+                    continue
                 if label.relative == "who" and (
                     re.search(r"\b" + re.escape(label.name) + r"\b", tail, re.IGNORECASE)
                     or s.tokens[subject].tag == "NNPS"
