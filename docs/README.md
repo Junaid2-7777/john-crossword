@@ -27,7 +27,7 @@ Start with [one local command](../README.md), then follow the question you want 
 
 ## Inspect the editorial work
 
-The [first practice review](build/editorial_review.md), [second edit](build/writer_revision.md), [blind comparison](build/wording_review.md) and [topic audit](build/subject_review.md) document cases where the system struggled. The [final reading procedure](build/playability_plan.md) keeps ratings separate from puzzle selection.
+The [first practice review](build/editorial_review.md), [second edit](build/writer_revision.md), [blind comparison](build/wording_review.md) and [topic audit](build/subject_review.md) document cases where the system struggled. The [final reading procedure](build/playability_plan.md) keeps ratings separate from puzzle selection. The [source comparison](build/source_plan.md) checks whether new dates repeated earlier stories, clues or answers.
 
 The writers cover [explicit relationships](build/patterns.md), [current affairs](build/brieffacts.md), [commerce](build/commerce.md), [roles](build/role_guard.md), [match context](build/sports_context.md), [multi-game scores](build/score_phrases.md) and [venues](build/venues.md). The [article credits](../data/README.md) explain what can be reused and where the originals live.
 

@@ -487,3 +487,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - The [source audit](build/source_plan.md) fixes the comparisons before the first training puzzle. Each of the final 24 stories will be checked against every other day’s included text. Compare exact URLs, titles, bodies, five-word sequences, selected answers and clue wording in separate counts. A recurring name can appear in distinct news.
 - The local library search found 3,178 articles and 1,628 daily candidate answers across the ten practice editions. Restricting to the first published reading budget returned 400 articles. The exported metadata agreed with those edition totals. The 30 focused tests passed on Python 3.11 and 3.14, including Unicode match spans, recorded article sets and exclusion of unrequested dates. The desktop search controls are being connected separately.
+
+### 15:50 · Check the five groups together and preserve story matches
+
+- The 22 December sweep retained 356 articles from 681 indexed. Collection reached 23 December without starting a training selection. The engine and candidate rules remain frozen.
+- The [policy](build/policy.md) and [grid search](build/geometry.md) now spell out the fallback criteria, constraints and tie-breaks. The [mixed-cue test](../tests/test_mixed_policy.py) checks all 256 wordings on a synthetic grid. Both full-story categories can supply a partial headline hint. Changing only that rate can change the winner.
+- The [source check](../tools/source_audit.py) preserves all matching IDs and exact five-word counts, checks every state around final play and verifies the marked source spans. Synthetic tests cover the 80% boundary, ties, repeated answers, short articles and damaged inputs. The 32 tests across the source, review, policy fixture and formal modules passed on both Python 3.11 and 3.14. The real comparison waits for the final readings.

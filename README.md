@@ -12,7 +12,9 @@ python run.py
 
 The command starts the engine on `127.0.0.1` and opens the bundled Next.js dashboard. Keep the terminal open. Press Ctrl+C to stop. If your browser doesn’t open, follow the printed link or use `python run.py --no-browser`.
 
-The saved editions, linguistic analysis, clue banks, player, icons and fonts are included. **No LLM, API key, GPU, Node installation or network connection is needed.** Only opening a publisher or repository link takes you outside the local app. The publisher’s [article credits and terms](data/README.md) are separate from the software [license](LICENSE).
+The saved editions, grammar analysis, clue banks, player, icons and fonts are included. **No LLM, API key, GPU, Node installation or network connection is needed.** Only opening a publisher or repository link takes you outside the local app. The publisher’s [article credits and terms](data/README.md) are separate from the software [license](LICENSE).
+
+**What learns?** Python updates five success rates from guesses. Rules write the clues, and a fixed reader ranks words from the text it can see. No LLM generated the shipped clues or makes decisions in this loop. A small local spaCy model supplied the saved grammar analysis. [Discarded drafting experiments](docs/build/news.md#alternatives-tried) and [AI reviews of finished clues](docs/build/wording_review.md) are documented separately.
 
 | In the dashboard | Try this |
 | --- | --- |
