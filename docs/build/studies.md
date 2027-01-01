@@ -29,3 +29,13 @@ For a fresh maintainer build, complete the [three schedules](scale.md) first. Re
 `python -B -m tools.order_study --check` recounts the score distributions against the original five-day records. Add `--replay` to rebuild the guesses and recalculate every distribution. Each reader can start at a different clue. The chance of all three reaching the target under random ordering multiplies their three chances on each puzzle, then averages over puzzles. The number of puzzles where that outcome is possible gives a different answer. In **Replay**, open **Clue order** to inspect an actual sequence of guesses that reaches a selected score.
 
 At runtime the panel verifies the small reports against the index and checks the included archive identifiers and public results. If those checks fail the panel stays hidden. Other verified results remain available. The practice studies use no training or final news. Repeating a date tests additional choices for that day, so the number of trials is much larger than the number of distinct dates.
+
+## Could the choice of first clue reverse the result?
+
+This additional check was specified at 17:16 IST on 1 January, after the order calculation started, before reading its final report. It complements the [original plan](order_plan.md). Use the same 40,000 learning and control pairs in rounds two through five. Do not select new boards or run more readers.
+
+For each reader and each board, take the smallest and largest **distance outside five or six** with any positive count in the exact score histogram. Compute the sum across the three readers for each endpoint. A larger score can be worse, so using the highest score as the best case would give the wrong answer. Orders can vary independently by reader and board. The endpoints allow hindsight and say nothing about how likely an order is.
+
+- If the learner's largest distance is below the control's smallest, the learner wins for every order. Reverse the comparison for a guaranteed control win.
+- When two choices are identical, give identical readers the same order and count a tie. Also count a tie if every combination of orders on different boards gives the same total distance.
+- Separate the remaining pairs into a possible learner win or tie, a possible control win or tie, and cases where either can strictly win. Report all six classes, including the number of identical choices within ties. Recount the original totals and the expected distances and joint rates under independent uniform orders from the saved histograms as a cross-check.
