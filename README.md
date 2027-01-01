@@ -16,7 +16,7 @@ The saved editions, linguistic analysis, clue banks, player, icons and fonts are
 
 | In the dashboard | Try this |
 | --- | --- |
-| **Replay** | Pick a reader. Step through guesses, inspect the evidence behind a miss and see which letters were confirmed. Open Grid search to watch the eight placements. |
+| **Replay** | Pick a reader. Step through guesses, inspect the evidence behind a miss and see which letters were confirmed. Open Grid search to watch the eight placements. Below the attempts, open **Clue order** and pick a score to see how a different first clue could change the outcome. |
 | **Learning** | Pick a round after the first. Turn the learned rates on and off to see which clues and answers change. Open any score in the forecast to inspect how the creator estimated it. |
 | **Play** | Solve on a blank board or use a reader’s article access and miss limit. Personal guesses never train the creator. |
 | **Run tests** | Choose a practice puzzle or up to 100,000 five-day trials. Change the reading budget, layout sample and search interval. Pause, save or resume a job. |

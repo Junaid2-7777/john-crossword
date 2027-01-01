@@ -9,6 +9,7 @@ import { CELLS, PEOPLE, type Move, type Person, type Replay, type Result, type W
 import { Board, cells, directionFocus, longId, path, type BoardCell } from "./board";
 import { ExploreRates } from "./decision";
 import { Inspect } from "./inspect";
+import { OrderEffect } from "./order-effect";
 import { Construction } from "./placement";
 import { PuzzleTitle } from "./puzzle";
 import { PlaybackSpeed, Slider } from "./range";
@@ -307,6 +308,7 @@ function Stage({ trace, control, who, setWho, blocked, index, setIndex, speed, s
     </div>
     <AttemptList ordered={ordered} moves={moves} index={index} who={who} control={control} forecast={choice.forecast[who].word_probs}
       pick={i => show(i, true)} inspect={i => show(i, false)} />
+    <OrderEffect mark={mark} who={who} result={result} onOpen={() => run(false)} />
     {inspecting && <Inspect result={result} who={who} word={word} close={() => inspect(false)} />}
     <div className="below-links"><a href={href("play", mark)}>Play this puzzle <ArrowRight /></a></div>
   </>;
