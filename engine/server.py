@@ -1,0 +1,433 @@
+"""Private browser interface for one machine. All requests stay on the IPv4 loopback."""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import io
+import json
+import logging
+import mimetypes
+import platform
+import re
+import secrets
+import threading
+import zipfile
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from creator import policy
+from creator.validation import LIMITS
+from news.acquire import canonical
+from solver.referee import PERSONAS, project
+
+from . import formal, jobs
+from .history import History
+from .library import ROOT, TRAINING, Library
+
+ASSETS = ROOT / "web" / "dashboard.zip"
+APP_ID = "john-crossword"
+_DATE = r"(\d{4}-\d\d-\d\d)"
+_RUN = r"([a-z0-9-]{1,64})"
+_PREFIX = "/api/runs/" + _RUN
+_ROUND = _PREFIX + r"/rounds/([1-9]\d{0,6})"
+_GAME = r"/api/play/" + _RUN + r"/([1-9]\d{0,6})"
+_STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".svg": "image/svg+xml",
+    ".json": "application/json; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+}
+_MAX_BODY = 32_768
+
+
+class Reply:
+    def __init__(self, data, kind="application/json; charset=utf-8", name=None, status=200):
+        self.body = data if isinstance(data, bytes) else canonical(data)
+        self.kind = kind
+        self.name = name
+        self.status = status
+
+
+def _download(data, name):
+    body = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode() + b"\n"
+    return Reply(body, name=name)
+
+
+def _number(query, key, default):
+    text = query.get(key)
+    if text is None:
+        return default
+    if not re.fullmatch(r"[0-9]{1,7}", text):
+        raise ValueError(f"Invalid {key}")
+    return int(text)
+
+
+def _paging(query):
+    return {"offset": _number(query, "offset", 0), "limit": _number(query, "limit", 25)}
+
+
+def _summary_csv(store, key):
+    result = io.StringIO(newline="")
+    writer = csv.writer(result)
+    writer.writerow(
+        [
+            "position",
+            "trial",
+            "round",
+            "date",
+            *PERSONAS,
+            *("control_" + who for who in PERSONAS),
+            "in_band",
+            "mean_distance",
+            "adaptive_minus_control",
+            "gave_up",
+            "plays",
+            "attempts",
+            "choice",
+            "record_sha256",
+        ]
+    )
+    for r in store.stream(key, headers=True):
+        writer.writerow(
+            [
+                r["position"],
+                r["trial"],
+                r["round"],
+                r["date"],
+                *(r["scores"][who] for who in PERSONAS),
+                *((r["control_scores"] or {}).get(who) for who in PERSONAS),
+                r["in_band"],
+                r["distance"],
+                r["delta"],
+                r["gave_up"],
+                r["plays"],
+                r["attempts"],
+                r["choice_id"],
+                r["digest"],
+            ]
+        )
+    return result.getvalue().encode("utf8")
+
+
+class App:
+    def __init__(self, library: Library, store: History, *, assets: Path = ASSETS):
+        self.library = library
+        self.store = store
+        self.manager = jobs.Manager(library, store)
+        self.token = secrets.token_urlsafe(32)
+        self.assets = assets
+        self._archive_lock = threading.Lock()
+        self._archive = None
+        self._catalogue = None
+
+    def static(self, path):
+        if path == "/":
+            path = "/index.html"
+        if not path.startswith("/") or "\\" in path or ".." in path or path.startswith("//"):
+            raise LookupError("Unknown resource")
+        key = path[1:]
+        kind = (
+            _STATIC_TYPES.get(Path(path).suffix)
+            or mimetypes.guess_type(path)[0]
+            or "application/octet-stream"
+        )
+        with self._archive_lock:
+            if self._archive is None:
+                self._archive = zipfile.ZipFile(self.assets, "r")
+            try:
+                return Reply(self._archive.read(key), kind)
+            except KeyError as exc:
+                raise LookupError("Unknown resource") from exc
+
+    def close(self):
+        self.manager.close()
+        with self._archive_lock:
+            if self._archive:
+                self._archive.close()
+        self.store.close()
+
+    def catalogue(self):
+        if self._catalogue is None:
+            self._catalogue = self.library.list()
+        return self._catalogue
+
+    def bootstrap(self):
+        runs = self.store.runs()
+        default = next((r for r in runs if r["id"] == "ref-training"), None)
+        if default is None:
+            default = next((r for r in runs if r["done"]), None)
+        return {
+            "token": self.token,
+            "app": APP_ID,
+            "python": platform.python_version(),
+            "library": self.catalogue(),
+            "runs": runs,
+            "live": self.manager.live(),
+            "default_run": default["id"] if default else None,
+            "position": min(5, default["done"]) if default else None,
+            "rules": {
+                "limits": LIMITS,
+                "prior": policy.initial_state(),
+                "target": [5, 6],
+                "max_trials": jobs.MAX_TRIALS,
+                "max_seed": jobs.MAX_SEED,
+                "training_available": set(TRAINING) <= set(self.library.days),
+            },
+        }
+
+    def _meta(self, key):
+        meta = self.store.get(key, detail=True)
+        report = meta.pop("report")
+        if report:
+            meta.update(
+                {
+                    k: report[k]
+                    for k in ("digest", "initial_state", "frozen_state", "send_date", "training_digest")
+                    if k in report
+                }
+            )
+        return meta
+
+    def _download_run(self, key, which):
+        if which == "rounds.csv":
+            return Reply(_summary_csv(self.store, key), "text/csv; charset=utf-8", key + "-rounds.csv")
+        record = self.store.get(key, detail=True)
+        report = record.pop("report")
+        if which == "summary.json":
+            return _download(record, key + "-summary.json")
+        if which == "report.json" and report:
+            return _download(report, key + "-report.json")
+        if which == "improvement.md" and report and report["kind"] == "training":
+            return Reply(
+                formal.improvement_log(report).encode(), "text/markdown; charset=utf-8", "improvement.md"
+            )
+        raise LookupError("This export is unavailable for the selected run")
+
+    def _game(self, key, number, body=None):
+        detail = jobs.resolve(self.library, self.store, key, number)
+        puzzle = detail["puzzle"]
+        if body is None:
+            board = project(puzzle, [], PERSONAS[0])
+            return Reply({"date": puzzle["news_date"], "mask": board["mask"], "slots": board["slots"]})
+        answers = {w["id"]: w["answer"] for w in puzzle["words"]}
+        if set(body) != {"entries"} or not isinstance(body["entries"], dict):
+            raise ValueError("Supply guesses by clue ID")
+        marks = {}
+        for slot, guess in body["entries"].items():
+            if (
+                slot not in answers
+                or not isinstance(guess, str)
+                or not re.fullmatch("[A-Z]{3,9}", guess)
+            ):
+                raise ValueError("Check only complete entries")
+            if len(guess) != len(answers[slot]):
+                raise ValueError("Wrong entry length")
+            marks[slot] = guess == answers[slot]
+        return Reply({"matches": marks, "complete": sum(marks.values()) == 8})
+
+    def get(self, path, query):
+        if not path.startswith("/api/"):
+            return self.static(path)
+        if path == "/api/info":
+            return Reply({"app": APP_ID, "engine": self.library.code["digest"]})
+        if path == "/api/bootstrap":
+            return Reply(self.bootstrap())
+        if path == "/api/live":
+            return Reply({"live": self.manager.live()})
+        if path == "/api/runs":
+            return Reply({"items": self.store.runs(), "live": self.manager.live()})
+        if m := re.fullmatch(_PREFIX, path):
+            return Reply(self._meta(m[1]))
+        if m := re.fullmatch(
+            _PREFIX + r"/(rounds\.csv|report\.json|summary\.json|improvement\.md)", path
+        ):
+            return self._download_run(m[1], m[2])
+        if m := re.fullmatch(_PREFIX + "/rounds", path):
+            self.store.get(m[1])
+            return Reply(
+                self.store.page(
+                    m[1],
+                    day=query.get("day"),
+                    outcome=query.get("outcome", "all"),
+                    turn=_number(query, "round", None),
+                    **_paging(query),
+                )
+            )
+        if m := re.fullmatch(_ROUND + r"(?:/(puzzle|control|trace)\.json)?", path):
+            detail = jobs.resolve(self.library, self.store, m[1], int(m[2]))
+            if not m[3]:
+                return Reply(detail)
+            if m[3] == "trace":
+                return _download(detail, f"{m[1]}-{m[2]}-trace.json")
+            target = detail.get("control") if m[3] == "control" else detail
+            if not target:
+                raise LookupError("There is no control for this puzzle")
+            puzzle = target["puzzle"]
+            return _download(puzzle, puzzle["puzzle_id"] + ".json")
+        if m := re.fullmatch(_GAME, path):
+            return self._game(m[1], int(m[2]))
+        if m := re.fullmatch("/api/news/" + _DATE + r"/([a-f0-9]{16})", path):
+            return Reply(self.library.day(m[1]).story(m[2]))
+        if m := re.fullmatch("/api/news/" + _DATE, path):
+            day = self.library.day(m[1])
+            selected = None
+            if query.get("run"):
+                run = self._meta(query["run"])
+                manifest = (run["manifests"] or {}).get(m[1])
+                if not manifest:
+                    raise LookupError("That run did not read this edition")
+                selected = set(manifest["article_ids"])
+            return Reply(
+                day.query(
+                    term=query.get("q", ""),
+                    topic=query.get("topic", "all"),
+                    selected=selected,
+                    **_paging(query),
+                )
+            )
+        if m := re.fullmatch("/api/bank/" + _DATE, path):
+            day = self.library.day(m[1])
+            return Reply(
+                {
+                    "date": m[1],
+                    "digest": day.bank["digest"],
+                    "stats": day.bank["stats"],
+                    "candidates": day.bank["candidates"],
+                }
+            )
+        raise LookupError("Unknown endpoint")
+
+    def post(self, path, body):
+        if not isinstance(body, dict):
+            raise ValueError("Expected an object")
+        if path == "/api/runs":
+            key = self.manager.submit(body)
+            return Reply({"id": key, "live": self.manager.live()}, status=202)
+        if m := re.fullmatch(_PREFIX + r"/(pause|resume|cancel)", path):
+            return Reply({"live": self.manager.control(m[1], m[2])})
+        if m := re.fullmatch(_GAME + "/check", path):
+            return self._game(m[1], int(m[2]), body)
+        raise LookupError("Unknown endpoint")
+
+
+class LocalServer(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 32
+    allow_reuse_address = False
+
+    def __init__(self, app: App, port=0):
+        self.app = app
+        super().__init__(("127.0.0.1", port), Handler)
+        self.hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
+        self.url = f"http://127.0.0.1:{self.server_port}/"
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "John"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(12)
+
+    def log_message(self, format, *args):
+        pass
+
+    def _check(self):
+        host = self.headers.get("Host")
+        if host not in self.server.hosts or len(self.headers.get_all("Host", [])) != 1:
+            raise PermissionError("Use the local dashboard address")
+        if self.headers.get("Origin") not in (None, "http://" + host):
+            raise PermissionError("Only the local dashboard can reach the engine")
+        if self.headers.get("Sec-Fetch-Site") not in (None, "none", "same-origin"):
+            raise PermissionError("Open this page directly on localhost")
+        if self.command == "POST":
+            token = self.headers.get("X-John-Session", "")
+            if not token.isascii() or not secrets.compare_digest(token, self.server.app.token):
+                raise PermissionError("Reload the dashboard to refresh this session")
+
+    def _reply(self, response):
+        data = response.body
+        compressed = (
+            len(data) > 2048
+            and "gzip" in self.headers.get("Accept-Encoding", "")
+            and (response.kind.startswith(("text/", "application/json", "image/svg")))
+        )
+        if compressed:
+            data = gzip.compress(data, compresslevel=4, mtime=0)
+        self.send_response(response.status)
+        self.send_header("Content-Type", response.kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none';"
+            " script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:;"
+            " img-src 'self' data: blob:; connect-src 'self'; form-action 'self'",
+        )
+        if compressed:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+        if response.name:
+            if not re.fullmatch(r"[A-Za-z0-9._-]+", response.name):
+                raise ValueError("Invalid file name")
+            self.send_header("Content-Disposition", f'attachment; filename="{response.name}"')
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _route(self):
+        self._check()
+        target = urlsplit(self.path)
+        if target.scheme or target.netloc or len(self.path) > 2048:
+            raise ValueError("Use a local route")
+        path = unquote(target.path)
+        if self.command != "POST":
+            params = parse_qs(target.query, max_num_fields=12)
+            return self.server.app.get(path, {k: v[-1] for k, v in params.items()})
+        if self.headers.get_content_type() != "application/json" or self.headers.get(
+            "Transfer-Encoding"
+        ):
+            raise ValueError("Expected a JSON request")
+        size = int(self.headers.get("Content-Length", "0"))
+        if size <= 0 or size > _MAX_BODY or len(self.headers.get_all("Content-Length", [])) != 1:
+            raise ValueError("Invalid request size")
+        return self.server.app.post(path, json.loads(self.rfile.read(size)))
+
+    def do_GET(self):
+        try:
+            response = self._route()
+        except Exception as exc:
+            if isinstance(exc, PermissionError):
+                status = HTTPStatus.FORBIDDEN
+            elif isinstance(exc, LookupError):
+                status = HTTPStatus.NOT_FOUND
+            elif isinstance(exc, jobs.Busy):
+                status = HTTPStatus.CONFLICT
+            elif isinstance(exc, (TypeError, ValueError)):
+                status = HTTPStatus.BAD_REQUEST
+            else:
+                logging.exception("Local request failed")
+                status = HTTPStatus.INTERNAL_SERVER_ERROR
+            self.close_connection = True
+            message = (
+                str(exc) if status < 500 else "Local engine error. See the Python window for details."
+            )
+            response = Reply({"error": message}, status=status)
+        try:
+            self._reply(response)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
+            self.close_connection = True
+
+    do_POST = do_GET
+    do_HEAD = do_GET
