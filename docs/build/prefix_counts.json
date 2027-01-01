@@ -41,9 +41,9 @@
         }
       ],
       "date": "2026-12-11",
-      "edition_digest": "8c61110a4d30fa4e9bb8a30b268c9d6799442cb86a6eb15c8a7689e23df2aa3a",
+      "edition_digest": "c3b7e66874d560281753e2ef7184d319b8e491a26bab8a2c8ac5fd2a4179a0e0",
       "first_revision_ist": "2026-12-11T13:45:00+05:30",
-      "syntax_digest": "6debb982fc4cf62f1c60ac167d13d281087d37e20f3617eeed06e6478feda354"
+      "syntax_digest": "1b1cfb9f5d6f5ffdbd48670466fc89a8b83325f62e182560e4c1245f829d407c"
     },
     {
       "cases": [
@@ -64,7 +64,7 @@
           "before_ist": [
             "04:00"
           ],
-          "combinations": 6,
+          "combinations": 18,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 11,
@@ -75,8 +75,8 @@
           "events_with_definition": 9,
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
-          "grids": 6,
-          "nodes": 2508,
+          "grids": 18,
+          "nodes": 5299,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
@@ -112,7 +112,7 @@
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
           "grids": 6,
-          "nodes": 2079,
+          "nodes": 4625,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
@@ -147,7 +147,7 @@
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
           "grids": 6,
-          "nodes": 2079,
+          "nodes": 4625,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
@@ -181,7 +181,7 @@
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
           "grids": 6,
-          "nodes": 2079,
+          "nodes": 4625,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
@@ -203,7 +203,7 @@
           "before_ist": [
             "07:00"
           ],
-          "combinations": 10,
+          "combinations": 79,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 13,
@@ -214,32 +214,32 @@
           "events_with_definition": 11,
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
-          "grids": 6,
-          "nodes": 1968,
+          "grids": 67,
+          "nodes": 3767,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
         }
       ],
       "date": "2026-12-12",
-      "edition_digest": "1cdcac400b268b2246864d134d591b25a8199e262f1ff0889d7eaddc2ab98ba9",
+      "edition_digest": "b9b652589701037e2e6cccffe2c000fa12e60ecc2a2dc03363d8a9efe03fc989",
       "first_revision_ist": "2026-12-12T00:27:05+05:30",
-      "syntax_digest": "8e3c0dbf1cd90a48d6b331a7f255207a8935f647c1072593dd5402ce5ee8cb3f"
+      "syntax_digest": "c8d8079d433b2ef0710089cc577447238c03af4fed18baf64f7374911a67621c"
     },
     {
       "cases": [
         {
           "answer_topics": {
-            "current_affairs": 2,
+            "current_affairs": 3,
             "entertainment": 1,
             "sports": 8
           },
-          "answers": 11,
+          "answers": 12,
           "article_topics": {
             "current_affairs": 14,
             "entertainment": 1,
-            "other": 13,
-            "sports": 10
+            "other": 14,
+            "sports": 9
           },
           "articles": 38,
           "before_ist": [
@@ -247,29 +247,29 @@
           ],
           "combinations": 0,
           "event_topics": {
-            "current_affairs": 2,
+            "current_affairs": 3,
             "entertainment": 1,
             "sports": 5
           },
-          "events": 8,
-          "events_with_definition": 2,
-          "gaps_forced_by_events": 6,
+          "events": 9,
+          "events_with_definition": 3,
+          "gaps_forced_by_events": 5,
           "grids": 0,
           "reason": "no_eligible_layout_found",
           "status": "no_grid"
         },
         {
           "answer_topics": {
-            "current_affairs": 5,
+            "current_affairs": 6,
             "entertainment": 1,
             "sports": 8
           },
-          "answers": 14,
+          "answers": 15,
           "article_topics": {
             "current_affairs": 16,
             "entertainment": 1,
-            "other": 13,
-            "sports": 10
+            "other": 14,
+            "sports": 9
           },
           "articles": 40,
           "before_ist": [
@@ -279,69 +279,69 @@
             "05:00",
             "05:15"
           ],
-          "combinations": 1,
+          "combinations": 2,
           "core_topics_on_grid": 3,
           "event_topics": {
-            "current_affairs": 3,
+            "current_affairs": 4,
             "entertainment": 1,
             "sports": 5
           },
-          "events": 9,
-          "events_with_definition": 3,
-          "gap_cap": 6,
-          "gaps_forced_by_events": 5,
-          "grids": 1,
+          "events": 10,
+          "events_with_definition": 4,
+          "gap_cap": 5,
+          "gaps_forced_by_events": 4,
+          "grids": 2,
           "nodes": 50000,
-          "nonheadline_gaps_required": 3,
+          "nonheadline_gaps_required": 4,
           "reason": "clue_checks",
           "status": "relaxed"
         },
         {
           "answer_topics": {
-            "current_affairs": 5,
+            "current_affairs": 6,
             "entertainment": 1,
             "sports": 8
           },
-          "answers": 14,
+          "answers": 15,
           "article_topics": {
             "current_affairs": 17,
             "entertainment": 2,
-            "other": 14,
-            "sports": 10
+            "other": 15,
+            "sports": 9
           },
           "articles": 43,
           "before_ist": [
             "05:30"
           ],
-          "combinations": 1,
+          "combinations": 2,
           "core_topics_on_grid": 3,
           "event_topics": {
-            "current_affairs": 3,
+            "current_affairs": 4,
             "entertainment": 1,
             "sports": 5
           },
-          "events": 9,
-          "events_with_definition": 3,
-          "gap_cap": 6,
-          "gaps_forced_by_events": 5,
-          "grids": 1,
+          "events": 10,
+          "events_with_definition": 4,
+          "gap_cap": 5,
+          "gaps_forced_by_events": 4,
+          "grids": 2,
           "nodes": 50000,
-          "nonheadline_gaps_required": 3,
+          "nonheadline_gaps_required": 4,
           "reason": "clue_checks",
           "status": "relaxed"
         },
         {
           "answer_topics": {
-            "current_affairs": 7,
+            "current_affairs": 8,
             "entertainment": 1,
-            "sports": 12
+            "sports": 11
           },
           "answers": 20,
           "article_topics": {
             "current_affairs": 22,
             "entertainment": 2,
-            "other": 16,
-            "sports": 12
+            "other": 17,
+            "sports": 11
           },
           "articles": 52,
           "before_ist": [
@@ -350,25 +350,25 @@
           "combinations": 1,
           "core_topics_on_grid": 3,
           "event_topics": {
-            "current_affairs": 3,
+            "current_affairs": 4,
             "entertainment": 1,
             "sports": 6
           },
-          "events": 10,
-          "events_with_definition": 4,
-          "gap_cap": 5,
-          "gaps_forced_by_events": 4,
+          "events": 11,
+          "events_with_definition": 5,
+          "gap_cap": 4,
+          "gaps_forced_by_events": 3,
           "grids": 1,
           "nodes": 50000,
-          "nonheadline_gaps_required": 2,
+          "nonheadline_gaps_required": 3,
           "reason": "clue_checks",
           "status": "relaxed"
         }
       ],
       "date": "2026-12-13",
-      "edition_digest": "402f961070be620c17018e1c46f2bcf7efac8fb97ba6627d0f36863f30a9c341",
+      "edition_digest": "d48d25cf9eced2bae085ad4ace5359b1629a91becc5b71765ef6b00692a322bd",
       "first_revision_ist": "2026-12-13T00:26:28+05:30",
-      "syntax_digest": "5e124a3109659a6568eacf7037c6f3f91e562a104b9218696502bdd8b9408b2d"
+      "syntax_digest": "7d947e0fb5d9aa776d41b0222082f5bd37dcd72e07528fe05fd8624c607a747e"
     },
     {
       "cases": [
@@ -389,7 +389,7 @@
           "before_ist": [
             "04:00"
           ],
-          "combinations": 24,
+          "combinations": 4,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 5,
@@ -398,11 +398,11 @@
           },
           "events": 13,
           "events_with_definition": 4,
-          "gap_cap": 5,
+          "gap_cap": 4,
           "gaps_forced_by_events": 4,
-          "grids": 24,
-          "nodes": 13600,
-          "nonheadline_gaps_required": 0,
+          "grids": 2,
+          "nodes": 44479,
+          "nonheadline_gaps_required": 1,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
         },
@@ -428,7 +428,7 @@
             "05:15",
             "05:30"
           ],
-          "combinations": 24,
+          "combinations": 4,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 5,
@@ -437,11 +437,11 @@
           },
           "events": 13,
           "events_with_definition": 4,
-          "gap_cap": 5,
+          "gap_cap": 4,
           "gaps_forced_by_events": 4,
-          "grids": 24,
-          "nodes": 13600,
-          "nonheadline_gaps_required": 0,
+          "grids": 2,
+          "nodes": 44479,
+          "nonheadline_gaps_required": 1,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
         },
@@ -462,7 +462,7 @@
           "before_ist": [
             "07:00"
           ],
-          "combinations": 2,
+          "combinations": 13,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 6,
@@ -473,30 +473,30 @@
           "events_with_definition": 5,
           "gap_cap": 4,
           "gaps_forced_by_events": 3,
-          "grids": 2,
-          "nodes": 14741,
+          "grids": 13,
+          "nodes": 50000,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
         }
       ],
       "date": "2026-12-14",
-      "edition_digest": "552dd838211e8248c7618c7c38aed262bccb901f930bf0b27c6ad6fc13e466dd",
+      "edition_digest": "392aebaef8b9180763ecefda0c1099d6b46740900856278ab87f289a91401dd1",
       "first_revision_ist": "2026-12-14T00:28:53+05:30",
-      "syntax_digest": "1ff355bc403d1926d772ea60b3a04ff7d0961bc099960ffb7e1f7366fdcdf890"
+      "syntax_digest": "f2094e85494715f04b034e536a13ff513e671a8fb4c0510259d8affdca060bc8"
     },
     {
       "cases": [
         {
           "answer_topics": {
             "current_affairs": 7,
-            "entertainment": 0,
+            "entertainment": 1,
             "sports": 19
           },
-          "answers": 26,
+          "answers": 27,
           "article_topics": {
-            "current_affairs": 26,
-            "entertainment": 5,
+            "current_affairs": 25,
+            "entertainment": 6,
             "other": 7,
             "sports": 12
           },
@@ -507,33 +507,33 @@
             "04:45",
             "04:50"
           ],
-          "combinations": 2,
-          "core_topics_on_grid": 2,
+          "combinations": 3,
+          "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 5,
-            "entertainment": 0,
+            "entertainment": 1,
             "sports": 6
           },
-          "events": 11,
-          "events_with_definition": 7,
+          "events": 12,
+          "events_with_definition": 8,
           "gap_cap": 2,
-          "gaps_forced_by_events": 1,
-          "grids": 2,
-          "nodes": 22720,
-          "nonheadline_gaps_required": 1,
-          "reason": "missing_candidate_topic",
-          "status": "relaxed"
+          "gaps_forced_by_events": 0,
+          "grids": 3,
+          "nodes": 41448,
+          "nonheadline_gaps_required": null,
+          "reason": null,
+          "status": "clean"
         },
         {
           "answer_topics": {
             "current_affairs": 7,
-            "entertainment": 0,
+            "entertainment": 1,
             "sports": 20
           },
-          "answers": 27,
+          "answers": 28,
           "article_topics": {
-            "current_affairs": 27,
-            "entertainment": 5,
+            "current_affairs": 26,
+            "entertainment": 6,
             "other": 7,
             "sports": 13
           },
@@ -544,28 +544,28 @@
             "05:30",
             "07:00"
           ],
-          "combinations": 1,
-          "core_topics_on_grid": 2,
+          "combinations": 2,
+          "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 5,
-            "entertainment": 0,
+            "entertainment": 1,
             "sports": 7
           },
-          "events": 12,
-          "events_with_definition": 8,
-          "gap_cap": 2,
+          "events": 13,
+          "events_with_definition": 9,
+          "gap_cap": 3,
           "gaps_forced_by_events": 0,
-          "grids": 1,
-          "nodes": 17003,
+          "grids": 2,
+          "nodes": 50000,
           "nonheadline_gaps_required": 0,
-          "reason": "missing_candidate_topic",
+          "reason": "clue_checks",
           "status": "relaxed"
         }
       ],
       "date": "2026-12-15",
-      "edition_digest": "5842da41d5935dd072c1db647e0c92d111ec06f8ec89b056a6598e8dfe67059c",
+      "edition_digest": "9acfa8de6c7188d1a8e5f2913fa3bf9e48243a3ef2d9d5a8b97a0e6d3cda4c4c",
       "first_revision_ist": "2026-12-15T00:28:29+05:30",
-      "syntax_digest": "f67d58809d9c25dcdd1d6fe0a9f37e5378f12bcecf77e8ea40b4e46f131606fd"
+      "syntax_digest": "b8e43b6d3448e300718ef72cba75550ebde11aba200e9d99cd29038bcb48f79e"
     },
     {
       "cases": [
@@ -744,9 +744,9 @@
         }
       ],
       "date": "2026-12-16",
-      "edition_digest": "4136c676727c2e1233dbbebb2e2ee8d79008faeba8b0e28b0b94e57cefbf50c4",
+      "edition_digest": "886cd54394f3905c3c044ce7706e8e78a4e1fa288f325cd1cbd44eaa401a989f",
       "first_revision_ist": "2026-12-16T00:57:01+05:30",
-      "syntax_digest": "02dda9179598ba6d8a1ce74193f87a87176610f417e6667d2c3a99412a8311ae"
+      "syntax_digest": "eaa5f2863a559dd3967bdd702443d3276ed81f490d403dc582ca4699e6a4abcd"
     },
     {
       "cases": [
@@ -770,7 +770,7 @@
             "04:45",
             "04:50"
           ],
-          "combinations": 11,
+          "combinations": 5,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 6,
@@ -779,10 +779,10 @@
           },
           "events": 14,
           "events_with_definition": 6,
-          "gap_cap": 4,
+          "gap_cap": 3,
           "gaps_forced_by_events": 2,
-          "grids": 11,
-          "nodes": 17247,
+          "grids": 5,
+          "nodes": 50000,
           "nonheadline_gaps_required": 0,
           "reason": "clue_checks",
           "status": "relaxed"
@@ -805,7 +805,7 @@
             "05:00",
             "05:15"
           ],
-          "combinations": 11,
+          "combinations": 5,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 6,
@@ -814,10 +814,10 @@
           },
           "events": 14,
           "events_with_definition": 6,
-          "gap_cap": 4,
+          "gap_cap": 3,
           "gaps_forced_by_events": 2,
-          "grids": 11,
-          "nodes": 17247,
+          "grids": 5,
+          "nodes": 50000,
           "nonheadline_gaps_required": 0,
           "reason": "clue_checks",
           "status": "relaxed"
@@ -839,7 +839,7 @@
           "before_ist": [
             "05:30"
           ],
-          "combinations": 8,
+          "combinations": 15,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 7,
@@ -848,10 +848,10 @@
           },
           "events": 15,
           "events_with_definition": 6,
-          "gap_cap": 4,
+          "gap_cap": 3,
           "gaps_forced_by_events": 2,
-          "grids": 8,
-          "nodes": 10790,
+          "grids": 15,
+          "nodes": 50000,
           "nonheadline_gaps_required": 0,
           "reason": "clue_checks",
           "status": "relaxed"
@@ -873,7 +873,7 @@
           "before_ist": [
             "07:00"
           ],
-          "combinations": 1,
+          "combinations": 6,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 8,
@@ -882,19 +882,19 @@
           },
           "events": 17,
           "events_with_definition": 8,
-          "gap_cap": 4,
+          "gap_cap": 3,
           "gaps_forced_by_events": 0,
-          "grids": 1,
-          "nodes": 10868,
+          "grids": 6,
+          "nodes": 49212,
           "nonheadline_gaps_required": 0,
           "reason": "clue_checks",
           "status": "relaxed"
         }
       ],
       "date": "2026-12-17",
-      "edition_digest": "31c56fd39f97c3aa6b45bfe1d31c5674fa5198eb7020b192bad3e202dda74a40",
+      "edition_digest": "52d69878739c8c4f4be017f1431391f4d256109ca9e791dd792e8e0543641f79",
       "first_revision_ist": "2026-12-17T00:00:05+05:30",
-      "syntax_digest": "e4f666da689b890df15c32566e2d182285c30ecc4b34f1f95a048ec7d06e8022"
+      "syntax_digest": "dceed1e7b857fbe1f32bed0f79cb0c9f6cfbc8f2208be0ec8406c01189c14754"
     },
     {
       "cases": [
@@ -920,7 +920,7 @@
             "05:00",
             "05:15"
           ],
-          "combinations": 143,
+          "combinations": 196,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 13,
@@ -931,8 +931,8 @@
           "events_with_definition": 8,
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
-          "grids": 79,
-          "nodes": 10586,
+          "grids": 105,
+          "nodes": 10547,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
@@ -954,7 +954,7 @@
           "before_ist": [
             "05:30"
           ],
-          "combinations": 143,
+          "combinations": 196,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 13,
@@ -965,8 +965,8 @@
           "events_with_definition": 8,
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
-          "grids": 79,
-          "nodes": 10586,
+          "grids": 105,
+          "nodes": 10547,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
@@ -988,7 +988,7 @@
           "before_ist": [
             "07:00"
           ],
-          "combinations": 151,
+          "combinations": 218,
           "core_topics_on_grid": 2,
           "event_topics": {
             "current_affairs": 14,
@@ -999,65 +999,65 @@
           "events_with_definition": 9,
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
-          "grids": 81,
-          "nodes": 6541,
+          "grids": 115,
+          "nodes": 7896,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
         }
       ],
       "date": "2026-12-18",
-      "edition_digest": "299ff2aba36e31bf9768274ce14f5b7a011fbbb86fbc92d22dd46044a645faad",
+      "edition_digest": "183879ac1ed55fd8be6d95fbafa75a1e7764f47386105654705be16e6e6f180d",
       "first_revision_ist": "2026-12-18T00:23:16+05:30",
-      "syntax_digest": "c010deeb04ffcb9a26760b184d3d6f8a27b79d61bf1e42421fa04186bde07a70"
+      "syntax_digest": "1b7a41a5c613484ce879de183e16dd438591ff0c519ac23624e486e08908c16d"
     },
     {
       "cases": [
         {
           "answer_topics": {
-            "current_affairs": 18,
+            "current_affairs": 16,
             "entertainment": 0,
             "sports": 6
           },
-          "answers": 24,
+          "answers": 22,
           "article_topics": {
-            "current_affairs": 20,
+            "current_affairs": 19,
             "entertainment": 0,
-            "other": 12,
+            "other": 13,
             "sports": 4
           },
           "articles": 36,
           "before_ist": [
             "04:00"
           ],
-          "combinations": 71,
+          "combinations": 48,
           "core_topics_on_grid": 2,
           "event_topics": {
-            "current_affairs": 10,
+            "current_affairs": 9,
             "entertainment": 0,
             "sports": 3
           },
-          "events": 13,
+          "events": 12,
           "events_with_definition": 4,
           "gap_cap": 4,
           "gaps_forced_by_events": 4,
-          "grids": 71,
-          "nodes": 10778,
+          "grids": 48,
+          "nodes": 12640,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
         },
         {
           "answer_topics": {
-            "current_affairs": 18,
+            "current_affairs": 16,
             "entertainment": 0,
             "sports": 6
           },
-          "answers": 24,
+          "answers": 22,
           "article_topics": {
-            "current_affairs": 20,
+            "current_affairs": 19,
             "entertainment": 0,
-            "other": 13,
+            "other": 14,
             "sports": 4
           },
           "articles": 37,
@@ -1066,34 +1066,34 @@
             "04:45",
             "04:50"
           ],
-          "combinations": 71,
+          "combinations": 48,
           "core_topics_on_grid": 2,
           "event_topics": {
-            "current_affairs": 10,
+            "current_affairs": 9,
             "entertainment": 0,
             "sports": 3
           },
-          "events": 13,
+          "events": 12,
           "events_with_definition": 4,
           "gap_cap": 4,
           "gaps_forced_by_events": 4,
-          "grids": 71,
-          "nodes": 10778,
+          "grids": 48,
+          "nodes": 12640,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
         },
         {
           "answer_topics": {
-            "current_affairs": 18,
+            "current_affairs": 16,
             "entertainment": 0,
             "sports": 6
           },
-          "answers": 24,
+          "answers": 22,
           "article_topics": {
-            "current_affairs": 22,
+            "current_affairs": 21,
             "entertainment": 0,
-            "other": 15,
+            "other": 16,
             "sports": 5
           },
           "articles": 42,
@@ -1101,19 +1101,53 @@
             "05:00",
             "05:15"
           ],
-          "combinations": 81,
+          "combinations": 56,
           "core_topics_on_grid": 2,
           "event_topics": {
-            "current_affairs": 10,
+            "current_affairs": 9,
             "entertainment": 0,
             "sports": 3
           },
-          "events": 13,
+          "events": 12,
           "events_with_definition": 4,
           "gap_cap": 4,
           "gaps_forced_by_events": 4,
-          "grids": 81,
-          "nodes": 10263,
+          "grids": 56,
+          "nodes": 11737,
+          "nonheadline_gaps_required": 0,
+          "reason": "missing_candidate_topic",
+          "status": "relaxed"
+        },
+        {
+          "answer_topics": {
+            "current_affairs": 20,
+            "entertainment": 0,
+            "sports": 7
+          },
+          "answers": 27,
+          "article_topics": {
+            "current_affairs": 25,
+            "entertainment": 0,
+            "other": 16,
+            "sports": 6
+          },
+          "articles": 47,
+          "before_ist": [
+            "05:30"
+          ],
+          "combinations": 21,
+          "core_topics_on_grid": 2,
+          "event_topics": {
+            "current_affairs": 11,
+            "entertainment": 0,
+            "sports": 4
+          },
+          "events": 15,
+          "events_with_definition": 7,
+          "gap_cap": 2,
+          "gaps_forced_by_events": 1,
+          "grids": 21,
+          "nodes": 12295,
           "nonheadline_gaps_required": 0,
           "reason": "missing_candidate_topic",
           "status": "relaxed"
@@ -1121,76 +1155,42 @@
         {
           "answer_topics": {
             "current_affairs": 22,
-            "entertainment": 0,
-            "sports": 7
-          },
-          "answers": 29,
-          "article_topics": {
-            "current_affairs": 26,
-            "entertainment": 0,
-            "other": 15,
-            "sports": 6
-          },
-          "articles": 47,
-          "before_ist": [
-            "05:30"
-          ],
-          "combinations": 31,
-          "core_topics_on_grid": 2,
-          "event_topics": {
-            "current_affairs": 12,
-            "entertainment": 0,
-            "sports": 4
-          },
-          "events": 16,
-          "events_with_definition": 7,
-          "gap_cap": 2,
-          "gaps_forced_by_events": 1,
-          "grids": 31,
-          "nodes": 10600,
-          "nonheadline_gaps_required": 0,
-          "reason": "missing_candidate_topic",
-          "status": "relaxed"
-        },
-        {
-          "answer_topics": {
-            "current_affairs": 24,
             "entertainment": 1,
             "sports": 7
           },
-          "answers": 32,
+          "answers": 30,
           "article_topics": {
-            "current_affairs": 29,
+            "current_affairs": 28,
             "entertainment": 1,
-            "other": 16,
+            "other": 17,
             "sports": 6
           },
           "articles": 52,
           "before_ist": [
             "07:00"
           ],
-          "combinations": 87,
+          "combinations": 84,
           "core_topics_on_grid": 3,
           "event_topics": {
-            "current_affairs": 13,
+            "current_affairs": 12,
             "entertainment": 1,
             "sports": 4
           },
-          "events": 18,
+          "events": 17,
           "events_with_definition": 9,
           "gap_cap": 2,
           "gaps_forced_by_events": 0,
-          "grids": 72,
-          "nodes": 17192,
+          "grids": 71,
+          "nodes": 14883,
           "nonheadline_gaps_required": null,
           "reason": null,
           "status": "clean"
         }
       ],
       "date": "2026-12-19",
-      "edition_digest": "dbe2ce58ce3f8a2347a8a220deb5a11a021ab2efdf5c6d3db90a630882bd2e66",
+      "edition_digest": "58ead2c2c2ce1ed88952fa086b99010b26a5082d207c438bceaca23ac851f4ce",
       "first_revision_ist": "2026-12-19T00:56:01+05:30",
-      "syntax_digest": "4843442453d95fbb63fe3e079d52932305f6be614d88adb387db4ceb0a6d18da"
+      "syntax_digest": "bbad10208b73154ded378a52ab772ad72fc62196b0c7e7f4f1b6e16a2f5c887a"
     },
     {
       "cases": [
@@ -1211,7 +1211,7 @@
           "before_ist": [
             "04:00"
           ],
-          "combinations": 164,
+          "combinations": 173,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 3,
@@ -1222,8 +1222,8 @@
           "events_with_definition": 6,
           "gap_cap": 2,
           "gaps_forced_by_events": 2,
-          "grids": 95,
-          "nodes": 37369,
+          "grids": 99,
+          "nodes": 42144,
           "nonheadline_gaps_required": null,
           "reason": null,
           "status": "clean"
@@ -1247,7 +1247,7 @@
             "04:45",
             "04:50"
           ],
-          "combinations": 222,
+          "combinations": 262,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 4,
@@ -1258,8 +1258,8 @@
           "events_with_definition": 7,
           "gap_cap": 2,
           "gaps_forced_by_events": 1,
-          "grids": 142,
-          "nodes": 22781,
+          "grids": 150,
+          "nodes": 11800,
           "nonheadline_gaps_required": null,
           "reason": null,
           "status": "clean"
@@ -1282,7 +1282,7 @@
             "05:00",
             "05:15"
           ],
-          "combinations": 222,
+          "combinations": 262,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 4,
@@ -1293,8 +1293,8 @@
           "events_with_definition": 7,
           "gap_cap": 2,
           "gaps_forced_by_events": 1,
-          "grids": 142,
-          "nodes": 22781,
+          "grids": 150,
+          "nodes": 11800,
           "nonheadline_gaps_required": null,
           "reason": null,
           "status": "clean"
@@ -1316,7 +1316,7 @@
           "before_ist": [
             "05:30"
           ],
-          "combinations": 207,
+          "combinations": 208,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 5,
@@ -1327,8 +1327,8 @@
           "events_with_definition": 7,
           "gap_cap": 2,
           "gaps_forced_by_events": 1,
-          "grids": 133,
-          "nodes": 9569,
+          "grids": 128,
+          "nodes": 18138,
           "nonheadline_gaps_required": null,
           "reason": null,
           "status": "clean"
@@ -1350,7 +1350,7 @@
           "before_ist": [
             "07:00"
           ],
-          "combinations": 207,
+          "combinations": 208,
           "core_topics_on_grid": 3,
           "event_topics": {
             "current_affairs": 5,
@@ -1361,17 +1361,17 @@
           "events_with_definition": 7,
           "gap_cap": 2,
           "gaps_forced_by_events": 1,
-          "grids": 133,
-          "nodes": 9569,
+          "grids": 128,
+          "nodes": 18138,
           "nonheadline_gaps_required": null,
           "reason": null,
           "status": "clean"
         }
       ],
       "date": "2026-12-20",
-      "edition_digest": "8a21e997e58b1dde1dda8860b878800fa951feb4b88b5199d8de0b85b8294fb3",
+      "edition_digest": "309e504f94c16cf596a4d7649e825354cb45541bbfe3ce111ef4de95407d6293",
       "first_revision_ist": "2026-12-20T00:20:16+05:30",
-      "syntax_digest": "db19761c642d84279b0b2790c0ed624c57258f0f82b4af5f8c67d33beef83ac6"
+      "syntax_digest": "19cfe85e53627db7042433eed968af4dccc2f584eea94537acbb508524114256"
     }
   ],
   "settings": {
@@ -1382,67 +1382,67 @@
   },
   "totals": {
     "04:00": {
-      "clean": 2,
+      "clean": 3,
       "more_than_two_gaps": 3,
       "no_grid": 2,
-      "relaxed": 6,
-      "two_topics": 5,
+      "relaxed": 5,
+      "two_topics": 4,
       "with_news": 9
     },
     "04:30": {
-      "clean": 2,
+      "clean": 3,
       "more_than_two_gaps": 4,
       "no_grid": 1,
-      "relaxed": 7,
-      "two_topics": 5,
+      "relaxed": 6,
+      "two_topics": 4,
       "with_news": 9
     },
     "04:45": {
-      "clean": 2,
+      "clean": 3,
       "more_than_two_gaps": 4,
       "no_grid": 1,
-      "relaxed": 7,
-      "two_topics": 5,
+      "relaxed": 6,
+      "two_topics": 4,
       "with_news": 9
     },
     "04:50": {
-      "clean": 2,
+      "clean": 3,
       "more_than_two_gaps": 4,
       "no_grid": 1,
-      "relaxed": 7,
-      "two_topics": 5,
+      "relaxed": 6,
+      "two_topics": 4,
       "with_news": 9
     },
     "05:00": {
       "clean": 2,
-      "more_than_two_gaps": 4,
+      "more_than_two_gaps": 5,
       "no_grid": 1,
       "relaxed": 7,
-      "two_topics": 5,
+      "two_topics": 4,
       "with_news": 9
     },
     "05:15": {
       "clean": 2,
-      "more_than_two_gaps": 4,
+      "more_than_two_gaps": 5,
       "no_grid": 1,
       "relaxed": 7,
-      "two_topics": 5,
+      "two_topics": 4,
       "with_news": 9
     },
     "05:30": {
       "clean": 2,
-      "more_than_two_gaps": 3,
+      "more_than_two_gaps": 4,
       "no_grid": 1,
       "relaxed": 7,
-      "two_topics": 5,
+      "two_topics": 4,
       "with_news": 9
     },
     "07:00": {
       "clean": 3,
-      "more_than_two_gaps": 3,
+      "more_than_two_gaps": 4,
       "no_grid": 1,
       "relaxed": 6,
-      "two_topics": 4,
+      "two_topics": 3,
       "with_news": 9
     }
   }

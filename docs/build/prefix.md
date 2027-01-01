@@ -1,16 +1,19 @@
 # Can a pre-dawn edition fill the grid?
 
-**Yes on nine of ten practice dates at 04:30 IST, but only two met both
-standard constraints.** All nine dates with news produced an eight-answer
-grid. Only 16 and 20 December covered sports, entertainment and current
-affairs with at most two fill-in clues. On the 11th the first retained
-report was at 13:45 IST.
+**At 04:30 IST, nine of ten practice dates produced an eight-answer grid.**
+Three dates met both standard constraints. On 15, 16 and 20 December the
+search covered sports, entertainment and current affairs with at most two
+fill-in clues. Six dates needed a relaxation. On the 11th the earliest
+retained revision was at 13:45 IST, leaving the morning edition empty.
 
-The 04:30, 04:45 and 04:50 projections contained exactly the same reports
-on each date. If capture must fall in that interval, 04:30 gives the most
-time to fetch and check the listed stories. This sample offers no evidence
-that another 20 minutes improves coverage. It cannot predict the supply on
-a live date.
+The [collection schedule](release.md) starts at **04:30 IST**. Lock the
+first complete collection with an eligible grid. Check again from
+**04:50 IST only if needed**, when the first check finds no usable index,
+an incomplete collection or no eligible layout. The 04:30, 04:45 and
+04:50 projections contained exactly the same reports on each practice
+date. Starting at 04:30 gives more time to fetch and check the listed
+stories. This sample offers no evidence that another 20 minutes improves
+coverage. It cannot predict the supply on a live date.
 
 ## What changes with the cutoff?
 
@@ -22,23 +25,23 @@ bounded searches.
 
 | Before IST | Standard | Relaxed | No grid | Two topics | More than two blanks |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 04:00 | 2 | 6 | 2 | 5 | 3 |
-| 04:30 | 2 | 7 | 1 | 5 | 4 |
-| 04:45 | 2 | 7 | 1 | 5 | 4 |
-| 04:50 | 2 | 7 | 1 | 5 | 4 |
-| 05:00 | 2 | 7 | 1 | 5 | 4 |
-| 05:15 | 2 | 7 | 1 | 5 | 4 |
-| 05:30 | 2 | 7 | 1 | 5 | 3 |
-| 07:00 | 3 | 6 | 1 | 4 | 3 |
+| 04:00 | 3 | 5 | 2 | 4 | 3 |
+| 04:30 | 3 | 6 | 1 | 4 | 4 |
+| 04:45 | 3 | 6 | 1 | 4 | 4 |
+| 04:50 | 3 | 6 | 1 | 4 | 4 |
+| 05:00 | 2 | 7 | 1 | 4 | 5 |
+| 05:15 | 2 | 7 | 1 | 4 | 5 |
+| 05:30 | 2 | 7 | 1 | 4 | 4 |
+| 07:00 | 3 | 6 | 1 | 3 | 4 |
 
-The 80 combinations of date and cutoff yield **17 standard, 54 relaxed
-and 9 unsuccessful searches** across 37 distinct news subsets. Eight of
-the nine failures are the same empty morning. The ninth is 13 December
-at 04:00, when 38 reports and eight eligible events produced no legal grid.
-The earlier five-date observation that all nonempty mornings worked
-therefore holds from 04:30 here, but fails at 04:00.
+The 80 combinations of date and cutoff yield **21 standard, 50 relaxed
+and 9 with no grid** across 37 distinct news subsets. Eight of the nine
+failures are the same empty morning. The ninth is 13 December at 04:00,
+when the search found no legal grid from 38 reports and nine eligible
+events. The earlier five-date observation that every nonempty morning
+yielded a grid holds here from 04:30 onward, but fails at 04:00.
 
-## What was available before 04:45 IST?
+## What was available before 04:30 IST?
 
 The counts by topic follow sports, entertainment, current affairs and
 then other for reports. Only the first three contribute answers. Events
@@ -51,32 +54,40 @@ Grids count layouts with at least one legal wording.
 | --- | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | 11 | 0 | 0/0/0/0 | 0 | 0/0/0 | 0 | 0 | – | 0 |
 | 12 | 38 | 9/0/21/8 | 36 | 17/0/19 | 18 | 9 | 2 | 6 |
-| 13 | 40 | 10/1/16/13 | 14 | 8/1/5 | 9 | 3 | 6 | 1 |
-| 14 | 34 | 15/0/13/6 | 29 | 21/0/8 | 13 | 4 | 5 | 24 |
-| 15 | 50 | 12/5/26/7 | 26 | 19/0/7 | 11 | 7 | 2 | 2 |
+| 13 | 40 | 9/1/16/14 | 15 | 8/1/6 | 10 | 4 | 5 | 2 |
+| 14 | 34 | 15/0/13/6 | 29 | 21/0/8 | 13 | 4 | 4 | 2 |
+| 15 | 50 | 12/6/25/7 | 27 | 19/1/7 | 12 | 8 | 2 | 3 |
 | 16 | 32 | 6/1/18/7 | 23 | 9/2/12 | 15 | 13 | 2 | 184 |
-| 17 | 45 | 10/1/24/10 | 33 | 17/3/13 | 14 | 6 | 4 | 11 |
-| 18 | 46 | 4/1/36/5 | 30 | 3/0/27 | 14 | 8 | 2 | 79 |
-| 19 | 37 | 4/0/20/13 | 24 | 6/0/18 | 13 | 4 | 4 | 71 |
-| 20 | 30 | 11/1/12/6 | 20 | 12/1/7 | 10 | 7 | 2 | 142 |
+| 17 | 45 | 10/1/24/10 | 33 | 17/3/13 | 14 | 6 | 3 | 5 |
+| 18 | 46 | 4/1/36/5 | 30 | 3/0/27 | 14 | 8 | 2 | 105 |
+| 19 | 37 | 4/0/19/14 | 22 | 6/0/16 | 12 | 4 | 4 | 48 |
+| 20 | 30 | 11/1/12/6 | 20 | 12/1/7 | 10 | 7 | 2 | 150 |
+
+Of the nine dates with grids, four lacked a subject and four needed
+more than two blanks.
+The 14th and 19th had both limitations, giving six relaxed dates in total.
 
 - **Missing subjects.** On 12, 14 and 19 December there was no entertainment
-  report. On the 15th and 18th six such reports together contributed no
-  eligible answers. On the 18th all three sports answers came from one
-  event, so requiring two sports entries would eliminate all 79 layouts.
-- **Few alternatives.** On the 13th only one layout with one wording survived
-  after 50,000 search nodes. It needs six blanks, three outside headlines.
-  On the 15th two layouts survived, each needing one non-headline blank.
-  The earlier claim that recovered editions could always use only headline
-  blanks does not hold across the expanded sample.
+  report. On the 18th the one entertainment report contributed no eligible
+  answer. All three sports answers that morning came from one event, so
+  requiring two sports entries would eliminate all 105 layouts.
+- **Few alternatives.** On the 13th only two layouts with one wording each
+  survived after 50,000 search nodes. Each needs five blanks, four outside
+  headlines. On the 14th both surviving layouts need four blanks including
+  one outside a headline. These dates rule out relying on headline blanks
+  alone for every recovered edition.
 - **Cost of distinct events.** If only `D` events offer a definition, at least
   `max(0, 8 - D)` blanks are unavoidable. On the 19th this forces four
   blanks. On the 17th the bound is two, but the best legal proposals need
-  four. Crossings, clue conflicts and the personal-name limits still apply.
+  three. Crossings, clue conflicts and the personal-name limits still apply.
   Adding supported definitions from separate events can lower this bound.
-- **Waiting longer.** On the 19th the cap falls to two at 05:30. Entertainment
-  joins the grid by 07:00. On the 13th the 07:00 search still yielded one
-  grid with five blanks. A later cutoff cannot guarantee a standard board.
+- **Waiting longer.** On the 19th the cap falls to two at 05:30 and
+  entertainment joins the grid by 07:00. On the 13th the 07:00 search
+  yielded one grid with four blanks. On the 15th, moving from 04:50 to
+  05:00 added two reports. The earlier search found three standard grids.
+  The later one used all 50,000 nodes and found only two grids, both
+  needing three blanks. Rebuilding the answer bank and repeating a bounded
+  search on more reports cannot guarantee a standard board.
 
 ## How to reproduce it
 
@@ -109,12 +120,18 @@ Repeated cutoffs tell us nothing about additional days.
 ### What the editor can relax
 
 The first pass requires all three specialist subjects and allows at most
-two fill-in clues. If it finds no usable board, keep the original proposals
-and spend any remaining search budget on a pass requiring at least two
-subjects. Among all proposals the [editor](../../creator/policy.py)
+two fill-in clues. If it finds no usable board, the builder keeps the
+original proposals. With at least two subjects available and at least
+eight search nodes left, it spends the remaining budget on a pass requiring
+at least two subjects. This pass can propose up to 512 more layouts. It
+rejects partial grids that would exceed a personal-clue or name-request
+limit under every possible wording.
+
+Among all surviving proposals the [editor](../../creator/policy.py)
 first maximizes topic coverage, then minimizes the allowed number of blanks
 starting at two, then favors headline blanks over blanks taken from the body.
-It retains the strongest layout per answer set before applying the grid limit.
+It retains the strongest layout per answer set before applying the final
+256-grid limit.
 
 Every grid still requires eight distinct answers from eight separate events,
 connected crossings, evidence in that day's text and no clue leaking an answer.
@@ -130,10 +147,10 @@ have displaced one that had been available earlier. A later revision cannot
 recreate the exact text available before the cutoff. The publisher's timestamp
 alone cannot show when the index first listed a story.
 
-Fix the capture time and coverage rules before inspecting a new index. Record
+Fix the check times and coverage rules before inspecting a new index. Record
 the actual index retrieval time. Fetch every listed page at the permitted pace
-and exclude revisions after the chosen cutoff. Rechecking an index while
-reusing a previous page cache does not establish freshness. If the agreed
+and exclude revisions after that retrieval time. A second check uses a fresh
+index and its own page cache. Keep the first record intact. If the agreed
 construction rules fail, record the failure. Avoid using the readers' scores,
 adjacent-day news or relabeled stories to select a replacement.
 
@@ -152,3 +169,8 @@ adjacent-day news or relabeled stories to select a replacement.
   Each run used one Python process. No puzzle was selected or played.
 - 07:29 IST. Added a consistency test for the published counts. All seven
   tests passed on both interpreters. Ruff passed lint and format checks.
+- 11:48 IST. Checked the refreshed counts for revision `7394453`. At
+  04:30, 04:45 and 04:50 the 15th now supplies one entertainment answer
+  and three standard grids. Across the ten dates the standard count at
+  each of these cutoffs rose from two to three. The number of dates with
+  any grid stayed at nine.

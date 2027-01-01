@@ -2,84 +2,82 @@
   "days": {
     "2026-12-11": {
       "articles": 376,
-      "bank": "41b0c8732d9efae292c5f40c7c5c4d8f422700a116866c77fb0b81ca778dfb7e",
-      "checks": 318,
-      "eligible_grids": 34,
-      "events_with_options": 19,
+      "bank": "b1245571e5a64db7cd58b9c5748c1f1c59303abb58302910e9e07f8ca461e345",
+      "checks": 848,
+      "eligible_grids": 46,
+      "events_with_options": 16,
       "limit_reached": false,
-      "news": "8c61110a4d30fa4e9bb8a30b268c9d6799442cb86a6eb15c8a7689e23df2aa3a",
-      "nodes": 972,
+      "news": "c3b7e66874d560281753e2ef7184d319b8e491a26bab8a2c8ac5fd2a4179a0e0",
+      "nodes": 1435,
       "outcomes": {
         "full": {
-          "direct_hit": 17,
-          "direct_in_band": 12,
-          "indirect_hit": 17,
-          "indirect_in_band": 12,
-          "pairs": 17
+          "direct_hit": 13,
+          "direct_in_band": 10,
+          "indirect_hit": 12,
+          "indirect_in_band": 10,
+          "pairs": 13
         },
         "headline": {
-          "direct_hit": 34,
-          "direct_in_band": 15,
-          "indirect_hit": 6,
+          "direct_hit": 24,
+          "direct_in_band": 13,
+          "indirect_hit": 0,
           "indirect_in_band": 14,
-          "pairs": 34
+          "pairs": 26
         }
       },
       "paired_answers": 37,
       "paired_events": 27,
-      "plan_hash": "9c5f3281b0a6966379de77441cc56ce44529133289344a9ce3fd109daa1e3dd1",
-      "selected": 17,
+      "plan_hash": "b55c5b945693e53570f7b761aefe4c1aafdd4fab258200f288e76957eeaf4cda",
+      "selected": 13,
       "topics": {
-        "current_affairs": 9,
-        "sports": 8
+        "current_affairs": 7,
+        "sports": 6
       },
-      "trace_hash": "6d43a9bf82d3039e5be3a31ffc7f14caae75f6f599b9b3acc5180b26b9b2355a"
+      "trace_hash": "1511411f4e4597c168fc6dd7daf980340768aaece406c226eb75d30b1bb8e527"
     },
     "2026-12-12": {
       "articles": 296,
-      "bank": "9642543c9ca9c55912644bb489798dc0325c8c926ef0a6e609f4d54faf78be37",
-      "checks": 223,
-      "eligible_grids": 11,
-      "events_with_options": 11,
+      "bank": "338b56fc7c1cf0d3a986b0b19f8ccd07bcbcf3c41a97862f5dbff1bff28dcae8",
+      "checks": 290,
+      "eligible_grids": 15,
+      "events_with_options": 9,
       "limit_reached": false,
-      "news": "1cdcac400b268b2246864d134d591b25a8199e262f1ff0889d7eaddc2ab98ba9",
-      "nodes": 896,
+      "news": "b9b652589701037e2e6cccffe2c000fa12e60ecc2a2dc03363d8a9efe03fc989",
+      "nodes": 966,
       "outcomes": {
         "full": {
-          "direct_hit": 7,
-          "direct_in_band": 4,
-          "indirect_hit": 5,
+          "direct_hit": 2,
+          "direct_in_band": 2,
+          "indirect_hit": 2,
           "indirect_in_band": 2,
-          "pairs": 7
+          "pairs": 2
         },
         "headline": {
-          "direct_hit": 12,
-          "direct_in_band": 6,
+          "direct_hit": 4,
+          "direct_in_band": 2,
           "indirect_hit": 0,
-          "indirect_in_band": 2,
-          "pairs": 14
+          "indirect_in_band": 3,
+          "pairs": 4
         }
       },
       "paired_answers": 33,
       "paired_events": 20,
-      "plan_hash": "c7c663373b187c65146cf303b523d77a99eba7bd133aace5c80b9a3ee50d933c",
-      "selected": 7,
+      "plan_hash": "c0dbca0caf8138ca4a12af173c2a7f197b9937a67a353edd6c25b98d03c209ef",
+      "selected": 2,
       "topics": {
-        "current_affairs": 4,
-        "entertainment": 1,
         "sports": 2
       },
-      "trace_hash": "2b0683c987e870139b28b63a0b006366a17d61f97f1858839a15d2917613c342"
+      "trace_hash": "1091c834bbaafb4161de125e6a712012593296f829091a31fa349115a82785b7"
     },
     "2026-12-13": {
       "articles": 258,
-      "bank": "f7cac1aaeb3140d3256273684038dc76f23712654f483599b1256838ec68367a",
-      "checks": 21,
-      "eligible_grids": 6,
-      "events_with_options": 6,
+      "bank": "3c10c0309afa508fff3e6eaf68735e2eeafcdab5d75e6671239adad5a22661d6",
+      "checks": 5,
+      "eligible_grids": 2,
+      "events_with_options": 4,
       "limit_reached": false,
-      "news": "402f961070be620c17018e1c46f2bcf7efac8fb97ba6627d0f36863f30a9c341",
-      "nodes": 1178,
+      "news": "d48d25cf9eced2bae085ad4ace5359b1629a91becc5b71765ef6b00692a322bd",
+      "nodes": 1072,
       "outcomes": {
         "full": {
           "direct_hit": 1,
@@ -107,428 +105,337 @@
     },
     "2026-12-14": {
       "articles": 296,
-      "bank": "3ec552b7aa9503d53f9381f400c2ee3f962fc4b4df6cbedbc5f63014fbd859e0",
-      "checks": 57,
-      "eligible_grids": 35,
+      "bank": "10e9774d7633f3b9048facef26072011f0a5d7631c30efc96551941e5c24bf40",
+      "checks": 39,
+      "eligible_grids": 39,
       "events_with_options": 10,
       "limit_reached": false,
-      "news": "552dd838211e8248c7618c7c38aed262bccb901f930bf0b27c6ad6fc13e466dd",
-      "nodes": 964,
+      "news": "392aebaef8b9180763ecefda0c1099d6b46740900856278ab87f289a91401dd1",
+      "nodes": 949,
       "outcomes": {
         "full": {
           "direct_hit": 9,
-          "direct_in_band": 6,
+          "direct_in_band": 5,
           "indirect_hit": 8,
-          "indirect_in_band": 6,
+          "indirect_in_band": 5,
           "pairs": 9
         },
         "headline": {
           "direct_hit": 18,
-          "direct_in_band": 12,
+          "direct_in_band": 8,
           "indirect_hit": 2,
-          "indirect_in_band": 8,
+          "indirect_in_band": 9,
           "pairs": 18
         }
       },
-      "paired_answers": 32,
-      "paired_events": 23,
-      "plan_hash": "e9e56235c01ceabe59798537bb29c841c2990e92bd3176d1eb344b3f0e0dcf83",
+      "paired_answers": 33,
+      "paired_events": 24,
+      "plan_hash": "54b813ef0399eb773c5150629b406c10546c716ce1466034b6fc756cc1a06c17",
       "selected": 9,
       "topics": {
-        "current_affairs": 4,
-        "sports": 5
+        "current_affairs": 3,
+        "sports": 6
       },
-      "trace_hash": "d02594fef711ef5707ede48543513e1ea17323046664d8d6f577e5f05b6ee12e"
+      "trace_hash": "03d6423c5a54fc9f171f364e5efda157028de7aebf41b32437667c57df8c7cbc"
     },
     "2026-12-15": {
       "articles": 358,
-      "bank": "5336475d2cdbbbdd5c74ac4fc5d735cef07feea571e48a27f5d611a2fae2a6df",
-      "checks": 187,
-      "eligible_grids": 18,
-      "events_with_options": 12,
+      "bank": "a4ef7486e0e885a192029a83199d0aec2563b250542bd05b9d2a5114c958e16b",
+      "checks": 563,
+      "eligible_grids": 7,
+      "events_with_options": 10,
       "limit_reached": false,
-      "news": "5842da41d5935dd072c1db647e0c92d111ec06f8ec89b056a6598e8dfe67059c",
-      "nodes": 981,
-      "outcomes": {
-        "full": {
-          "direct_hit": 8,
-          "direct_in_band": 0,
-          "indirect_hit": 8,
-          "indirect_in_band": 0,
-          "pairs": 8
-        },
-        "headline": {
-          "direct_hit": 16,
-          "direct_in_band": 10,
-          "indirect_hit": 2,
-          "indirect_in_band": 4,
-          "pairs": 16
-        }
-      },
-      "paired_answers": 47,
-      "paired_events": 26,
-      "plan_hash": "419c42ad51016d306622426ab47e2fbf1a8c5ebea1f3a8bccfec763fd1fbd5b3",
-      "selected": 8,
-      "topics": {
-        "current_affairs": 3,
-        "entertainment": 1,
-        "sports": 4
-      },
-      "trace_hash": "f278c294be743afe2b72ed77d51b840948ac9b6ac7f2558e57b294a3e2f20f45"
-    },
-    "2026-12-16": {
-      "articles": 356,
-      "bank": "e86bb412394aa0478472fc6d7353ed1c89a1b35c86113827f0711dec9b54afb0",
-      "checks": 32,
-      "eligible_grids": 63,
-      "events_with_options": 16,
-      "limit_reached": false,
-      "news": "4136c676727c2e1233dbbebb2e2ee8d79008faeba8b0e28b0b94e57cefbf50c4",
-      "nodes": 1003,
-      "outcomes": {
-        "full": {
-          "direct_hit": 16,
-          "direct_in_band": 10,
-          "indirect_hit": 15,
-          "indirect_in_band": 11,
-          "pairs": 16
-        },
-        "headline": {
-          "direct_hit": 32,
-          "direct_in_band": 17,
-          "indirect_hit": 10,
-          "indirect_in_band": 16,
-          "pairs": 32
-        }
-      },
-      "paired_answers": 31,
-      "paired_events": 24,
-      "plan_hash": "666f9a434e73d510a92d93b2b22173f0027d4a6b8dc4a0eaef9be9c9da936bcf",
-      "selected": 16,
-      "topics": {
-        "current_affairs": 5,
-        "entertainment": 4,
-        "sports": 7
-      },
-      "trace_hash": "2afa7237a55201098e3db34664650f1812207b2b183d11611a51679af6a27b83"
-    },
-    "2026-12-17": {
-      "articles": 386,
-      "bank": "dbb9b9f6f7e8dd6b8e658b93fe2db6c6e3454b40d246a7f91ebb4a7f5049420e",
-      "checks": 246,
-      "eligible_grids": 9,
-      "events_with_options": 12,
-      "limit_reached": false,
-      "news": "31c56fd39f97c3aa6b45bfe1d31c5674fa5198eb7020b192bad3e202dda74a40",
-      "nodes": 1437,
+      "news": "9acfa8de6c7188d1a8e5f2913fa3bf9e48243a3ef2d9d5a8b97a0e6d3cda4c4c",
+      "nodes": 951,
       "outcomes": {
         "full": {
           "direct_hit": 2,
-          "direct_in_band": 0,
+          "direct_in_band": 2,
           "indirect_hit": 2,
-          "indirect_in_band": 0,
+          "indirect_in_band": 2,
           "pairs": 2
         },
         "headline": {
           "direct_hit": 4,
-          "direct_in_band": 3,
+          "direct_in_band": 2,
           "indirect_hit": 0,
           "indirect_in_band": 1,
           "pairs": 4
         }
       },
-      "paired_answers": 39,
-      "paired_events": 27,
-      "plan_hash": "2c84e48d818e8ecf2be666423c10ce4df487428853e6fe917ed00d5ef43f555d",
+      "paired_answers": 46,
+      "paired_events": 25,
+      "plan_hash": "e51166093dfeb9c4c8be2cbf8b11958f64203bee2aeee7616d1d0a42d6c18ae5",
       "selected": 2,
       "topics": {
         "current_affairs": 2
       },
-      "trace_hash": "e6fef1215c8acded824e03b6153efec04822bab0e05fcb3a36effce7d9db8ab4"
+      "trace_hash": "da0aa98e2555a64f9faffbc8758a3e0ebaa03cad4eeca343059b01a8073defd4"
+    },
+    "2026-12-16": {
+      "articles": 356,
+      "bank": "9e37a5756757154776e2b239ea7afe550db4a65a6b2c827d618834ec4aa590a7",
+      "checks": 32,
+      "eligible_grids": 74,
+      "events_with_options": 14,
+      "limit_reached": false,
+      "news": "886cd54394f3905c3c044ce7706e8e78a4e1fa288f325cd1cbd44eaa401a989f",
+      "nodes": 964,
+      "outcomes": {
+        "full": {
+          "direct_hit": 14,
+          "direct_in_band": 9,
+          "indirect_hit": 13,
+          "indirect_in_band": 9,
+          "pairs": 14
+        },
+        "headline": {
+          "direct_hit": 28,
+          "direct_in_band": 19,
+          "indirect_hit": 9,
+          "indirect_in_band": 19,
+          "pairs": 28
+        }
+      },
+      "paired_answers": 32,
+      "paired_events": 24,
+      "plan_hash": "9a6c12be16e34e523466579b1cec732f8d132f8083cc26772c2509e85599b7f9",
+      "selected": 14,
+      "topics": {
+        "current_affairs": 4,
+        "entertainment": 3,
+        "sports": 7
+      },
+      "trace_hash": "96523395c95660ebb7681eb55959b83a67d5f519fe8a0d6bf087404890856e91"
+    },
+    "2026-12-17": {
+      "articles": 386,
+      "bank": "0b154fa18627877cd4320b0d79fb8163d247ea54fc136542d6c9cc175209e322",
+      "checks": 84,
+      "eligible_grids": 8,
+      "events_with_options": 10,
+      "limit_reached": false,
+      "news": "52d69878739c8c4f4be017f1431391f4d256109ca9e791dd792e8e0543641f79",
+      "nodes": 1842,
+      "outcomes": {
+        "full": {
+          "direct_hit": 4,
+          "direct_in_band": 2,
+          "indirect_hit": 4,
+          "indirect_in_band": 2,
+          "pairs": 4
+        },
+        "headline": {
+          "direct_hit": 8,
+          "direct_in_band": 5,
+          "indirect_hit": 0,
+          "indirect_in_band": 5,
+          "pairs": 8
+        }
+      },
+      "paired_answers": 39,
+      "paired_events": 27,
+      "plan_hash": "089dc9d57fc896625346084734ec0969f1886f192a884fdc18955aa541190bb5",
+      "selected": 4,
+      "topics": {
+        "current_affairs": 2,
+        "sports": 2
+      },
+      "trace_hash": "2d1c7625e86f502bc53274e91c247abb989ba1112e1182abd416d31c35da1259"
     },
     "2026-12-18": {
       "articles": 323,
-      "bank": "77739a14ee051ecc467b26ce501ead389842a57e9dd074f429fd6f749205c927",
-      "checks": 25,
-      "eligible_grids": 160,
+      "bank": "c557275be77e7660eb94992b210ddcf01b21f5bf656947c5eb4f28fbe4bb8855",
+      "checks": 37,
+      "eligible_grids": 145,
       "events_with_options": 18,
       "limit_reached": false,
-      "news": "299ff2aba36e31bf9768274ce14f5b7a011fbbb86fbc92d22dd46044a645faad",
-      "nodes": 1029,
+      "news": "183879ac1ed55fd8be6d95fbafa75a1e7764f47386105654705be16e6e6f180d",
+      "nodes": 988,
       "outcomes": {
         "full": {
           "direct_hit": 18,
-          "direct_in_band": 13,
+          "direct_in_band": 14,
           "indirect_hit": 17,
-          "indirect_in_band": 12,
+          "indirect_in_band": 14,
           "pairs": 18
         },
         "headline": {
           "direct_hit": 36,
-          "direct_in_band": 18,
-          "indirect_hit": 11,
-          "indirect_in_band": 18,
+          "direct_in_band": 22,
+          "indirect_hit": 12,
+          "indirect_in_band": 23,
           "pairs": 36
         }
       },
       "paired_answers": 30,
       "paired_events": 19,
-      "plan_hash": "68f44f37e58428eb1e3e40931d5dfb40b865b2d2025007ab1e09806c504c6b39",
+      "plan_hash": "eb8d28e1564a0f2056e77d8f20c7e25aaf1345355b5e464db9ff29998442fcd7",
       "selected": 18,
       "topics": {
         "current_affairs": 8,
         "entertainment": 1,
         "sports": 9
       },
-      "trace_hash": "84c6af0c74e815d175dea863237e15672b250cae314810d369b928da46157d43"
+      "trace_hash": "669c7780cfec9649cefccaaf07560b264686f920a01bf80d3b7546f4f701016b"
     },
     "2026-12-19": {
       "articles": 308,
-      "bank": "db2ad0eec66aec98a2d818595aed741f5b36497d850854ea7c28c6a1d9b36085",
-      "checks": 12,
-      "eligible_grids": 62,
-      "events_with_options": 12,
+      "bank": "a6f96c5bf8f2a379a336a35181303b643d540c4c14367c386d18c30daa7695e5",
+      "checks": 10,
+      "eligible_grids": 74,
+      "events_with_options": 10,
       "limit_reached": false,
-      "news": "dbe2ce58ce3f8a2347a8a220deb5a11a021ab2efdf5c6d3db90a630882bd2e66",
-      "nodes": 888,
+      "news": "58ead2c2c2ce1ed88952fa086b99010b26a5082d207c438bceaca23ac851f4ce",
+      "nodes": 985,
       "outcomes": {
         "full": {
-          "direct_hit": 12,
-          "direct_in_band": 6,
+          "direct_hit": 10,
+          "direct_in_band": 5,
           "indirect_hit": 10,
-          "indirect_in_band": 8,
-          "pairs": 12
+          "indirect_in_band": 5,
+          "pairs": 10
         },
         "headline": {
-          "direct_hit": 24,
-          "direct_in_band": 13,
+          "direct_hit": 20,
+          "direct_in_band": 11,
           "indirect_hit": 3,
-          "indirect_in_band": 12,
-          "pairs": 24
+          "indirect_in_band": 11,
+          "pairs": 20
         }
       },
       "paired_answers": 16,
       "paired_events": 13,
-      "plan_hash": "da9a6eb0a375b22c95e2d63756475747855e39724e4c6f0e8951ffdc6c5dea52",
-      "selected": 12,
+      "plan_hash": "bfc8458a9a0e9457d6e45878bc97a0e449faee9079c750d54be9cc7fc496fb2d",
+      "selected": 10,
       "topics": {
-        "current_affairs": 7,
+        "current_affairs": 6,
         "entertainment": 2,
-        "sports": 3
+        "sports": 2
       },
-      "trace_hash": "9f5608d25cc99af2d7272a3fc53ff423b2aa1d0039f92485e246c2efd2db6833"
+      "trace_hash": "acd51aa044786314fb3f50d3c7b081e9bb8256db21fc0608a42e5c050a6c1b64"
     },
     "2026-12-20": {
       "articles": 221,
-      "bank": "627e08ae6d47c82a7d9eedcee1f160f9529609e14355f2b5e9a97f72167a88f3",
-      "checks": 14,
-      "eligible_grids": 119,
+      "bank": "ddace772b25d4f58a3a81f33be72884d4cfc6a5cc95292051d2b575237fad338",
+      "checks": 20,
+      "eligible_grids": 130,
       "events_with_options": 14,
       "limit_reached": false,
-      "news": "8a21e997e58b1dde1dda8860b878800fa951feb4b88b5199d8de0b85b8294fb3",
-      "nodes": 1165,
+      "news": "309e504f94c16cf596a4d7649e825354cb45541bbfe3ce111ef4de95407d6293",
+      "nodes": 1156,
       "outcomes": {
         "full": {
           "direct_hit": 14,
-          "direct_in_band": 6,
-          "indirect_hit": 12,
-          "indirect_in_band": 5,
+          "direct_in_band": 11,
+          "indirect_hit": 13,
+          "indirect_in_band": 10,
           "pairs": 14
         },
         "headline": {
-          "direct_hit": 28,
-          "direct_in_band": 14,
-          "indirect_hit": 3,
-          "indirect_in_band": 14,
+          "direct_hit": 26,
+          "direct_in_band": 17,
+          "indirect_hit": 4,
+          "indirect_in_band": 15,
           "pairs": 28
         }
       },
-      "paired_answers": 20,
-      "paired_events": 15,
-      "plan_hash": "a6bb5cdd66dd2eb3cb1fda4acd9c8de27a8e246bceac9e1faab2102f2b5d5dbe",
+      "paired_answers": 24,
+      "paired_events": 16,
+      "plan_hash": "c49b73095bfdf3caa17cbba572c1df8544ef678c3db9285d054408bdbff31792",
       "selected": 14,
       "topics": {
         "current_affairs": 7,
-        "entertainment": 1,
-        "sports": 6
+        "entertainment": 2,
+        "sports": 5
       },
-      "trace_hash": "38036885e5901ada35349205d9ad64b276ee57a7cc0af27843d1dc75bf9ea679"
+      "trace_hash": "faa189f1907a244fdf9c52a148e33a761d4bc1ff7180cadf5286f78ee7593c25"
     }
   },
-  "distinct_spellings": 93,
+  "distinct_spellings": 77,
   "examples": {
-    "direct_skip": {
-      "answer": "SHAH",
-      "arms": {
-        "direct": {
-          "attempts": [
-            {
-              "guess": "DOCTOR",
-              "word": "5D"
-            },
-            {
-              "guess": "TURNER",
-              "word": "7A"
-            },
-            {
-              "guess": "GILL",
-              "word": "6A"
-            },
-            {
-              "guess": "KERALA",
-              "word": "4D"
-            },
-            {
-              "guess": "KERALA",
-              "word": "1A"
-            },
-            {
-              "guess": "",
-              "word": "2D"
-            },
-            {
-              "guess": "",
-              "word": "3D"
-            }
-          ],
-          "clue": "Union minister Amit ___ is on a two-day Bihar visit",
-          "result": "skipped",
-          "rule": "detail_gap",
-          "score": 4
-        },
-        "indirect": {
-          "attempts": [
-            {
-              "guess": "DOCTOR",
-              "word": "5D"
-            },
-            {
-              "guess": "TURNER",
-              "word": "7A"
-            },
-            {
-              "guess": "GILL",
-              "word": "6A"
-            },
-            {
-              "guess": "KERALA",
-              "word": "4D"
-            },
-            {
-              "guess": "KERALA",
-              "word": "1A"
-            },
-            {
-              "guess": "",
-              "word": "2D"
-            },
-            {
-              "guess": "",
-              "word": "3D"
-            }
-          ],
-          "clue": "After Amit in the Union minister's name",
-          "result": "skipped",
-          "rule": "role_name",
-          "score": 4
-        }
-      },
-      "changed_crossings": {},
-      "date": "2026-12-12",
-      "headline_cells": {
-        "direct": "headline_partial",
-        "indirect": "headline_partial"
-      },
-      "patterns": {
-        "direct": null,
-        "indirect": null
-      },
-      "persona": "sports_fan",
-      "slot": "8A",
-      "source": "https://allindia.news/news/amit-shah-to-lay-foundation-for-two-sugar-mills-in-bihar/"
-    },
     "equal_pattern_gain": {
-      "answer": "FEDERAL",
+      "answer": "VELLALORE",
       "arms": {
         "direct": {
           "attempts": [
             {
-              "guess": "FURY",
-              "word": "1A"
-            },
-            {
-              "guess": "RUNS",
-              "word": "2D"
-            },
-            {
-              "guess": "FEDERAL",
-              "word": "1D"
-            },
-            {
-              "guess": "HARMER",
+              "guess": "KERALA",
               "word": "7A"
             },
             {
               "guess": "VIDONYAK",
+              "word": "1D"
+            },
+            {
+              "guess": "VELLALORE",
+              "word": "1A"
+            },
+            {
+              "guess": "CHOPRA",
               "word": "3D"
             },
             {
-              "guess": "JOLIE",
+              "guess": "HAMMER",
+              "word": "2D"
+            },
+            {
+              "guess": "RUNS",
               "word": "6A"
             },
             {
-              "guess": "",
-              "word": "4A"
+              "guess": "JOLIE",
+              "word": "5A"
             },
             {
               "guess": "",
-              "word": "5D"
+              "word": "4D"
             }
           ],
-          "clue": "___ Bank and South Indian Bank raise deposit rates",
+          "clue": "Coimbatore officials review sewage plant works at Ukkadam and ___",
           "result": "hit",
           "rule": "headline_gap",
-          "score": 6
+          "score": 7
         },
         "indirect": {
           "attempts": [
             {
-              "guess": "FURY",
-              "word": "1A"
-            },
-            {
-              "guess": "RUNS",
-              "word": "2D"
-            },
-            {
-              "guess": "HARMER",
+              "guess": "KERALA",
               "word": "7A"
             },
             {
               "guess": "VIDONYAK",
-              "word": "3D"
-            },
-            {
-              "guess": "JOLIE",
-              "word": "6A"
-            },
-            {
-              "guess": "",
               "word": "1D"
             },
             {
-              "guess": "",
-              "word": "4A"
+              "guess": "CHOPRA",
+              "word": "3D"
+            },
+            {
+              "guess": "HAMMER",
+              "word": "2D"
+            },
+            {
+              "guess": "RUNS",
+              "word": "6A"
+            },
+            {
+              "guess": "JOLIE",
+              "word": "5A"
             },
             {
               "guess": "",
-              "word": "5D"
+              "word": "1A"
+            },
+            {
+              "guess": "",
+              "word": "4D"
             }
           ],
-          "clue": "The two sources give different numbers for ___ Bank's 18-month rate",
+          "clue": "The ___ plant in Ward 99 can treat 30.53 MLD",
           "result": "blank",
           "rule": "detail_gap",
-          "score": 5
+          "score": 6
         }
       },
       "changed_crossings": {},
@@ -538,245 +445,49 @@
         "indirect": "headline_indirect"
       },
       "patterns": {
-        "direct": "F......",
-        "indirect": "F......"
+        "direct": "V........",
+        "indirect": "V........"
       },
       "persona": "sports_fan",
-      "slot": "1D",
-      "source": "https://allindia.news/news/federal-bank-and-south-indian-bank-raise-deposit-rates/"
+      "slot": "1A",
+      "source": "https://allindia.news/news/coimbatore-officials-review-sewage-plant-works-at-ukkadam-and-vellalore/"
     },
     "full_gain": {
-      "answer": "SHAH",
-      "arms": {
-        "direct": {
-          "attempts": [
-            {
-              "guess": "DOCTOR",
-              "word": "5D"
-            },
-            {
-              "guess": "KERALA",
-              "word": "4D"
-            },
-            {
-              "guess": "SHAH",
-              "word": "8A"
-            },
-            {
-              "guess": "SOFTBANK",
-              "word": "2D"
-            },
-            {
-              "guess": "ODISHA",
-              "word": "1A"
-            },
-            {
-              "guess": "",
-              "word": "3D"
-            },
-            {
-              "guess": "",
-              "word": "6A"
-            },
-            {
-              "guess": "",
-              "word": "7A"
-            }
-          ],
-          "clue": "Union minister Amit ___ is on a two-day Bihar visit",
-          "result": "hit",
-          "rule": "detail_gap",
-          "score": 5
-        },
-        "indirect": {
-          "attempts": [
-            {
-              "guess": "DOCTOR",
-              "word": "5D"
-            },
-            {
-              "guess": "KERALA",
-              "word": "4D"
-            },
-            {
-              "guess": "SOFTBANK",
-              "word": "2D"
-            },
-            {
-              "guess": "ODISHA",
-              "word": "1A"
-            },
-            {
-              "guess": "",
-              "word": "3D"
-            },
-            {
-              "guess": "",
-              "word": "6A"
-            },
-            {
-              "guess": "",
-              "word": "7A"
-            },
-            {
-              "guess": "",
-              "word": "8A"
-            }
-          ],
-          "clue": "After Amit in the Union minister's name",
-          "result": "blank",
-          "rule": "role_name",
-          "score": 4
-        }
-      },
-      "changed_crossings": {},
-      "date": "2026-12-12",
-      "headline_cells": {
-        "direct": "headline_partial",
-        "indirect": "headline_partial"
-      },
-      "patterns": {
-        "direct": "....",
-        "indirect": "...."
-      },
-      "persona": "current_affairs_fan",
-      "slot": "8A",
-      "source": "https://allindia.news/news/amit-shah-to-lay-foundation-for-two-sugar-mills-in-bihar/"
-    },
-    "headline_gain": {
-      "answer": "FEDERAL",
-      "arms": {
-        "direct": {
-          "attempts": [
-            {
-              "guess": "FURY",
-              "word": "1A"
-            },
-            {
-              "guess": "RUNS",
-              "word": "2D"
-            },
-            {
-              "guess": "FEDERAL",
-              "word": "1D"
-            },
-            {
-              "guess": "HARMER",
-              "word": "7A"
-            },
-            {
-              "guess": "VIDONYAK",
-              "word": "3D"
-            },
-            {
-              "guess": "JOLIE",
-              "word": "6A"
-            },
-            {
-              "guess": "",
-              "word": "4A"
-            },
-            {
-              "guess": "",
-              "word": "5D"
-            }
-          ],
-          "clue": "___ Bank and South Indian Bank raise deposit rates",
-          "result": "hit",
-          "rule": "headline_gap",
-          "score": 6
-        },
-        "indirect": {
-          "attempts": [
-            {
-              "guess": "FURY",
-              "word": "1A"
-            },
-            {
-              "guess": "RUNS",
-              "word": "2D"
-            },
-            {
-              "guess": "HARMER",
-              "word": "7A"
-            },
-            {
-              "guess": "VIDONYAK",
-              "word": "3D"
-            },
-            {
-              "guess": "JOLIE",
-              "word": "6A"
-            },
-            {
-              "guess": "",
-              "word": "1D"
-            },
-            {
-              "guess": "",
-              "word": "4A"
-            },
-            {
-              "guess": "",
-              "word": "5D"
-            }
-          ],
-          "clue": "The two sources give different numbers for ___ Bank's 18-month rate",
-          "result": "blank",
-          "rule": "detail_gap",
-          "score": 5
-        }
-      },
-      "changed_crossings": {},
-      "date": "2026-12-11",
-      "headline_cells": {
-        "direct": "headline_direct",
-        "indirect": "headline_indirect"
-      },
-      "patterns": {
-        "direct": "F......",
-        "indirect": "F......"
-      },
-      "persona": "sports_fan",
-      "slot": "1D",
-      "source": "https://allindia.news/news/federal-bank-and-south-indian-bank-raise-deposit-rates/"
-    },
-    "other_change": {
       "answer": "NAIDU",
       "arms": {
         "direct": {
           "attempts": [
             {
+              "guess": "SHEDEUR",
+              "word": "5A"
+            },
+            {
               "guess": "RUNS",
-              "word": "8A"
+              "word": "6D"
             },
             {
-              "guess": "CHOPRA",
-              "word": "2D"
-            },
-            {
-              "guess": "NAIDU",
-              "word": "7A"
+              "guess": "SENSEX",
+              "word": "5D"
             },
             {
               "guess": "SEN",
-              "word": "1D"
-            },
-            {
-              "guess": "SANDERS",
-              "word": "4D"
-            },
-            {
-              "guess": "JOLIE",
-              "word": "6A"
-            },
-            {
-              "guess": "",
               "word": "3A"
             },
             {
+              "guess": "NSE",
+              "word": "4D"
+            },
+            {
+              "guess": "NAIDU",
+              "word": "1A"
+            },
+            {
               "guess": "",
-              "word": "5D"
+              "word": "2D"
+            },
+            {
+              "guess": "",
+              "word": "7A"
             }
           ],
           "clue": "___ asks officials for green hydrogen action plan in Andhra Pradesh",
@@ -787,58 +498,45 @@
         "indirect": {
           "attempts": [
             {
-              "guess": "RUNS",
-              "word": "8A"
+              "guess": "SHEDEUR",
+              "word": "5A"
             },
             {
-              "guess": "CHOPRA",
-              "word": "2D"
+              "guess": "RUNS",
+              "word": "6D"
+            },
+            {
+              "guess": "SENSEX",
+              "word": "5D"
             },
             {
               "guess": "SEN",
-              "word": "1D"
-            },
-            {
-              "guess": "JOLIE",
-              "word": "6A"
-            },
-            {
-              "guess": "MANGO",
-              "word": "7A"
-            },
-            {
-              "guess": "",
               "word": "3A"
             },
             {
-              "guess": "",
+              "guess": "NSE",
               "word": "4D"
             },
             {
+              "guess": "UTTAR",
+              "word": "1A"
+            },
+            {
               "guess": "",
-              "word": "5D"
+              "word": "2D"
+            },
+            {
+              "guess": "",
+              "word": "7A"
             }
           ],
           "clue": "Andhra Pradesh chief minister N. Chandrababu",
           "result": "wrong",
           "rule": "role_name",
-          "score": 4
+          "score": 5
         }
       },
-      "changed_crossings": {
-        "4D": {
-          "answer": "SANDERS",
-          "patterns": {
-            "direct": "...D...",
-            "indirect": "......."
-          },
-          "reasons": {
-            "direct": "One clue term matches a headline. One letter confirmed.",
-            "indirect": "Only one clue term matches and no letters are confirmed."
-          },
-          "source": "https://allindia.news/news/shedeur-sanders-award-puts-giants-draft-call-back-in-focus/"
-        }
-      },
+      "changed_crossings": {},
       "date": "2026-12-11",
       "headline_cells": {
         "direct": "headline_direct",
@@ -848,66 +546,160 @@
         "direct": ".....",
         "indirect": "....."
       },
-      "persona": "entertainment_fan",
-      "slot": "7A",
+      "persona": "current_affairs_fan",
+      "slot": "1A",
       "source": "https://allindia.news/news/naidu-asks-officials-for-green-hydrogen-action-plan-in-andhra-pradesh/"
     },
-    "partial_gain": {
-      "answer": "SAI",
+    "headline_gain": {
+      "answer": "VELLALORE",
       "arms": {
         "direct": {
           "attempts": [
             {
-              "guess": "IPL",
+              "guess": "KERALA",
               "word": "7A"
             },
             {
-              "guess": "SAI",
-              "word": "5D"
+              "guess": "VIDONYAK",
+              "word": "1D"
             },
             {
-              "guess": "KLEINBERG",
+              "guess": "VELLALORE",
+              "word": "1A"
+            },
+            {
+              "guess": "CHOPRA",
+              "word": "3D"
+            },
+            {
+              "guess": "HAMMER",
               "word": "2D"
             },
             {
               "guess": "RUNS",
-              "word": "8A"
-            },
-            {
-              "guess": "",
-              "word": "1D"
-            },
-            {
-              "guess": "",
-              "word": "3D"
-            },
-            {
-              "guess": "",
-              "word": "4A"
-            },
-            {
-              "guess": "",
               "word": "6A"
+            },
+            {
+              "guess": "JOLIE",
+              "word": "5A"
+            },
+            {
+              "guess": "",
+              "word": "4D"
             }
           ],
-          "clue": "Sudharsan who made 231 off 153 balls",
+          "clue": "Coimbatore officials review sewage plant works at Ukkadam and ___",
           "result": "hit",
-          "rule": "batting",
-          "score": 3
+          "rule": "headline_gap",
+          "score": 7
         },
         "indirect": {
           "attempts": [
             {
-              "guess": "IPL",
+              "guess": "KERALA",
               "word": "7A"
             },
             {
-              "guess": "KLEINBERG",
+              "guess": "VIDONYAK",
+              "word": "1D"
+            },
+            {
+              "guess": "CHOPRA",
+              "word": "3D"
+            },
+            {
+              "guess": "HAMMER",
               "word": "2D"
             },
             {
               "guess": "RUNS",
+              "word": "6A"
+            },
+            {
+              "guess": "JOLIE",
+              "word": "5A"
+            },
+            {
+              "guess": "",
+              "word": "1A"
+            },
+            {
+              "guess": "",
+              "word": "4D"
+            }
+          ],
+          "clue": "The ___ plant in Ward 99 can treat 30.53 MLD",
+          "result": "blank",
+          "rule": "detail_gap",
+          "score": 6
+        }
+      },
+      "changed_crossings": {},
+      "date": "2026-12-11",
+      "headline_cells": {
+        "direct": "headline_direct",
+        "indirect": "headline_indirect"
+      },
+      "patterns": {
+        "direct": "V........",
+        "indirect": "V........"
+      },
+      "persona": "sports_fan",
+      "slot": "1A",
+      "source": "https://allindia.news/news/coimbatore-officials-review-sewage-plant-works-at-ukkadam-and-vellalore/"
+    },
+    "other_change": {
+      "answer": "CHOPRA",
+      "arms": {
+        "direct": {
+          "attempts": [
+            {
+              "guess": "CHOPRA",
+              "word": "4A"
+            },
+            {
+              "guess": "MICROSOFT",
+              "word": "1D"
+            },
+            {
+              "guess": "YOGI",
+              "word": "2D"
+            },
+            {
+              "guess": "JOLIE",
+              "word": "6A"
+            },
+            {
+              "guess": "",
+              "word": "3D"
+            },
+            {
+              "guess": "",
+              "word": "5D"
+            },
+            {
+              "guess": "",
+              "word": "7A"
+            },
+            {
+              "guess": "",
               "word": "8A"
+            }
+          ],
+          "clue": "___ says IPL 2027 auction key for Malik and Unadkat",
+          "result": "hit",
+          "rule": "headline_gap",
+          "score": 4
+        },
+        "indirect": {
+          "attempts": [
+            {
+              "guess": "JOLIE",
+              "word": "6A"
+            },
+            {
+              "guess": "YOGI",
+              "word": "2D"
             },
             {
               "guess": "",
@@ -926,55 +718,162 @@
               "word": "5D"
             }
           ],
-          "clue": "Before Sudharsan in the Tamil Nadu captain's name",
+          "clue": "Former India batter Aakash",
           "result": "blank",
           "rule": "role_name",
           "score": 2
         }
       },
+      "changed_crossings": {
+        "1D": {
+          "answer": "MICROSOFT",
+          "patterns": {
+            "direct": "..C......",
+            "indirect": "....O...."
+          },
+          "reasons": {
+            "direct": "2 clue terms match a headline. One letter confirmed.",
+            "indirect": "The two strongest candidates are too close to call."
+          },
+          "source": "https://allindia.news/news/microsoft-issues-emergency-fix-for-actively-exploited-windows-server-flaw/"
+        }
+      },
+      "date": "2026-12-11",
+      "headline_cells": {
+        "direct": "headline_direct",
+        "indirect": "headline_indirect"
+      },
+      "patterns": {
+        "direct": "......",
+        "indirect": "..O..."
+      },
+      "persona": "entertainment_fan",
+      "slot": "4A",
+      "source": "https://allindia.news/news/chopra-says-ipl-2027-auction-key-for-malik-and-unadkat/"
+    },
+    "partial_gain": {
+      "answer": "GOA",
+      "arms": {
+        "direct": {
+          "attempts": [
+            {
+              "guess": "REDDY",
+              "word": "6D"
+            },
+            {
+              "guess": "ANDRE",
+              "word": "7A"
+            },
+            {
+              "guess": "ANGELISA",
+              "word": "2D"
+            },
+            {
+              "guess": "COLLEGE",
+              "word": "4D"
+            },
+            {
+              "guess": "GOA",
+              "word": "1A"
+            },
+            {
+              "guess": "",
+              "word": "3D"
+            },
+            {
+              "guess": "",
+              "word": "5A"
+            },
+            {
+              "guess": "",
+              "word": "8A"
+            }
+          ],
+          "clue": "State where Pramod Sawant launched an AI kiosk",
+          "result": "hit",
+          "rule": "public_launch",
+          "score": 5
+        },
+        "indirect": {
+          "attempts": [
+            {
+              "guess": "REDDY",
+              "word": "6D"
+            },
+            {
+              "guess": "ANDRE",
+              "word": "7A"
+            },
+            {
+              "guess": "ANGELISA",
+              "word": "2D"
+            },
+            {
+              "guess": "COLLEGE",
+              "word": "4D"
+            },
+            {
+              "guess": "",
+              "word": "1A"
+            },
+            {
+              "guess": "",
+              "word": "3D"
+            },
+            {
+              "guess": "",
+              "word": "5A"
+            }
+          ],
+          "clue": "State where Pramod Sawant launched an AI citizen help kiosk",
+          "result": "blank",
+          "rule": "public_launch",
+          "score": 4
+        }
+      },
       "changed_crossings": {},
-      "date": "2026-12-14",
+      "date": "2026-12-19",
       "headline_cells": {
         "direct": "headline_partial",
         "indirect": "headline_partial"
       },
       "patterns": {
-        "direct": "...",
-        "indirect": "..."
+        "direct": "..A",
+        "indirect": "..A"
       },
-      "persona": "entertainment_fan",
-      "slot": "5D",
-      "source": "https://allindia.news/news/sai-sudharsan-hits-231-vaibhav-sooryavanshi-102-in-rajkot/"
+      "persona": "sports_fan",
+      "slot": "1A",
+      "source": "https://allindia.news/news/goa-launches-ai-kiosk-to-answer-scheme-questions-in-four-languages/"
     }
   },
   "headline_anchors": {
     "direct": {
       "2+": {
-        "hits": 206,
-        "trials": 208
+        "hits": 170,
+        "trials": 174
       }
     },
     "indirect": {
       "0": {
-        "hits": 3,
-        "trials": 90
+        "hits": 0,
+        "trials": 64
       },
       "1": {
-        "hits": 24,
-        "trials": 94
+        "hits": 21,
+        "trials": 84
       },
       "2+": {
-        "hits": 10,
-        "trials": 24
+        "hits": 9,
+        "trials": 26
       }
     }
   },
   "headline_rate_pairs": {
     "headline_indirect to headline_direct": {
-      "direct_hit": 118,
-      "indirect_hit": 5,
-      "pairs": 118,
-      "target_gains": 113,
+      "direct_hit": 92,
+      "indirect_hit": 2,
+      "pairs": 92,
+      "target_gains": 90,
       "target_losses": 0
     },
     "headline_indirect to headline_partial": {
@@ -985,21 +884,21 @@
       "target_losses": 0
     },
     "headline_partial to headline_direct": {
-      "direct_hit": 74,
-      "indirect_hit": 30,
-      "pairs": 74,
-      "target_gains": 44,
+      "direct_hit": 64,
+      "indirect_hit": 24,
+      "pairs": 66,
+      "target_gains": 40,
       "target_losses": 0
     },
     "headline_partial to headline_partial": {
       "direct_hit": 10,
-      "indirect_hit": 2,
+      "indirect_hit": 4,
       "pairs": 12,
-      "target_gains": 8,
+      "target_gains": 6,
       "target_losses": 0
     }
   },
-  "input_hash": "de28a0125798671a930e146006bec358e28a8d0ca9cfa93fe6a6c76730bbd36f",
+  "input_hash": "a6873988e3d9accdeef32b4de857ca10068dfa2042b10d9e7394169dc87a9016",
   "settings": {
     "max_checks": 8192,
     "max_pairs": 32,
@@ -1012,226 +911,226 @@
   "styles": {
     "detail_gap to headline_gap": {
       "full": {
-        "direct_hit": 25,
-        "indirect_hit": 25,
-        "pairs": 25,
+        "direct_hit": 15,
+        "indirect_hit": 15,
+        "pairs": 15,
         "target_gains": 0,
         "target_losses": 0
       },
       "headline": {
-        "direct_hit": 50,
+        "direct_hit": 30,
         "indirect_hit": 1,
-        "pairs": 50,
-        "target_gains": 49,
+        "pairs": 30,
+        "target_gains": 29,
         "target_losses": 0
       }
     },
     "detail_gap to no_gap": {
       "full": {
-        "direct_hit": 13,
-        "indirect_hit": 13,
-        "pairs": 13,
+        "direct_hit": 14,
+        "indirect_hit": 14,
+        "pairs": 14,
         "target_gains": 0,
         "target_losses": 0
       },
       "headline": {
-        "direct_hit": 26,
+        "direct_hit": 28,
         "indirect_hit": 2,
-        "pairs": 26,
-        "target_gains": 24,
+        "pairs": 28,
+        "target_gains": 26,
         "target_losses": 0
       }
     },
     "no_gap to detail_gap": {
       "full": {
-        "direct_hit": 3,
+        "direct_hit": 2,
         "indirect_hit": 2,
-        "pairs": 3,
-        "target_gains": 1,
+        "pairs": 2,
+        "target_gains": 0,
         "target_losses": 0
       },
       "headline": {
         "direct_hit": 4,
         "indirect_hit": 0,
-        "pairs": 6,
+        "pairs": 4,
         "target_gains": 4,
         "target_losses": 0
       }
     },
     "no_gap to headline_gap": {
       "full": {
-        "direct_hit": 50,
-        "indirect_hit": 43,
-        "pairs": 50,
-        "target_gains": 7,
+        "direct_hit": 41,
+        "indirect_hit": 36,
+        "pairs": 41,
+        "target_gains": 5,
         "target_losses": 0
       },
       "headline": {
-        "direct_hit": 100,
-        "indirect_hit": 25,
-        "pairs": 100,
-        "target_gains": 75,
+        "direct_hit": 82,
+        "indirect_hit": 16,
+        "pairs": 82,
+        "target_gains": 66,
         "target_losses": 0
       }
     },
     "no_gap to no_gap": {
       "full": {
-        "direct_hit": 13,
-        "indirect_hit": 12,
-        "pairs": 13,
-        "target_gains": 1,
+        "direct_hit": 15,
+        "indirect_hit": 15,
+        "pairs": 15,
+        "target_gains": 0,
         "target_losses": 0
       },
       "headline": {
         "direct_hit": 26,
-        "indirect_hit": 9,
-        "pairs": 26,
-        "target_gains": 17,
+        "indirect_hit": 11,
+        "pairs": 30,
+        "target_gains": 15,
         "target_losses": 0
       }
     }
   },
   "totals": {
     "all": {
-      "both_reached": 296,
-      "closer": 90,
-      "crossing_gains": 18,
+      "both_reached": 255,
+      "closer": 54,
+      "crossing_gains": 6,
       "crossing_losses": 0,
-      "direct_above": 95,
-      "direct_below": 50,
-      "direct_blank": 0,
-      "direct_distance": 190,
-      "direct_early_stops": 27,
-      "direct_hit": 310,
-      "direct_in_band": 167,
-      "direct_last_stops": 54,
-      "direct_skipped": 2,
-      "direct_skipped_slots": 37,
-      "direct_solved": 1775,
+      "direct_above": 68,
+      "direct_below": 32,
+      "direct_blank": 4,
+      "direct_distance": 122,
+      "direct_early_stops": 14,
+      "direct_hit": 257,
+      "direct_in_band": 161,
+      "direct_last_stops": 36,
+      "direct_skipped": 0,
+      "direct_skipped_slots": 16,
+      "direct_solved": 1508,
       "direct_wrong": 0,
-      "entered_band": 58,
-      "equal_pattern_gains": 57,
+      "entered_band": 35,
+      "equal_pattern_gains": 52,
       "equal_pattern_losses": 0,
-      "equal_patterns": 131,
-      "farther": 47,
-      "higher": 178,
-      "indirect_above": 57,
-      "indirect_below": 109,
-      "indirect_blank": 161,
-      "indirect_distance": 241,
-      "indirect_early_stops": 63,
-      "indirect_hit": 132,
-      "indirect_in_band": 146,
-      "indirect_last_stops": 57,
-      "indirect_skipped": 16,
-      "indirect_skipped_slots": 90,
-      "indirect_solved": 1577,
-      "indirect_wrong": 3,
-      "later_crossing_gains": 18,
-      "left_band": 37,
+      "equal_patterns": 119,
+      "farther": 40,
+      "higher": 145,
+      "indirect_above": 34,
+      "indirect_below": 67,
+      "indirect_blank": 138,
+      "indirect_distance": 141,
+      "indirect_early_stops": 33,
+      "indirect_hit": 112,
+      "indirect_in_band": 160,
+      "indirect_last_stops": 50,
+      "indirect_skipped": 6,
+      "indirect_skipped_slots": 46,
+      "indirect_solved": 1357,
+      "indirect_wrong": 5,
+      "later_crossing_gains": 6,
+      "left_band": 34,
       "lower": 0,
-      "other_gains": 20,
+      "other_gains": 6,
       "other_losses": 0,
-      "others_changed": 17,
-      "pairs": 312,
-      "same": 134,
-      "target_gains": 178,
+      "others_changed": 6,
+      "pairs": 261,
+      "same": 116,
+      "target_gains": 145,
       "target_losses": 0
     },
     "boards": {
-      "direct_all_in_band": 12,
-      "indirect_all_in_band": 8
+      "direct_all_in_band": 17,
+      "indirect_all_in_band": 13
     },
     "full": {
-      "both_reached": 104,
-      "closer": 4,
-      "crossing_gains": 1,
+      "both_reached": 87,
+      "closer": 1,
+      "crossing_gains": 0,
       "crossing_losses": 0,
-      "direct_above": 32,
-      "direct_below": 14,
+      "direct_above": 19,
+      "direct_below": 7,
       "direct_blank": 0,
-      "direct_distance": 58,
-      "direct_early_stops": 10,
-      "direct_hit": 104,
-      "direct_in_band": 58,
-      "direct_last_stops": 16,
+      "direct_distance": 31,
+      "direct_early_stops": 5,
+      "direct_hit": 87,
+      "direct_in_band": 61,
+      "direct_last_stops": 11,
       "direct_skipped": 0,
-      "direct_skipped_slots": 13,
-      "direct_solved": 599,
+      "direct_skipped_slots": 6,
+      "direct_solved": 507,
       "direct_wrong": 0,
-      "entered_band": 4,
-      "equal_pattern_gains": 8,
+      "entered_band": 1,
+      "equal_pattern_gains": 4,
       "equal_pattern_losses": 0,
-      "equal_patterns": 72,
-      "farther": 3,
-      "higher": 9,
-      "indirect_above": 29,
-      "indirect_below": 18,
-      "indirect_blank": 8,
-      "indirect_distance": 60,
-      "indirect_early_stops": 10,
-      "indirect_hit": 95,
-      "indirect_in_band": 57,
-      "indirect_last_stops": 16,
+      "equal_patterns": 59,
+      "farther": 0,
+      "higher": 5,
+      "indirect_above": 19,
+      "indirect_below": 8,
+      "indirect_blank": 3,
+      "indirect_distance": 32,
+      "indirect_early_stops": 5,
+      "indirect_hit": 82,
+      "indirect_in_band": 60,
+      "indirect_last_stops": 11,
       "indirect_skipped": 0,
-      "indirect_skipped_slots": 13,
-      "indirect_solved": 588,
-      "indirect_wrong": 1,
-      "later_crossing_gains": 1,
-      "left_band": 3,
+      "indirect_skipped_slots": 6,
+      "indirect_solved": 502,
+      "indirect_wrong": 2,
+      "later_crossing_gains": 0,
+      "left_band": 0,
       "lower": 0,
-      "other_gains": 2,
+      "other_gains": 0,
       "other_losses": 0,
-      "others_changed": 1,
-      "pairs": 104,
-      "same": 95,
-      "target_gains": 9,
+      "others_changed": 0,
+      "pairs": 87,
+      "same": 82,
+      "target_gains": 5,
       "target_losses": 0
     },
     "headline": {
-      "both_reached": 192,
-      "closer": 86,
-      "crossing_gains": 17,
+      "both_reached": 168,
+      "closer": 53,
+      "crossing_gains": 6,
       "crossing_losses": 0,
-      "direct_above": 63,
-      "direct_below": 36,
-      "direct_blank": 0,
-      "direct_distance": 132,
-      "direct_early_stops": 17,
-      "direct_hit": 206,
-      "direct_in_band": 109,
-      "direct_last_stops": 38,
-      "direct_skipped": 2,
-      "direct_skipped_slots": 24,
-      "direct_solved": 1176,
+      "direct_above": 49,
+      "direct_below": 25,
+      "direct_blank": 4,
+      "direct_distance": 91,
+      "direct_early_stops": 9,
+      "direct_hit": 170,
+      "direct_in_band": 100,
+      "direct_last_stops": 25,
+      "direct_skipped": 0,
+      "direct_skipped_slots": 10,
+      "direct_solved": 1001,
       "direct_wrong": 0,
-      "entered_band": 54,
-      "equal_pattern_gains": 49,
+      "entered_band": 34,
+      "equal_pattern_gains": 48,
       "equal_pattern_losses": 0,
-      "equal_patterns": 59,
-      "farther": 44,
-      "higher": 169,
-      "indirect_above": 28,
-      "indirect_below": 91,
-      "indirect_blank": 153,
-      "indirect_distance": 181,
-      "indirect_early_stops": 53,
-      "indirect_hit": 37,
-      "indirect_in_band": 89,
-      "indirect_last_stops": 41,
-      "indirect_skipped": 16,
-      "indirect_skipped_slots": 77,
-      "indirect_solved": 989,
-      "indirect_wrong": 2,
-      "later_crossing_gains": 17,
+      "equal_patterns": 60,
+      "farther": 40,
+      "higher": 140,
+      "indirect_above": 15,
+      "indirect_below": 59,
+      "indirect_blank": 135,
+      "indirect_distance": 109,
+      "indirect_early_stops": 28,
+      "indirect_hit": 30,
+      "indirect_in_band": 100,
+      "indirect_last_stops": 39,
+      "indirect_skipped": 6,
+      "indirect_skipped_slots": 40,
+      "indirect_solved": 855,
+      "indirect_wrong": 3,
+      "later_crossing_gains": 6,
       "left_band": 34,
       "lower": 0,
-      "other_gains": 18,
+      "other_gains": 6,
       "other_losses": 0,
-      "others_changed": 16,
-      "pairs": 208,
-      "same": 39,
-      "target_gains": 169,
+      "others_changed": 6,
+      "pairs": 174,
+      "same": 34,
+      "target_gains": 140,
       "target_losses": 0
     }
   }

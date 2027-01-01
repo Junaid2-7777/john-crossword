@@ -2,191 +2,24 @@
   "days": {
     "2026-12-11": {
       "answers": 54,
-      "board_digest": "f8e40baab1ab3f8bcafeae4a6f34457d277249b9bb60f039d51bb93862ae0ab7",
+      "board_digest": "022aae937cce643832fe170a7fb560cf9490faeaf51b74ba1e4c500511d01741",
       "distance": {
-        "10": 15,
+        "10": 11,
         "100": 14,
-        "full": 13
+        "full": 14
       },
-      "eligible_answer_sets": 6,
-      "eligible_grids": 6,
+      "eligible_answer_sets": 22,
+      "eligible_grids": 22,
       "fallback": null,
       "in_band": {
-        "10": 9,
-        "100": 10,
-        "full": 10
-      },
-      "legal_combinations": 23,
-      "manifest": "e0b286cf8101c994794fd112bb95284bb8f8e4c2dd8b7da3d388b3bbc8577d2d",
-      "sampled_answers": 19,
-      "sampled_clues": 19,
-      "seeds": [
-        0,
-        1,
-        4,
-        8,
-        13,
-        16
-      ],
-      "solved": {
-        "10": 114,
-        "100": 120,
-        "full": 119
-      },
-      "topics": {
-        "10": {
-          "current_affairs": 10,
-          "entertainment": 10,
-          "other": 10,
-          "sports": 10
-        },
-        "100": {
-          "current_affairs": 100,
-          "entertainment": 17,
-          "other": 94,
-          "sports": 56
-        },
-        "full": {
-          "current_affairs": 209,
-          "entertainment": 17,
-          "other": 94,
-          "sports": 56
-        }
-      },
-      "trace_digest": "a9bf3290443bcfc90c9667c6b6bc8b603e0c7333be6d8ee710bd05c3bddd4158",
-      "variants": 77
-    },
-    "2026-12-12": {
-      "answers": 54,
-      "board_digest": "55a4f27ef088e6b7488e6a1f5e098f86a4de928d886f194f7ed51d22818b967b",
-      "distance": {
-        "10": 8,
-        "100": 8,
-        "full": 8
-      },
-      "eligible_answer_sets": 5,
-      "eligible_grids": 5,
-      "fallback": {
-        "detail_gaps": 0,
-        "gap_limit": 2,
-        "missing_topics": 0
-      },
-      "in_band": {
-        "10": 9,
-        "100": 9,
-        "full": 9
-      },
-      "legal_combinations": 18,
-      "manifest": "b4d2c7e893142f9d0bd6a638f85a63c96f88219eb86c389276a157259897a462",
-      "sampled_answers": 19,
-      "sampled_clues": 21,
-      "seeds": [
-        0,
-        2,
-        4,
-        5,
-        8
-      ],
-      "solved": {
-        "10": 71,
-        "100": 71,
-        "full": 71
-      },
-      "topics": {
-        "10": {
-          "current_affairs": 10,
-          "entertainment": 10,
-          "other": 10,
-          "sports": 10
-        },
-        "100": {
-          "current_affairs": 100,
-          "entertainment": 14,
-          "other": 84,
-          "sports": 47
-        },
-        "full": {
-          "current_affairs": 151,
-          "entertainment": 14,
-          "other": 84,
-          "sports": 47
-        }
-      },
-      "trace_digest": "ddbb8346829b244f7bb6125946ad65db5dd9e860cd34b3b900438be99cf953e6",
-      "variants": 74
-    },
-    "2026-12-13": {
-      "answers": 54,
-      "board_digest": "455eea373f723cb5bf3134bfdb1bbb1443aa19b6aad4305b3f5677c28a596a94",
-      "distance": {
-        "10": 3,
-        "100": 3,
-        "full": 3
-      },
-      "eligible_answer_sets": 2,
-      "eligible_grids": 2,
-      "fallback": null,
-      "in_band": {
-        "10": 4,
-        "100": 4,
-        "full": 4
-      },
-      "legal_combinations": 4,
-      "manifest": "0f052595923b8e7bc93c22a9e1752dba95e05d79581f0f3cd8df58062397cc1f",
-      "sampled_answers": 9,
-      "sampled_clues": 9,
-      "seeds": [
-        0,
-        2
-      ],
-      "solved": {
-        "10": 30,
-        "100": 30,
-        "full": 30
-      },
-      "topics": {
-        "10": {
-          "current_affairs": 10,
-          "entertainment": 10,
-          "other": 10,
-          "sports": 10
-        },
-        "100": {
-          "current_affairs": 100,
-          "entertainment": 10,
-          "other": 73,
-          "sports": 54
-        },
-        "full": {
-          "current_affairs": 121,
-          "entertainment": 10,
-          "other": 73,
-          "sports": 54
-        }
-      },
-      "trace_digest": "579ca9b9f75656c1098d6b50cb00e092ef0677f5f5cc4107ca47235efea501dc",
-      "variants": 69
-    },
-    "2026-12-14": {
-      "answers": 50,
-      "board_digest": "3d816998eb588332a1dc6f4de08d4f467b5fb13d6037d6bbb97dcf9ae86d286c",
-      "distance": {
-        "10": 12,
+        "10": 13,
         "100": 11,
-        "full": 13
+        "full": 11
       },
-      "eligible_answer_sets": 18,
-      "eligible_grids": 18,
-      "fallback": null,
-      "in_band": {
-        "10": 14,
-        "100": 16,
-        "full": 15
-      },
-      "legal_combinations": 76,
-      "manifest": "f8c8d49f4c158c5f5341d3415e39bde94b12d6fc32d74bf967e8b7ff289437bb",
-      "sampled_answers": 27,
-      "sampled_clues": 27,
+      "legal_combinations": 60,
+      "manifest": "e6a4b02c861aefd01d7baf53991757119650eed8b8fdd3dca921b231a0aa3a78",
+      "sampled_answers": 22,
+      "sampled_clues": 26,
       "seeds": [
         0,
         1,
@@ -194,127 +27,11 @@
         3,
         5,
         6,
-        8,
-        9
-      ],
-      "solved": {
-        "10": 152,
-        "100": 149,
-        "full": 153
-      },
-      "topics": {
-        "10": {
-          "current_affairs": 10,
-          "entertainment": 10,
-          "other": 10,
-          "sports": 10
-        },
-        "100": {
-          "current_affairs": 100,
-          "entertainment": 13,
-          "other": 76,
-          "sports": 52
-        },
-        "full": {
-          "current_affairs": 155,
-          "entertainment": 13,
-          "other": 76,
-          "sports": 52
-        }
-      },
-      "trace_digest": "71e92dbc541f2448f722d0a069d87b9245128ef5cefa00924989d7f5d73bd594",
-      "variants": 62
-    },
-    "2026-12-15": {
-      "answers": 62,
-      "board_digest": "1a9394f7ee128ea8c99097b29e929b78b31b7c13dd1aa3c2d7b4d0c52ae3bd70",
-      "distance": {
-        "10": 11,
-        "100": 10,
-        "full": 10
-      },
-      "eligible_answer_sets": 13,
-      "eligible_grids": 13,
-      "fallback": null,
-      "in_band": {
-        "10": 14,
-        "100": 15,
-        "full": 15
-      },
-      "legal_combinations": 32,
-      "manifest": "d3f9a447dc4243648932a60e7c8eed1e1fe2513b6a4c06f18cbc9388b60def7e",
-      "sampled_answers": 29,
-      "sampled_clues": 31,
-      "seeds": [
-        0,
-        1,
-        2,
-        3,
-        7,
-        9,
-        11,
-        12
-      ],
-      "solved": {
-        "10": 116,
-        "100": 127,
-        "full": 127
-      },
-      "topics": {
-        "10": {
-          "current_affairs": 10,
-          "entertainment": 10,
-          "other": 10,
-          "sports": 10
-        },
-        "100": {
-          "current_affairs": 100,
-          "entertainment": 18,
-          "other": 75,
-          "sports": 65
-        },
-        "full": {
-          "current_affairs": 200,
-          "entertainment": 18,
-          "other": 75,
-          "sports": 65
-        }
-      },
-      "trace_digest": "32afbf5d591eee4297da2743b7fa91d429add6dbc0ba4ddd0a4d7b0b764b852f",
-      "variants": 88
-    },
-    "2026-12-16": {
-      "answers": 69,
-      "board_digest": "0123bdeaf815b5de4a06bd358b87b0bec4856340f5facf80e8c8da36d771f6df",
-      "distance": {
-        "10": 12,
-        "100": 12,
-        "full": 11
-      },
-      "eligible_answer_sets": 30,
-      "eligible_grids": 30,
-      "fallback": null,
-      "in_band": {
-        "10": 14,
-        "100": 14,
-        "full": 15
-      },
-      "legal_combinations": 98,
-      "manifest": "a0ea2fea7e019203d25036c7ad1df07495214eb7f8aca297a996d834553c5db8",
-      "sampled_answers": 35,
-      "sampled_clues": 38,
-      "seeds": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
         7,
         8
       ],
       "solved": {
-        "10": 151,
+        "10": 142,
         "100": 152,
         "full": 152
       },
@@ -327,47 +44,58 @@
         },
         "100": {
           "current_affairs": 100,
-          "entertainment": 22,
-          "other": 76,
-          "sports": 62
+          "entertainment": 18,
+          "other": 94,
+          "sports": 57
         },
         "full": {
-          "current_affairs": 196,
-          "entertainment": 22,
-          "other": 76,
-          "sports": 62
+          "current_affairs": 207,
+          "entertainment": 18,
+          "other": 94,
+          "sports": 57
         }
       },
-      "trace_digest": "8200b4c6b55b1d83da9a5ef116992788c9ce68f74677fd697426baaed28506a1",
-      "variants": 85
+      "trace_digest": "070fb2c144f9ad5974001c623e507a58d77841c509e1f8a0fba3a2fdae3adbb9",
+      "variants": 76
     },
-    "2026-12-17": {
-      "answers": 61,
-      "board_digest": "a5cd49cb513960a89cdf4f4917dfb047d8289278491321c7dcf7278ec1937bc8",
+    "2026-12-12": {
+      "answers": 54,
+      "board_digest": "aedf27d81efc35cd982840f8a6546f3feda1acc5820017e24705efc66a0120f8",
       "distance": {
-        "10": 3,
-        "100": 4,
-        "full": 4
+        "10": 13,
+        "100": 13,
+        "full": 13
       },
-      "eligible_answer_sets": 1,
-      "eligible_grids": 1,
-      "fallback": null,
+      "eligible_answer_sets": 76,
+      "eligible_grids": 76,
+      "fallback": {
+        "detail_gaps": 0,
+        "gap_limit": 2,
+        "missing_topics": 0
+      },
       "in_band": {
-        "10": 1,
-        "100": 0,
-        "full": 0
+        "10": 14,
+        "100": 14,
+        "full": 14
       },
-      "legal_combinations": 2,
-      "manifest": "ba8683a25292f6d798fda01fc2f04c181ce4ed1590cf8e345a3fc3ee44ebfafc",
-      "sampled_answers": 8,
-      "sampled_clues": 8,
+      "legal_combinations": 159,
+      "manifest": "780b412fa69b814a82700f6a6c9c791f682b24c031e7cf69d2994008d706c4e1",
+      "sampled_answers": 31,
+      "sampled_clues": 33,
       "seeds": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8
       ],
       "solved": {
-        "10": 21,
-        "100": 22,
-        "full": 22
+        "10": 130,
+        "100": 132,
+        "full": 132
       },
       "topics": {
         "10": {
@@ -378,40 +106,338 @@
         },
         "100": {
           "current_affairs": 100,
-          "entertainment": 15,
+          "entertainment": 14,
           "other": 86,
-          "sports": 60
+          "sports": 48
+        },
+        "full": {
+          "current_affairs": 148,
+          "entertainment": 14,
+          "other": 86,
+          "sports": 48
+        }
+      },
+      "trace_digest": "d9b06859067519666585f68d3e83feecb37f82c6b3a016bbf15042960f7510fd",
+      "variants": 74
+    },
+    "2026-12-13": {
+      "answers": 52,
+      "board_digest": "1f448eccd8b3d76de2ea7293cfb7299544865a83f49096398c137c5b47e1035d",
+      "distance": {
+        "10": 15,
+        "100": 20,
+        "full": 20
+      },
+      "eligible_answer_sets": 43,
+      "eligible_grids": 43,
+      "fallback": {
+        "detail_gaps": 0,
+        "gap_limit": 2,
+        "missing_topics": 0
+      },
+      "in_band": {
+        "10": 15,
+        "100": 9,
+        "full": 9
+      },
+      "legal_combinations": 48,
+      "manifest": "3c9a14a49d09346b2fb4bc7a41b0eaf4387b337f275c3033efe1b915bb77a810",
+      "sampled_answers": 24,
+      "sampled_clues": 24,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "solved": {
+        "10": 117,
+        "100": 105,
+        "full": 105
+      },
+      "topics": {
+        "10": {
+          "current_affairs": 10,
+          "entertainment": 10,
+          "other": 10,
+          "sports": 10
+        },
+        "100": {
+          "current_affairs": 100,
+          "entertainment": 10,
+          "other": 75,
+          "sports": 52
+        },
+        "full": {
+          "current_affairs": 121,
+          "entertainment": 10,
+          "other": 75,
+          "sports": 52
+        }
+      },
+      "trace_digest": "54d4a705a256bdea245e4496581ee4f5652e1746d3c53f00f456478784b5f325",
+      "variants": 67
+    },
+    "2026-12-14": {
+      "answers": 52,
+      "board_digest": "da48e3d106ce4d85c07b154f732d7b6f58812b4ed769a07399cd317a142b6830",
+      "distance": {
+        "10": 10,
+        "100": 11,
+        "full": 12
+      },
+      "eligible_answer_sets": 16,
+      "eligible_grids": 16,
+      "fallback": null,
+      "in_band": {
+        "10": 16,
+        "100": 16,
+        "full": 15
+      },
+      "legal_combinations": 68,
+      "manifest": "1093daec4d6785e3a0785cdc64bf2560e6653e670031f9e65de5c3ec39c819f4",
+      "sampled_answers": 26,
+      "sampled_clues": 29,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "solved": {
+        "10": 142,
+        "100": 140,
+        "full": 142
+      },
+      "topics": {
+        "10": {
+          "current_affairs": 10,
+          "entertainment": 10,
+          "other": 10,
+          "sports": 10
+        },
+        "100": {
+          "current_affairs": 100,
+          "entertainment": 13,
+          "other": 75,
+          "sports": 53
+        },
+        "full": {
+          "current_affairs": 155,
+          "entertainment": 13,
+          "other": 75,
+          "sports": 53
+        }
+      },
+      "trace_digest": "27170835981dcd5efea6059021088ee48d7eb8f998e3ad499e7719f7b2608e4d",
+      "variants": 65
+    },
+    "2026-12-15": {
+      "answers": 65,
+      "board_digest": "54b344800d9927b2bef49edc8024276ccc78162c6728617e6ecf9732b9713b93",
+      "distance": {
+        "10": 12,
+        "100": 11,
+        "full": 12
+      },
+      "eligible_answer_sets": 14,
+      "eligible_grids": 14,
+      "fallback": null,
+      "in_band": {
+        "10": 14,
+        "100": 15,
+        "full": 14
+      },
+      "legal_combinations": 51,
+      "manifest": "0ad5c7b23c81a4ef428a994b7ec1cffcae21233997c1e54227c5951a0faf913b",
+      "sampled_answers": 23,
+      "sampled_clues": 25,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8
+      ],
+      "solved": {
+        "10": 115,
+        "100": 125,
+        "full": 124
+      },
+      "topics": {
+        "10": {
+          "current_affairs": 10,
+          "entertainment": 10,
+          "other": 10,
+          "sports": 10
+        },
+        "100": {
+          "current_affairs": 100,
+          "entertainment": 20,
+          "other": 75,
+          "sports": 66
+        },
+        "full": {
+          "current_affairs": 197,
+          "entertainment": 20,
+          "other": 75,
+          "sports": 66
+        }
+      },
+      "trace_digest": "5ecec2d7b415188d6af05747fb07991950f4ef6c71fa6843496cd21f2a99696f",
+      "variants": 92
+    },
+    "2026-12-16": {
+      "answers": 69,
+      "board_digest": "e7a9e3605f22599d452d670419e8ae91c016d59f176e3c5f0490d08e1ad7a504",
+      "distance": {
+        "10": 5,
+        "100": 7,
+        "full": 9
+      },
+      "eligible_answer_sets": 34,
+      "eligible_grids": 34,
+      "fallback": null,
+      "in_band": {
+        "10": 19,
+        "100": 17,
+        "full": 15
+      },
+      "legal_combinations": 141,
+      "manifest": "e7d09d94e6d1d2a1d88ebbdc1256bf8f89991752170c9950a57f710f8f562554",
+      "sampled_answers": 31,
+      "sampled_clues": 34,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "solved": {
+        "10": 140,
+        "100": 143,
+        "full": 146
+      },
+      "topics": {
+        "10": {
+          "current_affairs": 10,
+          "entertainment": 10,
+          "other": 10,
+          "sports": 10
+        },
+        "100": {
+          "current_affairs": 100,
+          "entertainment": 23,
+          "other": 77,
+          "sports": 63
+        },
+        "full": {
+          "current_affairs": 193,
+          "entertainment": 23,
+          "other": 77,
+          "sports": 63
+        }
+      },
+      "trace_digest": "18f77cd8ff2b5af7b3fb178dd2f1f3889d6eebb4ecbf360c1c9df60d743e3ff6",
+      "variants": 86
+    },
+    "2026-12-17": {
+      "answers": 62,
+      "board_digest": "d6381f8f5a1ab066250bd9a11a60b7d4e31205c19c09d125938def6daab54f05",
+      "distance": {
+        "10": 21,
+        "100": 22,
+        "full": 22
+      },
+      "eligible_answer_sets": 24,
+      "eligible_grids": 24,
+      "fallback": {
+        "detail_gaps": 0,
+        "gap_limit": 2,
+        "missing_topics": 0
+      },
+      "in_band": {
+        "10": 7,
+        "100": 7,
+        "full": 7
+      },
+      "legal_combinations": 24,
+      "manifest": "874f985ff5125abd5c1ce90c68f33f5d64417cc71591228497a7d0d909ca5028",
+      "sampled_answers": 25,
+      "sampled_clues": 25,
+      "seeds": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        9
+      ],
+      "solved": {
+        "10": 165,
+        "100": 166,
+        "full": 166
+      },
+      "topics": {
+        "10": {
+          "current_affairs": 10,
+          "entertainment": 10,
+          "other": 10,
+          "sports": 10
+        },
+        "100": {
+          "current_affairs": 100,
+          "entertainment": 17,
+          "other": 85,
+          "sports": 59
         },
         "full": {
           "current_affairs": 225,
-          "entertainment": 15,
-          "other": 86,
-          "sports": 60
+          "entertainment": 17,
+          "other": 85,
+          "sports": 59
         }
       },
-      "trace_digest": "d31abd8d8df019fafb075fc184fa87b90b2a18d2845cf0999dbe48e1e70fbdce",
-      "variants": 83
+      "trace_digest": "07a756b78dc5f3d20d8be9e2c3fa4e6d136e1807915076d2992553eecff76556",
+      "variants": 84
     },
     "2026-12-18": {
       "answers": 69,
-      "board_digest": "4fff74310b32a8628b17311c8247e561ce2310df5f86bb3d55284a4a12be2b23",
+      "board_digest": "529e1d97ff2173f4fd2a86c1cf7e072b6547b4a93da1d13c83a566de53973326",
       "distance": {
-        "10": 30,
-        "100": 30,
-        "full": 29
+        "10": 25,
+        "100": 27,
+        "full": 27
       },
-      "eligible_answer_sets": 95,
-      "eligible_grids": 95,
+      "eligible_answer_sets": 113,
+      "eligible_grids": 113,
       "fallback": null,
       "in_band": {
-        "10": 3,
-        "100": 3,
-        "full": 3
+        "10": 5,
+        "100": 4,
+        "full": 4
       },
-      "legal_combinations": 1056,
-      "manifest": "33c37fd37c7cd4c9278a4cd751eace23ea41d6fd0e38f99cc6f7fcb246513ce7",
-      "sampled_answers": 34,
-      "sampled_clues": 34,
+      "legal_combinations": 1231,
+      "manifest": "c59a809fcda627047a7c7f534082aa8c94497f794d57dd16bb0a93ddf9868f12",
+      "sampled_answers": 40,
+      "sampled_clues": 43,
       "seeds": [
         0,
         1,
@@ -423,9 +449,9 @@
         7
       ],
       "solved": {
-        "10": 173,
-        "100": 173,
-        "full": 172
+        "10": 168,
+        "100": 171,
+        "full": 171
       },
       "topics": {
         "10": {
@@ -436,18 +462,18 @@
         },
         "100": {
           "current_affairs": 100,
-          "entertainment": 11,
-          "other": 65,
+          "entertainment": 12,
+          "other": 66,
           "sports": 48
         },
         "full": {
-          "current_affairs": 199,
-          "entertainment": 11,
-          "other": 65,
+          "current_affairs": 197,
+          "entertainment": 12,
+          "other": 66,
           "sports": 48
         }
       },
-      "trace_digest": "1cb6c29ecac54335bf55b73133faa524a5ed6d386b6e85a539343fe527bb3e84",
+      "trace_digest": "a9377366b8b96522236fd3d6b6f206ee2c82284526cf9ee46bb46eb77de827d0",
       "variants": 86
     },
     "2026-12-19": {
@@ -467,7 +493,7 @@
         "full": 16
       },
       "legal_combinations": 88,
-      "manifest": "1706dcc9ffb5e610cd457c6c1654737d8cea327ab6c0afeefc18a88a0115c04f",
+      "manifest": "2f8f81f03ceefd94efa6bb7d45a020e9a639caab4b421a1e9d4569da7e3bf108",
       "sampled_answers": 27,
       "sampled_clues": 30,
       "seeds": [
@@ -496,38 +522,38 @@
           "current_affairs": 100,
           "entertainment": 14,
           "other": 85,
-          "sports": 55
+          "sports": 56
         },
         "full": {
-          "current_affairs": 154,
+          "current_affairs": 153,
           "entertainment": 14,
           "other": 85,
-          "sports": 55
+          "sports": 56
         }
       },
-      "trace_digest": "89fa3886561bdb6e29cd9a03fb8015910eac948b850e0606166f481c7df86a38",
+      "trace_digest": "09e41b514550685c5c94451979f49faa6c3109ce45d7700a3e7b3930a1657119",
       "variants": 65
     },
     "2026-12-20": {
-      "answers": 56,
-      "board_digest": "69c538c6fae7572f8cf099a2c14ca3e9610a107b222dd396b03401041c92ff58",
+      "answers": 58,
+      "board_digest": "1f8b6f3ebfdbfc85296ac0fc01e116b954f8277e58b8da1ec5f3571c3e816491",
       "distance": {
-        "10": 18,
-        "100": 18,
-        "full": 18
+        "10": 11,
+        "100": 11,
+        "full": 11
       },
-      "eligible_answer_sets": 127,
-      "eligible_grids": 127,
+      "eligible_answer_sets": 104,
+      "eligible_grids": 104,
       "fallback": null,
       "in_band": {
-        "10": 12,
-        "100": 12,
-        "full": 12
+        "10": 13,
+        "100": 13,
+        "full": 13
       },
-      "legal_combinations": 1058,
-      "manifest": "cec0f74f8d3da453b510025054303a1b308f9ea1d883cf36e292671bacd2010c",
-      "sampled_answers": 35,
-      "sampled_clues": 37,
+      "legal_combinations": 1371,
+      "manifest": "ca5b69895be53f53d96c4a0c3fa06273f52de31e57745b55649e0d7c4c466b0e",
+      "sampled_answers": 34,
+      "sampled_clues": 36,
       "seeds": [
         0,
         1,
@@ -539,9 +565,9 @@
         7
       ],
       "solved": {
-        "10": 156,
-        "100": 156,
-        "full": 156
+        "10": 147,
+        "100": 147,
+        "full": 147
       },
       "topics": {
         "10": {
@@ -551,53 +577,53 @@
           "sports": 10
         },
         "100": {
-          "current_affairs": 92,
-          "entertainment": 20,
+          "current_affairs": 91,
+          "entertainment": 21,
           "other": 65,
           "sports": 44
         },
         "full": {
-          "current_affairs": 92,
-          "entertainment": 20,
+          "current_affairs": 91,
+          "entertainment": 21,
           "other": 65,
           "sports": 44
         }
       },
-      "trace_digest": "bf4f07c382becee4e89e190bb0e95a5653106e05091d8695f7a35096dab44422",
-      "variants": 69
+      "trace_digest": "a59d20fbbc2281aeb3e4f15862ff4626271c8391f4972981d5d7550223914e37",
+      "variants": 75
     }
   },
   "examples": {
     "displaced": {
-      "answer": "NAIDU",
+      "answer": "ODISHA",
       "attempts": {
         "10": {
           "guess": "",
-          "margin": 0.338344,
-          "pattern": ".A...",
+          "margin": 0.283375,
+          "pattern": "...S.A",
           "reason": "The best match falls below the evidence threshold.",
-          "score": 0.338344
+          "score": 0.283375
         },
         "full": {
-          "guess": "MANGO",
-          "margin": 0.055539,
-          "pattern": ".A...",
-          "reason": "3 clue terms match a headline. One letter confirmed.",
-          "score": 0.378987
+          "guess": "",
+          "margin": 0.294488,
+          "pattern": "...S.A",
+          "reason": "The best match falls below the evidence threshold.",
+          "score": 0.294488
         }
       },
-      "clue": "Andhra Pradesh chief minister N. Chandrababu",
-      "date": "2026-12-11",
+      "clue": "State with Mohan Charan Majhi as chief minister",
+      "date": "2026-12-12",
       "persona": "sports_fan",
-      "rival": "MANGO",
-      "rival_source": "https://allindia.news/news/andhra-pradesh-pays-mango-incentive-to-97-76-of-totapuri-farmers-says/",
+      "rival": "KERALA",
+      "rival_source": "https://allindia.news/news/reel-from-kerala-chief-ministers-moving-escort-vehicle-sparks-criticism/",
       "scores": [
-        4,
-        5
+        6,
+        6
       ],
       "seed": 0,
-      "slot": "1D",
-      "source": "https://allindia.news/news/naidu-asks-officials-for-green-hydrogen-action-plan-in-andhra-pradesh/"
+      "slot": "4D",
+      "source": "https://allindia.news/news/majhi-sets-odisha-500-billion-economy-goal-for-2036/"
     },
     "gained": {
       "answer": "JOLIE",
@@ -605,15 +631,15 @@
         "10": {
           "guess": "",
           "margin": 0.344449,
-          "pattern": ".O.I.",
+          "pattern": "...I.",
           "reason": "The best match falls below the evidence threshold.",
           "score": 0.344449
         },
         "full": {
           "guess": "JOLIE",
           "margin": 0.3625,
-          "pattern": ".O.I.",
-          "reason": "One clue term matches a headline. 2 letters confirmed.",
+          "pattern": "...I.",
+          "reason": "One clue term matches a headline. One letter confirmed.",
           "score": 0.3625
         }
       },
@@ -621,256 +647,281 @@
       "date": "2026-12-11",
       "persona": "sports_fan",
       "scores": [
-        4,
-        5
+        7,
+        8
       ],
       "seed": 0,
-      "slot": "3A",
+      "slot": "5A",
       "source": "https://allindia.news/news/angelina-jolie-visits-varanasi-temple-attends-ganga-aarti-on-cruise/"
     },
     "headline_only": {
       "attempts": {
         "100": {
-          "guess": "KARNATAKA",
-          "word": "1D"
+          "guess": "SENSEX",
+          "word": "8A"
         },
         "full": {
-          "guess": "BARUPON",
-          "word": "5A"
+          "guess": "ISRAEL",
+          "word": "4D"
         }
       },
-      "date": "2026-12-14",
+      "date": "2026-12-11",
       "move": 1,
       "persona": "sports_fan",
-      "seed": 1
+      "seed": 0
     },
     "headline_only_score": {
-      "answer": "BURNHAM",
+      "answer": "MARSH",
       "attempts": {
+        "10": null,
         "100": {
-          "guess": "",
-          "margin": 0.348665,
-          "pattern": "...N...",
-          "reason": "The best match falls below the evidence threshold.",
-          "score": 0.348665
-        },
-        "full": {
-          "guess": "BURNHAM",
-          "margin": 0.351528,
-          "pattern": "...N...",
+          "guess": "MARSH",
+          "margin": 0.1,
+          "pattern": ".A...",
           "reason": "One clue term matches a headline. One letter confirmed.",
-          "score": 0.351528
+          "score": 0.3514
         }
       },
-      "clue": "UK prime minister Andy",
-      "date": "2026-12-14",
-      "persona": "sports_fan",
+      "clue": "After Mitchell in the Australian cricketer's name",
+      "date": "2026-12-13",
+      "persona": "entertainment_fan",
       "scores": [
-        7,
-        8
+        3,
+        4
       ],
-      "seed": 3,
+      "seed": 5,
       "slot": "8A",
-      "source": "https://allindia.news/news/uk-pm-burnham-meets-modi-at-g20-hails-trade-deal-as-new/"
+      "source": "https://allindia.news/news/mitchell-marsh-pulls-out-of-ipl-2027-citing-family-commitments/"
     },
     "lost": {
-      "answer": "NAIDU",
+      "answer": "GURU",
       "attempts": {
         "10": {
-          "guess": "NAIDU",
-          "margin": 0.155553,
-          "pattern": "N....",
-          "reason": "2 clue terms match a headline. One letter confirmed.",
-          "score": 0.354515
+          "guess": "GURU",
+          "margin": 0.35366,
+          "pattern": "..R.",
+          "reason": "One clue term matches a headline. One letter confirmed.",
+          "score": 0.35366
         },
         "full": {
           "guess": "",
-          "margin": 0.033963,
-          "pattern": "N....",
-          "reason": "The two strongest candidates are too close to call.",
-          "score": 0.385475
+          "margin": 0.07493,
+          "pattern": "....",
+          "reason": "Only one clue term matches and no letters are confirmed.",
+          "score": 0.357586
         }
       },
-      "clue": "Andhra Pradesh chief minister N. Chandrababu",
-      "date": "2026-12-11",
-      "persona": "current_affairs_fan",
+      "clue": "Before Randhawa in the Punjabi singer's name",
+      "date": "2026-12-13",
+      "persona": "sports_fan",
       "scores": [
-        8,
-        7
+        6,
+        4
       ],
-      "seed": 8,
+      "seed": 0,
       "slot": "1A",
-      "source": "https://allindia.news/news/naidu-asks-officials-for-green-hydrogen-action-plan-in-andhra-pradesh/"
+      "source": "https://allindia.news/news/guru-randhawa-waves-flag-at-delhi-show-says-no-country-better-than/"
+    },
+    "new_rival_loss": {
+      "answer": "RUNS",
+      "attempts": {
+        "10": {
+          "guess": "RUNS",
+          "margin": 0.245254,
+          "pattern": "....",
+          "reason": "3 clue terms match a headline.",
+          "score": 0.351358
+        },
+        "full": {
+          "guess": "OPEN",
+          "margin": 0.072271,
+          "pattern": "....",
+          "reason": "3 clue terms match a headline.",
+          "score": 0.43047
+        }
+      },
+      "clue": "Goa beat Delhi by 24 of these in the Vijay Hazare Trophy",
+      "date": "2026-12-14",
+      "persona": "entertainment_fan",
+      "rival": "OPEN",
+      "rival_source": "https://allindia.news/news/mumbai-open-vijay-hazare-trophy-with-big-win-over-services/",
+      "scores": [
+        6,
+        5
+      ],
+      "seed": 5,
+      "slot": "2A",
+      "source": "https://allindia.news/news/khutkars-94-helps-goa-defeat-delhi-by-24-runs/"
     }
   },
   "missing": [],
   "pairs": {
     "10-100": {
       "current_affairs_fan": {
-        "answer_displaced": 2,
-        "closer": 0,
-        "farther": 4,
+        "answer_displaced": 20,
+        "closer": 4,
+        "farther": 7,
         "headline_only_pairs": 0,
         "headline_only_score_changes": 0,
         "headline_only_solved_delta": 0,
         "headline_only_trace_changes": 0,
-        "higher": 7,
-        "hits_gained": 8,
-        "hits_lost": 2,
-        "lower": 1,
-        "new_headline_rivals": 3076,
-        "same": 54,
+        "higher": 10,
+        "hits_gained": 10,
+        "hits_lost": 5,
+        "lower": 4,
+        "new_headline_rivals": 3626,
+        "same": 66,
         "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 409,
-        "trace_changes": 52
+        "slots_with_new_headline_rival": 541,
+        "trace_changes": 61
       },
       "entertainment_fan": {
-        "answer_displaced": 14,
-        "closer": 1,
-        "farther": 1,
-        "headline_only_pairs": 2,
-        "headline_only_score_changes": 0,
-        "headline_only_solved_delta": 0,
-        "headline_only_trace_changes": 0,
-        "higher": 1,
-        "hits_gained": 1,
+        "answer_displaced": 32,
+        "closer": 2,
+        "farther": 2,
+        "headline_only_pairs": 8,
+        "headline_only_score_changes": 1,
+        "headline_only_solved_delta": 1,
+        "headline_only_trace_changes": 4,
+        "higher": 6,
+        "hits_gained": 6,
         "hits_lost": 2,
         "lower": 2,
-        "new_headline_rivals": 3244,
-        "same": 59,
-        "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 406,
-        "trace_changes": 33
+        "new_headline_rivals": 3885,
+        "same": 72,
+        "same_pattern_new_rival_losses": 1,
+        "slots_with_new_headline_rival": 540,
+        "trace_changes": 44
       },
       "sports_fan": {
-        "answer_displaced": 8,
-        "closer": 7,
-        "farther": 3,
+        "answer_displaced": 14,
+        "closer": 2,
+        "farther": 14,
         "headline_only_pairs": 0,
         "headline_only_score_changes": 0,
         "headline_only_solved_delta": 0,
         "headline_only_trace_changes": 0,
         "higher": 15,
-        "hits_gained": 15,
-        "hits_lost": 2,
-        "lower": 2,
-        "new_headline_rivals": 3081,
-        "same": 45,
+        "hits_gained": 19,
+        "hits_lost": 11,
+        "lower": 6,
+        "new_headline_rivals": 3683,
+        "same": 59,
         "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 401,
-        "trace_changes": 43
+        "slots_with_new_headline_rival": 536,
+        "trace_changes": 61
       }
     },
     "10-full": {
       "current_affairs_fan": {
-        "answer_displaced": 2,
+        "answer_displaced": 22,
         "closer": 3,
-        "farther": 4,
+        "farther": 9,
         "headline_only_pairs": 0,
         "headline_only_score_changes": 0,
         "headline_only_solved_delta": 0,
         "headline_only_trace_changes": 0,
-        "higher": 8,
-        "hits_gained": 9,
+        "higher": 11,
+        "hits_gained": 12,
         "hits_lost": 5,
         "lower": 4,
-        "new_headline_rivals": 4104,
-        "same": 50,
+        "new_headline_rivals": 4771,
+        "same": 65,
         "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 427,
-        "trace_changes": 51
+        "slots_with_new_headline_rival": 562,
+        "trace_changes": 64
       },
       "entertainment_fan": {
-        "answer_displaced": 14,
-        "closer": 0,
-        "farther": 0,
-        "headline_only_pairs": 2,
-        "headline_only_score_changes": 0,
-        "headline_only_solved_delta": 0,
-        "headline_only_trace_changes": 0,
-        "higher": 1,
-        "hits_gained": 1,
-        "hits_lost": 0,
-        "lower": 0,
-        "new_headline_rivals": 4484,
-        "same": 61,
-        "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 428,
-        "trace_changes": 38
+        "answer_displaced": 34,
+        "closer": 2,
+        "farther": 2,
+        "headline_only_pairs": 8,
+        "headline_only_score_changes": 1,
+        "headline_only_solved_delta": 1,
+        "headline_only_trace_changes": 4,
+        "higher": 6,
+        "hits_gained": 6,
+        "hits_lost": 1,
+        "lower": 1,
+        "new_headline_rivals": 5208,
+        "same": 73,
+        "same_pattern_new_rival_losses": 1,
+        "slots_with_new_headline_rival": 565,
+        "trace_changes": 45
       },
       "sports_fan": {
-        "answer_displaced": 8,
-        "closer": 7,
-        "farther": 5,
+        "answer_displaced": 11,
+        "closer": 2,
+        "farther": 15,
         "headline_only_pairs": 0,
         "headline_only_score_changes": 0,
         "headline_only_solved_delta": 0,
         "headline_only_trace_changes": 0,
-        "higher": 17,
-        "hits_gained": 17,
-        "hits_lost": 2,
-        "lower": 2,
-        "new_headline_rivals": 4292,
-        "same": 43,
+        "higher": 16,
+        "hits_gained": 20,
+        "hits_lost": 11,
+        "lower": 6,
+        "new_headline_rivals": 4981,
+        "same": 58,
         "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 419,
-        "trace_changes": 45
+        "slots_with_new_headline_rival": 556,
+        "trace_changes": 61
       }
     },
     "100-full": {
       "current_affairs_fan": {
-        "answer_displaced": 0,
-        "closer": 3,
-        "farther": 0,
+        "answer_displaced": 1,
+        "closer": 0,
+        "farther": 3,
         "headline_only_pairs": 0,
         "headline_only_score_changes": 0,
         "headline_only_solved_delta": 0,
         "headline_only_trace_changes": 0,
-        "higher": 1,
-        "hits_gained": 1,
-        "hits_lost": 3,
-        "lower": 3,
-        "new_headline_rivals": 877,
-        "same": 58,
+        "higher": 2,
+        "hits_gained": 3,
+        "hits_lost": 1,
+        "lower": 1,
+        "new_headline_rivals": 960,
+        "same": 77,
         "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 245,
-        "trace_changes": 26
+        "slots_with_new_headline_rival": 305,
+        "trace_changes": 25
       },
       "entertainment_fan": {
-        "answer_displaced": 0,
-        "closer": 1,
-        "farther": 1,
-        "headline_only_pairs": 54,
-        "headline_only_score_changes": 2,
-        "headline_only_solved_delta": 2,
-        "headline_only_trace_changes": 14,
-        "higher": 2,
-        "hits_gained": 2,
+        "answer_displaced": 2,
+        "closer": 0,
+        "farther": 0,
+        "headline_only_pairs": 72,
+        "headline_only_score_changes": 1,
+        "headline_only_solved_delta": 1,
+        "headline_only_trace_changes": 7,
+        "higher": 1,
+        "hits_gained": 1,
         "hits_lost": 0,
         "lower": 0,
-        "new_headline_rivals": 1230,
-        "same": 60,
+        "new_headline_rivals": 1316,
+        "same": 79,
         "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 266,
-        "trace_changes": 14
+        "slots_with_new_headline_rival": 320,
+        "trace_changes": 7
       },
       "sports_fan": {
         "answer_displaced": 0,
         "closer": 0,
-        "farther": 2,
-        "headline_only_pairs": 54,
-        "headline_only_score_changes": 2,
-        "headline_only_solved_delta": 2,
-        "headline_only_trace_changes": 7,
-        "higher": 2,
-        "hits_gained": 2,
+        "farther": 1,
+        "headline_only_pairs": 72,
+        "headline_only_score_changes": 1,
+        "headline_only_solved_delta": 1,
+        "headline_only_trace_changes": 6,
+        "higher": 1,
+        "hits_gained": 1,
         "hits_lost": 0,
         "lower": 0,
-        "new_headline_rivals": 1135,
-        "same": 60,
+        "new_headline_rivals": 1219,
+        "same": 79,
         "same_pattern_new_rival_losses": 0,
-        "slots_with_new_headline_rival": 262,
-        "trace_changes": 7
+        "slots_with_new_headline_rival": 313,
+        "trace_changes": 6
       }
     }
   },
@@ -909,341 +960,341 @@
   "totals": {
     "10": {
       "boards": {
-        "all_in_band": 12,
-        "count": 62
+        "all_in_band": 14,
+        "count": 80
       },
       "cells": {
         "full_direct": {
-          "blank": 7,
-          "hit": 295,
-          "skipped": 1,
-          "wrong": 0
-        },
-        "full_indirect": {
-          "blank": 8,
-          "hit": 185,
-          "skipped": 0,
-          "wrong": 0
-        },
-        "headline_direct": {
-          "blank": 10,
-          "hit": 518,
-          "skipped": 0,
-          "wrong": 0
-        },
-        "headline_indirect": {
-          "blank": 199,
-          "hit": 0,
-          "skipped": 4,
-          "wrong": 3
-        },
-        "headline_partial": {
-          "blank": 120,
-          "hit": 135,
-          "skipped": 3,
-          "wrong": 0
-        }
-      },
-      "current_affairs_fan": {
-        "attempts": 496,
-        "blanks": 94,
-        "close_calls": 3,
-        "distance": 40,
-        "early_stops": 0,
-        "headline_rivals": 1003,
-        "in_band": 38,
-        "last_stops": 0,
-        "plays": 62,
-        "rivals": 6324,
-        "scores_0_to_8": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          10,
-          28,
-          8,
-          16
-        ],
-        "skipped": 0,
-        "solved": 402
-      },
-      "entertainment_fan": {
-        "attempts": 493,
-        "blanks": 142,
-        "close_calls": 6,
-        "distance": 43,
-        "early_stops": 3,
-        "headline_rivals": 1013,
-        "in_band": 28,
-        "last_stops": 12,
-        "plays": 62,
-        "rivals": 5618,
-        "scores_0_to_8": [
-          0,
-          0,
-          0,
-          4,
-          11,
-          12,
-          16,
-          14,
-          5
-        ],
-        "skipped": 3,
-        "solved": 350
-      },
-      "sports_fan": {
-        "attempts": 491,
-        "blanks": 108,
-        "close_calls": 7,
-        "distance": 37,
-        "early_stops": 5,
-        "headline_rivals": 1022,
-        "in_band": 32,
-        "last_stops": 11,
-        "plays": 62,
-        "rivals": 5833,
-        "scores_0_to_8": [
-          0,
-          0,
-          0,
-          0,
-          5,
-          13,
-          19,
-          18,
-          7
-        ],
-        "skipped": 5,
-        "solved": 381
-      }
-    },
-    "100": {
-      "boards": {
-        "all_in_band": 11,
-        "count": 62
-      },
-      "cells": {
-        "full_direct": {
-          "blank": 8,
-          "hit": 295,
-          "skipped": 0,
-          "wrong": 0
-        },
-        "full_indirect": {
-          "blank": 10,
-          "hit": 181,
-          "skipped": 0,
-          "wrong": 2
-        },
-        "headline_direct": {
-          "blank": 10,
-          "hit": 518,
-          "skipped": 0,
-          "wrong": 0
-        },
-        "headline_indirect": {
-          "blank": 182,
-          "hit": 12,
-          "skipped": 1,
-          "wrong": 11
-        },
-        "headline_partial": {
-          "blank": 107,
-          "hit": 145,
-          "skipped": 2,
-          "wrong": 4
-        }
-      },
-      "current_affairs_fan": {
-        "attempts": 496,
-        "blanks": 81,
-        "close_calls": 4,
-        "distance": 44,
-        "early_stops": 0,
-        "headline_rivals": 4141,
-        "in_band": 34,
-        "last_stops": 0,
-        "plays": 62,
-        "rivals": 33808,
-        "scores_0_to_8": [
-          0,
-          0,
-          0,
-          0,
-          1,
-          5,
-          29,
-          11,
-          16
-        ],
-        "skipped": 0,
-        "solved": 408
-      },
-      "entertainment_fan": {
-        "attempts": 493,
-        "blanks": 137,
-        "close_calls": 6,
-        "distance": 43,
-        "early_stops": 3,
-        "headline_rivals": 4368,
-        "in_band": 28,
-        "last_stops": 12,
-        "plays": 62,
-        "rivals": 10604,
-        "scores_0_to_8": [
-          0,
-          0,
-          0,
-          4,
-          12,
-          10,
-          18,
-          13,
-          5
-        ],
-        "skipped": 3,
-        "solved": 349
-      },
-      "sports_fan": {
-        "attempts": 496,
-        "blanks": 99,
-        "close_calls": 10,
-        "distance": 33,
-        "early_stops": 0,
-        "headline_rivals": 4204,
-        "in_band": 37,
-        "last_stops": 10,
-        "plays": 62,
-        "rivals": 21045,
-        "scores_0_to_8": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          11,
-          26,
-          17,
-          8
-        ],
-        "skipped": 0,
-        "solved": 394
-      }
-    },
-    "full": {
-      "boards": {
-        "all_in_band": 11,
-        "count": 62
-      },
-      "cells": {
-        "full_direct": {
-          "blank": 8,
-          "hit": 295,
+          "blank": 6,
+          "hit": 359,
           "skipped": 0,
           "wrong": 0
         },
         "full_indirect": {
           "blank": 12,
-          "hit": 179,
-          "skipped": 0,
-          "wrong": 2
+          "hit": 261,
+          "skipped": 2,
+          "wrong": 0
         },
         "headline_direct": {
-          "blank": 11,
-          "hit": 517,
+          "blank": 7,
+          "hit": 631,
           "skipped": 0,
           "wrong": 0
         },
         "headline_indirect": {
-          "blank": 182,
-          "hit": 12,
-          "skipped": 1,
-          "wrong": 11
+          "blank": 278,
+          "hit": 0,
+          "skipped": 8,
+          "wrong": 0
         },
         "headline_partial": {
-          "blank": 102,
-          "hit": 150,
-          "skipped": 2,
-          "wrong": 4
+          "blank": 185,
+          "hit": 164,
+          "skipped": 7,
+          "wrong": 0
         }
       },
       "current_affairs_fan": {
-        "attempts": 496,
-        "blanks": 86,
-        "close_calls": 7,
-        "distance": 41,
+        "attempts": 640,
+        "blanks": 143,
+        "close_calls": 4,
+        "distance": 46,
         "early_stops": 0,
-        "headline_rivals": 5203,
-        "in_band": 35,
+        "headline_rivals": 1156,
+        "in_band": 42,
         "last_stops": 0,
-        "plays": 62,
-        "rivals": 49338,
+        "plays": 80,
+        "rivals": 7995,
         "scores_0_to_8": [
           0,
           0,
+          0,
+          0,
+          5,
+          14,
+          28,
+          25,
+          8
+        ],
+        "skipped": 0,
+        "solved": 497
+      },
+      "entertainment_fan": {
+        "attempts": 631,
+        "blanks": 201,
+        "close_calls": 4,
+        "distance": 46,
+        "early_stops": 8,
+        "headline_rivals": 1157,
+        "in_band": 45,
+        "last_stops": 12,
+        "plays": 80,
+        "rivals": 6601,
+        "scores_0_to_8": [
           0,
           0,
           1,
-          4,
-          31,
+          7,
           12,
-          14
+          18,
+          27,
+          13,
+          2
         ],
-        "skipped": 0,
-        "solved": 406
-      },
-      "entertainment_fan": {
-        "attempts": 493,
-        "blanks": 132,
-        "close_calls": 6,
-        "distance": 43,
-        "early_stops": 3,
-        "headline_rivals": 5648,
-        "in_band": 28,
-        "last_stops": 11,
-        "plays": 62,
-        "rivals": 11834,
-        "scores_0_to_8": [
-          0,
-          0,
-          0,
-          4,
-          11,
-          11,
-          17,
-          14,
-          5
-        ],
-        "skipped": 3,
-        "solved": 351
+        "skipped": 9,
+        "solved": 430
       },
       "sports_fan": {
-        "attempts": 496,
-        "blanks": 97,
-        "close_calls": 10,
-        "distance": 35,
+        "attempts": 632,
+        "blanks": 144,
+        "close_calls": 9,
+        "distance": 39,
+        "early_stops": 6,
+        "headline_rivals": 1181,
+        "in_band": 47,
+        "last_stops": 9,
+        "plays": 80,
+        "rivals": 6852,
+        "scores_0_to_8": [
+          0,
+          0,
+          0,
+          2,
+          4,
+          9,
+          38,
+          23,
+          4
+        ],
+        "skipped": 8,
+        "solved": 488
+      }
+    },
+    "100": {
+      "boards": {
+        "all_in_band": 10,
+        "count": 80
+      },
+      "cells": {
+        "full_direct": {
+          "blank": 5,
+          "hit": 360,
+          "skipped": 0,
+          "wrong": 0
+        },
+        "full_indirect": {
+          "blank": 16,
+          "hit": 258,
+          "skipped": 0,
+          "wrong": 1
+        },
+        "headline_direct": {
+          "blank": 7,
+          "hit": 631,
+          "skipped": 0,
+          "wrong": 0
+        },
+        "headline_indirect": {
+          "blank": 264,
+          "hit": 6,
+          "skipped": 11,
+          "wrong": 5
+        },
+        "headline_partial": {
+          "blank": 167,
+          "hit": 177,
+          "skipped": 7,
+          "wrong": 5
+        }
+      },
+      "current_affairs_fan": {
+        "attempts": 640,
+        "blanks": 132,
+        "close_calls": 7,
+        "distance": 49,
         "early_stops": 0,
-        "headline_rivals": 5448,
-        "in_band": 36,
-        "last_stops": 10,
-        "plays": 62,
-        "rivals": 22180,
+        "headline_rivals": 4842,
+        "in_band": 41,
+        "last_stops": 0,
+        "plays": 80,
+        "rivals": 43165,
         "scores_0_to_8": [
           0,
           0,
           0,
           0,
-          0,
-          11,
-          25,
-          17,
-          9
+          5,
+          12,
+          29,
+          24,
+          10
         ],
         "skipped": 0,
-        "solved": 396
+        "solved": 502
+      },
+      "entertainment_fan": {
+        "attempts": 632,
+        "blanks": 194,
+        "close_calls": 3,
+        "distance": 46,
+        "early_stops": 7,
+        "headline_rivals": 5137,
+        "in_band": 44,
+        "last_stops": 11,
+        "plays": 80,
+        "rivals": 12792,
+        "scores_0_to_8": [
+          0,
+          0,
+          1,
+          6,
+          12,
+          19,
+          25,
+          15,
+          2
+        ],
+        "skipped": 8,
+        "solved": 434
+      },
+      "sports_fan": {
+        "attempts": 630,
+        "blanks": 133,
+        "close_calls": 13,
+        "distance": 51,
+        "early_stops": 8,
+        "headline_rivals": 4948,
+        "in_band": 37,
+        "last_stops": 7,
+        "plays": 80,
+        "rivals": 25907,
+        "scores_0_to_8": [
+          0,
+          0,
+          0,
+          2,
+          6,
+          7,
+          30,
+          29,
+          6
+        ],
+        "skipped": 10,
+        "solved": 496
+      }
+    },
+    "full": {
+      "boards": {
+        "all_in_band": 9,
+        "count": 80
+      },
+      "cells": {
+        "full_direct": {
+          "blank": 5,
+          "hit": 360,
+          "skipped": 0,
+          "wrong": 0
+        },
+        "full_indirect": {
+          "blank": 16,
+          "hit": 258,
+          "skipped": 0,
+          "wrong": 1
+        },
+        "headline_direct": {
+          "blank": 6,
+          "hit": 632,
+          "skipped": 0,
+          "wrong": 0
+        },
+        "headline_indirect": {
+          "blank": 265,
+          "hit": 6,
+          "skipped": 11,
+          "wrong": 4
+        },
+        "headline_partial": {
+          "blank": 163,
+          "hit": 180,
+          "skipped": 7,
+          "wrong": 6
+        }
+      },
+      "current_affairs_fan": {
+        "attempts": 640,
+        "blanks": 130,
+        "close_calls": 6,
+        "distance": 52,
+        "early_stops": 0,
+        "headline_rivals": 6020,
+        "in_band": 38,
+        "last_stops": 0,
+        "plays": 80,
+        "rivals": 62561,
+        "scores_0_to_8": [
+          0,
+          0,
+          0,
+          0,
+          6,
+          10,
+          28,
+          26,
+          10
+        ],
+        "skipped": 0,
+        "solved": 504
+      },
+      "entertainment_fan": {
+        "attempts": 632,
+        "blanks": 193,
+        "close_calls": 3,
+        "distance": 46,
+        "early_stops": 7,
+        "headline_rivals": 6502,
+        "in_band": 44,
+        "last_stops": 11,
+        "plays": 80,
+        "rivals": 14108,
+        "scores_0_to_8": [
+          0,
+          0,
+          1,
+          6,
+          12,
+          18,
+          26,
+          15,
+          2
+        ],
+        "skipped": 8,
+        "solved": 435
+      },
+      "sports_fan": {
+        "attempts": 630,
+        "blanks": 132,
+        "close_calls": 13,
+        "distance": 52,
+        "early_stops": 8,
+        "headline_rivals": 6287,
+        "in_band": 36,
+        "last_stops": 7,
+        "plays": 80,
+        "rivals": 27126,
+        "scores_0_to_8": [
+          0,
+          0,
+          0,
+          2,
+          6,
+          7,
+          29,
+          30,
+          6
+        ],
+        "skipped": 10,
+        "solved": 497
       }
     }
   }

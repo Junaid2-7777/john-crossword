@@ -1,196 +1,196 @@
 # Changing one clue at a time
 
-**The more headline-based wording raised target hits from 37 to 206
-out of 208 trials for readers who could see only the target story's title.**
-The reader with access to its body improved from 95 to 104 out of 104.
-The change also yielded 20 solves on untouched clues, including 18 that
-crossed the changed answer.
+**Direct wording added 151 correct entries and just one more score in the
+five-to-six range.** Of 261 reader comparisons, 35 moved into range and 34
+moved out. For the readers who saw only the target article’s headline, the
+number in range stayed at 100 of 174. The readers who could read the full
+article accounted for the one extra score in range.
 
-For an author aiming at five or six solves, the gain comes with a tradeoff.
-Direct wording moved 58 scores into the target band and 37 out of it.
-It helped readers who started below five, but increased the number above
-six from 57 to 95. A title term that uniquely identifies an answer can
-also make a crossing easier. Count that possibility when deciding which
-clue to simplify.
+The distinction matters when the creator chooses a clue. A title that
+points clearly to the answer can rescue a reader stuck on four solves.
+It can also push a reader from six to seven. A newly solved crossing can
+amplify either effect. Across the 87 boards, the number where **all three**
+readers finished in range rose from 13 to 17.
 
-## How the comparison works
+## What changed between the two plays
 
-The [tool](../../tools/variant_study.py) uses all ten development editions
-from 11–20 December 2026 and their verified [clue banks](../../creator/bank.py).
-For each pair, the puzzle ID, grid, answers, source references, reading
-set and seven other clues stay identical. Only one clue string changes.
-The three readers each play both versions from scratch. The 104 pairs
-therefore yield 624 plays, with one specialist comparison and two
-headline-only comparisons per target. Each reader still has full access
-to other articles in its own topic.
+The [study](../../tools/variant_study.py) uses the ten practice editions
+from 11–20 December 2026. Each pair differs in exactly one clue. The puzzle
+ID, grid, answers, sources, reading set and seven other clues stay fixed.
+Each reader plays each version from scratch. That gives 522 plays grouped
+into 261 paired comparisons. For each changed answer, one reader can see
+the full article and two see just its headline. All three still have full
+access to other articles in their own subject.
 
-The bank calls a clue **direct** if it is a title with a blank, or if at
-least two distinct content terms occur in the title and cover at least
-40% of the clue's content terms. The other wording is **indirect**.
-The [forecast](../../creator/policy.py) uses those two categories for a
-specialist. For readers with only the title, it also recognizes a
-**partial hint** when at least 20% of terms match but fewer than two
-terms or less than half match. Title blanks are always strong. Both direct
-and indirect clues can therefore count as partial. Readers see none of
-these labels.
+The [clue bank](../../creator/bank.py) calls a clue **direct** if it is a
+headline with a blank, or if at least two distinct content terms occur in
+the headline and cover at least 40% of the clue’s content terms. The other
+wording is **indirect**. For readers with full access the
+[forecast](../../creator/policy.py) uses those two labels. For readers with
+headline access it uses three levels.
 
-The comparison isolates the effect of switching between these exact
-strings in this deterministic engine. The strings can differ in syntax,
-evidence and difficulty as well as title overlap. The experiment cannot
-isolate a single linguistic feature or predict human solve rates.
+- **Strong** covers headline blanks and clues sharing at least two terms
+  that cover at least half the clue’s content terms.
+- **Partial** covers the remaining clues with at least 20% overlap. Both
+  direct and indirect wording can fall in this group.
+- **Low** covers the remaining clues.
 
-## Results
+The readers never receive these labels. The experiment measures the effect
+of changing a particular string for this fixed retrieval player. Wording
+can differ in syntax and supporting facts as well as title overlap. This
+comparison cannot isolate a single linguistic feature or predict human
+solve rates.
 
-A blank is a recorded attempt. A skipped target was never attempted
-because the reader had already stopped.
+## Solving the changed entry
 
 | Target article access | Wording | Hit | Blank | Wrong | Skipped |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Full | Indirect | 95 | 8 | 1 | 0 |
-| Full | Direct | 104 | 0 | 0 | 0 |
-| Headline | Indirect | 37 | 153 | 2 | 16 |
-| Headline | Direct | 206 | 0 | 0 | 2 |
+| Full | Indirect | 82 | 3 | 2 | 0 |
+| Full | Direct | 87 | 0 | 0 | 0 |
+| Headline | Indirect | 30 | 135 | 3 | 6 |
+| Headline | Direct | 170 | 4 | 0 | 0 |
 
-Of the 208 headline comparisons, both plays reached the target in 192.
-The confirmed-letter pattern at the time of the attempt matched in 59
-of those comparisons, with 49 additional hits for direct clues. For
-specialists the patterns matched in 72 of 104 comparisons, with eight
-additional hits. The clue can influence when it is attempted, so these
-subgroups describe what happened after the change.
+A blank counts as an attempt and a miss. The reader skips an entry only
+when it stops before reaching it. Both versions reached the changed entry
+in 168 of 174 headline comparisons. In 60 of those, the reader had exactly
+the same confirmed letters at the time of the attempt. Direct wording
+added 48 hits in this subgroup. Specialists had matching letters in 59
+of 87 comparisons, with four additional hits. Wording can affect attempt
+order, so these subgroups depend on how the plays unfolded.
 
-| Whole-puzzle measure | Indirect | Direct |
+## Solving the whole puzzle
+
+| Measure | Indirect | Direct |
 | --- | ---: | ---: |
-| Correct entries across 312 reader-puzzle pairs | 1,577 | 1,775 |
-| Below five | 109 | 50 |
-| Five or six | 146 | 167 |
-| Above six | 57 | 95 |
-| Puzzles with all three readers in band, out of 104 | 8 | 12 |
-| Mean distance outside 5–6 | 0.772 | 0.609 |
-| Early stops | 63 | 27 |
-| Stops on entry eight | 57 | 54 |
-| Skipped entries | 90 | 37 |
+| Correct entries across 261 plays per version | 1,357 | 1,508 |
+| Below five | 67 | 32 |
+| Five or six | 160 | 161 |
+| Above six | 34 | 68 |
+| Boards with all three in range, out of 87 | 13 | 17 |
+| Mean words outside 5–6 per play | 0.540 | 0.467 |
+| Gave up before entry eight | 33 | 14 |
+| Gave up on entry eight | 50 | 36 |
+| Entries skipped | 46 | 16 |
 
-The 198 additional solves comprise 178 target hits and 20 other hits in
-17 paired plays. All 18 gains on crossing entries came after solving the
-target. Two gains came on entries that did not intersect the target.
-No previously solved slot was lost. Scores rose in 178 comparisons and
-held in 134. Of the 312 scores, 90 moved closer to the target and 47
-moved farther away.
+Readers gained 145 hits on the changed entry and six hits on unchanged
+entries. All six additional hits came after solving the changed answer
+and crossed it. No previously solved slot was lost. Scores rose in 145
+comparisons and held in 116. Of the 261 scores, 54 moved closer to the
+target and 40 moved farther away. The sports reader gives up after three
+consecutive misses, the entertainment reader after four and the current
+affairs reader after six. The sports reader can therefore solve five
+entries, miss the last three and finish in range while giving up.
 
-## What the writer can change
+## Which clues helped headline readers?
 
-Each row groups headline-only trials by the forecast category of the
-two wording options. The direct wording added 113 hits across 118
-comparisons that went from low to strong title support. **The forecast
-category also missed meaningful differences.** On six boards where both
-clues counted as partial, hits rose from two to ten across 12 comparisons.
+Going from low to strong headline support added 90 hits across 92
+comparisons. Even two clues in the same forecast category can differ.
+On six boards where both clues counted as partial, hits rose from four
+to ten across 12 comparisons.
 
 | Indirect hint | Direct hint | Trials | Indirect hits | Direct hits |
 | --- | --- | ---: | ---: | ---: |
-| Low | Strong | 118 | 5 | 118 |
+| Low | Strong | 92 | 2 | 92 |
 | Low | Partial | 4 | 0 | 4 |
-| Partial | Strong | 74 | 30 | 74 |
-| Partial | Partial | 12 | 2 | 10 |
+| Partial | Strong | 66 | 24 | 64 |
+| Partial | Partial | 12 | 4 | 10 |
 
-Headline-only hits also varied when neither wording used a blank. A body
-blank omits a word from a body sentence. A headline blank omits one from
-the title.
+Some direct clues take the form of a headline with one word removed.
+A body blank removes a word from a sentence in the full article. Even
+when neither clue contained a blank, the direct wording added 15 hits
+across 30 comparisons.
 
 | Indirect form | Direct form | Trials | Indirect hits | Direct hits |
 | --- | --- | ---: | ---: | ---: |
-| No blank | No blank | 26 | 9 | 26 |
-| No blank | Headline blank | 100 | 25 | 100 |
-| No blank | Body blank | 6 | 0 | 4 |
-| Body blank | No blank | 26 | 2 | 26 |
-| Body blank | Headline blank | 50 | 1 | 50 |
+| No blank | No blank | 30 | 11 | 26 |
+| No blank | Headline blank | 82 | 16 | 82 |
+| No blank | Body blank | 4 | 0 | 4 |
+| Body blank | No blank | 28 | 2 | 28 |
+| Body blank | Headline blank | 30 | 1 | 30 |
 
-Indirect clues with zero shared title terms yielded 3/90 headline-only
-hits. One shared term yielded 24/94 and two or more yielded 10/24. Those
-last clues were below the 40% threshold. All direct clues in this sample
-had at least two shared terms. These exploratory splits reuse the same
-cases. Test the distinctiveness of the shared terms before treating all
-partial hints as equally informative.
+Headline readers solved zero of 64 indirect clues with no shared title
+terms, 21 of 84 with one term and nine of 26 with at least two. In that
+last group the terms covered less than 40% of the clue. Every direct
+clue in this sample shared at least two terms. These breakdowns reuse
+the same comparisons.
 
-### Four examples from the frozen plan
+### Four examples from the recorded plan
 
-- **Same crossing letters.** On 11 December the sports reader saw
-  `F......` in both plays at [1D, FEDERAL](https://allindia.news/news/federal-bank-and-south-indian-bank-raise-deposit-rates/).
-  A body blank about the bank's 18-month rate led to a blank attempt.
-  A title blank about two banks raising deposit rates yielded FEDERAL,
-  lifting the score from five to six.
-- **An extra crossing solve.** On 11 December the entertainment reader
-  guessed MANGO for the Andhra Pradesh chief minister at
-  [7A, NAIDU](https://allindia.news/news/naidu-asks-officials-for-green-hydrogen-action-plan-in-andhra-pradesh/).
-  A title blank about green hydrogen instead yielded NAIDU. This supplied
-  the D in `...D...` at [4D, SANDERS](https://allindia.news/news/shedeur-sanders-award-puts-giants-draft-call-back-in-focus/).
-  With just one clue term matching and no letters, the reader had passed
-  on that unchanged clue. With the D, it solved it. The score rose from
-  four to six.
-- **A specialist gain and a skip.** On 12 December the current affairs
-  reader left [8A, SHAH](https://allindia.news/news/amit-shah-to-lay-foundation-for-two-sugar-mills-in-bihar/)
-  blank after a prompt asking for the name after Amit. A body blank about
-  a two-day Bihar visit yielded SHAH and moved the score from four to five.
-  The sports reader stopped after seven attempts in both versions and
-  never reached 8A.
-- **Two partial hints.** On 14 December the entertainment reader had
-  `...` both times for [5D, SAI](https://allindia.news/news/sai-sudharsan-hits-231-vaibhav-sooryavanshi-102-in-rajkot/).
-  A prompt for the name before Sudharsan gave a blank. A clue combining
-  Sudharsan with 231 runs off 153 balls yielded SAI. The score rose from
-  two to three.
+- **A seventh solve.** On 11 December the sports reader saw `V........`
+  both times at [1A, VELLALORE](https://allindia.news/news/coimbatore-officials-review-sewage-plant-works-at-ukkadam-and-vellalore/).
+  A clue about a Ward 99 plant’s treatment capacity led to a blank.
+  A headline naming Coimbatore and Ukkadam supplied enough evidence for
+  the reader to solve it and move from six to seven.
+- **An extra crossing.** On 11 December the entertainment reader left
+  [4A, CHOPRA](https://allindia.news/news/chopra-says-ipl-2027-auction-key-for-malik-and-unadkat/)
+  blank when prompted with the former India batter’s first name. A clue
+  about the IPL auction, Malik and Unadkat made CHOPRA the first solve.
+  The C gave the reader `..C......` at [1D, MICROSOFT](https://allindia.news/news/microsoft-issues-emergency-fix-for-actively-exploited-windows-server-flaw/).
+  The reader solved that unchanged clue next. Its earlier attempt with
+  `....O....` had left two close candidates. The score rose from two to four.
+- **A specialist’s wrong guess.** On 11 December the current affairs
+  reader guessed UTTAR for [1A, NAIDU](https://allindia.news/news/naidu-asks-officials-for-green-hydrogen-action-plan-in-andhra-pradesh/)
+  when asked for the Andhra Pradesh chief minister’s surname. A headline
+  about the green hydrogen action plan yielded NAIDU. The reader had no
+  crossing letters either time. Both scores, five and six, were in range.
+- **Two partial hints.** On 19 December the sports reader had `..A`
+  at [1A, GOA](https://allindia.news/news/goa-launches-ai-kiosk-to-answer-scheme-questions-in-four-languages/)
+  in both plays. Both clues asked where Pramod Sawant launched an AI
+  kiosk. Removing “citizen help” from the longer wording moved the reader
+  from a blank to GOA and from four to five solves.
 
-These are the first qualifying observations in plan and reader order.
-The [paired counts and example traces](variant_counts.json) include
-the changed crossing, letter patterns, attempts and source links. All
-reports come from the [credited AllIndia.news snapshots](../../data/README.md).
+These are the first qualifying cases in plan and reader order for the
+matching-letter gain, changed crossing, specialist gain and partial-hint
+gain. The [paired counts and example traces](variant_counts.json) include
+attempts, patterns and links to the [credited news](../../data/README.md).
 
 ## Coverage and limits
 
-Each row gives the number of candidate answers and dated events with two
-clues in the complete bank, eligible grids in the bounded search, pairs
-tested, and hits under indirect and direct wording. The last column counts
-scores of five or six across all three readers under each wording.
+Paired answers and events count those with both wordings in the day’s
+clue bank. Grids are eligible layouts found in the bounded search.
+Tested counts pairs with both wordings legal on the same grid. The
+last two columns show indirect → direct, with the last counting scores of
+five or six across all three readers.
 
 | Dec | Articles | Paired answers | Paired events | Grids | Tested | Headline hits | Scores in band |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 11 | 376 | 37 | 27 | 34 | 17 | 6 → 34 | 26 → 27 |
-| 12 | 296 | 33 | 20 | 11 | 7 | 0 → 12 | 4 → 10 |
-| 13 | 258 | 22 | 14 | 6 | 1 | 0 → 2 | 1 → 2 |
-| 14 | 296 | 32 | 23 | 35 | 9 | 2 → 18 | 14 → 18 |
-| 15 | 358 | 47 | 26 | 18 | 8 | 2 → 16 | 4 → 10 |
-| 16 | 356 | 31 | 24 | 63 | 16 | 10 → 32 | 27 → 27 |
-| 17 | 386 | 39 | 27 | 9 | 2 | 0 → 4 | 1 → 3 |
-| 18 | 323 | 30 | 19 | 160 | 18 | 11 → 36 | 30 → 31 |
-| 19 | 308 | 16 | 13 | 62 | 12 | 3 → 24 | 20 → 19 |
-| 20 | 221 | 20 | 15 | 119 | 14 | 3 → 28 | 19 → 20 |
+| 11 | 376 | 37 | 27 | 46 | 13 | 0 → 24 | 24 → 23 |
+| 12 | 296 | 33 | 20 | 15 | 2 | 0 → 4 | 5 → 4 |
+| 13 | 258 | 22 | 14 | 2 | 1 | 0 → 2 | 1 → 2 |
+| 14 | 296 | 33 | 24 | 39 | 9 | 2 → 18 | 14 → 13 |
+| 15 | 358 | 46 | 25 | 7 | 2 | 0 → 4 | 3 → 4 |
+| 16 | 356 | 32 | 24 | 74 | 14 | 9 → 28 | 28 → 28 |
+| 17 | 386 | 39 | 27 | 8 | 4 | 0 → 8 | 7 → 7 |
+| 18 | 323 | 30 | 19 | 145 | 18 | 12 → 36 | 37 → 36 |
+| 19 | 308 | 16 | 13 | 74 | 10 | 3 → 20 | 16 → 16 |
+| 20 | 221 | 24 | 16 | 130 | 14 | 4 → 26 | 25 → 28 |
 
-Of 208 dated events with paired answers, 130 had a two-option slot among
-the 517 eligible grids. The procedure found 104 pairs on distinct dated
-grids with both wordings permitted and the other seven clues fixed.
-These covered 93 spellings, 50 current affairs events, 44 sports and
-ten entertainment. Headline hits rose on every date. In-band counts rose
-on eight, held on one and fell on one. Some dates contributed only one
-or two pairs. The bounded search favours feasible crossings. Repeated
-background stories, particular choices of the seven other clues and two
-headline readers per board limit generalization.
+The ten editions contained 3,178 articles and 312 paired answers across
+209 dated events. Of those events, 115 had a slot with two options
+among the 540 eligible grids. The 87 accepted pairs covered 77
+distinct spellings and 40 current affairs, 39 sports and eight
+entertainment events. Headline hits rose on every date. Scores in range
+rose on three dates, held on three and fell on four. Dates contributed
+between one and 18 pairs. Feasible crossings, repeated background stories
+and two headline readers on each board limit generalization.
 
-[Layout generation](../../creator/layout.py) enforces three topics, eight
-different events and a connected 9×9 grid. The tool checks the mounted
-date, article, topic and evidence offsets. Both variants must independently
-pass normal policy checks for answer leakage, gaps, name requests and
-personal clues. The study never uses the sparse-edition fallback.
+[Layout generation](../../creator/layout.py) requires three topics, eight
+distinct events and a connected 9×9 grid. The study checks dates, sources,
+topics and evidence offsets. Both options must pass the usual checks for
+answer leakage, blanks and personal clues. This study uses no sparse-day
+fallback.
 
-The [referee](../../solver/referee.py) uses one immutable reading index per
-date and persona. Each play starts fresh decisions and crossings. We check
-the public board and evidence hashes, run the unchanged
-[validator](../../creator/validation.py) on both versions and reject
-changes to hashed inputs during the study.
+The [referee](../../solver/referee.py) prepares one immutable reading index
+per date and persona. Each play starts with new decisions and no confirmed
+letters. The tool checks the public board and reading hashes, validates
+both versions with the [puzzle validator](../../creator/validation.py)
+and rejects changes to the study inputs.
 
 ## Reproduce
 
 Run offline from the repository root. The first command replays the saved
-window. The second rebuilds the report for all ten development dates.
-Without flags the tool prints the original three-date subset to standard
-output and leaves the saved report alone.
+dates. The second replaces the report for all ten practice editions. Without
+flags the tool prints the three-date pilot and leaves the saved file alone.
 
 ```text
 python -B -m tools.variant_study --check
@@ -200,21 +200,24 @@ python -B -m unittest tests.test_variant_study
 
 ## Experiment log
 
-- 1 January 2027. Fixed the protocol on 18–20 December, then extended
-  it to 11–20 December with the complete banks and five-rate policy.
-  Use full sealed readings, seed zero, up to 256 layouts and 50,000
-  search nodes per date.
-- Prefer events with fewer possible grids. Take one target per dated
-  event and at most one target per grid. Try higher-quality grids first,
-  then prefer fewer blanks and higher combined quality in the seven fixed
-  clues. Cap the search at 8,192 paired checks and 32 accepted pairs
-  per date. Freeze all cases before play. Never train or select by score.
-- Count every outcome, including blanks, wrong guesses and skipped slots.
-  Separate the target from untouched entries. The ten-date run added
-  daily counts, forecast categories and examples of same-category gains
-  and direct clues skipped. None of these diagnostics changes selection.
-- The ten-date search used 1,135 paired checks and reached neither
-  per-date cap. The final Windows Python 3.14 run took 9.76 seconds in
-  one process with no external model calls. Reversing the dates, boards,
-  variants and reader order with a fresh reading index for every play
-  reproduced all 624 records.
+- On 1 January 2027 we extended the original 18–20 December protocol to
+  all ten practice dates. Use full readings, seed zero, at most 256
+  layouts and 50,000 search nodes per date. Prefer events with fewer
+  possible grids. Take one target per dated event and at most one target
+  per grid. Try higher-quality grids first, then prefer fewer blanks and
+  higher combined quality in the seven fixed clues. Cap the search at
+  8,192 paired checks and 32 accepted pairs per date. Freeze all plans
+  before any play. No learning or score-based selection occurs.
+- The [earlier study at 727d526](https://github.com/Junaid2-7777/john-crossword/blob/727d526/docs/build/variant_study.md)
+  found 104 pairs and 624 plays. Direct wording increased the number of
+  scores in range from 146 to 167 in that sample. The refreshed topic
+  assignments and editorial rules changed which boards qualified. The
+  same protocol now yields 87 pairs, with the count rising from 160 to
+  161. The two samples differ, so comparing the gains cannot isolate the
+  effect of any single code change.
+- The refreshed search used 1,928 paired checks and reached neither
+  daily cap. The write and verification runs took about ten seconds
+  each on Windows with Python 3.14 and one CPU process. We also reversed
+  the order of dates, pairs, wordings and readers and rebuilt the reading
+  index before each play. Returning all 522 records to their original
+  order reproduced every daily trace hash.
