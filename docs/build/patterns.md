@@ -34,7 +34,7 @@ These clues were generated from the linked AllIndia.news articles, adapted under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They illustrate rules
 after generation. None is supplied to the writer as an answer or a stored clue.
 
-| Date in December 2026 | Rule | Printed clue | Answer and source |
+| Date in December 2026 | Rule | Clue in the bank | Answer and source |
 | --- | --- | --- | --- |
 | 18 | Role | Kansas City Chiefs quarterback Patrick | [MAHOMES](https://allindia.news/news/mahomes-hamstring-improves-ahead-of-chiefs-game-against-patriots/) |
 | 18 | Apposition | Last name of WWE wrestler Cruz | [MONTANA](https://allindia.news/news/cruz-montana-thanks-australia-and-new-zealand-fans-after-first-wwe-tour/) |
@@ -47,25 +47,37 @@ after generation. None is supplied to the writer as an answer or a stored clue.
 ## Checks on 1 January 2027
 
 All three sealed practice editions had zero missing pages. Counts below cover every
-eligible article and word pair before bank selection. One answer may recur in
-several articles. Each answer counts once per day in the distinct column. All
-195 drafts passed the bank's individual evidence and formatting checks.
+eligible article and word pair before the bank screens headlines or selects
+variants. One answer may recur in several articles. Each answer counts once per
+day in the distinct column. All 190 drafts passed the bank's individual evidence
+and formatting checks.
 
 | Day | Eligible pairs | Stories yielding clues | Distinct answers | Drafts | Direct | Indirect | Draft digest prefix |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 18 Dec | 488 | 48 | 73 | 89 | 28 | 61 | ecd3fc944dc3ece8 |
-| 19 Dec | 411 | 38 | 47 | 61 | 26 | 35 | 1212e668ffc10b4c |
+| 18 Dec | 488 | 47 | 72 | 86 | 25 | 61 | d6fff175ab4db498 |
+| 19 Dec | 411 | 37 | 46 | 59 | 24 | 35 | 8a043cd5b4a5e12b |
 | 20 Dec | 295 | 24 | 39 | 45 | 31 | 14 | b474b3e76ae3486d |
+
+The previous run produced 195 drafts. The writer now skips sales and box office
+figures when a report mentions blocked seats or flags other qualifications.
+That removed three direct clues on 18 December and two on 19 December. KING
+dropped out of this writer's answers on both days. AVENGERS and DOOMSDAY
+retained clues about the title on 18 December. The 20 December digest stayed
+the same.
+
+With all writers active, the bank kept 75, 45 and 39 relation clues for 71, 44
+and 39 distinct answers, respectively. These totals include all seven examples
+above. The bank can keep two clues per answer, one direct and one indirect.
 
 Python 3.11.17 and 3.14.7 produced the same ordered draft digests. Run
 `python -m unittest tests.test_patterns -v` for 15 invented tests without news
-files. The measurement below uses the three local editions under `data/news`.
+files. The measurement below uses the three local editions under `data/news`
+and their cached sentence analyses for the final bank comparison.
 
 ```python
 from collections import Counter
 
-from creator import patterns, terms
-from creator.bank import _variant
+from creator import bank, patterns, syntax, terms
 from news.edition import load, digest
 from solver.reader import candidate_spans
 
@@ -78,11 +90,17 @@ for day in ("2026-12-18", "2026-12-19", "2026-12-20"):
         for entry in terms.options(article, frequency):
             pairs += 1
             for draft in patterns.propose(article, entry):
-                cues[_variant(article, entry, draft)["cue"]] += 1
+                cues[bank._variant(article, entry, draft)["cue"]] += 1
                 records.append((article["id"], entry["answer"], draft))
     stories = {a for a, _, _ in records}
     answers = {w for _, w, _ in records}
     print(day, pairs, len(stories), len(answers), len(records), cues, digest(records)[:16])
+    compiled = bank.compile_bank(pack, syntax.load(pack))
+    bank.verify(pack, compiled)
+    kept = {(e["article_id"], e["answer"], v["rule"], v["clue"])
+            for e in compiled["candidates"] for v in e["variants"]}
+    matched = kept & {(a, w, d["rule"], d["clue"]) for a, w, d in records}
+    print("Retained clues and answers", len(matched), len({w for _, w, _, _ in matched}))
 ```
 
 ## Limits of the evidence
@@ -95,7 +113,8 @@ those cases.
 
 The rules cover a narrow range of English constructions. They can miss a
 relationship expressed across sentences, a transliterated name or a title with
-unusual punctuation. First and last refer to the order in print. Earlier or later
+unusual punctuation. First and last refer to the order in print. A report may
+give no evidence that this order matches given and family names. Earlier or later
 sentences may qualify a statement, and a different paraphrase can still admit
 another answer. An exact supporting passage makes these choices inspectable.
 The counts measure coverage and repeatability. Human enjoyment and factual
