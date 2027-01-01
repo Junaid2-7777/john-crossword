@@ -670,3 +670,16 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 
 - The loopback server supplies its own missing-resource response. Removed the unused Next.js error page from the archive because the order of its duplicate metadata changed across exports. All 31 remaining files in the manifest matched the preceding build byte for byte. Repacking and then rebuilding from source gave the same 871,797 bytes and SHA-256, `49b662dd971e9d430d8cd040158129a5aa13d4b9630363267d258969315c7913`.
 - The archive and Git history audit through `00c0fc7` passed. All 13,098 entries were retained across 27 versions of the benchmark file and 142 commits. The register distinguishes the 68 journal runs from the independent studies, checks and evidence records.
+
+## 2 January 2027 IST
+
+### 04:23 · Check the release environment across systems
+
+- All 683 unit tests passed under both Python 3.11 and 3.14 on Windows. In a separate Ubuntu checkout with site packages disabled, 679 passed and four were skipped. The Linux archive audit checked 13,101 events and 68 registered runs. It independently reconstructed the same study index with ten reports and three archives.
+- A clean source ZIP started under Windows Python 3.11 in a path with spaces and Unicode. With a test callback opening Chromium, the launcher reached the browser in 4.016 seconds. A second launch found the same server. The page drew all 81 cells, handled keyboard replay and made 16 local requests with no outside traffic or console errors.
+- A read-only preflight checked the registered training and follow-up receipts, five completed updates, engine digest, Python 3.12.15, spaCy 3.8.21 and English grammar package 3.8.0. The date choice had not yet been made. A separate ZIP validator and release navigation checks are ready for the final files.
+
+### 04:24 · Test the full benchmark download
+
+- Compared the journal evidence across 47 local database files with the history through event 13,109. All 68 runs matched, covering 454,503 rounds, 2,250,600 reader plays and 17,956,759 attempts in the run journals. Standalone studies have separate counters.
+- An initial external browser probe had an incorrect path to Chromium. After correcting that probe, **Runs → Benchmark log → JSON** downloaded the entire current file. Its 63,012,660 bytes matched the local SHA-256 before the test result was appended. The measured download and hash took 790 ms on this laptop.
