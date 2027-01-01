@@ -30,6 +30,8 @@ _FIELDS = {
         "source cells reader_order trials first_alternative replayed_plays replayed_attempts added_plays "
         "added_attempts actual_plays actual_attempts table_digest overall dates readers digest"
     ),
+    "transfer_choices": "freeze identity digest",
+    "transfer_study": "freeze schedule identity rates readers summary searches digest",
     "prefix_study": "settings totals days",
     "history_audit": (
         "dataset release cutoff_ist changes counts english_peak_source_day rejected_first_reason profiles"
@@ -46,6 +48,7 @@ _DERIVED = {
     "scale_report",
     "learning_breakdown",
     "study_index",
+    "transfer_choices",
     "editorial_review",
     "subject_review",
     "wording_review",
@@ -229,6 +232,32 @@ class StudyLog:
             actual_plays=plays,
             actual_attempts=attempts,
             rows=rows,
+        )
+
+    def transfer_row(self, token, done, plays, attempts, row):
+        """One complete comparison and its score triples, keyed to the pre-play schedule."""
+        if self.ledger is None:
+            return
+        from engine.transfer_counts import DAYS, TRIALS, validate_row
+
+        if (
+            self.tool != "transfer_study"
+            or self.mode != "write"
+            or type(done) is not int
+            or not 1 <= done <= len(DAYS) * TRIALS
+            or not re.fullmatch("[a-f0-9]{64}", token)
+        ):
+            raise ValueError("Unexpected extra-date checkpoint")
+        day, offset = divmod(done - 1, TRIALS)
+        validate_row(row, DAYS[day], offset)
+        self._emit(
+            "study-progress",
+            token=token,
+            done=done,
+            total=len(DAYS) * TRIALS,
+            actual_plays=plays,
+            actual_attempts=attempts,
+            row=row,
         )
 
     def __exit__(self, exc_type, exc, traceback):

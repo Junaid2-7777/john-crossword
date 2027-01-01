@@ -36,3 +36,19 @@ That keeps each group's own prior and the weight of the evidence fixed. For an e
 5. Rebuild every choice and replay every distinct selection for verification. Include the numerical benchmark records in [the log](../../benchmarks.json). These are only two more news dates. Many layouts on a date share stories, answers and even whole puzzles. They test sensitivity to the grid search and cannot establish typical performance on another month or with people.
 
 Keep this study separate from the official five-update log, submission files and selection policy. No combination of these results can change a final choice.
+
+## Reproduce or inspect
+
+Open **Results → Evaluation → Two extra dates** to choose either day or both. Under **Compare forecasts and scores**, pick the alternative to compare with the five learned groups. The chart keeps one scale while switching dates. The score table counts a last-clue stop separately from an early exit. Links open the credited articles in News. These extra editions are searchable only with the verified study and cannot enter a practice or training job.
+
+For the maintainer, run these commands in order from the repository root, after the training and follow-up proof receipts exist. The ordinary release needs none of them. Only `--prepare` uses the [pinned English parser](news.md) and contacts the publisher.
+
+| Command | Checkpoint |
+| --- | --- |
+| `python -B -m tools.transfer_study --freeze` | Record the training digest and four sets of probabilities in `docs/build/transfer_freeze.json`. Commit this before reading either edition. |
+| `python -B -m tools.transfer_study --prepare` | Read the two full news indexes, verify and retain the inputs. |
+| `python -B -m tools.transfer_study --select` | Save `transfer_choices.json`. Its 512 ordered records bind the layout pool, the four decisions and each choice ID. Commit it before play. |
+| `python -B -m tools.transfer_study --write` | Rebuild each scheduled choice and play the distinct choices. Recover completed comparisons from [benchmarks.json](benchmarks.md) on interruption. Save scores and summary in `transfer.json`. |
+| `python -B -m tools.transfer_study --check` | Recompile and replay all comparisons with the saved editions, including every reader. Check counters, hashes and the published table. No network is needed. |
+
+In the downloaded JSON, `rows` follows date then search offset. For any row `r` the learning scores are `r.boards[r.picks.groups].scores`. The order is sports, entertainment, current affairs. Replace `groups` with `access`, `overall` or `fixed` to inspect the matched alternatives. Each distinct board has its own reader trace digest. The stored score counts cover the selected decisions. They are separate from the additional work done when checking them.

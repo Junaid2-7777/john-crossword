@@ -8,6 +8,7 @@ import type { Config, Kind, Row, Summary, View } from "@/lib/model";
 import { PEOPLE } from "@/lib/model";
 import type { Studies } from "@/lib/studies";
 import { StudyExplorer } from "./studies";
+import { Transfer, type TransferResult } from "./transfer";
 import { VerifyResults } from "./verification";
 import { href, KIND, n, pct, PERSON, target, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Empty, Fingerprint, ReaderIcon, Remote } from "./ui";
@@ -17,7 +18,7 @@ export type Experiment = {
   id: string; kind: Kind; config: Config; plays: number; attempts: number; total: number;
   articles: number; summary: Summary; rows: Row[]; receipt: Receipt | null; send_date: string | null;
 };
-export type Overview = { experiments: Experiment[]; files: string[]; studies?: Studies };
+export type Overview = { experiments: Experiment[]; files: string[]; studies?: Studies; transfer?: TransferResult };
 
 function Visit({ exp, view, name }: { exp: Experiment; view: View; name: string }) {
   const { show } = useApp();
@@ -87,6 +88,7 @@ function Evaluation({ data }: { data: Overview }) {
     </section>}
     {learning && <Comparison exp={learning} />}
     {audit && <Comparison exp={audit} />}
+    {data.transfer && <Transfer value={data.transfer} />}
     <p className="quiet">These results describe three simulated readers. The small number of dates limits what we can infer about future news or human solvers.</p>
   </>;
 }

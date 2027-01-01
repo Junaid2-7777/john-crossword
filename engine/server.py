@@ -25,7 +25,7 @@ from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS, project
 
-from . import challenge, decision, formal, jobs, results, studies, verification
+from . import challenge, decision, formal, jobs, results, studies, transfer, verification
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -204,6 +204,15 @@ class App:
         self._catalogue = None
         self.warnings = []
         self.included = None
+        self._extra = self._transfer = None
+        try:
+            published = transfer.publication(library)
+            if published:
+                self._extra, self._transfer = published
+        except studies.INVALID:
+            self.warnings.append(
+                "The extra-date comparison could not be verified. The other runs remain available."
+            )
 
     def validate_assets(self):
         """Read the same in-memory export the HTTP server will use."""
@@ -262,8 +271,13 @@ class App:
 
     def catalogue(self):
         if self._catalogue is None:
-            self._catalogue = self.library.list()
+            self._catalogue = transfer.catalogue(self.library.list(), self._extra)
         return self._catalogue
+
+    def _news_day(self, day):
+        if self._extra and day in self._extra.days:
+            return self._extra.day(day)
+        return self.library.day(day)
 
     def runs(self):
         return current_runs(self.library, self.store, self.included)
@@ -421,12 +435,21 @@ class App:
                 if m[2]:
                     return _download(entries[0], f"benchmark-{m[1]}.json")
                 return Reply(entries[0])
-        if path in {"/api/results", "/api/results/studies.json"}:
+        if path in {"/api/results", "/api/results/studies.json", "/api/results/transfer.json"}:
             public = (
                 {"experiments": [], "files": []}
                 if self.included == set()
                 else results.overview(self.library, self.store)
             )
+            verified = self._transfer and {"training", "audit"} <= {
+                r["kind"] for r in public["experiments"]
+            }
+            if path.endswith("/transfer.json"):
+                if not verified:
+                    raise LookupError("The extra-date comparison is unavailable")
+                return _download(self._transfer, "transfer.json")
+            if verified:
+                public["transfer"] = {k: v for k, v in self._transfer.items() if k != "rows"}
             tables = studies.load(self.library, public["experiments"])
             if tables:
                 public["studies"] = tables
@@ -485,9 +508,9 @@ class App:
         if m := re.fullmatch(_GAME, path):
             return self._game(m[1], int(m[2]), control=bool(m[3]))
         if m := re.fullmatch("/api/news/" + _DATE + r"/([a-f0-9]{16})", path):
-            return Reply(self.library.day(m[1]).story(m[2]))
+            return Reply(self._news_day(m[1]).story(m[2]))
         if m := re.fullmatch("/api/news/" + _DATE, path):
-            day = self.library.day(m[1])
+            day = self._news_day(m[1])
             selected = None
             if query.get("run"):
                 run = self._meta(query["run"])
@@ -504,7 +527,7 @@ class App:
                 )
             )
         if m := re.fullmatch("/api/bank/" + _DATE, path):
-            day = self.library.day(m[1])
+            day = self._news_day(m[1])
             return Reply(
                 {
                     "date": m[1],

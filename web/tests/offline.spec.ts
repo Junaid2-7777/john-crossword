@@ -643,6 +643,27 @@ test("included results match the saved experiments, metrics and verified files",
         await expect(link.locator("span.in")).toHaveCount(row.in_band);
       }
     }
+    if (overview.transfer) {
+      const { summary, digest } = overview.transfer;
+      const extra = sheet.getByRole("group", { name: "Extra dates" });
+      await sheet.getByText("Compare forecasts and scores", { exact: true }).click();
+      const methods = sheet.getByRole("group", { name: "Compare the five groups with" });
+      for (const [index, active] of [summary.overall, ...Object.values(summary.dates)].entries()) {
+        await extra.getByRole("button").nth(index).click();
+        await expect(sheet.locator(".transfer-bars b")).toHaveText(
+          (["groups", "access", "overall", "fixed"] as const).map(k => active.arms[k].mean_distance.toFixed(4)));
+        for (const [i, key] of (["access", "overall", "fixed"] as const).entries()) {
+          await methods.getByRole("button").nth(i).click();
+          await expect(sheet.locator(".transfer-detail tbody").first().locator("tr").first().locator("td"))
+            .toHaveText([active.arms.groups, active.arms[key]].map(v => v.joint.toLocaleString("en-US")));
+        }
+      }
+      const log = await get<{ rows: unknown[]; digest: string }>(request, "/api/results/transfer.json");
+      expect(log.rows).toHaveLength(summary.overall.pairs);
+      expect(log.digest).toBe(digest);
+      await expect(sheet.locator(".transfer-detail a[href^='#news/']")).toHaveCount(2);
+      await sheet.getByText("Compare forecasts and scores", { exact: true }).click();
+    }
     await fit();
   }
   if (suites.length) {

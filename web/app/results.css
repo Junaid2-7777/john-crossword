@@ -108,6 +108,12 @@ a.study-line > span:first-child, a.study-line > svg { color: var(--blue); }
   transition: width .34s var(--ease);
 }
 .budget-row:last-child i { background: #84909f; }
+.transfer-bars .budget-row { grid-template-columns: 6.6em 1fr 4.4em; padding-block: 4px; }
+.transfer-bars .budget-row:not(:first-child) i { background: #84909f; }
+.transfer-bars .budget-row:first-child { color: var(--deep); font-weight: 660; }
+.transfer-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.transfer-detail .text-action { justify-self: start; }
+.transfer-detail code { overflow-wrap: anywhere; }
 .study-counts { gap: 3px; font-size: .9rem; }
 .study-counts + .study-counts { border-top: 1px solid var(--line); padding-top: 12px; }
 .result-file {

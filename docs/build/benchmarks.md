@@ -80,3 +80,7 @@ Each row is an array of four values.
 | 3 | Outcomes in first-choice order. Each array holds the three scores, total attempts, the number who reached their stop threshold and the number who stopped before the last slot. |
 
 For a row `r`, read `r[3][r[2][mask]]`. The five bits in the mask indicate which rates use earlier observations. The bit values are 1 for direct clues with full text, 2 for indirect with full text, 4 for strong headline hints, 8 for low and 16 for partial. A mask of zero gives the control. A mask of 31 gives the learner. The separate compressed score table contains these same rows in archive order, one JSON array per line. The verification command recomputes the totals. Adding `--replay` reruns selection and play from scratch.
+
+## Two additional dates
+
+The [transfer comparison](transfer_plan.md) writes one `study-progress` entry per completed date and search offset. For `tool` equal to `transfer_study` and `mode` equal to `write`, the `row` field lists the four chosen IDs and scores by board ID. The cumulative counts include shared plays once per decision. The recovery token binds the pre-play schedule and study implementation. An interrupted comparison can only resume from a consecutive prefix with matching days, offsets, IDs and counters. The final verification runs the same comparison from scratch without claiming any new trials.
