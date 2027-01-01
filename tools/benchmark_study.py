@@ -30,6 +30,10 @@ _FIELDS = {
         "source cells reader_order trials first_alternative replayed_plays replayed_attempts added_plays "
         "added_attempts actual_plays actual_attempts table_digest overall dates readers digest"
     ),
+    "order_study": (
+        "source trials reader_order orders_per_reader distinct_boards replayed_plays replayed_attempts "
+        "pairs overall dates readers table_digest digest"
+    ),
     "transfer_choices": "freeze identity digest",
     "transfer_study": "freeze schedule identity rates readers summary searches digest",
     "prefix_study": "settings totals days",
@@ -253,6 +257,34 @@ class StudyLog:
             total=total,
             actual_plays=plays,
             actual_attempts=attempts,
+            rows=rows,
+        )
+
+    def order_batch(self, token, done, total, plays, attempts, rows):
+        """Every new distribution is recorded at its first use, with references thereafter."""
+        if self.ledger is None:
+            return
+        from tools.order_table import validate_row
+
+        if (
+            self.tool != "order_study"
+            or self.mode != "write"
+            or not re.fullmatch("[0-9a-f]{64}", token)
+            or not rows
+            or not len(rows) <= done <= total
+        ):
+            raise ValueError("Unexpected order-study checkpoint")
+        for n, row in enumerate(rows, done - len(rows) + 1):
+            validate_row(row)
+            if row[0] != n:
+                raise ValueError("Nonconsecutive order-study trials")
+        self._emit(
+            "study-progress",
+            token=token,
+            done=done,
+            total=total,
+            replayed_plays=plays,
+            replayed_attempts=attempts,
             rows=rows,
         )
 

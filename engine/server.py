@@ -379,9 +379,9 @@ class App:
             raise ValueError("Control and learning puzzles have different news dates")
         return target
 
-    def _reading(self, key, number, reader, *, control=False):
-        """Give a human exactly one reader's texts, including non-puzzle news."""
-        if reader not in PERSONAS:
+    def _reader_view(self, key, number, who, *, control):
+        """Recover the original reader's projection, even on a capped or control replay."""
+        if who not in PERSONAS:
             raise ValueError("Choose a reader")
         detail = self._play_detail(key, number, control=control)
         puzzle = detail["puzzle"]
@@ -393,11 +393,30 @@ class App:
         ids = manifests[day]["article_ids"]
         if not all(item in available for item in ids):
             raise ValueError("The recorded articles are unavailable")
-        view = project(puzzle, [available[item] for item in ids], reader)
-        expected = detail["audits"][reader]["view_hash"]
+        view = project(puzzle, [available[item] for item in ids], who)
+        expected = detail["audits"][who]["view_hash"]
         if digest(view) != expected:
             raise ValueError("This edition differs from the recorded reader input")
-        return Reply({"reading": view["reading"], "view_hash": expected})
+        return detail, view
+
+    def _reading(self, key, number, reader, *, control=False):
+        """Give a human exactly one reader's texts, including non-puzzle news."""
+        detail, view = self._reader_view(key, number, reader, control=control)
+        return Reply({"reading": view["reading"], "view_hash": detail["audits"][reader]["view_hash"]})
+
+    def _order(self, key, number, who, *, control):
+        """Analyze a recorded play without changing a live session, challenge or proposal."""
+        from solver import reader
+
+        from . import order_effect
+
+        detail, view = self._reader_view(key, number, who, control=control)
+        reading = view.pop("reading")
+        if digest(view) != detail["audits"][who]["board_hash"]:
+            raise ValueError("This board differs from the recorded reader input")
+        return Reply(
+            order_effect.analyze(detail["puzzle"], who, reader.index_reading(reading), detail=True)
+        )
 
     def _game(self, key, number, body=None, *, control=False):
         detail = self._play_detail(key, number, control=control)
@@ -512,6 +531,10 @@ class App:
             return Reply(decision.inspect(self.library, self.store, m[1], int(m[2])))
         if m := re.fullmatch(_ROUND + r"(/control)?/placements", path):
             return self._placements(m[1], int(m[2]), bool(m[3]))
+        if m := re.fullmatch(_ROUND + r"(/control)?/order/([a-z_]{1,40})", path):
+            if query:
+                raise ValueError("Only the original recorded reading is available")
+            return self._order(m[1], int(m[2]), m[4], control=bool(m[3]))
         if m := re.fullmatch(_ROUND + r"(?:/(puzzle|control|trace)\.json)?", path):
             detail = jobs.resolve(self.library, self.store, m[1], int(m[2]))
             if not m[3]:

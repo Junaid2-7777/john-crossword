@@ -16,6 +16,8 @@ def _checkpoint(item):
     }
     if event in ("run", "rounds", "state"):
         names = ("through", "plays", "attempts")
+    elif event == "study-progress" and data.get("tool") == "order_study":
+        names = ("done", "replayed_plays", "replayed_attempts")
     elif event.endswith("-progress"):
         names = ("done", "actual_plays", "actual_attempts")
     else:

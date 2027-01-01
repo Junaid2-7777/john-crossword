@@ -96,6 +96,14 @@ The [ten-day comparison](scale.md#what-if-the-creator-keeps-learning--1207-ist) 
 
 Each letter maps to an array containing the puzzle fingerprint, the sports, entertainment and current affairs scores, the number of guesses, the number who reached their limit and the number who stopped early. Identical fingerprints within a date and offset represent one set of three plays. `python -B -m tools.benchmarks check` rechecks the possible stop counts, shared scores, cumulative plays and attempts, trial fingerprints and the score table digest. Independent replay with `python -B -m tools.ten_day_study --check` records verification fingerprints without duplicating the scores.
 
+## Clue-order analysis
+
+The [order comparison](order_plan.md) works from existing plays. For `tool` equal to `order_study` and `mode` equal to `write`, each `study-progress` event contains one or more complete trials. The cumulative `replayed_plays` and `replayed_attempts` count the practice records checked. They add nothing to the original sample. In each row, the trial number and fingerprint of its five original records are followed by four pairs of board references for days two through five, then any newly observed boards.
+
+References count from zero in order of first use across the entire table. Each pair gives learning first, then fixed. Each new board carries the date, choice ID, fingerprint of its grid, clues, plays and reader audits, three attempt counts, three stop flags and the three sets of order counts. Reader order is sports, entertainment, current affairs. Each reader record contains the actual score, the number immediately answerable, then three histograms indexed from zero to eight. These count orders by score, stopped orders by score, and all orders by attempts. Every full histogram counts 40,320 orders.
+
+The log supplies the recovery prefix for `python -B -m tools.order_study --write`. Each recorded trial is checked against its five original positions before use. After publication, `--check` recounts the distributions and `--check --replay` also reconstructs every play and recalculates the order counts. The public archive check compares the entire uncompressed table with the original measurements.
+
 ## Final clue ratings
 
 A [masked review](playability_plan.md) records a flag for every item and reviewer in packet order. The recorded digests bind the exact packet and both sets of notes. The review adds no reader plays to the experimental totals.

@@ -17,6 +17,7 @@ Start with [one local command](../README.md), then follow the question you want 
 | Could the amount of news explain a change? | [Reading study](build/reading_study.md) changes the news on fixed puzzles. [Practice schedules](build/scale.md) also let the creator choose new puzzles. |
 | How often do all three readers land in range? | [Three practice runs](build/scale_registered.md) compare 450,000 paired choices over ten distinct dates, including skipped clues and prediction errors. |
 | Which readers had a harder puzzle? | [Scores by reader and date](build/breakdown.md) show undershoots, overshoots and how the result changes when one date is omitted from scoring. |
+| Could the reader have done better by starting elsewhere? | [Clue order](build/order_plan.md) counts attainable scores with the original guessing and stopping rules. |
 | How much can changing one clue matter? | [One-clue replacements](build/variant_study.md) keep the grid, answers, reading set and seven clues fixed. |
 | Do better estimates produce better puzzles? | [The studies panel](build/studies.md) separates forecast error on the same attempts from [scores after new selections](build/rate_plan.md). |
 | What happened after five days? | [Training and finals](build/formal.md), the [two-day follow-up](build/followup.md) and [two extra dates](build/transfer_plan.md) serve different purposes. Only five updates enter the final creator. |
