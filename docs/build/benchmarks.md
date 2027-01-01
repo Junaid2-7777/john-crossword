@@ -65,3 +65,18 @@ Writers coordinate with an operating-system lock. An exact retry adds nothing. A
 If the log is temporarily unwritable, the job retains its SQLite results and retries at the next checkpoint. A damaged ledger must be restored from an intact copy before syncing. The digest chain detects inconsistency. Git checkpoints and local tip records provide independent history for detecting truncation. They do not prove when a measurement happened or prevent a person with access from editing all copies.
 
 New results change this working copy locally. The engine performs no upload, Git commit or network request to save them.
+
+## Individual rate decisions
+
+The [32-setting comparison](rate_plan.md) stores its score records in `study-progress` events with `tool` equal to `rate_study` and `mode` equal to `write`. This command can pick up an interrupted schedule from the existing measurements. A token binds its input archive and code. It records the first completed trial, then batches through each multiple of ten. Processing a saved prefix again adds no second copy of its rows.
+
+Each row is an array of four values.
+
+| Index | Meaning |
+| --- | --- |
+| 0 | One-based position in the full-reading archive. Positions 1, 6, 11 and so on start new trials and have no earlier feedback. |
+| 1 | SHA-256 of the original record fingerprint and 32 selected puzzle IDs in order. |
+| 2 | An array of 32 zero-based indexes, one for each setting. Identical choices within a decision share an index. |
+| 3 | Outcomes in first-choice order. Each array holds the three scores, total attempts, the number who reached their stop threshold and the number who stopped before the last slot. |
+
+For a row `r`, read `r[3][r[2][mask]]`. The five bits in the mask indicate which rates use earlier observations. The bit values are 1 for direct clues with full text, 2 for indirect with full text, 4 for strong headline hints, 8 for low and 16 for partial. A mask of zero gives the control. A mask of 31 gives the learner. The separate compressed score table contains these same rows in archive order, one JSON array per line. The verification command recomputes the totals. Adding `--replay` reruns selection and play from scratch.

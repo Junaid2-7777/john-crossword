@@ -1,4 +1,4 @@
-"""Bind the seven practice reports to the public registered runs without executing players."""
+"""Bind the practice reports to the public registered runs without executing players."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from tools import variant_study as variants
 from tools.benchmark_study import StudyLog
 
 
-def _archive(library, current, budget, analysis):
+def _archive(library, current, budget, analysis, rates=None):
     run = current["runs"][budget]
     package = jobs.read_bundle(library, run["id"])
     meta = package["meta"]
@@ -61,6 +61,10 @@ def _archive(library, current, budget, analysis):
     }
     if canonical(analysis) != canonical({**expected, "digest": digest(expected)}):
         raise ValueError("Breakdown differs from the full-reading practice archive")
+    if rates is not None:
+        from tools.rate_study import verify_table
+
+        verify_table(library, expected["source"], package, rates)
 
 
 def _scores(row, n):
@@ -244,7 +248,7 @@ def build(library):
     _ten_day(reports["ten_day"], current["identity"])
     _fixed_boards(current["runs"], reports["reading_counts"], reports["variant_counts"])
     for budget in BUDGETS:
-        _archive(library, current, budget, reports["breakdown"])
+        _archive(library, current, budget, reports["breakdown"], reports.get("rate_study"))
     studies._view(index, reports)
     return index
 

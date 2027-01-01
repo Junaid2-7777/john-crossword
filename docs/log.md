@@ -303,3 +303,9 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 - The [next study](build/rate_plan.md) will compare every switch setting at every post-update decision in the full-reading practice archive. This adds no dates. The integer implementation matched a second calculation that visits all 120 orders on synthetic examples.
 - Identified a copied-journal edge case. Preserving counters while changing an old score could previously extend an execution before the separate check detected the mismatch. Import and restart now validate every earlier batch fingerprint and completed summary before appending. A continuing writer can reuse its own prior validation.
 - All 12 targeted recording tests passed, including preservation of the exact file on conflict. Thirty combined recording, history, statistics and decision checks passed on Python 3.11.
+
+### 13:22 · Connecting the rate experiment to a replay
+
+- All 32 settings are ranked before any play on the day. The original pair must reproduce its exact full-record fingerprint. Distinct alternative choices get their own three readers. The creator only keeps observations from its original play.
+- The [log](build/benchmarks.md#individual-rate-decisions) keeps the score triples and a link to the exact choices, and doubles as a restart point. The dashboard verifies these against the current archive and all selected puzzle identifiers before attaching any score to a forecast. Local experiments and official training keep their original saved-play behavior.
+- The synthetic interruption recovered only the missing trial and reproduced identical output from scratch. An intentionally modified result failed verification. A broader fixture originally counted 24 attempts on a round with one skipped clue. The new comparison caught the mismatch. After the fixture correction, 41 checks passed on each of Python 3.11 and 3.14. There are no new practice measurements yet.

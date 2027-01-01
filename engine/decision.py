@@ -9,7 +9,29 @@ from __future__ import annotations
 from creator import policy
 from news.acquire import canonical
 
-from . import jobs, suite
+from . import jobs, rate_scores, suite
+
+
+def switches(edition, before, *, seed, sample_size):
+    """Choose under every subset of the five rates, using only earlier observations."""
+    initial = policy.initial_state()
+    policy.rates(before)
+    if not 1 <= before["round"] < 5:
+        raise ValueError("Rate comparisons require one to four earlier updates")
+    choices = []
+    for mask in range(1 << len(policy.CELLS)):
+        state = {
+            "round": before["round"] if mask else 0,
+            "counts": {
+                name: (before if mask & (1 << i) else initial)["counts"][name]
+                for i, name in enumerate(policy.CELLS)
+            },
+        }
+        result = edition.select(state, seed=seed, sample_size=sample_size)
+        if choices and result["sample_digest"] != choices[0]["sample_digest"]:
+            raise ValueError("Changed layout sample in decision comparison")
+        choices.append(result)
+    return choices
 
 
 def alternatives(edition, row):
@@ -48,15 +70,8 @@ def alternatives(edition, row):
         )
     full = (1 << len(groups)) - 1
     picks, boards = [], {}
-    for mask in range(full + 1):
-        state = {
-            "round": before["round"] if mask else 0,
-            "counts": {
-                name: (before if mask & (1 << i) else initial)["counts"][name]
-                for i, name in enumerate(policy.CELLS)
-            },
-        }
-        result = edition.select(state, seed=selection["seed"], sample_size=selection["sample_size"])
+    choices = switches(edition, before, seed=selection["seed"], sample_size=selection["sample_size"])
+    for mask, result in enumerate(choices):
         if result["sample_digest"] != chosen["sample_digest"]:
             raise ValueError("Changed layout sample in decision comparison")
         if mask in (0, full) and canonical(result) != canonical(chosen if mask else fixed):
@@ -104,4 +119,7 @@ def inspect(library, store, key, position):
         trial = row["header"]["trial"] - 1
         offset = suite.search_offset(trial, len(config["blocks"]), config.get("refresh", 0))
         edition = edition.for_search(offset)
-    return alternatives(edition, row)
+    result = alternatives(edition, row)
+    if scores := rate_scores.lookup(library, run, row["header"], result["picks"]):
+        result["measured"] = scores
+    return result

@@ -11,15 +11,15 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from creator import policy
-from engine import delivery, history, jobs, studies
+from engine import delivery, history, jobs, rate_scores, studies
 from engine.library import BUDGETS, DEVELOPMENT
 from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS
 from tests.test_learning_breakdown import _fixture
 from tools import learning_breakdown as breakdown
+from tools import rate_study, study_index
 from tools import scale_report as scale
-from tools import study_index
 from tools import ten_day_study as ten
 from tools import variant_study as variants
 
@@ -231,6 +231,42 @@ class StudyTests(unittest.TestCase):
         for key in ("reading", "variants"):
             self.assertEqual(set(result[key]), {"totals", "example"})
             self.assertEqual(result[key]["example"]["answer"], "WORD")
+
+    def test_an_attached_rate_study_is_recounted_and_bound_to_the_full_reading_archive(self):
+        source = studies._read(self.library, "breakdown.json")["source"]
+        book = jobs.read_bundle(self.library, source["run"])
+        lines = []
+        for row in history.reference_headers(book):
+            if row["round"] == 1:
+                continue
+            scores = [
+                [v[p] for p in PERSONAS] + [24, 0, 0] for v in (row["control_scores"], row["scores"])
+            ]
+            scores[1][3:] = [24 - row["skipped"], row["gave_up"], row["early_stops"]]
+            changed = int(row["changed"])
+            values = [row["position"], digest(row), [0] * 31 + [changed], scores[: 1 + changed]]
+            lines.append(canonical(values))
+        with patch.object(rate_study, "_resume", return_value=lines):
+            report, raw = rate_study._compute(
+                self.library, source, book, Mock(), measure=True, resume=True
+            )
+        rate_study._write_table(self.library, raw)
+        path = self.docs / rate_scores.REPORT
+        path.write_bytes(delivery.pretty(report))
+        study_index.main(["--write"])
+        self.assertEqual(len(json.loads(self.index.read_bytes())["reports"]), 8)
+        self.assertEqual(studies.load(self.library, self.rows)["rates"], report)
+        study_index.main(["--check"])
+        altered = deepcopy(report)
+        altered["overall"]["masks"][9]["distance"] += 1
+        altered.pop("digest")
+        altered["digest"] = digest(altered)
+        path.write_bytes(delivery.pretty(altered))
+        self.assertIsNone(studies.load(self.library, self.rows))
+        with self.assertRaisesRegex(ValueError, "Rate study differs"):
+            study_index.build(self.library)
+        path.unlink()
+        self.assertIsNone(studies.load(self.library, self.rows))
 
     def test_any_damaged_or_missing_report_hides_only_the_optional_view(self):
         study_index.main(["--write"])

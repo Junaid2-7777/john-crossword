@@ -60,7 +60,10 @@ def _read(library, name):
 
 def _reports(library):
     # The index can never supply a path, an extra report or an alternate date.
-    return {name: _read(library, name + ".json") for name in REPORTS}
+    reports = {name: _read(library, name + ".json") for name in REPORTS}
+    if _path(library, "docs", "build", "rate_study.json").is_file():
+        reports["rate_study"] = _read(library, "rate_study.json")
+    return reports
 
 
 def _index(library, reports):
@@ -94,6 +97,13 @@ def _index(library, reports):
         ):
             raise ValueError(f"Changed practice reference {key}")
         runs[key] = ref["digest"]
+    if "rate_study" in reports:
+        rates = reports["rate_study"]
+        if (
+            canonical(rates["source"]) != canonical(reports["breakdown"]["source"])
+            or digest({k: v for k, v in rates.items() if k != "digest"}) != rates["digest"]
+        ):
+            raise ValueError("The rate study belongs to a different archive")
     body = {
         "format": 1,
         "engine": current["engine"],
@@ -101,7 +111,7 @@ def _index(library, reports):
         "identity": identity,
         "dates": list(DEVELOPMENT),
         "runs": runs,
-        "reports": {name + ".json": digest(reports[name]) for name in REPORTS},
+        "reports": {name + ".json": digest(value) for name, value in reports.items()},
     }
     return {**body, "digest": digest(body)}
 
@@ -151,13 +161,14 @@ def _view(index, reports):
             if k not in {"trial_hashes_by_offset", "search_exceptions"}
         },
         "breakdown": reports["breakdown"],
+        **({"rates": reports["rate_study"]} if "rate_study" in reports else {}),
         "variants": example("variant_counts", "headline_gain"),
         "reading": example("reading_counts", "gained"),
     }
 
 
 def load(library, experiments):
-    """Bind the seven checksummed reports to the already verified public experiment rows."""
+    """Bind the checksummed reports to the already verified public experiment rows."""
     try:
         index = _read(library, INDEX)
         reports = _reports(library)

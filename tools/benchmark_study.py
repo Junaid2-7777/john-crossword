@@ -26,6 +26,10 @@ _FIELDS = {
         "fallback_pools reused_pools searches layouts combinations nodes actual_plays actual_attempts "
         "unique_puzzles unique_answer_sets shared_1_5 days_6_10 days_7_10 by_date contrasts"
     ),
+    "rate_study": (
+        "source cells reader_order trials replayed_plays replayed_attempts added_plays "
+        "added_attempts actual_plays actual_attempts table_digest overall dates readers digest"
+    ),
     "prefix_study": "settings totals days",
     "history_audit": (
         "dataset release cutoff_ist changes counts english_peak_source_day rejected_first_reason profiles"
@@ -64,7 +68,7 @@ def _ledger():
 
 def _options(args):
     # Never capture argv, user directories or environment settings.
-    flags = ("write", "check", "fetch", "require_all", "all_development", "reveal")
+    flags = ("write", "check", "fetch", "require_all", "all_development", "reveal", "replay")
     options = {key: args[key] for key in flags if type(args.get(key)) is bool}
     if args.get("block") in ("design", "confirmation"):
         options["block"] = args["block"]
@@ -204,6 +208,28 @@ class StudyLog:
                 actual_plays=actual_plays,
                 actual_attempts=actual_attempts,
             )
+
+    def rate_batch(self, token, done, total, plays, attempts, rows):
+        """Durable checkpoints contain numeric score rows and public fingerprints only."""
+        if self.ledger is None:
+            return
+        if self.tool != "rate_study" or self.mode != "write" or not re.fullmatch("[0-9a-f]{64}", token):
+            raise ValueError("Unexpected rate checkpoint")
+        from tools.rate_statistics import validate_outcomes
+
+        for position, seal, groups, outcomes in rows:
+            if type(position) is not int or not re.fullmatch("[0-9a-f]{64}", seal):
+                raise ValueError("Invalid study position or choice fingerprint")
+            validate_outcomes(groups, outcomes)
+        self._emit(
+            "study-progress",
+            token=token,
+            done=done,
+            total=total,
+            actual_plays=plays,
+            actual_attempts=attempts,
+            rows=rows,
+        )
 
     def __exit__(self, exc_type, exc, traceback):
         if self.ledger is None:
