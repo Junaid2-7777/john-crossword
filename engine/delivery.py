@@ -104,7 +104,7 @@ def compare_files(training, finals, folder=SUBMISSION):
             raise ValueError(f"{name} differs from the engine output")
 
 
-def verify(library: Library, *, folder=SUBMISSION, progress=print):
+def verify(library: Library, *, folder=SUBMISSION, progress=print, on_checked=None):
     """Rebuild the editor and reader evidence as well as the checked wire files."""
     training, finals = originals(library)
     compare_files(training, finals, folder)
@@ -123,6 +123,8 @@ def verify(library: Library, *, folder=SUBMISSION, progress=print):
             report, library, training=parent, replay=True, recompile=True, check_wire=True
         )
         result = results[kind]
+        if on_checked:
+            on_checked(kind, result)
         progress(
             f"PASS  {result['wire_checks']} boards, {result['replayed_plays']} plays, "
             f"{result['attempts']} attempts. Proof {result['digest']}"

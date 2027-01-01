@@ -16,6 +16,7 @@ from tools import reading_study as reading
 from tools import scale_report as scale
 from tools import ten_day_study as ten
 from tools import variant_study as variants
+from tools.benchmark_study import StudyLog
 
 
 def _archive(library, current, budget, analysis):
@@ -257,16 +258,22 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
-        library = Library(allowed_days=DEVELOPMENT)
-        index = build(library)
-        if args.write:
-            path = studies._path(library, "docs", "build", studies.INDEX)
-            delivery.write(path, delivery.pretty(index))
-        elif canonical(studies._read(library, studies.INDEX)) != canonical(index):
-            raise ValueError("The study index differs from the public evidence")
-        print("PASS", index["digest"])
+        with StudyLog("study_index", vars(args), enabled=__name__ == "__main__") as log:
+            log.result = _execute(args)
     except studies.INVALID as exc:
         parser.error(str(exc))
+
+
+def _execute(args):
+    library = Library(allowed_days=DEVELOPMENT)
+    index = build(library)
+    if args.write:
+        path = studies._path(library, "docs", "build", studies.INDEX)
+        delivery.write(path, delivery.pretty(index))
+    elif canonical(studies._read(library, studies.INDEX)) != canonical(index):
+        raise ValueError("The study index differs from the public evidence")
+    print("PASS", index["digest"])
+    return index
 
 
 if __name__ == "__main__":

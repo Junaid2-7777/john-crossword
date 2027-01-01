@@ -1,0 +1,220 @@
+"""Record standalone study commands without changing their reports or running any players."""
+
+from __future__ import annotations
+
+import logging
+import math
+import re
+import uuid
+from time import monotonic
+
+from news.acquire import canonical
+from news.edition import digest
+
+# Keep numerical results, public schedules and fingerprints. In particular, the
+# reading and wording examples contain clues, guesses and source URLs.
+_FIELDS = {
+    "reading_study": "settings reader_hash missing days totals pairs",
+    "variant_study": (
+        "input_hash settings days distinct_spellings totals styles headline_anchors headline_rate_pairs"
+    ),
+    "learning_study": (
+        "block days schedules four_rate_banks five_rate_banks four five comparison prior_decision"
+    ),
+    "ten_day_study": (
+        "engine identity dates trials settings arms trial_hashes_by_offset search_exceptions "
+        "fallback_pools reused_pools searches layouts combinations nodes actual_plays actual_attempts "
+        "unique_puzzles unique_answer_sets shared_1_5 days_6_10 days_7_10 by_date contrasts"
+    ),
+    "prefix_study": "settings totals days",
+    "history_audit": (
+        "dataset release cutoff_ist changes counts english_peak_source_day rejected_first_reason profiles"
+    ),
+    "practice_probe": "date edition_digest articles cases cases_by_topic retrieval repeats seconds",
+    "scale_report": "revision engine identity content_digest digest",
+    "learning_breakdown": "overall dates readers without_date without_date_range forecast digest",
+    "study_index": "engine identity digest",
+    "editorial_review": "sheet_digest dates slots",
+    "subject_review": "packet_digest tables_digest sampled changed_before changed_after",
+    "wording_review": "packet_digest tables_digest original revision distinct",
+}
+_DERIVED = {
+    "scale_report",
+    "learning_breakdown",
+    "study_index",
+    "editorial_review",
+    "subject_review",
+    "wording_review",
+}
+_MAX_RESULT = 500_000
+_SETTINGS = frozenset(
+    """
+    max_boards seed_count sample_size layout_seed initial_state round counts full_direct full_indirect
+    headline_direct headline_indirect headline_partial search limit max_nodes seed max_pairs max_checks
+    layout_limit budget selection_seed
+    """.split()
+)
+
+
+def _ledger():
+    from engine.ledger import Ledger
+
+    return Ledger()
+
+
+def _options(args):
+    # Never capture argv, user directories or environment settings.
+    flags = ("write", "check", "fetch", "require_all", "all_development", "reveal")
+    options = {key: args[key] for key in flags if type(args.get(key)) is bool}
+    if args.get("block") in ("design", "confirmation"):
+        options["block"] = args["block"]
+    if args.get("revision") in ("baseline", "revised", "registered"):
+        options["revision"] = args["revision"]
+    if type(args.get("repeats")) is int:
+        options["repeats"] = args["repeats"]
+    return options
+
+
+def _settings(value):
+    """Only the public search parameters and initial numerical priors belong here."""
+    if isinstance(value, dict):
+        return {key: _settings(v) for key, v in value.items() if key in _SETTINGS}
+    if isinstance(value, list):
+        return [_settings(item) for item in value]
+    return value if type(value) is int or value == "full" else None
+
+
+def _evidence(tool, report):
+    result = {key: report[key] for key in _FIELDS[tool].split() if key in report}
+    if "settings" in result:
+        result["settings"] = _settings(result["settings"])
+    if tool == "scale_report":
+        # The full summaries also contain word lists and article identifiers.
+        from engine.studies import _summary
+
+        result["budgets"] = {budget: _summary(run) for budget, run in report["runs"].items()}
+        if any(
+            type(value) not in (int, float) or not math.isfinite(value)
+            for metrics in result["budgets"].values()
+            for value in metrics.values()
+        ):
+            raise ValueError("Expected numerical scale measurements")
+    elif tool == "study_index":
+        result.update(archives=len(report["runs"]), reports=len(report["reports"]))
+    elif tool == "learning_breakdown":
+        result["records_digest"] = report["source"]["records_digest"]
+    evidence = {"report_digest": digest(report), "result": result}
+    if len(canonical(result)) > _MAX_RESULT:
+        omitted = []
+        for field in sorted(result, key=lambda k: len(canonical(result[k])), reverse=True):
+            del result[field]
+            omitted.append(field)
+            if len(canonical(result)) <= _MAX_RESULT:
+                break
+        evidence["omitted_for_size"] = omitted
+    return evidence
+
+
+def import_scale_report(report, *, checked=False, invocation_id=None, ledger=None):
+    """Import a sealed result from an older checkout without opening any editions or journals.
+
+    Set checked only for a known successful check. Identical imports are idempotent.
+    Use an invocation ID only when separate executions of the same command are documented.
+    """
+    from tools import scale_report
+
+    if type(checked) is not bool or (
+        invocation_id is not None and (not isinstance(invocation_id, str) or not invocation_id)
+    ):
+        raise ValueError("Invalid historical invocation")
+    if (
+        not isinstance(report, dict)
+        or report.get("revision") not in scale_report.ENGINES
+        or not isinstance(report.get("identity"), str)
+        or not re.fullmatch("[0-9a-f]{64}", report["identity"])
+    ):
+        raise ValueError("Invalid historical scale report")
+    revision = report["revision"]
+    scale_report._validate(report, revision)
+    fields = _evidence("scale_report", report)
+    event = "verification" if checked else "evidence"
+    # A caller's private reference can identify an invocation without being published.
+    token = digest(["invocation", invocation_id]) if invocation_id else fields["report_digest"]
+    run_id = f"historical-scale-{event}-{token}"
+    target = _ledger() if ledger is None else ledger
+    return target.add(
+        f"{run_id}:{event}",
+        event,
+        {
+            "run_id": run_id,
+            "tool": "scale_report",
+            "mode": "check" if checked else "import",
+            "historical": True,
+            "options": {"revision": revision},
+            **fields,
+        },
+    )
+
+
+class StudyLog:
+    """One invocation, with independent durable start, checkpoint and terminal events."""
+
+    def __init__(self, tool, args, *, enabled):
+        self.ledger = _ledger() if enabled else None
+        if not enabled:
+            return
+        self.tool = tool
+        self.options = _options(args)
+        self.mode = next((k for k in ("check", "write", "fetch") if self.options.get(k)), "run")
+        self.family = "study"
+        if tool in _DERIVED:
+            checking = self.mode == "check" or tool == "editorial_review"
+            self.family = "verification" if checking else "evidence"
+        self.run_id = f"{self.family}-{uuid.uuid4().hex}"
+        self.result = None
+
+    def _emit(self, event, **fields):
+        key = f"{self.run_id}:{event}"
+        if "done" in fields:
+            key += f":{fields['done']}"
+        self.ledger.add(
+            key,
+            event,
+            {
+                "run_id": self.run_id,
+                "tool": self.tool,
+                "mode": self.mode,
+                "options": self.options,
+                "elapsed": round(monotonic() - self.start, 3),
+                **fields,
+            },
+        )
+
+    def __enter__(self):
+        if self.ledger is not None:
+            self.start = monotonic()
+            self._emit(f"{self.family}-start")
+        return self
+
+    def progress(self, done, total, actual_plays, actual_attempts):
+        if self.ledger is not None:
+            self._emit(
+                "study-progress",
+                done=done,
+                total=total,
+                actual_plays=actual_plays,
+                actual_attempts=actual_attempts,
+            )
+
+    def __exit__(self, exc_type, exc, traceback):
+        if self.ledger is None:
+            return
+        if exc_type is not None:
+            # Exception messages can contain paths, article text or request details.
+            try:
+                self._emit(f"{self.family}-failed", error_type=exc_type.__name__)
+            except Exception:
+                logging.error("Could not record the failure of %s in the benchmark ledger", self.run_id)
+            return
+        event = "verification" if self.mode == "check" else self.family
+        self._emit(event, **_evidence(self.tool, self.result))

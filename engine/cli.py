@@ -15,8 +15,9 @@ from pathlib import Path
 
 from solver.referee import PERSONAS
 
-from . import brief, delivery, jobs, local, suite
-from .history import ACTIVE, History
+from . import delivery, jobs, local, suite, verification
+from .history import ACTIVE
+from .ledger import Ledger
 from .library import BUDGETS, ROOT, Library
 
 
@@ -152,7 +153,7 @@ def _watch(key, live, status, interrupt, args):
 
 
 def _run_here(args, spec, library):
-    with local.owner(args.home), contextlib.closing(History(args.home / "history.sqlite3")) as store:
+    with local.owner(args.home), contextlib.closing(local.open_history(args.home, "command")) as store:
         manager = jobs.Manager(library, store)
         try:
             if spec:
@@ -194,15 +195,26 @@ def dispatch(args):
         return
     library = Library()
     if args.command == "verify":
-        from tools import protocol
-
-        receipts = delivery.verify(library)
-        stamp = protocol.verify_delivery(library, receipts)
-        print(f"PASS  Date selection, all three receipts and registered procedure {stamp}")
-        print(f"PASS  One-page report {brief.verify(ROOT, stamp, receipts)}")
+        verification.check_release(library, ledger=Ledger())
         return
     if args.command == "reproduce":
-        training, finals = delivery.reproduce(library, on_event=log_round)
+        with verification.record_check(Ledger(), "reproduce") as checked:
+
+            def observe(event):
+                log_round(event)
+                if event["event"] == "completed":
+                    metrics = event["result"]["metrics"]
+                    checked.append(
+                        {
+                            "puzzle": event["puzzle_id"],
+                            "date": event["date"],
+                            "scores": metrics["solved"],
+                            "attempts": metrics["attempts"],
+                        }
+                    )
+
+            training, finals = delivery.reproduce(library, on_event=observe)
+            checked.append({"training": training["digest"], "finals": finals["digest"]})
         folder = args.out or ROOT / "runs" / ("replay-" + finals["digest"][:12])
         delivery.export(training, folder, finals=finals)
         print("PASS  Both reports match. The three final puzzles passed the original checker.")

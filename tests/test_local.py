@@ -77,6 +77,7 @@ class LocalTests(unittest.TestCase):
                 "-S",
                 "-c",
                 "import runpy,sys;sys.path.insert(0,sys.argv[1]);"
+                "from engine import ledger;from pathlib import Path;ledger.DEFAULT=Path('benchmarks.json');"
                 "sys.argv=sys.argv[1:];runpy.run_path('' + sys.path[0] + '/run.py',run_name='__main__')",
                 str(ROOT),
                 "--home",
@@ -91,6 +92,10 @@ class LocalTests(unittest.TestCase):
             capture_output=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+        logged = json.loads((self.home / "benchmarks.json").read_bytes())["events"]
+        self.assertEqual(logged[0]["data"]["origin"], "command")
+        self.assertEqual(logged[-1]["data"]["status"], "completed")
+        self.assertEqual(logged[-1]["data"]["plays"], 3)
         file = self.home / "output" / "practice-1.json"
         self.assertEqual(check(json.loads(file.read_bytes())), [])
         self.assertIn(b"Completed 1 puzzle", result.stdout)

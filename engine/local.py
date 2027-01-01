@@ -17,8 +17,15 @@ from news.acquire import canonical, save
 from . import jobs, server
 from .history import History
 from .library import DEVELOPMENT, ROOT, Library, code_manifest
+from .recording import RecordingHistory
 
 DEFAULT_HOME = ROOT / ".local"
+
+
+def open_history(home: Path, origin="dashboard"):
+    if home.parent.resolve() == (ROOT / "web" / "test-results").resolve():
+        origin = "browser-smoke"
+    return RecordingHistory(home / "history.sqlite3", origin=origin)
 
 
 class InUse(RuntimeError):
@@ -187,7 +194,7 @@ def serve(home: Path, *, port=None, browser=True):
     try:
         with owner(home) as address:
             library, refs, warnings = open_library()
-            store = History(home / "history.sqlite3")
+            store = open_history(home)
             app = server.App(library, store, assets=server.ASSETS)
             try:
                 print("Opening local editions and saved puzzles...", flush=True)

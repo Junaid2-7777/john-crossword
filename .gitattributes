@@ -16,3 +16,5 @@
 *.toml text eol=lf
 *.html text eol=lf
 *.js text eol=lf
+
+benchmarks.json text eol=lf linguist-generated=true

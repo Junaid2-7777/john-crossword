@@ -25,6 +25,7 @@ from creator.terms import shortlist
 from news.acquire import IST
 from news.edition import PERSONAL, QUOTE
 from news.topics import CORE, SENSITIVE, deduplicate, topic
+from tools.benchmark_study import StudyLog
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work" / "history"
@@ -398,11 +399,17 @@ def main():
     parser.add_argument(
         "--fetch", action="store_true", required=True, help="Fetch ~641 MB of public data"
     )
-    parser.parse_args()
+    args = parser.parse_args()
+    with StudyLog("history_audit", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute()
+
+
+def _execute():
     WORK.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=WORK) as home:
         report = audit(Path(home))
     REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return report
 
 
 if __name__ == "__main__":

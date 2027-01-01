@@ -13,6 +13,7 @@ from engine.library import DEVELOPMENT, ROOT, Library
 from news.acquire import canonical, save
 from news.edition import digest
 from solver.referee import PERSONAS
+from tools.benchmark_study import StudyLog
 
 ENGINE = "f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a"
 SEARCH = {"layout_limit": 256, "layout_seed": 0, "max_nodes": 50_000}
@@ -177,7 +178,7 @@ def _summarize(days):
     }
 
 
-def study(progress=print):
+def study(progress=print, *, checkpoint=None):
     start = monotonic()
     if tuple(f"2026-12-{n}" for n in range(11, 21)) != DEVELOPMENT:
         raise ValueError("Expected the ten December practice dates")
@@ -197,6 +198,8 @@ def study(progress=print):
         for day, row in zip(DEVELOPMENT, rows, strict=True):
             days[day].append(row)
         if offset == 0 or (offset + 1) % 8 == 0 or offset + 1 == TRIALS:
+            if checkpoint is not None:
+                checkpoint(offset + 1, TRIALS, totals["actual_plays"], totals["actual_attempts"])
             progress(
                 f"{offset + 1}/{TRIALS} trials  {totals['actual_plays']:,} reader plays  "
                 f"{monotonic() - start:.1f} s"
@@ -338,7 +341,12 @@ def main():
     action.add_argument("--write", action="store_true", help="generate both practice reports")
     action.add_argument("--check", action="store_true", help="replay and compare both reports")
     args = parser.parse_args()
-    report = study(progress=lambda text: print(text, flush=True))
+    with StudyLog("ten_day_study", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args, log.progress)
+
+
+def _execute(args, checkpoint):
+    report = study(progress=lambda text: print(text, flush=True), checkpoint=checkpoint)
     for name, data in (
         ("ten_day.json", canonical(report) + b"\n"),
         ("ten_day.md", markdown(report).encode()),
@@ -349,6 +357,7 @@ def main():
         elif path.read_bytes().replace(b"\r\n", b"\n") != data:
             raise SystemExit(f"Replay differs from {name}")
     print(f"Study digest  {digest(report)}")
+    return report
 
 
 if __name__ == "__main__":

@@ -36,6 +36,7 @@ The creator learns [five success rates](docs/build/learning_study.md) from commi
 | See the original implementation plan | [Build sequence and acceptance tests](docs/build-plan.md) · [Draft experiment settings](docs/experiment.json) |
 | Check the exact deliverables or format | [Assignment and checker audit](docs/contract.md) · [Starter materials](init/) |
 | Recover what was done and why | [Chronological research log](docs/log.md) |
+| Inspect every recorded benchmark and check the history | [benchmarks.json](benchmarks.json) · [Format, provenance and recovery](docs/build/benchmarks.md) |
 
 ## Evidence behind the plan
 

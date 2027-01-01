@@ -314,7 +314,7 @@ def main(argv=None):
     for kind in ("training", "audit", "finals"):
         actions.add_parser(kind, help=f"Run or recover the registered {kind} and save the result")
     args = parser.parse_args(argv)
-    with local.owner(WORK), contextlib.closing(History(WORK / "history.sqlite3")) as store:
+    with local.owner(WORK), contextlib.closing(local.open_history(WORK, "registered")) as store:
         if args.action == "benchmark":
             benchmark(store, BUDGETS if args.budget == "all" else [args.budget], publish=args.publish)
         else:

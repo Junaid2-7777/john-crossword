@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from news.edition import digest, load
+from tools.benchmark_study import StudyLog
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "build"
 PACKET = "032a48ce435754a21daa03b4b9b58265ac62f1f0d1c6ad9de64a8e0b95b03e29"
@@ -157,6 +158,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Also compare the tables with the report")
     args = parser.parse_args()
+    with StudyLog("wording_review", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args)
+
+
+def _execute(args):
     data = json.loads((DOCS / "review_marks.json").read_text(encoding="utf-8"))
     verify_sheets(data)
     output = tables(data["items"])
@@ -165,6 +171,18 @@ def main():
         if not all(table in report for table in output):
             raise ValueError("Published review totals differ")
     sys.stdout.buffer.write(("\n\n".join(output) + "\n").encode("utf-8"))
+
+    def scores(rows):
+        return {"count": len(rows), "both_clear": clear(rows)}
+
+    items = data["items"]
+    return {
+        "packet_digest": PACKET,
+        "tables_digest": digest(output),
+        "original": scores([row for row in items if "original" in row]),
+        "revision": scores([row for row in items if "revision" in row]),
+        "distinct": scores(items),
+    }
 
 
 if __name__ == "__main__":

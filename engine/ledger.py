@@ -1,0 +1,321 @@
+"""Single-file append-only JSON history with an OS lock and recoverable tail writes."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import threading
+from collections.abc import Iterable
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+DEFAULT = Path(__file__).resolve().parents[1] / "benchmarks.json"
+COLUMNS = (
+    "trial",
+    "round",
+    "date",
+    "learning",
+    "fixed",
+    "changed",
+    "plays",
+    "attempts",
+    "gave_up",
+    "stopped_early",
+    "skipped",
+    "layout_seed",
+    "choice_prefix",
+)
+ORDER = ("sports_fan", "entertainment_fan", "current_affairs_fan")
+_LOCK = threading.RLock()
+_START = "0" * 64
+_END = b"\n]}\n"
+
+
+def _encode(value) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    ).encode("utf8")
+
+
+_PREFIX = (
+    b'{"format":"john-crossword/benchmarks-v1",\n"readers":'
+    + _encode(ORDER)
+    + b',\n"round_columns":'
+    + _encode(COLUMNS)
+    + b',\n"events":[\n'
+)
+
+
+def _sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _write_sidecar(path: Path, data: bytes):
+    temp = path.with_name(path.name + ".tmp")
+    with temp.open("wb") as file:
+        file.write(data)
+        file.flush()
+        os.fsync(file.fileno())
+    # Only a disposable recovery record is replaced. Never replace the ledger.
+    temp.replace(path)
+
+
+@contextmanager
+def _owner(path):
+    with _LOCK, path.open("a+b") as handle:
+        if not handle.tell():
+            handle.write(b"0")
+            handle.flush()
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        # Closing the file releases the OS lock on a normal or abrupt exit.
+        yield
+
+
+class Ledger:
+    """Append new events, treating an exact retry as a no-op and a conflict as an error."""
+
+    def __init__(self, path: Path | None = None):
+        self.path = Path(path or DEFAULT).resolve()
+        self.lock = self.path.with_name("." + self.path.name + ".lock")
+        self.pending = self.lock.with_suffix(".pending")
+        self.tip = self.lock.with_suffix(".tip")
+        self._reset()
+
+    def _reset(self):
+        self._keys = {}
+        self._head = _START
+        self._runs = {}
+        self._records = []
+        self._length = len(_PREFIX)
+        self._stat = None
+
+    def _marker(self):
+        st = self.path.stat()
+        return st.st_ino, st.st_size, st.st_mtime_ns
+
+    def _remember(self, item, size):
+        key, event, data = item["key"], item["event"], item["data"]
+        if not isinstance(data, dict) or not isinstance(key, str) or not key:
+            raise ValueError("Invalid benchmark event")
+        if not isinstance(event, str) or not event or key in self._keys:
+            raise ValueError("Invalid or duplicate benchmark key")
+        self._keys[key] = _sha(_encode([event, data]))
+        self._head = item["digest"]
+        if self._records:
+            self._length += 2  # comma and LF
+        self._records.append((self._length, size))
+        self._length += size
+        if event in {"run", "rounds", "state"}:
+            cursor = self._runs.setdefault(data["run"], {})
+            for field in ("status", "through", "plays", "attempts", "updated", "elapsed", "total"):
+                if field in data:
+                    cursor[field] = data[field]
+
+    def _scan(self, visitor=None):
+        self._reset()
+        tip = json.loads(self.tip.read_bytes()) if self.tip.exists() else None
+        with self.path.open("rb") as file:
+            if file.read(len(_PREFIX)) != _PREFIX:
+                raise ValueError("Unrecognised benchmarks.json. No history was changed.")
+            line = file.readline()
+            while line != b"\n":
+                if not line.endswith(b"\n"):
+                    raise ValueError("Incomplete benchmark event")
+                raw = line.removesuffix(b"\n")
+                payload = raw.removesuffix(b",")
+                row = json.loads(payload)
+                if not isinstance(row, dict):
+                    raise ValueError("Invalid benchmark event")
+                expected = row.pop("digest", None)
+                if (
+                    row.get("sequence") != len(self._keys) + 1
+                    or row.get("previous") != self._head
+                    or _sha(_encode(row)) != expected
+                ):
+                    raise ValueError("Benchmark sequence or checksum mismatch")
+                row["digest"] = expected
+                if _encode(row) != payload:
+                    raise ValueError("Unexpected benchmark encoding")
+                self._remember(row, len(payload))
+                if tip and row["sequence"] == tip["sequence"] and expected != tip["digest"]:
+                    raise ValueError("Existing benchmark history has diverged")
+                if visitor is not None:
+                    visitor(row)
+                if not raw.endswith(b","):
+                    break
+                line = file.readline()
+                if line == b"\n":
+                    raise ValueError("Unexpected trailing comma in benchmarks.json")
+            if file.read() != _END[1:]:
+                raise ValueError("Missing end of benchmarks.json")
+        if tip and tip["sequence"] > len(self._keys):
+            raise ValueError("Existing benchmark history has been shortened")
+        self._stat = self._marker()
+
+    def _save_tip(self):
+        _write_sidecar(self.tip, _encode({"sequence": len(self._keys), "digest": self._head}))
+
+    def _restore(self):
+        if not self.pending.exists():
+            return
+        # Only complete a previously prepared append. Never discard an unfamiliar tail.
+        metadata, data = self.pending.read_bytes().split(b"\n", 1)
+        tag = json.loads(metadata)
+        offset = tag["offset"]
+        if not data.endswith(_END) or _sha(data) != tag["content"] or offset < len(_PREFIX):
+            raise ValueError("Invalid benchmark recovery record")
+        with self.path.open("r+b") as file:
+            file.seek(max(0, offset - 2048))
+            if _sha(file.read(min(offset, 2048))) != tag["anchor"]:
+                raise ValueError("Benchmark recovery anchor mismatch")
+            tail = file.read()
+            if not data.startswith(tail) and not any(
+                tail == data[:k] + _END[k:] for k in range(len(_END))
+            ):
+                raise ValueError("Refusing to replace an unknown benchmark tail")
+            if tail != data:
+                self._write_tail(file, offset, data)
+        self._scan()
+        self._save_tip()
+        self.pending.unlink()
+
+    @staticmethod
+    def _write_tail(file, offset, data):
+        # The cursor is on the old closing punctuation. Every old event byte stays in place.
+        file.seek(offset)
+        file.write(data)
+        file.flush()
+        os.fsync(file.fileno())
+
+    @contextmanager
+    def _locked(self, *, force=False, visitor=None):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with _owner(self.lock):
+            self._restore()
+            if not self.path.exists():
+                if self.tip.exists() or self._stat is not None:
+                    raise ValueError("Missing prior benchmarks.json. Restore it before continuing.")
+                with self.path.open("xb") as file:
+                    file.write(_PREFIX + _END)
+                    file.flush()
+                    os.fsync(file.fileno())
+            if force or self._stat != self._marker():
+                self._scan(visitor)
+            yield
+
+    def check(self, visitor=None):
+        """Verify the complete chain, optionally streaming each original record to a consumer."""
+        with self._locked(force=True, visitor=visitor):
+            return {"events": len(self._keys), "runs": len(self._runs), "digest": self._head}
+
+    def cursor(self, run_id):
+        with self._locked():
+            return dict(self._runs.get(run_id, {}))
+
+    def snapshot(self):
+        """Return a consistent, bounded stream, even if a worker appends mid-download."""
+        with self._locked():
+            length = self._length
+        return self._chunks(length)
+
+    def _chunks(self, length):
+        with self.path.open("rb") as file:
+            while length:
+                piece = file.read(min(length, 64 * 1024))
+                if not piece:
+                    raise ValueError("Benchmark file shortened while reading")
+                length -= len(piece)
+                yield piece
+        yield _END
+
+    def inspect(self, start=1, limit=1):
+        """Read a page of events using their verified byte offsets."""
+        with self._locked():
+            if start <= 0 or not 1 <= limit <= 100:
+                raise ValueError("Invalid benchmark page")
+            records = self._records[start - 1 : start - 1 + limit]
+            result = []
+            with self.path.open("rb") as file:
+                for offset, size in records:
+                    file.seek(offset)
+                    result.append(json.loads(file.read(size)))
+            return result
+
+    def add(self, key: str, event: str, data: dict) -> bool:
+        return self.add_many([(key, event, data)]) == 1
+
+    def add_many(self, events: Iterable[tuple[str, str, dict]], *, expected=None) -> int:
+        """Commit an ordered batch in one append, or leave the original bytes untouched."""
+        with self._locked():
+            if expected is not None:
+                uid, cursor = expected
+                if cursor != self._runs.get(uid, {}):
+                    raise ConcurrentUpdate("Benchmark advanced during synchronization")
+            items, new = [], {}
+            previous = self._head
+            for key, event, data in events:
+                if not isinstance(key, str) or not key or not isinstance(event, str) or not event:
+                    raise ValueError("A benchmark needs a unique key and event type")
+                if not isinstance(data, dict) or (
+                    event in {"run", "rounds", "state"} and not isinstance(data.get("run"), str)
+                ):
+                    raise ValueError("Invalid benchmark payload")
+                # JSON object keys are always strings. Establish the persisted form
+                # before computing a digest, also isolating mutable caller objects.
+                encoded = _encode(data)
+                data = json.loads(encoded)
+                if _encode(data) != encoded:
+                    raise ValueError("Use unambiguous string keys for benchmark objects")
+                signature = _sha(_encode([event, data]))
+                known = new.get(key, self._keys.get(key))
+                if known is not None:
+                    if known != signature:
+                        raise ValueError(f"Benchmark key {key!r} is already bound to a different result")
+                    continue
+                row = {
+                    "sequence": len(self._keys) + len(items) + 1,
+                    "recorded_at": datetime.now(UTC).isoformat(timespec="milliseconds"),
+                    "previous": previous,
+                    "key": key,
+                    "event": event,
+                    "data": data,
+                }
+                previous = row["digest"] = _sha(_encode(row))
+                items.append(row)
+                new[key] = signature
+            if not items:
+                return 0
+            payloads = list(map(_encode, items))
+            extra = (b",\n" if self._keys else b"") + b",\n".join(payloads) + _END
+            with self.path.open("r+b") as file:
+                offset = file.seek(-len(_END), os.SEEK_END)
+                if file.read() != _END:
+                    raise ValueError("Refusing to append to an incomplete benchmark history")
+                file.seek(max(0, offset - 2048))
+                tag = {
+                    "offset": offset,
+                    "anchor": _sha(file.read(min(offset, 2048))),
+                    "content": _sha(extra),
+                }
+                _write_sidecar(self.pending, _encode(tag) + b"\n" + extra)
+                self._write_tail(file, offset, extra)
+            for item, payload in zip(items, payloads, strict=True):
+                self._remember(item, len(payload))
+            self._stat = self._marker()
+            self._save_tip()
+            self.pending.unlink()
+            return len(items)
+
+
+class ConcurrentUpdate(RuntimeError):
+    """A second process published results for the same execution."""

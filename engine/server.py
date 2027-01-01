@@ -25,7 +25,7 @@ from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS, project
 
-from . import decision, formal, jobs, results, studies
+from . import decision, formal, jobs, results, studies, verification
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -193,6 +193,9 @@ class App:
         self.library = library
         self.store = store
         self.manager = jobs.Manager(library, store)
+        self.ledger = getattr(store, "ledger", None)
+        self.verification = verification.Verification(library, ledger=self.ledger)
+        self._operations = threading.Lock()
         self.instance = secrets.token_hex(16)
         self.token = secrets.token_urlsafe(32)
         self.assets = assets
@@ -249,7 +252,9 @@ class App:
                 raise LookupError("Unknown resource") from exc
 
     def close(self):
-        self.manager.close()
+        with self._operations:
+            self.verification.close()
+            self.manager.close()
         with self._archive_lock:
             if self._archive:
                 self._archive.close()
@@ -384,6 +389,8 @@ class App:
             )
         if path == "/api/bootstrap":
             return Reply(self.bootstrap())
+        if path == "/api/verification":
+            return Reply(self.verification.state())
         if path in {"/api/results", "/api/results/studies.json"}:
             public = (
                 {"experiments": [], "files": []}
@@ -481,13 +488,30 @@ class App:
     def post(self, path, body):
         if not isinstance(body, dict):
             raise ValueError("Expected an object")
+        if m := re.fullmatch(_GAME + "/check", path):
+            return self._game(m[1], int(m[2]), body)
+        # The CPU worker and the verifier are mutually exclusive even when two
+        # browser tabs send requests at once. Checking a personal guess is cheap.
+        with self._operations:
+            return self._operation(path, body)
+
+    def _operation(self, path, body):
+        if self.verification.state()["status"] == "running":
+            raise jobs.Busy("Verification is running. Wait for it to finish before starting a run.")
+        if path == "/api/verification":
+            if body:
+                raise ValueError("Verification uses only the included files")
+            if (self.manager.live() or {}).get("status") in ACTIVE:
+                raise jobs.Busy("Finish the active run before checking the included files")
+            needed = {"ref-training", "ref-audit", "ref-finals"}
+            if self.included is None or not needed <= self.included:
+                raise LookupError("All three published experiments are required for verification")
+            return Reply(self.verification.start(), status=202)
         if path == "/api/runs":
             key = self.manager.submit(body)
             return Reply({"id": key, "live": _progress(self.manager.live())}, status=202)
         if m := re.fullmatch(_PREFIX + r"/(pause|resume|cancel)", path):
             return Reply({"live": _progress(self.manager.control(m[1], m[2]))})
-        if m := re.fullmatch(_GAME + "/check", path):
-            return self._game(m[1], int(m[2]), body)
         raise LookupError("Unknown endpoint")
 
 

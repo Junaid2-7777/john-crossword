@@ -1,0 +1,59 @@
+# Benchmark history
+
+[benchmarks.json](../../benchmarks.json) is the cumulative experiment record. Every entry has an increasing sequence number, a stable key, a UTC recording time, the previous event’s SHA-256 and its own SHA-256. The recording time is the time of import for historical results. Use the original creation time and source revision where available to place an experiment in development history.
+
+## Read or check the file
+
+```sh
+python -B -m tools.benchmarks check
+python -B -m tools.benchmarks check --journal .local/history.sqlite3
+python -B -m tools.benchmarks sync --journal path/to/history.sqlite3
+```
+
+The first command streams the file and checks the chain, row order, scores, paired controls and counts. The second also compares every local row, original record fingerprint and final summary against a saved journal. Use it on a **stopped** experiment for an exact match. Repeat `--journal` for additional journals. The final command imports any missing results from an older journal in read-only mode. It never starts or cancels an experiment.
+
+For example, this prints all completed journal runs without allocating one giant JSON object.
+
+```python
+from engine.ledger import Ledger
+
+def show(event):
+    data = event["data"]
+    if event["event"] == "state" and data["status"] == "completed":
+        print(data["run"], data["through"], data["plays"], data["attempts"])
+
+Ledger().check(show)
+```
+
+## What counts once
+
+| Event | Meaning |
+| --- | --- |
+| `run` | One local execution. Its ID combines the journal key, creation time and input identity. It records the original configuration. |
+| `rounds` | Consecutive positions, cumulative counters and a digest of the original complete records. Count these rows for puzzle results. |
+| `state` | A status change such as pause, interruption or completion. The last completed state contains the saved summary. |
+| `stage` | A committed formal decision or play before pairing. The later row includes its result. |
+| `study` | A standalone evaluation, such as changing a single clue or a news budget. Its own design determines the denominator. |
+| `evidence` | A report, diagnostic or measurement. It can describe results already recorded in another event. |
+| `verification` | A replay, check or test report. This contributes no new experimental trials. |
+
+Standalone commands also record starts, failures and available progress. The lack of a terminal event is evidence of an unfinished invocation. All ordinary local runs, including those created through the browser, custom home directories and the release command, use the same log in the checkout. Browser test runs have their own origin. Unit-test fixtures use temporary files. Imported reference copies are read-only views of existing executions and contribute no additional plays.
+
+The file names every column in `round_columns` and orders the readers in `readers`. Positions start at one. Scores are words solved out of eight. The learning and fixed arrays use sports, entertainment and current affairs order. A null fixed score means there was no comparator. Shared outcomes in a practice pair cost three actual plays. Distinct choices cost six. Formal training executes the control independently. Missing fields in older journals remain null. A choice prefix is a display aid. The full source-record digest contributes to the batch fingerprint.
+
+## Historical coverage
+
+- Imported saved journals including development, interruption tests, browser checks and the full scheduled runs. A copied journal has the same execution ID. Two runs using the same settings still have separate IDs.
+- Recovered every version of the 12 original tracked JSON reports through `d1ccd57`, including superseded reading, wording and early-edition reports. Imported measured observations from the accompanying development notes. Each tracked source has its commit, path, file digest and line range where applicable. With the full Git history, `python -B -m tools.benchmarks published` verifies and imports these original sources idempotently.
+- Preserved local practice rehearsals, timing records and earlier checks as separate entries. Some early probes saved only aggregate counts. Do not infer missing scores or treat later replays as the original observations.
+- Results are numerical records, configurations and provenance. Original source articles and full puzzle traces remain in their respective datasets or journals. Personal guesses, raw exception text and machine paths are excluded.
+
+## Durability
+
+SQLite commits a result first. The engine appends the first five rows immediately, then publishes at least every 50 completed rows or on the first result after two seconds, whichever comes first. State changes, completion, shutdown and restart also flush progress. During a long search there may be no new result.
+
+Writers coordinate with an operating-system lock. An exact retry adds nothing. A changed payload under an existing key raises an error. Only the closing JSON punctuation moves when extending the array. Existing event bytes are preserved. The pending append is synced to disk first and removed after the enlarged file and local tip are synced. On restart a matching interrupted append can be completed. A different tail, missing prior file or invalid checksum stops the append. Keep the journal and any hidden recovery files when investigating a storage failure.
+
+If the log is temporarily unwritable, the job retains its SQLite results and retries at the next checkpoint. A damaged ledger must be restored from an intact copy before syncing. The digest chain detects inconsistency. Git checkpoints and local tip records provide independent history for detecting truncation. They do not prove when a measurement happened or prevent a person with access from editing all copies.
+
+New results change this working copy locally. The engine performs no upload, Git commit or network request to save them.

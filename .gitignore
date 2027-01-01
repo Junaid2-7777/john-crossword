@@ -33,3 +33,9 @@ web/dashboard.part
 .impeccable/mocks/
 .impeccable/build/
 .impeccable/config.local.json
+
+/.benchmarks.json.lock
+/.benchmarks.json.pending
+/.benchmarks.json.pending.tmp
+/.benchmarks.json.tip
+/.benchmarks.json.tip.tmp

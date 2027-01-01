@@ -11,6 +11,7 @@ from engine import formal
 from engine.edition import load
 from engine.library import Day
 from news.edition import digest
+from tools.benchmark_study import StudyLog
 
 
 def _block(start: int):
@@ -62,7 +63,13 @@ def sheet(*, reveal: bool = False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reveal", action="store_true", help="Show answers and source excerpts")
-    rows = sheet(reveal=parser.parse_args().reveal)
+    args = parser.parse_args()
+    with StudyLog("editorial_review", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args)
+
+
+def _execute(args):
+    rows = sheet(reveal=args.reveal)
     lines = [digest(rows)]
     for row in rows:
         lines.append(f"{row['date']} {row['id']} ({row['letters']}) {row['clue']}")
@@ -77,6 +84,7 @@ def main():
                 )
             )
     sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))
+    return {"sheet_digest": lines[0], "dates": len({r["date"] for r in rows}), "slots": len(rows)}
 
 
 if __name__ == "__main__":

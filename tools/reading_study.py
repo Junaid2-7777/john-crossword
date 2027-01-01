@@ -20,6 +20,7 @@ from creator import bank, policy, validation
 from engine.edition import Edition, _subset
 from news import edition as news
 from solver import reader, referee
+from tools.benchmark_study import StudyLog
 
 DAYS = tuple(f"2026-12-{n}" for n in range(11, 21))
 BUDGETS = ("10", "100", "full")
@@ -356,6 +357,11 @@ def main():
     mode.add_argument("--check", action="store_true", help="Replay exactly the saved development dates")
     cli.add_argument("--require-all", action="store_true", help="Require all ten sealed news/bank pairs")
     args = cli.parse_args()
+    with StudyLog("reading_study", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args, cli)
+
+
+def _execute(args, cli):
     days = sorted(json.loads(REPORT.read_bytes())["days"]) if args.check else available()
     if not days or (args.require_all and tuple(days) != DAYS):
         cli.error("Missing sealed pairs for " + ", ".join(d for d in DAYS if d not in days))
@@ -372,6 +378,7 @@ def main():
         sys.stdout.buffer.write(data)
     print("Dates", len(days), "boards", result["totals"]["10"]["boards"]["count"], file=sys.stderr)
     print("Seconds", {k: round(v, 3) for k, v in timings.items()}, file=sys.stderr)
+    return result
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ class CommandTests(unittest.TestCase):
         self.output = self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.error = self.enterContext(contextlib.redirect_stderr(io.StringIO()))
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch("engine.ledger.DEFAULT", self.tmp / "benchmarks.json"))
 
     def test_one_command_opens_one_browser_and_can_run_headless(self):
         with patch.object(local, "serve") as serve:

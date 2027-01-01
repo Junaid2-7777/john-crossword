@@ -18,6 +18,7 @@ from time import perf_counter
 from creator import bank, layout, policy, validation
 from news import edition as news
 from solver import reader, referee
+from tools.benchmark_study import StudyLog
 
 PRACTICE = ("2026-12-18", "2026-12-19", "2026-12-20")
 DEVELOPMENT = tuple(f"2026-12-{d}" for d in range(11, 21))
@@ -436,6 +437,11 @@ def main():
     mode.add_argument("--write", action="store_true", help="Save docs/build/variant_counts.json")
     mode.add_argument("--check", action="store_true", help="Match the stored measurement")
     args = cli.parse_args()
+    with StudyLog("variant_study", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args, cli)
+
+
+def _execute(args, cli):
     if args.check and not args.all_development:
         saved = tuple(sorted(json.loads(REPORT.read_bytes())["days"]))
         if saved not in (PRACTICE, DEVELOPMENT):
@@ -454,6 +460,7 @@ def main():
         sys.stdout.buffer.write(data)
     print("Pairs", sum(v["selected"] for v in result["days"].values()), file=sys.stderr)
     print("Seconds", round(perf_counter() - start, 3), file=sys.stderr)
+    return result
 
 
 if __name__ == "__main__":

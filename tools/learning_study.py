@@ -14,6 +14,7 @@ from engine.delivery import pretty, write
 from engine.edition import Edition
 from engine.library import DEVELOPMENT, LAYOUTS, Library
 from news.edition import digest
+from tools.benchmark_study import StudyLog
 
 ROOT = Path(__file__).resolve().parents[1] / "docs" / "build"
 BLOCKS = {"design": DEVELOPMENT[5:], "confirmation": DEVELOPMENT[:5]}
@@ -204,6 +205,11 @@ def main():
     )
     action.add_argument("--check", action="store_true", help="compare saved evidence with a fresh run")
     args = parser.parse_args()
+    with StudyLog("learning_study", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args)
+
+
+def _execute(args):
     path = ROOT / f"learning_{args.block}.json"
     result = study(args.block)
     print(result["comparison"])
@@ -212,6 +218,7 @@ def main():
     if args.check and result != json.loads(path.read_bytes()):
         raise ValueError(f"Result differs from {path.name}")
     print(f"Study digest  {digest(result)}")
+    return result
 
 
 if __name__ == "__main__":

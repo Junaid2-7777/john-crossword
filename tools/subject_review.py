@@ -9,6 +9,7 @@ from pathlib import Path
 
 from news import topics
 from news.edition import ROOT, digest, load
+from tools.benchmark_study import StudyLog
 
 DOCS = ROOT / "docs" / "build"
 CODES = {"sports": "S", "entertainment": "E", "current_affairs": "C", "other": "O"}
@@ -185,6 +186,11 @@ def main():
     parser.add_argument("--original", type=Path, help="Also check an archived original data directory")
     parser.add_argument("--check", action="store_true", help="Check the published tables as well")
     args = parser.parse_args()
+    with StudyLog("subject_review", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args)
+
+
+def _execute(args):
     marks = json.loads((DOCS / "subject_marks.json").read_text(encoding="utf-8"))
     verify(marks, args.data, args.original)
     output = tables(marks["items"])
@@ -193,6 +199,23 @@ def main():
         if not all(t in report for t in output):
             raise ValueError("Different published review totals")
     print("\n\n".join(output))
+
+    def scores(group, version):
+        return {
+            "count": len(group),
+            "both_primary": matches(group, version, alternates=False)[2],
+            "both_including_alternates": matches(group, version, alternates=True)[2],
+        }
+
+    sample = [row for row in marks["items"] if row["sampled"]]
+    changed = [row for row in marks["items"] if row["changed"]]
+    return {
+        "packet_digest": PACKET,
+        "tables_digest": digest(output),
+        "sampled": scores(sample, "new"),
+        "changed_before": scores(changed, "old"),
+        "changed_after": scores(changed, "new"),
+    }
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS
 from tools import scale_report as scale
+from tools.benchmark_study import StudyLog
 
 LABELS = {
     "full_direct": "Full text, direct",
@@ -318,17 +319,23 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true", help="verify both saved outputs")
     args = parser.parse_args(argv)
     try:
-        report = study()
-        files = {"breakdown.json": delivery.pretty(report), "breakdown.md": describe(report).encode()}
-        for name, data in files.items():
-            path = scale.DOCS / name
-            if args.write:
-                delivery.write(path, data)
-            elif path.read_bytes().replace(b"\r\n", b"\n") != data:
-                raise ValueError(f"Recomputed analysis differs from {name}")
-        print("PASS", report["digest"])
+        with StudyLog("learning_breakdown", vars(args), enabled=__name__ == "__main__") as log:
+            log.result = _execute(args)
     except (LookupError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
+
+
+def _execute(args):
+    report = study()
+    files = {"breakdown.json": delivery.pretty(report), "breakdown.md": describe(report).encode()}
+    for name, data in files.items():
+        path = scale.DOCS / name
+        if args.write:
+            delivery.write(path, data)
+        elif path.read_bytes().replace(b"\r\n", b"\n") != data:
+            raise ValueError(f"Recomputed analysis differs from {name}")
+    print("PASS", report["digest"])
+    return report
 
 
 if __name__ == "__main__":

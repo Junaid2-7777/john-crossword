@@ -1,0 +1,367 @@
+"""Exercise the command boundaries with fake study results and an in-memory recording spy."""
+
+import json
+import unittest
+from unittest.mock import Mock, patch
+
+from news.edition import digest
+from tests import test_player
+from tools import (
+    benchmark_study,
+    editorial_review,
+    history_audit,
+    learning_breakdown,
+    learning_study,
+    prefix_study,
+    reading_study,
+    scale_report,
+    study_index,
+    subject_review,
+    ten_day_study,
+    variant_study,
+    wording_review,
+)
+
+
+def _historical_report():
+    scale = scale_report
+    side = {"mean_distance": 0.25, "all_in_band_rate": 0.5}
+    summary = {
+        "pairs": 10,
+        "trials": 2,
+        "completed_trials": 2,
+        "actual_plays": 30,
+        "matched": {"pairs": 8, "adaptive": side, "control": side},
+        "pairs_by_date": dict.fromkeys(scale.DEVELOPMENT, 1),
+        "blocks": [{"dates": block, "matched": {"pairs": 4}} for block in scale.BLOCKS],
+        "unique_puzzles": {"combined": 10},
+        "unique_answer_sets": 10,
+        "exposure": {"top_answers": ["PRIVATE"]},
+    }
+    days = {
+        day: {"edition_digest": digest(day), "bank_digest": digest([day])} for day in scale.DEVELOPMENT
+    }
+    runs = {
+        budget: {
+            "id": "ref-" + scale._key(budget),
+            "config": scale._schedule(budget),
+            "summary": summary,
+            "coverage": {"days": days, "articles": 100},
+            "pairs": 10,
+            "plays": 30,
+            "attempts": 240,
+        }
+        for budget in scale.BUDGETS
+    }
+    return scale._sealed(
+        {
+            "format": 1,
+            "revision": "revised",
+            "engine": scale.REVISED,
+            "identity": digest("fixture"),
+            "reader": scale.READER,
+            "search": scale.SEARCH,
+            "runs": runs,
+        }
+    )
+
+
+class StudyLoggingTests(unittest.TestCase):
+    def setUp(self):
+        self.factory = self.enterContext(patch.object(benchmark_study, "_ledger"))
+        self.add = self.factory.return_value.add
+        self.enterContext(patch("builtins.print"))
+
+    def events(self):
+        return [call.args for call in self.add.call_args_list]
+
+    def test_only_standalone_commands_open_a_ledger_and_each_run_has_its_own_key(self):
+        commands = [
+            (learning_study, ["design"]),
+            (reading_study, ["--require-all", "--write"]),
+            (variant_study, ["--all-development"]),
+            (ten_day_study, ["--write"]),
+            (prefix_study, []),
+            (history_audit, ["--fetch"]),
+        ]
+        for module, args in commands:
+            with (
+                self.subTest(module=module.__name__),
+                patch("sys.argv", ["tool", *args]),
+                patch.object(module, "_execute", return_value={}),
+            ):
+                self.factory.reset_mock()
+                module.main()
+                self.factory.assert_not_called()
+                with patch.object(module, "__name__", "__main__"):
+                    module.main()
+                    module.main()
+                rows = self.events()
+                self.assertEqual([event for _, event, _ in rows], ["study-start", "study"] * 2)
+                self.assertEqual(len({key for key, _, _ in rows}), 4)
+                self.assertEqual(len({row["run_id"] for _, _, row in rows}), 2)
+                self.assertEqual({row["tool"] for _, _, row in rows}, {module.__name__.split(".")[-1]})
+
+    def test_ten_day_logs_the_existing_checkpoints_before_finishing(self):
+        def trial(editions, offset, totals, exceptions):
+            totals.update(actual_plays=3, actual_attempts=12)
+            return [{} for _ in editions], str(offset)
+
+        with (
+            patch.object(ten_day_study, "__name__", "__main__"),
+            patch.object(ten_day_study, "Library") as factory,
+            patch.object(ten_day_study, "TRIALS", 17),
+            patch.object(ten_day_study, "_trial", side_effect=trial),
+            patch.object(ten_day_study, "_summarize", return_value={}),
+            patch.object(ten_day_study, "markdown", return_value="synthetic"),
+            patch.object(ten_day_study, "save"),
+            patch("sys.argv", ["study", "--write"]),
+        ):
+            lib = factory.return_value
+            lib.code = {"digest": ten_day_study.ENGINE}
+            lib.days = ten_day_study.DEVELOPMENT
+            lib.settings = ten_day_study.SEARCH
+            lib.identity.return_value = "fixture"
+            ten_day_study.main()
+        rows = self.events()
+        progress = [row for _, event, row in rows if event == "study-progress"]
+        self.assertEqual([row["done"] for row in progress], [1, 8, 16, 17])
+        self.assertEqual([row["actual_attempts"] for row in progress], [12, 96, 192, 204])
+        self.assertEqual(len({key for key, _, _ in rows}), len(rows))
+        self.assertEqual(len({row["run_id"] for _, _, row in rows}), 1)
+        self.assertEqual(rows[-1][1], "study")
+        self.assertEqual(rows[-1][2]["result"]["actual_plays"], 51)
+
+    def test_successful_replay_is_verification_and_a_mismatch_fails(self):
+        report = {"totals": {"04:30": {"clean": 2}}}
+        payload = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
+        with (
+            patch.object(prefix_study, "__name__", "__main__"),
+            patch.object(prefix_study, "study", return_value=report),
+            patch.object(prefix_study, "REPORT") as source,
+            patch("sys.argv", ["tool", "--check"]),
+        ):
+            source.read_bytes.side_effect = [payload, b"changed"]
+            prefix_study.main()
+            with self.assertRaises(SystemExit):
+                prefix_study.main()
+        rows = self.events()
+        self.assertEqual(
+            [event for _, event, _ in rows],
+            ["study-start", "verification", "study-start", "study-failed"],
+        )
+        self.assertTrue(all(row["mode"] == "check" for _, _, row in rows))
+        self.assertEqual(rows[1][2]["report_digest"], digest(report))
+        self.assertEqual(rows[1][2]["result"], report)
+
+    def test_failure_and_interrupt_propagate_without_recording_paths_or_error_text(self):
+        with (
+            patch.object(learning_study, "__name__", "__main__"),
+            patch("sys.argv", ["PRIVATE", "confirmation"]),
+            patch.object(learning_study, "study", side_effect=[OSError("PRIVATE"), KeyboardInterrupt]),
+        ):
+            with self.assertRaisesRegex(OSError, "PRIVATE"):
+                learning_study.main()
+            with self.assertRaises(KeyboardInterrupt):
+                learning_study.main()
+        rows = self.events()
+        failures = [row for _, event, row in rows if event == "study-failed"]
+        self.assertEqual([r["error_type"] for r in failures], ["OSError", "KeyboardInterrupt"])
+        self.assertEqual(failures[0]["options"]["block"], "confirmation")
+        self.assertNotIn("PRIVATE", json.dumps(rows))
+
+    def test_reports_keep_their_original_digest_but_omit_examples_and_unlisted_settings(self):
+        report = {
+            "examples": {"clue": "PRIVATE"},
+            "totals": {"pairs": 7},
+            "path": "PRIVATE",
+            "settings": {"search": {"max_nodes": 500, "path": "PRIVATE"}, "account": "PRIVATE"},
+        }
+        with benchmark_study.StudyLog("variant_study", {"token": "PRIVATE"}, enabled=True) as log:
+            log.result = report
+        row = self.events()[-1][2]
+        self.assertEqual(
+            row["result"], {"totals": {"pairs": 7}, "settings": {"search": {"max_nodes": 500}}}
+        )
+        self.assertEqual(row["report_digest"], digest(report))
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
+        with patch.object(benchmark_study, "_MAX_RESULT", 32):
+            item = benchmark_study._evidence("prefix_study", {"days": list(range(35)), "totals": {}})
+        self.assertEqual(item["omitted_for_size"], ["days"])
+        self.assertEqual(item["result"], {"totals": {}})
+
+    def test_unavailable_ledger_prevents_unrecorded_runs_and_preserves_original_errors(self):
+        with (
+            patch.object(prefix_study, "__name__", "__main__"),
+            patch.object(prefix_study, "_execute") as execute,
+            patch("sys.argv", ["tool"]),
+        ):
+            self.add.side_effect = OSError("ledger unavailable")
+            with self.assertRaisesRegex(OSError, "ledger unavailable"):
+                prefix_study.main()
+            execute.assert_not_called()
+            self.add.side_effect = [True, OSError("ledger unavailable")]
+            execute.side_effect = KeyboardInterrupt
+            with self.assertLogs(level="ERROR"), self.assertRaises(KeyboardInterrupt):
+                prefix_study.main()
+
+    def test_manual_probe_logs_counts_and_timing_only(self):
+        pack = {"articles": [], "digest": "fixture", "counts": {}}
+        with (
+            patch("news.edition.load", return_value=pack),
+            patch.object(test_player, "project", return_value={"reading": []}),
+            patch.object(test_player.reader, "index_reading"),
+            patch.object(test_player, "prepare", return_value=Mock(play=Mock(return_value=True))),
+            patch.object(test_player, "play", return_value=True),
+        ):
+            test_player.practice_probe(repeats=1)
+        rows = self.events()
+        self.assertEqual([event for _, event, _ in rows], ["study-start", "study"])
+        result = rows[-1][2]["result"]
+        self.assertEqual(result["repeats"], 1)
+        self.assertEqual(result["retrieval"]["own"]["headline"]["correct"], 0)
+        self.assertEqual(set(result["seconds"]), set(test_player.PERSONAS))
+
+    def test_derived_commands_keep_verification_and_analysis_separate_from_trials(self):
+        commands = [
+            (scale_report, ["revised", "--check"], "verification", {"runs": {}}),
+            (learning_breakdown, ["--write"], "evidence", {"source": {"records_digest": "fixture"}}),
+            (study_index, ["--check"], "verification", {"runs": {}, "reports": {}}),
+            (subject_review, ["--data", "PRIVATE", "--original", "PRIVATE"], "evidence", {}),
+            (wording_review, ["--check"], "verification", {}),
+            (editorial_review, ["--reveal"], "verification", {}),
+        ]
+        for module, args, event, report in commands:
+            with (
+                self.subTest(module=module.__name__),
+                patch("sys.argv", ["tool", *args]),
+                patch.object(module, "_execute", return_value=report) as execute,
+            ):
+                self.factory.reset_mock()
+                module.main()
+                self.factory.assert_not_called()
+                with patch.object(module, "__name__", "__main__"):
+                    module.main()
+                    execute.side_effect = KeyboardInterrupt
+                    with self.assertRaises(KeyboardInterrupt):
+                        module.main()
+                rows = self.events()
+                self.assertEqual(
+                    [e for _, e, _ in rows],
+                    [event + "-start", event, event + "-start", event + "-failed"],
+                )
+                self.assertNotIn("PRIVATE", json.dumps(rows))
+
+    def test_report_output_is_byte_identical_with_or_without_logging(self):
+        report = {"digest": digest("report"), "source": {"records_digest": digest("source")}}
+        with (
+            patch.object(learning_breakdown, "study", return_value=report),
+            patch.object(learning_breakdown, "describe", return_value="PRIVATE"),
+            patch.object(learning_breakdown.delivery, "write") as write,
+        ):
+            learning_breakdown.main(["--write"])
+            expected = write.call_args_list.copy()
+            self.assertEqual(len(expected), 2)
+            write.reset_mock()
+            with patch.object(learning_breakdown, "__name__", "__main__"):
+                learning_breakdown.main(["--write"])
+            self.assertEqual(write.call_args_list, expected)
+        self.assertEqual(self.events()[-1][2]["report_digest"], digest(report))
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
+
+    def test_review_output_never_copies_source_text_to_the_ledger(self):
+        row = {
+            "date": "2026-12-11",
+            "id": "1A",
+            "letters": 4,
+            "clue": "PRIVATE",
+            "answer": "PRIVATE",
+            "rule": "PRIVATE",
+            "article_id": "PRIVATE",
+            "span": {"field": "body", "start": 1, "end": 5},
+            "excerpt": "PRIVATE",
+            "url": "PRIVATE",
+        }
+        with (
+            patch.object(editorial_review, "__name__", "__main__"),
+            patch.object(editorial_review, "sheet", return_value=[row]),
+            patch.object(editorial_review, "sys") as output,
+            patch("sys.argv", ["editorial_review", "--reveal"]),
+        ):
+            editorial_review.main()
+            self.assertIn(b"PRIVATE", output.stdout.buffer.write.call_args.args[0])
+        self.assertEqual(self.events()[-1][2]["result"]["slots"], 1)
+        self.assertNotIn("PRIVATE", json.dumps(self.events()))
+
+    def test_blind_reviews_keep_counts_and_exclude_reviewer_comments_and_paths(self):
+        item = {
+            "item": 1,
+            "sampled": False,
+            "changed": True,
+            "old": "sports",
+            "new": "other",
+            "original": {"answer": "PRIVATE"},
+            "revision": {"answer": "PRIVATE"},
+            "A": {"primary": "O", "alternate": "-", "flag": "-", "reason": "PRIVATE"},
+            "B": {"primary": "O", "alternate": "-", "flag": "-", "reason": "PRIVATE"},
+        }
+        for module, verify, args in (
+            (subject_review, "verify", ["--data", "PRIVATE", "--original", "PRIVATE"]),
+            (wording_review, "verify_sheets", []),
+        ):
+            with (
+                patch.object(module, "__name__", "__main__"),
+                patch.object(module, "DOCS") as docs,
+                patch.object(module, verify),
+                patch.object(module, "tables", return_value=["PRIVATE"]),
+                patch("sys.argv", ["review", *args]),
+                patch("sys.stdout"),
+            ):
+                docs.__truediv__.return_value.read_text.return_value = json.dumps({"items": [item]})
+                module.main()
+        rows = self.events()
+        self.assertEqual(rows[1][2]["result"]["changed_after"]["both_primary"], 1)
+        self.assertEqual(rows[1][2]["result"]["changed_before"]["both_primary"], 0)
+        self.assertEqual(rows[3][2]["result"]["revision"]["both_clear"], 1)
+        self.assertNotIn("PRIVATE", json.dumps(rows))
+
+    def test_historical_report_import_validates_offline_and_retries_are_idempotent(self):
+        seen = {}
+
+        def append(key, event, data):
+            if key in seen:
+                self.assertEqual(seen[key], (event, data))
+                return False
+            seen[key] = event, data
+            return True
+
+        ledger = Mock()
+        ledger.add.side_effect = append
+        record = benchmark_study.import_scale_report
+        with (
+            patch.object(scale_report, "TRIALS", 2),
+            patch.object(scale_report, "Library") as library,
+            patch.object(scale_report, "_journal") as journal,
+        ):
+            report = _historical_report()
+            self.assertTrue(record(report, ledger=ledger))
+            self.assertFalse(record(report, ledger=ledger))
+            self.assertTrue(record(report, checked=True, ledger=ledger))
+            self.assertTrue(record(report, checked=True, ledger=ledger, invocation_id="PRIVATE"))
+            with self.assertRaises(ValueError):
+                record({**report, "digest": "tampered"}, ledger=ledger)
+            malformed = _historical_report()
+            malformed["runs"]["full"]["coverage"]["articles"] = "PRIVATE"
+            del malformed["digest"], malformed["content_digest"]
+            with self.assertRaisesRegex(ValueError, "numerical"):
+                record(scale_report._sealed(malformed), ledger=ledger)
+            library.assert_not_called()
+            journal.assert_not_called()
+            self.factory.assert_not_called()
+        self.assertEqual(
+            [event for event, _ in seen.values()], ["evidence", "verification", "verification"]
+        )
+        self.assertNotIn("PRIVATE", json.dumps(seen))
+        for _, data in seen.values():
+            self.assertEqual(data["result"]["budgets"]["full"]["fixed"], 0.25)
+            self.assertEqual(data["report_digest"], digest(report))

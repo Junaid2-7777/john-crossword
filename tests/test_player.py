@@ -295,6 +295,13 @@ class RefereeTests(unittest.TestCase):
 
 def practice_probe(repeats=2500):
     """Optional local practice benchmark. No automatic downloads or formal days."""
+    from tools.benchmark_study import StudyLog
+
+    with StudyLog("practice_probe", {"repeats": repeats}, enabled=True) as log:
+        log.result = _practice_probe(repeats)
+
+
+def _practice_probe(repeats):
     from news.edition import build, load
 
     try:
@@ -324,8 +331,10 @@ def practice_probe(repeats=2500):
             if direct and (detail := next((q for u in units if (q := mask(u, answer))), None)):
                 cases.append((article["topic"], answer, direct, detail))
                 break
-    print("Practice words", len(cases), Counter(t for t, *_ in cases))
+    by_topic = Counter(t for t, *_ in cases)
+    print("Practice words", len(cases), by_topic)
     results = Counter()
+    seconds = {}
     puzzle, invented = fixture()
     for persona in PERSONAS:
         view = project(puzzle, articles, persona)
@@ -343,10 +352,25 @@ def practice_probe(repeats=2500):
         for _ in range(repeats):
             if prepared.play(puzzle) != expected:
                 raise AssertionError("Prepared play differs from the fresh process")
-        print(persona, repeats, "repeats in", round(perf_counter() - start, 3), "s")
+        seconds[persona] = round(perf_counter() - start, 3)
+        print(persona, repeats, "repeats in", seconds[persona], "s")
+    retrieval = {}
     for group in ("own", "other"):
+        retrieval[group] = {}
         for source in ("headline", "sentence"):
-            print(group, source, {k: results[group, source, k] for k in ("correct", "wrong", "blank")})
+            row = {k: results[group, source, k] for k in ("correct", "wrong", "blank")}
+            retrieval[group][source] = row
+            print(group, source, row)
+    return {
+        "date": "2026-12-18",
+        "edition_digest": pack["digest"],
+        "articles": len(articles),
+        "cases": len(cases),
+        "cases_by_topic": by_topic,
+        "retrieval": retrieval,
+        "repeats": repeats,
+        "seconds": seconds,
+    }
 
 
 if __name__ == "__main__":

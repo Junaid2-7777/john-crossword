@@ -17,6 +17,7 @@ from engine.library import DEVELOPMENT, ROOT, Library
 from news.acquire import canonical
 from news.edition import digest
 from tools import release
+from tools.benchmark_study import StudyLog
 
 # Fixed independently of the paths and defaults used for subsequent releases.
 BASELINE = "5092a96c7cf1843067fd949ba3e6cc93e82af90061f61df2f0b220767016b6f4"
@@ -689,6 +690,12 @@ def compare_registered(baseline, revised, registered):
 
 
 def run(revision, *, write):
+    options = {"revision": revision, "write": write, "check": not write}
+    with StudyLog("scale_report", options, enabled=__name__ == "__main__") as log:
+        log.result = _execute(revision, write=write)
+
+
+def _execute(revision, *, write):
     path = DOCS / f"scale_{revision}.json"
     if revision in {"revised", "registered"}:
         original = json.loads((DOCS / "scale_baseline.json").read_bytes())
@@ -715,6 +722,7 @@ def run(revision, *, write):
                     continue
             raise ValueError(f"Reconstructed evidence differs from {file.name}")
     print("PASS", revision, result["content_digest"])
+    return result
 
 
 def main(argv=None):

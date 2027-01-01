@@ -14,6 +14,7 @@ from engine.library import LAYOUT_SEED, LAYOUTS, SEARCH_NODES
 from news import edition
 from news.acquire import IST, save
 from news.topics import CORE
+from tools.benchmark_study import StudyLog
 
 DAYS = tuple(f"2026-12-{number}" for number in range(11, 21))
 CUTS = ("04:00", "04:30", "04:45", "04:50", "05:00", "05:15", "05:30", "07:00")
@@ -173,6 +174,11 @@ def main():
     action.add_argument("--write", action="store_true", help="update the public aggregate report")
     action.add_argument("--check", action="store_true", help="compare with the published counts")
     args = parser.parse_args()
+    with StudyLog("prefix_study", vars(args), enabled=__name__ == "__main__") as log:
+        log.result = _execute(args)
+
+
+def _execute(args):
     start = perf_counter()
     report = study()
     for cutoff, counts in report["totals"].items():
@@ -186,6 +192,7 @@ def main():
     if args.check and data != REPORT.read_bytes().replace(b"\r\n", b"\n"):
         raise SystemExit(f"Reconstructed counts differ from {REPORT.name}")
     print(f"{len(CUTS) * len(DAYS)} date/time cases in {perf_counter() - start:.2f} seconds")
+    return report
 
 
 if __name__ == "__main__":
