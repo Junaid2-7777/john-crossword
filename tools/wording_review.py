@@ -39,12 +39,14 @@ def verify_packet(items):
             raise ValueError(f"Changed ratings from reader {reader}")
 
 
-def verify_sheets(data):
+def verify_sheets(data, *, library=None):
     items = data["items"]
     verify_packet(items)
     # Only dates in the verified blind packet can be opened.
     articles = {
-        day: {article["id"]: article for article in load(day)["articles"]}
+        day: library.day(day).articles
+        if library is not None
+        else {article["id"]: article for article in load(day)["articles"]}
         for day in sorted({row["date"] for row in items})
     }
     for label, (masked, revealed) in SHEETS.items():
@@ -70,6 +72,7 @@ def verify_sheets(data):
             raise ValueError(f"Changed {label} masked sheet")
         if digest(sheet) != revealed:
             raise ValueError(f"Changed {label} evidence")
+    return articles
 
 
 def clear(rows):

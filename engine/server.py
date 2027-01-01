@@ -36,6 +36,7 @@ from . import (
     studies,
     transfer,
     verification,
+    wording,
 )
 from .delivery import pretty
 from .history import ACTIVE, History
@@ -501,7 +502,12 @@ class App:
                 if query.get("format") == "display":
                     return Reply(_display_numbers(entries[0]))
                 return Reply(entries[0])
-        if path in {"/api/results", "/api/results/studies.json", "/api/results/transfer.json"}:
+        if path in {
+            "/api/results",
+            "/api/results/studies.json",
+            "/api/results/transfer.json",
+            "/api/results/wording.json",
+        }:
             public = (
                 {"experiments": [], "files": []}
                 if self.included == set()
@@ -516,6 +522,14 @@ class App:
                 return _download(self._transfer, "transfer.json")
             if verified:
                 public["transfer"] = {k: v for k, v in self._transfer.items() if k != "rows"}
+            if not path.endswith("/studies.json"):
+                reviews = wording.load(self.library, self.store, public["experiments"])
+                if path.endswith("/wording.json"):
+                    if not reviews:
+                        raise LookupError("Verified wording records are unavailable")
+                    return _download(reviews, "wording.json")
+                if reviews:
+                    public["wording"] = reviews
             tables = studies.load(self.library, public["experiments"])
             if tables:
                 public["studies"] = tables

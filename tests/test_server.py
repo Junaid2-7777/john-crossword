@@ -135,6 +135,15 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(self.request(path), example)
             self.assertEqual(self.request("/api/results")["studies"], example)
 
+    def test_wording_download_matches_only_the_included_reviews(self):
+        path = "/api/results/wording.json"
+        self.request(path, expected=404)
+        self.assertNotIn("wording", self.request("/api/results"))
+        example = {"revision": [{"clue": "An example"}]}
+        with patch.object(server.wording, "load", return_value=example):
+            self.assertEqual(self.request(path), example)
+            self.assertEqual(self.request("/api/results")["wording"], example)
+
     def test_results_never_list_local_runs_or_read_an_arbitrary_file(self):
         with patch.object(server.results, "overview", return_value={"experiments": [], "files": []}):
             self.assertEqual(self.request("/api/results"), {"experiments": [], "files": []})
