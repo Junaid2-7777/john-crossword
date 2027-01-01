@@ -25,7 +25,7 @@ from news.acquire import canonical
 from news.edition import digest
 from solver.referee import PERSONAS, project
 
-from . import decision, formal, jobs, results
+from . import decision, formal, jobs, results, studies
 from .delivery import pretty
 from .history import ACTIVE, History
 from .library import ROOT, TRAINING, Library
@@ -384,10 +384,20 @@ class App:
             )
         if path == "/api/bootstrap":
             return Reply(self.bootstrap())
-        if path == "/api/results":
-            if self.included == set():
-                return Reply({"experiments": [], "files": []})
-            return Reply(results.overview(self.library, self.store))
+        if path in {"/api/results", "/api/results/studies.json"}:
+            public = (
+                {"experiments": [], "files": []}
+                if self.included == set()
+                else results.overview(self.library, self.store)
+            )
+            tables = studies.load(self.library, public["experiments"])
+            if tables:
+                public["studies"] = tables
+            if path.endswith("/studies.json"):
+                if not tables:
+                    raise LookupError("Verified study tables are unavailable")
+                return _download(tables, "studies.json")
+            return Reply(public)
         if m := re.fullmatch(r"/api/results/([a-zA-Z0-9_-]+\.[a-z]+)", path):
             content, mime = results.download(self.library, self.store, m[1])
             return Reply(content, mime, name=m[1])

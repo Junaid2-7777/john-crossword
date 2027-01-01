@@ -6,6 +6,8 @@ import {
 import { useState } from "react";
 import type { Config, Kind, Row, Summary, View } from "@/lib/model";
 import { PEOPLE } from "@/lib/model";
+import type { Studies } from "@/lib/studies";
+import { StudyExplorer } from "./studies";
 import { href, KIND, n, pct, PERSON, target, useApp, useData, when } from "@/lib/local";
 import { Disclosure, Empty, Fingerprint, ReaderIcon, Remote } from "./ui";
 
@@ -14,7 +16,7 @@ export type Experiment = {
   id: string; kind: Kind; config: Config; plays: number; attempts: number; total: number;
   articles: number; summary: Summary; rows: Row[]; receipt: Receipt | null; send_date: string | null;
 };
-export type Overview = { experiments: Experiment[]; files: string[] };
+export type Overview = { experiments: Experiment[]; files: string[]; studies?: Studies };
 
 function Visit({ exp, view, name }: { exp: Experiment; view: View; name: string }) {
   const { show } = useApp();
@@ -198,6 +200,7 @@ function Contents({ data }: { data: Overview }) {
   const pages = [
     { name: "Evaluation", visible: data.experiments.some(e => e.kind !== "suite"), view: <Evaluation data={data} /> },
     { name: "Benchmarks", visible: suites.length > 0, view: <Budgets suites={suites} /> },
+    { name: "Studies", visible: !!data.studies, view: data.studies && <StudyExplorer value={data.studies} /> },
     { name: "Files", visible: data.files.length > 0 || data.experiments.some(e => e.kind === "training"), view: <Files data={data} /> },
   ].filter(t => t.visible);
   const [index, select] = useState(0);

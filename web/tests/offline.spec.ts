@@ -424,6 +424,61 @@ test("included results match the saved experiments, metrics and verified files",
     await sheet.getByText("Counts and settings", { exact: true }).click();
     await fit();
   }
+  if (overview.studies) {
+    const studies = overview.studies;
+    await tab("Studies");
+    const panel = sheet.locator(".explore-study");
+    await expect(panel.getByRole("heading", { name: "What if learning continued?" })).toBeVisible();
+    const choices = ["Continue vs freeze", "Continue vs restart", "Freeze vs fixed"] as const;
+    for (const [i, key] of (["AB", "AC", "BD"] as const).entries()) {
+      await tab(choices[i]);
+      const pair = studies.ten.contrasts[key];
+      await expect(panel.locator(".study-delta b").last()).toContainText(pair.mean_distance_delta.toFixed(3));
+      const dates = panel.getByRole("group", { name: "Distance change by date" }).getByRole("button");
+      await expect(dates).toHaveCount(Object.keys(pair.by_date).length);
+      await dates.last().click();
+      await expect(dates.last()).toHaveAttribute("aria-pressed", "true");
+    }
+    await fit();
+    await tab("By date");
+    await expect(panel.locator(".changes button")).toHaveCount(8);
+    await tab("Readers");
+    await expect(panel.locator(".changes button")).toHaveCount(3);
+    await panel.locator(".changes button").last().click();
+    await expect(panel.locator("td.inside").last()).toHaveText(
+      studies.breakdown.readers.current_affairs_fan.adaptive.in_band.toLocaleString("en-US"));
+    await fit();
+    await tab("Five rates");
+    await expect(panel.locator(".changes button")).toHaveCount(5);
+    await panel.locator(".changes button").last().click();
+    await expect(panel.locator("tbody td").last()).toHaveText(
+      studies.breakdown.forecast.groups.headline_indirect.updated_brier_all_rounds?.toFixed(5) ?? "No attempts");
+    await fit();
+    await tab("More news");
+    await expect(panel.locator("blockquote")).toHaveText(studies.reading.example.clue);
+    await panel.getByRole("button", { name: "Sports", exact: true }).click();
+    await expect(panel.locator(".inside").last()).toHaveText(
+      String(studies.reading.totals.full.sports_fan.in_band));
+    await fit();
+    await tab("Clue swap");
+    await expect(panel.locator("blockquote")).toHaveText([
+      studies.variants.example.arms.indirect.clue, studies.variants.example.arms.direct.clue,
+    ]);
+    await fit();
+    await tab("Revisions");
+    await panel.getByRole("button", { name: "Up to 100" }).click();
+    await expect(panel.locator("table").first().locator("tbody td").last()).toHaveText(
+      studies.revisions.registered["100"].learning.toFixed(3));
+    await panel.getByText("Inputs and distinct decisions", { exact: true }).click();
+    await panel.getByText("Check this study", { exact: true }).click();
+    const evidence = await request.get("/api/results/studies.json");
+    expect(evidence.status()).toBe(200);
+    expect(evidence.headers()["content-disposition"]).toContain("studies.json");
+    expect(await evidence.json()).toEqual(studies);
+    await fit();
+  } else {
+    await expect(sheet.getByRole("button", { name: "Studies", exact: true })).toHaveCount(0);
+  }
   if (overview.files.length) {
     await tab("Files");
     for (const file of overview.files) {

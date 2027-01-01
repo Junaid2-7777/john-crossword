@@ -95,6 +95,16 @@ class ServerTests(unittest.TestCase):
             self.request("/api/bootstrap", headers=headers, expected=403)
         self.assertEqual(self.request("/api/info")["app"], "john-crossword")
 
+    def test_study_download_requires_a_current_set_of_tables(self):
+        path = "/api/results/studies.json"
+        with patch.object(server.studies, "load", return_value=None):
+            self.request(path, expected=404)
+            self.assertNotIn("studies", self.request("/api/results"))
+        example = {"digest": "test receipt"}
+        with patch.object(server.studies, "load", return_value=example):
+            self.assertEqual(self.request(path), example)
+            self.assertEqual(self.request("/api/results")["studies"], example)
+
     def test_results_never_list_local_runs_or_read_an_arbitrary_file(self):
         with patch.object(server.results, "overview", return_value={"experiments": [], "files": []}):
             self.assertEqual(self.request("/api/results"), {"experiments": [], "files": []})

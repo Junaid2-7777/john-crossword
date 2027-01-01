@@ -1,0 +1,60 @@
+import type { Budget, Cell, PerReader, Person } from "./model";
+
+export type Revision = "baseline" | "revised" | "registered";
+type Setting = {
+  pairs: number; plays: number; attempts: number; articles: number; puzzles: number; sets: number;
+  learning: number; fixed: number; joint_learning: number; joint_fixed: number;
+};
+type Entry = { date: string; slot: string; answer: string; persona: Person; source: string };
+type Swap = {
+  totals: {
+    boards: { direct_all_in_band: number; indirect_all_in_band: number };
+    all: {
+      pairs: number; direct_hit: number; indirect_hit: number; direct_solved: number; indirect_solved: number;
+      direct_in_band: number; indirect_in_band: number; entered_band: number; left_band: number;
+    };
+  };
+  example: Entry & {
+    arms: Record<"direct" | "indirect", {
+      clue: string; score: number; attempts: { word: string; guess: string }[];
+    }>;
+  };
+};
+type Reading = {
+  totals: Record<Budget, PerReader<{
+    plays: number; solved: number; distance: number; in_band: number;
+  }> & { boards: { count: number; all_in_band: number } }>;
+  example: Entry & {
+    clue: string; scores: number[]; attempts: Record<"10" | "full", { pattern: string; guess: string } | null>;
+  };
+};
+type Band = { below: number; in_band: number; above: number; mean_distance: number };
+export type Impact = {
+  adaptive: Band; control: Band; plays: number; mean_distance_delta: number;
+};
+export type Breakdown = {
+  dates: Record<string, Impact>;
+  overall: Impact & { pairs: number; joint_gained: number; joint_lost: number };
+  readers: PerReader<Impact>; without_date_range: [number, number];
+  forecast: { matched_attempts: number; brier_delta: number; groups: Record<Cell, {
+    attempts_all_rounds: number; hits_all_rounds: number;
+    updated_brier_all_rounds: number | null; initial_brier_all_rounds: number | null; contribution: number;
+  }> };
+};
+export type Comparison = "AB" | "AC" | "BD";
+export type Arm = "A" | "B" | "C" | "D";
+type Results = { puzzles: number; mean_distance: number; joint: number; in_band: number };
+type Pair = {
+  pairs: number; changed: number; closer: number; tie: number; worse: number; mean_distance_delta: number;
+};
+export type TenDays = {
+  actual_attempts: number; actual_plays: number; unique_puzzles: number; unique_answer_sets: number;
+  trials: number; arms: Record<Arm, string>;
+  days_6_10: Record<Arm, Results>; days_7_10: Record<Arm, Results>;
+  by_date: Record<string, Record<Arm, Results>>;
+  contrasts: Record<Comparison, Pair & { by_date: Record<string, Pair> }>;
+};
+export type Studies = {
+  digest: string; variants: Swap; reading: Reading; breakdown: Breakdown; ten: TenDays;
+  revisions: Record<Revision, Record<Budget, Setting>>;
+};
