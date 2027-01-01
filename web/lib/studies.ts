@@ -54,7 +54,19 @@ export type TenDays = {
   by_date: Record<string, Record<Arm, Results>>;
   contrasts: Record<Comparison, Pair & { by_date: Record<string, Pair> }>;
 };
+type RateSet = {
+  distance: number; below: number; in_band: number; above: number; joint: number;
+  changed: number; closer: number; tied: number; worse: number; skipped?: number;
+};
+export type RateScope = {
+  decisions: number; plays: number; masks: RateSet[]; shares: Record<Cell, number>;
+};
+export type RateStudy = {
+  source: { run: string }; cells: Cell[]; first_alternative: number | null;
+  actual_plays: number; replayed_plays: number; added_plays: number; added_attempts: number;
+  overall: RateScope; dates: Record<string, RateScope>; readers: PerReader<RateScope>;
+};
 export type Studies = {
-  digest: string; variants: Swap; reading: Reading; breakdown: Breakdown; ten: TenDays;
+  digest: string; variants: Swap; reading: Reading; breakdown: Breakdown; ten: TenDays; rates?: RateStudy;
   revisions: Record<Revision, Record<Budget, Setting>>;
 };

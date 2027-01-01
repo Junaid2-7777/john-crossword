@@ -1,11 +1,11 @@
 import {
-  BookOpen, CalendarDays, Download, History, RefreshCcw, SlidersHorizontal, TextCursorInput,
+  ArrowUpRight, BookOpen, CalendarDays, Check, Download, History, RefreshCcw, SlidersHorizontal, TextCursorInput,
 } from "lucide-react";
 import { useState } from "react";
-import { CELL, n, pct, PERSON, signed, when } from "@/lib/local";
+import { CELL, href, n, pct, PERSON, signed, useApp, when } from "@/lib/local";
 import { PEOPLE, type Budget, type Cell, type Person } from "@/lib/model";
-import type { Arm, Breakdown, Comparison, Impact, Revision, Studies, TenDays } from "@/lib/studies";
-import { Disclosure, External, Fingerprint, ReaderIcon } from "./ui";
+import type { Arm, Breakdown, Comparison, Impact, RateStudy, Revision, Studies, TenDays } from "@/lib/studies";
+import { Disclosure, External, Fingerprint, ReaderIcon, Select } from "./ui";
 
 type Item = { id: string; label: string; delta: number };
 const mean = (x: number) => x.toFixed(3);
@@ -121,6 +121,96 @@ function ImpactStudy({ value }: { value: Breakdown }) {
       <p>The overall difference is {signed(all.mean_distance_delta, 3)} words per reader. Leaving out one scored date at a time
         gives {signed(value.without_date_range[0], 3)} to {signed(value.without_date_range[1], 3)}.
         This changes only the averaging. The original learning history stays in place.</p>
+    </Disclosure>
+  </>;
+}
+
+function ScoreStudy({ data }: { data: RateStudy }) {
+  const { show } = useApp();
+  const [filter, limit] = useState("all");
+  const [mask, choose] = useState(31);
+  const { cells, first_alternative: example } = data;
+  const oneReader = PEOPLE.includes(filter as Person);
+  const scope = oneReader ? data.readers[filter as Person] : data.dates[filter] ?? data.overall;
+  const { masks, decisions, plays } = scope;
+  const fixed = masks[0], active = masks[mask];
+  const change = (active.distance - fixed.distance) / plays;
+  const effects = cells.map((_, i) => {
+    const bit = 1 << i;
+    return (masks[mask | bit].distance - masks[mask & ~bit].distance) / plays;
+  });
+  // Hold the scale fixed while the switches change within this reader or date.
+  const range = Math.max(.00001, ...masks.flatMap((row, index) =>
+    cells.map((_, i) => Math.abs(row.distance - masks[index ^ (1 << i)].distance) / plays)));
+  return <>
+    <h3>Which rates changed the scores?</h3>
+    <div className="between rate-filter">
+      <Select aria-label="Decisions to compare" value={filter} onChange={e => limit(e.target.value)}>
+        <option value="all">All readers and dates</option>
+        <optgroup label="Reader">{PEOPLE.map(who =>
+          <option key={who} value={who}>{PERSON[who].name}</option>)}</optgroup>
+        <optgroup label="Practice date">{Object.keys(data.dates).sort().map(date =>
+          <option value={date} key={date}>{when(date)}</option>)}</optgroup>
+      </Select>
+      <span className="quiet">{n(decisions)} decisions</span>
+    </div>
+    <div className="study-delta" aria-live="polite" aria-atomic>
+      <div><small>Fixed</small><b>{(fixed.distance / plays).toFixed(4)}</b></div>
+      <div><small>Selected</small><b>{(active.distance / plays).toFixed(4)}</b></div>
+      <div className={change < 0 ? "better" : change > 0 ? "worse" : ""}>
+        <small>Change</small><b>{signed(change, 4)}</b>
+      </div>
+    </div>
+    <p className="quiet">Mean words outside 5–6 per reader. Lower is better. Every setting uses recorded plays.</p>
+    <div className="between score-preset">
+      <h4>Use learned rates</h4>
+      <div className="segment" role="group" aria-label="Study rate preset">
+        <button aria-pressed={mask === 0} onClick={() => choose(0)}>None</button>
+        <button aria-pressed={mask === 31} onClick={() => choose(31)}>All</button>
+      </div>
+    </div>
+    <div className="score-switches changes" role="group" aria-label="Learned rates in comparison">
+      {cells.map((key, i) => {
+        const on = !!(mask & (1 << i)), delta = effects[i];
+        return <button type="button" key={key} role="switch" aria-label={CELL[key]} aria-checked={on}
+          aria-description={`Turning on this rate changes mean distance by ${signed(delta, 4)} words.`}
+          className={delta < 0 ? "down" : delta ? "up" : ""} onClick={() => choose(mask ^ (1 << i))}>
+          <span>{CELL[key]}</span>
+          <span className="change-track" aria-hidden="true"><i style={{ width: pct(Math.abs(delta) / (range * 2), 4) }} /></span>
+          <strong>{signed(delta, 4)}</strong>
+          <span aria-hidden="true" className="toggle-lamp">{on && <Check />}</span>
+        </button>;
+      })}
+    </div>
+    <p className="quiet">Each bar measures the change from off to on with the other four switches as shown.</p>
+    <div className="study-detail" aria-live="polite">
+      <h4>{oneReader ? "In range" : "All three in range"} on {n(active.joint)} of {n(decisions)} puzzles</h4>
+      <table>
+        <thead><tr><th>Scores</th><th>0–4</th><th>5–6</th><th>7–8</th></tr></thead>
+        <tbody>{[fixed, active].map((row, i) => <tr key={i}>
+          <th>{i ? "Selected" : "Fixed"}</th><td>{n(row.below)}</td>
+          <td className="inside">{n(row.in_band)}</td><td>{n(row.above)}</td>
+        </tr>)}</tbody>
+      </table>
+      <p>{n(active.changed)} {active.changed === 1 ? "puzzle" : "puzzles"} changed. Distance fell
+        on {n(active.closer)} {active.closer === 1 ? "decision" : "decisions"}, held on {n(active.tied)} and rose on {n(active.worse)}.</p>
+    </div>
+    {example && <a className="text-action" href={href("learning", { run: data.source.run, position: example })}
+      onClick={() => show(null)}>Inspect the first choice with three or more puzzles<ArrowUpRight /></a>}
+    <Disclosure title="Average across all 120 switch orders">
+      <p>Start with the fixed puzzle and turn on the rates one at a time. Average each rate’s change across
+        every order. The five numbers add up to the change from none to all before rounding.</p>
+      <table>
+        <thead><tr><th>Learned rate</th><th>Mean change</th></tr></thead>
+        <tbody>{cells.map(key => <tr key={key}><th>{CELL[key]}</th><td>{signed(scope.shares[key] / (120 * plays), 5)}</td></tr>)}</tbody>
+      </table>
+    </Disclosure>
+    <Disclosure title="Where the scores come from">
+      <p>All 32 settings use the same options and earlier history from the full-reading run.
+        Different choices can change the grid as well as the clues. Only the original learner updates the next day.</p>
+      <p>Across the study, {n(data.replayed_plays)} reader sessions repeated the original pairs including round one.
+        Other settings added {n(data.added_plays)} plays and {n(data.added_attempts)} attempts.
+        Identical choices within a decision share three plays.</p>
     </Disclosure>
   </>;
 }
@@ -282,19 +372,24 @@ const commands = {
 };
 export function StudyExplorer({ value }: { value: Studies }) {
   const [key, select] = useState<(typeof topics)[number][0]>("ten");
+  const [measure, setMeasure] = useState<"score" | "forecast">("score");
+  const scores = key === "rates" && measure === "score" && value.rates;
   return <>
     <div className="study-menu" role="group" aria-label="Practice study">
       {topics.map(([id, label, Icon]) => <button type="button" key={id} aria-pressed={key === id}
         onClick={() => select(id)}><Icon />{label}</button>)}
     </div>
     <section className="study-block explore-study" key={key}>
+      {key === "rates" && value.rates && <Switch name="Rate comparison" selected={measure}
+        onChange={setMeasure} items={[["score", "Reader scores"], ["forecast", "Prediction error"]]} />}
       {key === "ten" ? <Continuation value={value.ten} /> : key === "days" ? <ImpactStudy value={value.breakdown} /> :
-        key === "rates" ? <ForecastStudy value={value.breakdown.forecast} /> : key === "clues" ? <ClueSwap value={value.variants} /> :
+        scores ? <ScoreStudy data={scores} /> : key === "rates" ? <ForecastStudy value={value.breakdown.forecast} /> :
+          key === "clues" ? <ClueSwap value={value.variants} /> :
           key === "news" ? <MoreNews value={value.reading} /> : <Versions data={value.revisions} />}
       <Disclosure title="Check this study">
         <p>The studies use the same ten practice dates, 11–20 December. They are separate from the required five updates and the three final puzzles.</p>
         <p>From the repository root, run</p>
-        <code>python -B -m tools.{commands[key]} --check</code>
+        <code>python -B -m tools.{scores ? "rate_study" : commands[key]} --check</code>
         <Fingerprint label="Study index" text={value.digest} />
         <a href="/api/results/studies.json" className="text-action" download><Download />Study tables · JSON</a>
       </Disclosure>

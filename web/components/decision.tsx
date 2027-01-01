@@ -1,7 +1,7 @@
 import { ArrowRight, Check, SlidersHorizontal, Split } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { CELL, n, pathFor, pct, PERSON, useApp, useData, when } from "@/lib/local";
+import { CELL, n, pathFor, pct, PERSON, target, useApp, useData, when } from "@/lib/local";
 import { PEOPLE, type Cell, type Replay, type Scores, type Word } from "@/lib/model";
 import { cells } from "./board";
 import { Disclosure, Drawer, Fingerprint, ReaderIcon, Remote } from "./ui";
@@ -12,6 +12,7 @@ export type Decision = {
   enabled: number; smallest: number[];
   boards: Record<string, { grid: string[]; layout_id: string; words: Word[]; crossings: number }>;
   picks: { id: string; loss: number; expected: Scores }[];
+  measured?: { scores: Scores[]; boards: number; attempts: number; digest: string };
 };
 
 function DecisionBody({ data, trace }: { data: Decision; trace: Replay }) {
@@ -31,6 +32,7 @@ function DecisionBody({ data, trace }: { data: Decision; trace: Replay }) {
   const least = groups.filter((_, i) => !!(smallest[0] & 1 << i)).length;
   const counts = Object.keys(boards).length;
   const original = matchesSaved ? trace : matchesInitial ? trace.control : undefined;
+  const scores = data.measured?.scores[mask] ?? original?.metrics.solved;
   const active = groups.filter((_, i) => !!(mask & 1 << i)).length;
   const diff = matchesInitial ? "Same choice as the control." : changed.length === 0 ? "Different layout" : [
     added > 0 && `${added} new answer${added !== 1 ? "s" : ""}`,
@@ -58,12 +60,15 @@ function DecisionBody({ data, trace }: { data: Decision; trace: Replay }) {
         {PEOPLE.map(who => <div key={who} className="decision-reader">
           <span><ReaderIcon who={who} />{PERSON[who].label}</span>
           <b>{chosen.expected[who].toFixed(2)}</b>
-          <span>{original?.metrics.solved[who] ?? <span aria-label="Unplayed">—</span>}</span>
+          <span className={scores && target(scores[who]) ? "score-hit" : undefined}>
+            {scores?.[who] ?? <span aria-label="Unplayed">—</span>}
+          </span>
         </div>)}
         <div className="between"><span>Forecast loss</span><b>{chosen.loss.toFixed(4)}</b></div>
       </div>
       <div className="decision-diff">{matchesInitial ? <Check /> : <Split />}
-        <span>{diff}{!matchesInitial && " vs control."} {!original && "No plays recorded here."}</span>
+        <span>{diff}{!matchesInitial && " vs control."} {!scores && "No plays recorded here."}
+          {data.measured && " All 32 settings have recorded scores."}</span>
       </div>
     </div>
     <div className="between rate-head">
@@ -112,6 +117,11 @@ function DecisionBody({ data, trace }: { data: Decision; trace: Replay }) {
       <p>{active} of {groups.length} groups use the rates from before this round. The rest use their starting rates. The counts above exclude the starting values and this round’s own guesses.</p>
       <p>The engine compared {n(data.combination_count)} clue combinations under every rate setting. Lower forecast loss is better. The highlighted letters belong to new or reworded answers.</p>
       <p>Scores only appear when a puzzle matches a saved play. These switches never change your history, run new players or affect later rounds.</p>
+      {data.measured && <>
+        <p>The readers played {n(data.measured.boards)} distinct puzzles here and made {n(data.measured.attempts)} attempts.
+          Settings that chose the same puzzle share its scores.</p>
+        <Fingerprint label="Measured choices" text={data.measured.digest} />
+      </>}
       <Fingerprint label="Layout sample" text={data.sample_digest} />
     </Disclosure>
   </section>;

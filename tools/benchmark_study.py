@@ -27,7 +27,7 @@ _FIELDS = {
         "unique_puzzles unique_answer_sets shared_1_5 days_6_10 days_7_10 by_date contrasts"
     ),
     "rate_study": (
-        "source cells reader_order trials replayed_plays replayed_attempts added_plays "
+        "source cells reader_order trials first_alternative replayed_plays replayed_attempts added_plays "
         "added_attempts actual_plays actual_attempts table_digest overall dates readers digest"
     ),
     "prefix_study": "settings totals days",

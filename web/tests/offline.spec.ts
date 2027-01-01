@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Overview } from "../components/results";
+import type { Decision } from "../components/decision";
 import type { Reading } from "../components/reading";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -495,6 +496,36 @@ test("included results match the saved experiments, metrics and verified files",
       studies.breakdown.readers.current_affairs_fan.adaptive.in_band.toLocaleString("en-US"));
     await fit();
     await tab("Five rates");
+    if (studies.rates) {
+      const { overall, readers, dates } = studies.rates;
+      const switches = panel.getByRole("switch");
+      await expect(switches).toHaveCount(5);
+      const selection = panel.locator(".study-delta b").nth(1);
+      await panel.getByRole("button", { name: "None", exact: true }).click();
+      let current = 0;
+      for (let i = 0; i < 32; i++) {
+        // Adjacent Gray codes differ in a single switch. Check every combination once.
+        const next = i ^ (i >> 1);
+        if (i) await switches.nth(Math.log2(current ^ next)).click();
+        current = next;
+        const row = overall.masks[current];
+        await expect(selection).toHaveText((row.distance / overall.plays).toFixed(4));
+        await expect(panel.locator("td.inside").last()).toHaveText(row.in_band.toLocaleString("en-US"));
+      }
+      await panel.getByRole("button", { name: "All", exact: true }).click();
+      const pick = panel.getByRole("combobox", { name: "Decisions to compare" });
+      for (const [key, group] of Object.entries({ ...readers, ...dates })) {
+        await pick.selectOption(key);
+        await expect(selection).toHaveText((group.masks[31].distance / group.plays).toFixed(4));
+      }
+      await pick.selectOption("all");
+      await panel.getByText("Average across all 120 switch orders").click();
+      await expect(panel.locator("details[open] tbody tr")).toHaveCount(5);
+      const audit = await new AxeBuilder({ page }).include("dialog")
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(audit.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+      await tab("Prediction error");
+    }
     await expect(panel.locator(".changes button")).toHaveCount(5);
     await panel.locator(".changes button").last().click();
     await expect(panel.locator("tbody td").last()).toHaveText(
@@ -561,4 +592,30 @@ test("included results match the saved experiments, metrics and verified files",
   await page.getByRole("button", { name: "How it works", exact: true }).click();
   await page.getByRole("button", { name: "Study results and files" }).click();
   await expect(sheet).toBeVisible();
+  const rates = overview.studies?.rates;
+  if (rates?.first_alternative) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await tab("Studies");
+    await tab("Five rates");
+    const position = rates.first_alternative;
+    await sheet.getByRole("link", { name: /Inspect the first choice/ }).click();
+    await expect(sheet).toHaveCount(0);
+    const captured = page.waitForResponse(r => r.url().endsWith(`/rounds/${position}/rates`));
+    await page.getByRole("button", { name: "Try the rates" }).click();
+    const data: Decision = await (await captured).json();
+    expect(data.measured?.scores).toHaveLength(32);
+    expect(data.measured?.boards).toBeGreaterThanOrEqual(3);
+    const panel = page.getByRole("dialog", { name: "What shaped this puzzle?" });
+    const alternative = data.picks.findIndex(({ id }, i) =>
+      !(i & ~data.enabled) && id !== data.picks[0].id && id !== data.picks[31].id);
+    expect(alternative).toBeGreaterThan(0);
+    await panel.getByRole("button", { name: "Initial", exact: true }).click();
+    for (let i = 0; i < 5; i++) {
+      if (alternative & (1 << i)) await panel.getByRole("switch").nth(i).click();
+    }
+    await expect(panel.getByText("Alternative puzzle")).toBeVisible();
+    await expect(panel.locator(".decision-reader > span:last-child")).toHaveText(
+      PEOPLE.map(who => String(data.measured!.scores[alternative][who])));
+    await expect(panel.locator(".decision-diff")).toContainText("All 32 settings have recorded scores");
+  }
 });

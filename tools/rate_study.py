@@ -173,6 +173,7 @@ def _compute(library, source, package, log, *, measure, resume, progress=print):
         progress(f"Resuming after {len(saved) // 4:,} trials verified from benchmarks.json")
     counts = Counter(replayed_plays=0, replayed_attempts=0, added_plays=0, added_attempts=0)
     stats = Totals()
+    first_alternative = None
     cache, batch, output = {}, [], io.BytesIO()
     started = monotonic()
     for trial, headers in zip(range(trials), _frames(package), strict=True):
@@ -189,6 +190,8 @@ def _compute(library, source, package, log, *, measure, resume, progress=print):
         for header, row in zip(headers[1:], rows, strict=True):
             rate_scores.endpoints(header, row)
             _, _, groups, outcomes = row
+            if first_alternative is None and len(outcomes) >= 3:
+                first_alternative = header["position"]
             stats.add(header["date"], groups, outcomes)
             counts["added_plays"] += len(outcomes) * len(PERSONAS) - header["plays"]
             counts["added_attempts"] += sum(o[3] for o in outcomes) - header["attempts"]
@@ -215,6 +218,7 @@ def _compute(library, source, package, log, *, measure, resume, progress=print):
         "cells": list(policy.CELLS),
         "reader_order": list(PERSONAS),
         "trials": trials,
+        "first_alternative": first_alternative,
         **counts,
         "actual_plays": counts["replayed_plays"] + counts["added_plays"],
         "actual_attempts": counts["replayed_attempts"] + counts["added_attempts"],
