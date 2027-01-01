@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowRight, BookOpen, Check, Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { human, n, pathFor, useApp, useData, when } from "@/lib/local";
+import { human, n, pathFor, useApp, useData, usePageVisible, when } from "@/lib/local";
 import type { Result } from "@/lib/model";
 import { cells, longId, path } from "./board";
 import { Disclosure, Drawer, Fingerprint, IconButton, Problem, Remote, TopicName } from "./ui";
@@ -29,6 +29,7 @@ export function Construction({ result, close }: { result: Result; close: () => v
 
 function PlacementPlayer({ trace, result, close }: { trace: Placement; result: Result; close: () => void }) {
   const { open, mark } = useApp();
+  const visible = usePageVisible();
   const { choice, puzzle } = result;
   const { steps } = trace;
   const [animate, play] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -48,13 +49,13 @@ function PlacementPlayer({ trace, result, close }: { trace: Placement; result: R
   const between = steps[at].node - (at ? steps[at - 1].node : 0) - 1;
   const alternate = choice.selection.runner_up;
   useEffect(() => {
-    if (!animate) return;
+    if (!animate || !visible) return;
     const timer = setTimeout(() => {
       if (last) play(false);
       else step(i => i + 1);
     }, last ? 450 : 1850);
     return () => clearTimeout(timer);
-  }, [animate, at, last]);
+  }, [animate, at, last, visible]);
 
   function jump(next: number) {
     play(false); step(Math.max(0, Math.min(steps.length - 1, next)));

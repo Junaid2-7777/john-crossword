@@ -96,6 +96,34 @@ test("replay follows each reader and steps through the saved attempts", async ({
   }
 });
 
+test("a running replay waits while help, grid search or the source is open", async ({ page, saved }) => {
+  await page.clock.install();
+  await page.goto("/#replay/" + saved.mark);
+  const attempt = page.getByRole("region", { name: "Current attempt" });
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Restart replay" }).click();
+  await page.getByLabel("Playback speed").selectOption("0.5");
+  await page.getByRole("button", { name: "Play replay" }).click();
+  await expect(attempt).toContainText("Attempt 1 of");
+  await page.getByRole("button", { name: "How it works" }).click();
+  await expect(dialog).toBeVisible();
+  await page.clock.fastForward(5000);
+  await page.keyboard.press("Escape");
+  await expect(attempt).toContainText("Attempt 1 of");
+  await page.getByRole("button", { name: "Grid search" }).click();
+  const source = dialog.getByRole("button", { name: "Source article" });
+  await expect(source).toBeVisible();
+  await page.clock.fastForward(5000);
+  await source.click();
+  await expect(dialog).toBeVisible();
+  await expect(source).toHaveCount(0);
+  await page.clock.fastForward(5000);
+  await page.keyboard.press("Escape");
+  await expect(attempt).toContainText("Attempt 1 of");
+  await page.clock.fastForward(4500);
+  await expect(attempt).toContainText("Attempt 2 of");
+});
+
 test("grid construction puts each word on the exact saved squares in search order", async ({ page, saved }) => {
   await page.goto("/#replay/" + saved.mark);
   const drawer = page.getByRole("dialog", { name: "How the grid was built" });
@@ -543,8 +571,9 @@ test("source highlights keep code-point offsets after an emoji", async ({ page, 
   await expect.poll(() => article.locator("[data-source-range]").textContent()).toBe(original.excerpt);
 });
 
-test("learning shows the recorded counts and per-reader forecast", async ({ page, saved }) => {
+test("learning shows the recorded counts and per-reader forecast", async ({ page, saved, request }) => {
   const { trace } = saved;
+  const { rules } = await get<Boot>(request, "/api/bootstrap");
   await page.goto("/");
   await nav(page, "Learning").click();
   await expect(page.getByRole("heading", { name: "Prediction and play" })).toBeVisible();
@@ -563,7 +592,43 @@ test("learning shows the recorded counts and per-reader forecast", async ({ page
       .toHaveText(forecast.expected_solved.toFixed(2));
     await expect(page.getByText("Actual solves").locator("..").getByRole("definition"))
       .toHaveText(String(trace.metrics.solved[who]));
+    const chart = page.getByRole("group", { name: "Probabilities by solved count" });
+    const bars = chart.getByRole("button");
+    const actual = trace.metrics.solved[who];
+    await expect(bars).toHaveCount(9);
+    await expect(bars.nth(actual)).toHaveAttribute("aria-pressed", "true");
+    const prior = trace.choice.frozen_forecast[who].distribution;
+    const peak = Math.max(...forecast.distribution, ...prior);
+    const changed = prior.some((v, i) => Math.abs(v - forecast.distribution[i]) > 1e-12);
+    const heights = await bars.locator("span i").evaluateAll(nodes =>
+      nodes.map(el => parseFloat((el as HTMLElement).style.height)));
+    const ticks = await bars.locator("em").evaluateAll(nodes =>
+      nodes.map(el => parseFloat((el as HTMLElement).style.bottom)));
+    expect(ticks.length).toBe(changed ? 9 : 0);
+    for (const [i, v] of forecast.distribution.entries()) {
+      expect(heights[i]).toBeCloseTo(100 * v / peak, 3);
+      if (changed) expect(ticks[i]).toBeCloseTo(100 * prior[i] / peak, 3);
+    }
+    await page.getByText("How was this chance calculated?", { exact: true }).click();
+    const sequence = page.getByRole("list", { name: "Forecast sequence" });
+    await bars.first().click();
+    await expect(sequence.getByRole("listitem")).toHaveText(forecast.order.map((id, i) =>
+      id + (i < rules.limits[who] ? "Miss" : "Untried")));
+    const next = page.getByRole("button", { name: "Less likely sequence" });
+    await expect(next).toBeDisabled();
+    await bars.nth(5).click();
+    await next.click();
+    await expect(page.getByText(/^Sequence 2 of /)).toBeVisible();
+    await page.getByRole("button", { name: "More likely sequence" }).click();
+    await bars.last().click();
+    await expect(sequence.getByRole("listitem")).toHaveText(forecast.order.map(id => id + "Hit"));
+    await expect(next).toBeDisabled();
+    await page.getByRole("button", { name: "Actual " + actual, exact: true }).click();
+    await expect(bars.nth(actual)).toHaveAttribute("aria-pressed", "true");
   }
+  const audit = await new AxeBuilder({ page }).include(".forecast")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
 });
 
 test("run history filters the saved run, downloads its rows and returns to replay", async ({ page, saved }) => {

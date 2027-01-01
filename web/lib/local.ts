@@ -117,10 +117,20 @@ export function useData<T>(url: string | null, revision?: number | string) {
 export type Overlay = "start" | "help" | "pick" | "live" | "engine" | "results" | "benchmarks" | null;
 export type App = ReturnType<typeof useLocation> & {
   boot: Boot; runs: Run[]; live: Live | null; run?: Run; busy: boolean; offline: boolean;
+  covered: boolean;
   show: (o: Overlay) => void; open: (s: SourceRef) => void;
   start: (spec: RunSpec) => Promise<void>; control: (id: string, action: Action) => Promise<void>;
 };
 export const Workspace = createContext<App | null>(null);
+function watchVisibility(changed: () => void) {
+  document.addEventListener("visibilitychange", changed);
+  return () => document.removeEventListener("visibilitychange", changed);
+}
+
+export function usePageVisible() {
+  return useSyncExternalStore(watchVisibility, () => !document.hidden, () => false);
+}
+
 export function useApp() {
   const value = useContext(Workspace);
   if (!value) throw new Error("Open this tool inside John Crossword");

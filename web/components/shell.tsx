@@ -187,7 +187,8 @@ function Dashboard({ boot }: { boot: Boot }) {
     show(o);
   }
   const titles = { start: "Run tests", help: "How it works", engine: "About this engine", live: "Run progress", pick: "Choose a puzzle", results: "Study results", benchmarks: "Benchmark log" };
-  return <Workspace.Provider value={{ ...route, boot, runs, live, run, busy, show: panel, offline, open, start, control }}>
+  return <Workspace.Provider value={{ ...route, boot, runs, live, run, busy, covered: !!(overlay || source),
+    show: panel, offline, open, start, control }}>
     <Header />
     <Viewport view={view} key={view}>
       {boot.warnings?.map(item => <Problem key={item}>{item}</Problem>)}

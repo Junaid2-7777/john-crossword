@@ -60,6 +60,13 @@ the active and frozen estimates **for the same selected clues**, including every
 probability, forecast order, probabilities of 0–8 solves, expected solves, expected
 distance, stop probability and probability of reaching the band.
 
+In Learning, select a reader and a score to inspect all hit and miss sequences
+that lead to it. The browser [enumerates the branches](../../web/lib/probability.ts)
+independently of the creator's dynamic program. It checks every score probability,
+the total, both expectations and the band and stop probabilities against the saved
+values before showing the chart. Dark marks use the initial rates on these clues
+in their own forecast order. The separate control can select a different puzzle.
+
 ## After three completed plays
 
 [Independent replay](../../creator/validation.py) checks the actual attempts against

@@ -8,6 +8,7 @@ import { CELLS, PEOPLE } from "@/lib/model";
 import { CELL, go, href, n, pct, PERSON, signed, useApp, useData, when } from "@/lib/local";
 import { PuzzleTitle } from "./puzzle";
 import { ExploreRates } from "./decision";
+import { ScoreForecast } from "./forecast";
 import { Inputs } from "./runs";
 import { Disclosure, Fingerprint, OpenLink, ReaderIcon, Remote } from "./ui";
 
@@ -183,12 +184,13 @@ function Rates({ data }: { data: Replay }) {
 }
 
 function Prediction({ trace }: { trace: Replay }) {
+  const { boot } = useApp();
   const { choice, metrics } = trace;
   const [who, select] = useState(PEOPLE[0] as typeof PEOPLE[number]);
   const forecast = choice.forecast[who];
   return <div className="forecast">
     <h3>Prediction and play</h3>
-    <div className="forecast-buttons">{PEOPLE.map(id => <button key={id} title={PERSON[id].label} aria-pressed={id === who} onClick={() => select(id)}>
+    <div className="forecast-buttons">{PEOPLE.map(id => <button key={id} className={id} title={PERSON[id].label} aria-pressed={id === who} onClick={() => select(id)}>
       <ReaderIcon who={id} /><span>{PERSON[id].label}</span></button>)}</div>
     <dl className="facts">
       <div><dt>Expected solves</dt><dd>{forecast.expected_solved.toFixed(2)}</dd></div>
@@ -196,6 +198,8 @@ function Prediction({ trace }: { trace: Replay }) {
       <div><dt>Chance of 5–6</dt><dd>{pct(forecast.in_band_probability, 1)}</dd></div>
       <div><dt>Chance of stopping</dt><dd>{pct(forecast.stop_probability, 1)}</dd></div>
     </dl>
+    <ScoreForecast key={who} current={forecast} initial={choice.frozen_forecast[who]}
+      actual={metrics.solved[who]} limit={boot.rules.limits[who]} />
     <Disclosure title="Estimated hits and observed outcomes">
       <p>Sorted in forecast order. The reader independently chose what to attempt and when.</p>
       <table><thead><tr><th>Entry</th><th>Chance</th><th>Step</th><th>Result</th></tr></thead>

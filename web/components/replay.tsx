@@ -4,7 +4,7 @@ import {
   Grid2X2Plus, ListChecks, Pause, Play, RotateCcw, SkipBack, SkipForward, X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CELL, href, n, pathFor, pct, PERSON, target, useApp, useData } from "@/lib/local";
+import { CELL, href, n, pathFor, pct, PERSON, target, useApp, useData, usePageVisible } from "@/lib/local";
 import { CELLS, PEOPLE, type Move, type Person, type Replay, type Result, type Word } from "@/lib/model";
 import { Board, cells, directionFocus, longId, path, type BoardCell } from "./board";
 import { ExploreRates } from "./decision";
@@ -266,7 +266,8 @@ function Stage({ trace, control, who, setWho, blocked }: {
 }
 
 function Round({ trace }: { trace: Replay }) {
-  const { mark, reader } = useApp();
+  const { mark, reader, covered } = useApp();
+  const visible = usePageVisible();
   const [who, setWho] = useState<Person>(reader ?? "sports_fan");
   const [building, build] = useState(false);
   const control = !!mark.control;
@@ -278,7 +279,8 @@ function Round({ trace }: { trace: Replay }) {
         <Grid2X2Plus />Grid search
       </button>
     </PuzzleTitle>
-    <Stage key={control ? "control" : "adaptive"} trace={trace} control={control} who={who} setWho={setWho} blocked={building} />
+    <Stage key={control ? "control" : "adaptive"} trace={trace} control={control} who={who} setWho={setWho}
+      blocked={building || covered || !visible} />
     {building && <Construction result={control ? trace.control! : trace} close={() => build(false)} />}
   </>;
 }
