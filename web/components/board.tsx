@@ -43,11 +43,11 @@ export function Board({ info, word, cursor, letters, bad, good, revealed, onPick
         bad?.has(index) && "incorrect", good?.has(index) && "correct", revealed?.has(index) && "shown"]
         .filter(Boolean).join(" ");
       const entries = slots.map(longId).join(", ");
-      const text = `Row ${cell.r + 1}, column ${cell.c + 1}, ${entries}, ${letter || "empty"}${bad?.has(index) ? ", incorrect" : ""}`;
+      const text = `${number ? number + " " : ""}${letter || "Empty"}, row ${cell.r + 1}, column ${cell.c + 1}, ${entries}${bad?.has(index) ? ", incorrect" : ""}`;
       return <button type="button" key={index} aria-label={text} aria-pressed={selected}
         tabIndex={index === focusAt ? 0 : -1} data-index={index}
         className={classes} onClick={() => onPick(cell)}>
-        {number && <span className="number" aria-hidden="true">{number}</span>}
+        {number && <span className="number" aria-hidden="true">{number}</span>}{" "}
         {letter && <span className={last && selected ? "letter ink-in" : "letter"}
           style={{ "--at": (word.endsWith("A") ? cell.c : cell.r) } as CSSProperties}
           key={letter + (selected ? word : "")} aria-hidden="true">{letter}</span>}

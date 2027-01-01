@@ -5,6 +5,13 @@
   .reader-tabs button { padding: 17px 18px; }
 }
 
+a.text-action, button.text-action, .downloads a, footer button, footer a { min-height: 28px; }
+footer a { display: inline-flex; align-items: center; }
+@media (max-width: 620px) and (min-height: 541px) {
+  .page-replay .studio:not(.solve-mode) .board-column { width: min(100%, max(270px, 41.5svh)); }
+  .move-actions .text-action, .clues .text-action { min-height: 36px; }
+}
+
 @media (max-width: 780px) {
   .page-replay .reader-heading h2 { display: none; }
   .page-replay .reader-heading { margin-top: 0; }

@@ -16,9 +16,10 @@ function Readers({ who, select, result }: { who: Person; select: (id: Person) =>
     {PEOPLE.map(id => {
       const score = result.metrics.solved[id];
       return <button key={id} className={id} aria-pressed={who === id} type="button" onClick={() => select(id)}
-        aria-label={`${PERSON[id].name}, ${score} solved out of 8${target(score) ? ", in target" : ""}`}>
-        <span className="reader-title"><ReaderIcon who={id} /><span>{PERSON[id].label}</span></span>
-        <span className="reader-result"><strong>{score}<small> / 8</small></strong>
+        aria-label={`${PERSON[id].label} ${score} / 8${target(score) ? " In range" : ""}`}
+        aria-description={`${PERSON[id].name} solved ${score} of 8`}>
+        <span className="reader-title"><ReaderIcon who={id} /><span>{PERSON[id].label}</span></span>{" "}
+        <span className="reader-result"><strong>{score}<small> / 8</small></strong>{" "}
           {target(score) && <span className="in-range"><Check />In range</span>}
         </span>
         <span className="reader-meter" aria-hidden="true">{Array.from({ length: 8 }, (_, i) =>
@@ -184,7 +185,7 @@ export function Stage({ trace, control = false }: { trace: Replay; control?: boo
           <div className="chapters" role="group" aria-label="Jump to an entry">
             {ordered.map((entry, i) => <button type="button" key={entry.id}
               onClick={() => jump(i)}
-              aria-current={i === index ? "step" : undefined} aria-label={`${moves[i] ? "Attempt " + (i + 1) : "Skipped"} · ${longId(entry.id)}`}
+              aria-current={i === index ? "step" : undefined} aria-label={`${moves[i] ? "Attempt " + (i + 1) : "Skipped"} · ${entry.id} (${longId(entry.id)})`}
               className={`chapter ${i <= index ? (moves[i]?.hit ? "hit" : moves[i] ? "miss" : "") : ""}`}
               title={`${longId(entry.id)} · ${entry.clue}`}>
               {entry.id}{i <= index && moves[i] && (moves[i].hit ? <Check /> : <X />)}
