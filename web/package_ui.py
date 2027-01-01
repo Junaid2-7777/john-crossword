@@ -42,7 +42,9 @@ def main():
         if not src.is_file() or src.is_symlink():
             continue
         key = src.relative_to(OUTPUT).as_posix()
-        if key in {"index.html", "john.svg", "404.html"} or (
+        # The loopback server handles unknown URLs itself. Next's unused 404
+        # export can shuffle its duplicate page titles between builds.
+        if key in {"index.html", "john.svg"} or (
             key.startswith("_next/static/") and src.suffix in {".js", ".css", ".woff2", ".svg"}
         ):
             assets[key] = src.read_bytes()
