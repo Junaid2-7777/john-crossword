@@ -22,7 +22,7 @@ The saved editions, linguistic analysis, clue banks, player, icons and fonts are
 | **Run tests** | Choose a practice puzzle or up to 100,000 five-day trials. Change the reading budget, layout sample and search interval. Pause, save or resume a job. |
 | **Runs · Results · News** | Compare the saved studies, inspect a paired control, export records or jump to the article behind a clue. |
 
-**Practice release.** The ten December practice editions contain 3,178 complete reports and 884,754 body words. Training, independent follow-up and final results appear only after publication. See the [practice schedule](docs/build/scale.md) for reading budgets and selection rules.
+**Practice release.** The ten December practice editions contain 3,178 complete reports and 884,754 body words. Training, independent follow-up and final results appear only after publication.
 
 ## How it learns
 
@@ -34,6 +34,18 @@ A sports reader can read a match report. A film reader may know only the headlin
 4. **Update from attempts.** Add each hit and miss to its group. Untried entries add nothing. The next puzzle uses the updated rates. The control keeps the original rates on the same news and layout pool.
 
 A simulated reader can exploit repeated wording and miss a paraphrase a person would understand. Repeated trials on a date explore more puzzle choices. They do not create more independent dates.
+
+## What changed in practice
+
+The [three practice runs](docs/build/scale_registered.md) cover 90,000 five-day trials and 2,229,804 reader plays. The table uses only the final engine with full reading. Both creators started with the same puzzle in each trial. In rounds two through five they chose from the same options on the same dates.
+
+| After the first update | Learning | Fixed |
+| --- | ---: | ---: |
+| Puzzles where all three readers hit the target | 15,694 / 40,000 | 3,204 / 40,000 |
+| Average words outside the target per reader | 0.299 | 0.794 |
+| Clues left untried after stopping | 4,058 | 1,897 |
+
+Learning moved the average closer and more than doubled the number of untried clues. The [reader breakdown](docs/build/breakdown.md) shows a particular risk for entertainment fans. Their scores fell below five on 5,287 more occasions. The [practice schedule](docs/build/scale.md) explains the reading budgets, repeated news dates and when matching choices share a play.
 
 ## Repeat a practice run
 

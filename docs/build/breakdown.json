@@ -1,0 +1,406 @@
+{
+  "dates": {
+    "2026-12-12": {
+      "adaptive": {
+        "above": 1103,
+        "below": 3856,
+        "excess": 1103,
+        "in_band": 10041,
+        "mean_distance": 0.42546666666666666,
+        "shortfall": 5279
+      },
+      "changed": 4415,
+      "control": {
+        "above": 4199,
+        "below": 1582,
+        "excess": 4406,
+        "in_band": 9219,
+        "mean_distance": 0.42393333333333333,
+        "shortfall": 1953
+      },
+      "distance_change": 23,
+      "joint_both": 120,
+      "joint_gained": 514,
+      "joint_lost": 315,
+      "mean_distance_delta": 0.0015333333333333334,
+      "pairs": 5000,
+      "plays": 15000
+    },
+    "2026-12-13": {
+      "adaptive": {
+        "above": 2610,
+        "below": 2644,
+        "excess": 2869,
+        "in_band": 9746,
+        "mean_distance": 0.4026,
+        "shortfall": 3170
+      },
+      "changed": 1576,
+      "control": {
+        "above": 3238,
+        "below": 2580,
+        "excess": 4009,
+        "in_band": 9182,
+        "mean_distance": 0.4759333333333333,
+        "shortfall": 3130
+      },
+      "distance_change": -1100,
+      "joint_both": 1243,
+      "joint_gained": 422,
+      "joint_lost": 62,
+      "mean_distance_delta": -0.07333333333333333,
+      "pairs": 5000,
+      "plays": 15000
+    },
+    "2026-12-14": {
+      "adaptive": {
+        "above": 4445,
+        "below": 1130,
+        "excess": 4680,
+        "in_band": 9425,
+        "mean_distance": 0.39166666666666666,
+        "shortfall": 1195
+      },
+      "changed": 4485,
+      "control": {
+        "above": 7699,
+        "below": 186,
+        "excess": 9109,
+        "in_band": 7115,
+        "mean_distance": 0.6196666666666667,
+        "shortfall": 186
+      },
+      "distance_change": -3420,
+      "joint_both": 43,
+      "joint_gained": 686,
+      "joint_lost": 41,
+      "mean_distance_delta": -0.228,
+      "pairs": 5000,
+      "plays": 15000
+    },
+    "2026-12-15": {
+      "adaptive": {
+        "above": 3062,
+        "below": 839,
+        "excess": 3209,
+        "in_band": 11099,
+        "mean_distance": 0.2739333333333333,
+        "shortfall": 900
+      },
+      "changed": 4201,
+      "control": {
+        "above": 6550,
+        "below": 307,
+        "excess": 7516,
+        "in_band": 8143,
+        "mean_distance": 0.5234666666666666,
+        "shortfall": 336
+      },
+      "distance_change": -3743,
+      "joint_both": 585,
+      "joint_gained": 1486,
+      "joint_lost": 398,
+      "mean_distance_delta": -0.24953333333333333,
+      "pairs": 5000,
+      "plays": 15000
+    },
+    "2026-12-17": {
+      "adaptive": {
+        "above": 4339,
+        "below": 732,
+        "excess": 4603,
+        "in_band": 9929,
+        "mean_distance": 0.3589333333333333,
+        "shortfall": 781
+      },
+      "changed": 4952,
+      "control": {
+        "above": 11413,
+        "below": 0,
+        "excess": 15790,
+        "in_band": 3587,
+        "mean_distance": 1.0526666666666666,
+        "shortfall": 0
+      },
+      "distance_change": -10406,
+      "joint_both": 2,
+      "joint_gained": 716,
+      "joint_lost": 2,
+      "mean_distance_delta": -0.6937333333333333,
+      "pairs": 5000,
+      "plays": 15000
+    },
+    "2026-12-18": {
+      "adaptive": {
+        "above": 1648,
+        "below": 966,
+        "excess": 1703,
+        "in_band": 12386,
+        "mean_distance": 0.18566666666666667,
+        "shortfall": 1082
+      },
+      "changed": 5000,
+      "control": {
+        "above": 12118,
+        "below": 20,
+        "excess": 17201,
+        "in_band": 2862,
+        "mean_distance": 1.1481333333333332,
+        "shortfall": 21
+      },
+      "distance_change": -14437,
+      "joint_both": 39,
+      "joint_gained": 3116,
+      "joint_lost": 11,
+      "mean_distance_delta": -0.9624666666666667,
+      "pairs": 5000,
+      "plays": 15000
+    },
+    "2026-12-19": {
+      "adaptive": {
+        "above": 2453,
+        "below": 455,
+        "excess": 2594,
+        "in_band": 12092,
+        "mean_distance": 0.20626666666666665,
+        "shortfall": 500
+      },
+      "changed": 4969,
+      "control": {
+        "above": 11963,
+        "below": 2,
+        "excess": 17059,
+        "in_band": 3035,
+        "mean_distance": 1.1374666666666666,
+        "shortfall": 3
+      },
+      "distance_change": -13968,
+      "joint_both": 108,
+      "joint_gained": 3006,
+      "joint_lost": 62,
+      "mean_distance_delta": -0.9312,
+      "pairs": 5000,
+      "plays": 15000
+    },
+    "2026-12-20": {
+      "adaptive": {
+        "above": 415,
+        "below": 1616,
+        "excess": 415,
+        "in_band": 12969,
+        "mean_distance": 0.15073333333333333,
+        "shortfall": 1846
+      },
+      "changed": 5000,
+      "control": {
+        "above": 10314,
+        "below": 147,
+        "excess": 14338,
+        "in_band": 4539,
+        "mean_distance": 0.9668,
+        "shortfall": 164
+      },
+      "distance_change": -12241,
+      "joint_both": 100,
+      "joint_gained": 3508,
+      "joint_lost": 73,
+      "mean_distance_delta": -0.8160666666666667,
+      "pairs": 5000,
+      "plays": 15000
+    }
+  },
+  "digest": "f51172ed4963cf12a9bb51c41e1a793096112bd774f67518826a026567cdc069",
+  "forecast": {
+    "brier_delta": -0.053409902637603035,
+    "groups": {
+      "full_direct": {
+        "attempts_all_rounds": 226508,
+        "contribution": -0.003596062516734214,
+        "hits_all_rounds": 224145,
+        "initial_brier_all_rounds": 0.03473264618566386,
+        "updated_brier_all_rounds": 0.019556020219375966
+      },
+      "full_indirect": {
+        "attempts_all_rounds": 172896,
+        "contribution": -0.008099579770361987,
+        "hits_all_rounds": 161728,
+        "initial_brier_all_rounds": 0.1326423591831835,
+        "updated_brier_all_rounds": 0.08785978188330741
+      },
+      "headline_direct": {
+        "attempts_all_rounds": 414751,
+        "contribution": -0.029510410596325757,
+        "hits_all_rounds": 409109,
+        "initial_brier_all_rounds": 0.11564555868731582,
+        "updated_brier_all_rounds": 0.04762826415090039
+      },
+      "headline_indirect": {
+        "attempts_all_rounds": 219460,
+        "contribution": -0.014363906556615982,
+        "hits_all_rounds": 5837,
+        "initial_brier_all_rounds": 0.11997681177037763,
+        "updated_brier_all_rounds": 0.05740932083105112
+      },
+      "headline_partial": {
+        "attempts_all_rounds": 162317,
+        "contribution": 0.0021600568024228123,
+        "hits_all_rounds": 90006,
+        "initial_brier_all_rounds": 0.25,
+        "updated_brier_all_rounds": 0.2627213355336882
+      }
+    },
+    "matched_attempts": 955942
+  },
+  "format": 1,
+  "overall": {
+    "adaptive": {
+      "above": 20075,
+      "below": 12238,
+      "excess": 21176,
+      "in_band": 87687,
+      "mean_distance": 0.29940833333333333,
+      "shortfall": 14753
+    },
+    "changed": 34598,
+    "control": {
+      "above": 67494,
+      "below": 4824,
+      "excess": 89428,
+      "in_band": 47682,
+      "mean_distance": 0.7935083333333334,
+      "shortfall": 5793
+    },
+    "distance_change": -59292,
+    "joint_both": 2240,
+    "joint_gained": 13454,
+    "joint_lost": 964,
+    "mean_distance_delta": -0.4941,
+    "pairs": 40000,
+    "plays": 120000
+  },
+  "readers": {
+    "current_affairs_fan": {
+      "adaptive": {
+        "above": 13055,
+        "below": 1887,
+        "excess": 14001,
+        "in_band": 25058,
+        "mean_distance": 0.40195,
+        "shortfall": 2077
+      },
+      "control": {
+        "above": 30615,
+        "below": 600,
+        "excess": 45023,
+        "in_band": 8785,
+        "mean_distance": 1.1406,
+        "shortfall": 601
+      },
+      "distance_change": -29546,
+      "mean_distance_delta": -0.73865,
+      "plays": 40000
+    },
+    "entertainment_fan": {
+      "adaptive": {
+        "above": 1754,
+        "below": 8582,
+        "excess": 1791,
+        "in_band": 29664,
+        "mean_distance": 0.3111,
+        "shortfall": 10653
+      },
+      "control": {
+        "above": 15982,
+        "below": 3295,
+        "excess": 19596,
+        "in_band": 20723,
+        "mean_distance": 0.590975,
+        "shortfall": 4043
+      },
+      "distance_change": -11195,
+      "mean_distance_delta": -0.279875,
+      "plays": 40000
+    },
+    "sports_fan": {
+      "adaptive": {
+        "above": 5266,
+        "below": 1769,
+        "excess": 5384,
+        "in_band": 32965,
+        "mean_distance": 0.185175,
+        "shortfall": 2023
+      },
+      "control": {
+        "above": 20897,
+        "below": 929,
+        "excess": 24809,
+        "in_band": 18174,
+        "mean_distance": 0.64895,
+        "shortfall": 1149
+      },
+      "distance_change": -18551,
+      "mean_distance_delta": -0.463775,
+      "plays": 40000
+    }
+  },
+  "source": {
+    "bundle_digest": "c088aeca0ffbb65a7ebda77479cefd4eb162ceadebe1010ba1e0a0f7ab1aab74",
+    "config": {
+      "block": "all",
+      "blocks": [
+        [
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15"
+        ],
+        [
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20"
+        ]
+      ],
+      "budget": "full",
+      "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
+      ],
+      "kind": "suite",
+      "refresh": 25,
+      "sample_size": 16,
+      "seed": 0,
+      "trials": 10000
+    },
+    "content_digest": "db66fbfd2dd6459332c39d3cb5f4ca653afa09207db638dd6c2a6b91cdd2f2be",
+    "engine": "f356b6163c73f22fce7983e0849e39114ec86253b3fb3496228d2e4453ca3f4a",
+    "identity": "355d58c602029cdb1d62a4ab1dd4d9ae88cd35d2909df0baec72031991134ea1",
+    "reader": "da0b50811114f7e0dd0d07f2347ce80b57c134926fc66cf83fb7f12c473b3e09",
+    "records_digest": "24087aab9ed2f10e2b9665e4cef3577d0282e154a1cf4915a67e098bf17a3d0a",
+    "run": "ref-practice-full-10000"
+  },
+  "without_date": {
+    "2026-12-12": -0.5649047619047619,
+    "2026-12-13": -0.5542095238095238,
+    "2026-12-14": -0.5321142857142858,
+    "2026-12-15": -0.5290380952380952,
+    "2026-12-17": -0.4655809523809524,
+    "2026-12-18": -0.4271904761904762,
+    "2026-12-19": -0.43165714285714285,
+    "2026-12-20": -0.4481047619047619
+  },
+  "without_date_range": [
+    -0.5649047619047619,
+    -0.4271904761904762
+  ]
+}
