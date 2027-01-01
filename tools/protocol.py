@@ -200,9 +200,31 @@ def check_collection(registration, stamp):
         raise ValueError("Reserved input was collected before or at registration")
 
 
+def check_archive(registration, day, retrieved):
+    """An archive must be closed before its index is collected, even without gaps."""
+    if day == WINDOW["primary_date"]:
+        raise ValueError("The primary date requires a live inventory")
+    check_collection(registration, retrieved)
+    acquire.check_archive_date(day, retrieved)
+    if day == WINDOW["backup_date"] and _observed(retrieved) <= backup_after(registration):
+        raise ValueError("The backup index must follow the second unsuccessful inventory")
+
+
+def check_edition(registration, day, pack):
+    stamp = pack["retrieved_at"]
+    if day == WINDOW["primary_date"]:
+        check_collection(registration, stamp)
+        if pack.get("coverage_through") != stamp:
+            raise ValueError("The primary edition requires its original index cutoff")
+    else:
+        check_archive(registration, day, stamp)
+        if "coverage_through" in pack:
+            raise ValueError("A closed edition cannot use a live cutoff")
+
+
 def check_editions(registration, library, days):
     for day in days:
-        check_collection(registration, library.day(day).pack["retrieved_at"])
+        check_edition(registration, day, library.day(day).pack)
 
 
 def ensure_unopened(cache, data):
@@ -328,27 +350,43 @@ def record_window(attempts, path=None):
     return record
 
 
-def send_date(path=None):
+def _decision(path=None):
     path = COVERAGE if path is None else path
     data = _read_record(path)
     if data != _window(data["attempts"]):
         raise ValueError("Unsupported send date")
-    return data["send_date"]
+    return data
+
+
+def send_date(path=None):
+    return _decision(path)["send_date"]
 
 
 def check_inventory_times(registration):
-    for item in _read_record(COVERAGE)["attempts"]:
+    decision = _decision()
+    for item in decision["attempts"]:
         check_collection(registration, item["checked_at"])
+    return decision
+
+
+def backup_after(registration):
+    """Check the contingency before opening a backup cache or requesting a page."""
+    decision = check_inventory_times(registration)
+    if decision["send_date"] != EARLIER_SEND:
+        raise ValueError("The registered decision does not authorize the backup edition")
+    return _observed(decision["attempts"][-1]["checked_at"])
 
 
 def verify_inventory(library, send, *, registration=None):
     """The primary day must use the first eligible news snapshot and its complete search."""
-    if send_date() != send:
+    registration = verify() if registration is None else registration
+    decision = check_inventory_times(registration)
+    if decision["send_date"] != send:
         raise ValueError("Finals differ from the registered submission date")
-    check_inventory_times(verify() if registration is None else registration)
     if send == EARLIER_SEND:
+        check_editions(registration, library, (WINDOW["backup_date"],))
         return
-    inventory = _read_record(COVERAGE)["attempts"][-1]
+    inventory = decision["attempts"][-1]
     day = inventory["date"]
     pack = library.day(day).pack
     manifest = library.edition(day).manifest

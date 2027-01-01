@@ -21,6 +21,8 @@ The first column uses the pinned parser environment. Only the first column acqui
 
 On a closed date a report must have matching same-day publication and revision evidence. An indexed page that returns HTTP 404 or 410 on the complete sweep and again after all other pages is recorded with its URL, index position and both responses. Any other missing page prevents a closed edition from being sealed. Timeout, invalid response, denial of access and interrupted downloads cannot earn this exception. Late changes, duplicates and unsuitable texts have separate exclusion counts.
 
+The index of a closed date must be retrieved on a later calendar date in India. A closed edition cannot carry a live cutoff. The backup additionally requires a retrieval time after the second failed inventory. A completed archive sweep is bound to its index and edition before parsing. After an interruption the same preparation command checks cached pages against that receipt, retaining both absence checks and fetching only outstanding material. Preserve the entire private archive cache, including `closed.json`.
+
 ## Which date counts as yesterday?
 
 The primary plan assumes a **3 January 2027** submission. The live edition is therefore 2 January in India. This is a partial day at capture. It cannot describe stories published later. Each live check owns an independent index and article cache. Only page versions published and updated by that index’s actual retrieval time qualify. Missing article pages remain missing even after two absence responses.

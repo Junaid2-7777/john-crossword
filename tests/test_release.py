@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -227,12 +228,14 @@ class OfficialJournalTests(unittest.TestCase):
         audit = release.followup.run(training, [self.lib.edition(day) for day in self.days["audit"]])
         records = {"training": training, "audit": audit}
         early = "2000-01-01T00:00:00+05:30"
-        page = SimpleNamespace(pack={"retrieved_at": "2000-01-03T00:00:00+05:30"})
+        collected = "2027-01-01T00:00:00+05:30"
+        page = SimpleNamespace(pack={"retrieved_at": collected})
         registration = {"digest": "fixture", "registered_at_ist": early}
         library = SimpleNamespace(data=self.lib.data, day=lambda day: page)
         folder = self.lib.data / "results"
         folder.mkdir()
         with (
+            patch.object(protocol, "_now", return_value=datetime.fromisoformat(collected)),
             patch.object(protocol, "verify", return_value=registration),
             patch.object(protocol, "Library", return_value=library),
             patch.object(protocol, "TRAINING", tuple(training["days"])),

@@ -6,6 +6,7 @@ import json
 import tempfile
 import unittest
 from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -23,9 +24,9 @@ from tools import benchmark_study as logging
 from tools import transfer_study as study
 
 DAYS = transfer_counts.DAYS
-T0 = "2026-05-01T10:00:00+05:30"
-T1 = "2026-05-01T11:00:00+05:30"
-T2 = "2026-05-01T12:00:00+05:30"
+T0 = "2027-01-01T10:00:00+05:30"
+T1 = "2027-01-01T11:00:00+05:30"
+T2 = "2027-01-01T12:00:00+05:30"
 
 
 def _edition(day):
@@ -78,6 +79,7 @@ class TransferTests(unittest.TestCase):
             (study, "DOCS", self.docs),
             (study.acquire, "CACHE", self.root / "cache"),
             (study.acquire, "stamp", lambda: T1),
+            (study.protocol, "_now", lambda: datetime.fromisoformat(T2)),
             (logging, "_ledger", lambda: self.ledger),
             (study.protocol, "verify", lambda: self.registration),
             (study.protocol, "prerequisites", lambda *_args, **_kw: self.training),

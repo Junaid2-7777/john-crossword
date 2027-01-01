@@ -5,7 +5,7 @@ import json
 import tempfile
 import unittest
 from contextlib import closing, redirect_stdout
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -44,14 +44,17 @@ class PaperLibrary(library.Library):
         del pack["digest"]
         for article in pack["articles"]:
             article["published_date"] = day
-        checked = f"{day}T04:31:00+05:30"
+        live = day == _FINALS[-1]
+        retrieved = date.fromisoformat(day) + timedelta(days=0 if live else 1)
+        checked = f"{retrieved}T04:31:00+05:30"
         pack.update(
             date=day,
             retrieved_at=checked,
-            coverage_through=checked,
             index_count=len(pack["articles"]),
             index_hash=digest(pack["articles"]),
         )
+        if live:
+            pack["coverage_through"] = checked
         pack["digest"] = digest(pack)
         bank = {"edition_digest": pack["digest"], "candidates": source.candidates}
         bank["digest"] = digest(bank)

@@ -33,6 +33,15 @@ class ProtocolTests(unittest.TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.path = self.home / "window.json"
+        root = self.home / "inputs"
+
+        class EmptyLibrary(protocol.Library):
+            def __init__(self, *, allowed_days):
+                super().__init__(root, allowed_days=allowed_days)
+
+        self.enterContext(patch.object(protocol, "Library", EmptyLibrary))
+        self.enterContext(patch.object(protocol, "COVERAGE", self.path))
+        self.enterContext(patch.object(acquire, "CACHE", self.home / "archive"))
         stamp = "2027-01-01T11:00:00+05:30"
         self.registration = {"digest": "receipt", "registered_at_ist": stamp}
         self.enterContext(patch.object(acquire, "stamp", return_value=stamp))
@@ -81,6 +90,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_only_closed_days_opt_in_to_archived_page_handling(self):
         checked = inventory()["checked_at"]
+        archive = {"retrieved_at": checked, "digest": "c" * 64}
         pack = {
             "retrieved_at": checked,
             "coverage_through": checked,
@@ -93,14 +103,15 @@ class ProtocolTests(unittest.TestCase):
             patch.object(prepare.edition, "PACKS", self.home),
             patch.object(acquire, "CACHE", self.home),
             patch.object(prepare, "_site", return_value="publisher"),
+            patch.object(prepare, "_archive_receipt", side_effect=[None, "d" * 64]),
             patch.object(acquire, "acquire") as fetch,
-            patch.object(prepare.edition, "build", return_value=pack) as build,
+            patch.object(prepare.edition, "build", side_effect=[archive, pack]) as build,
             patch.object(prepare, "_assemble", return_value="f" * 64) as assemble,
         ):
             prepare._prepare_day(TRAINING[0], self.registration)
             fetch.assert_called_once_with("publisher", TRAINING[0], archived=True)
-            build.assert_called_once_with(TRAINING[0], archived=True)
-            assemble.assert_called_once_with(pack)
+            build.assert_called_once_with(TRAINING[0], cache=self.home, archived=True)
+            assemble.assert_called_once_with(archive)
             prepare._inventory(retry=False, registration=self.registration)
             day = protocol.WINDOW["primary_date"]
             fetch.assert_called_with("publisher", day, cache=prepare._cache(False))
@@ -132,18 +143,114 @@ class ProtocolTests(unittest.TestCase):
         later = inventory("no_eligible_grid", at="04:50:05")
         protocol.record_window([first, later], self.path)
         late = {"registered_at_ist": "2027-01-02T04:45:00+05:30"}
+        pack = {"retrieved_at": "2027-01-02T04:50:06+05:30"}
+        books = SimpleNamespace(day=lambda _: SimpleNamespace(pack=pack))
         with patch.object(protocol, "COVERAGE", self.path):
             self.assertEqual(prepare.window(self.registration), protocol.EARLIER_SEND)
-            protocol.verify_inventory(None, protocol.EARLIER_SEND, registration=self.registration)
+            protocol.verify_inventory(books, protocol.EARLIER_SEND, registration=self.registration)
             with self.assertRaisesRegex(ValueError, "registration"):
                 prepare.window(late)
             with self.assertRaisesRegex(ValueError, "registration"):
-                protocol.verify_inventory(None, protocol.EARLIER_SEND, registration=late)
+                protocol.verify_inventory(books, protocol.EARLIER_SEND, registration=late)
             with (
                 patch.object(protocol, "_now", return_value=datetime.fromisoformat(first["checked_at"])),
                 self.assertRaisesRegex(ValueError, "future"),
             ):
                 prepare.window(self.registration)
+
+    def test_closed_days_reject_same_day_indexes_and_live_cutoffs_on_replay(self):
+        for day in (*TRAINING, *AUDIT, *FIRST_FINALS):
+            with self.subTest(day=day):
+                registration = {"registered_at_ist": f"{day}T01:00:00+05:30"}
+                pack = {"retrieved_at": f"{day}T23:59:59+05:30"}
+                books = SimpleNamespace(day=lambda _, pack=pack: SimpleNamespace(pack=pack))
+                with self.assertRaisesRegex(ValueError, "later index date"):
+                    protocol.check_editions(registration, books, [day])
+                pack["retrieved_at"] = "2027-01-01T00:00:00+05:30"
+                protocol.check_editions(registration, books, [day])
+                pack["coverage_through"] = pack["retrieved_at"]
+                with self.assertRaisesRegex(ValueError, "live cutoff"):
+                    protocol.check_editions(registration, books, [day])
+
+    def test_neither_live_nor_unapproved_backup_days_can_be_crawled_as_archives(self):
+        backup = protocol.WINDOW["backup_date"]
+        with (
+            patch.object(prepare.edition, "PACKS", self.home),
+            patch.object(prepare, "_site", side_effect=AssertionError("publisher contact")),
+            patch.object(prepare.edition, "load", side_effect=AssertionError("opened edition")),
+        ):
+            with self.assertRaisesRegex(ValueError, "live inventory"):
+                prepare._prepare_day(protocol.WINDOW["primary_date"], self.registration)
+            with self.assertRaises(FileNotFoundError):
+                prepare._prepare_day(backup, self.registration)
+            protocol.record_window([inventory()])
+            (self.home / f"{backup}.json.gz").touch()
+            with self.assertRaisesRegex(ValueError, "does not authorize"):
+                prepare._prepare_day(backup, self.registration)
+
+    def test_backup_must_follow_second_failure_in_cache_sealed_pack_and_replay(self):
+        backup = protocol.WINDOW["backup_date"]
+        second = inventory("no_eligible_grid", at="04:50:05")
+        protocol.record_window([inventory("no_index"), second])
+        home = acquire.CACHE / backup
+        home.mkdir(parents=True)
+        pack = {}
+        books = SimpleNamespace(day=lambda _: SimpleNamespace(pack=pack))
+        with (
+            patch.object(prepare.edition, "PACKS", self.home),
+            patch.object(prepare.edition, "load", return_value=pack),
+            patch.object(prepare, "_assemble", return_value="ready") as assemble,
+            patch.object(prepare, "_site", side_effect=AssertionError("publisher contact")),
+        ):
+            sealed = self.home / f"{backup}.json.gz"
+            for stamp in (
+                "2027-01-01T23:59:59+05:30",
+                "2027-01-02T04:50:04+05:30",
+                second["checked_at"],
+            ):
+                pack["retrieved_at"] = stamp
+                index = {"date": backup, "retrieved": stamp, "rows": []}
+                (home / "index.json").write_bytes(acquire.canonical(index))
+                for cached in (True, False):
+                    if not cached:
+                        sealed.touch()
+                    with (
+                        self.subTest(stamp=stamp, cached=cached),
+                        self.assertRaisesRegex(ValueError, "later index date|second unsuccessful"),
+                    ):
+                        prepare._prepare_day(backup, self.registration)
+                sealed.unlink()
+                with self.assertRaisesRegex(ValueError, "later index date|second unsuccessful"):
+                    protocol.verify_inventory(
+                        books, protocol.EARLIER_SEND, registration=self.registration
+                    )
+            assemble.assert_not_called()
+            pack["retrieved_at"] = "2027-01-02T04:50:06+05:30"
+            sealed.touch()
+            prepare._prepare_day(backup, self.registration)
+            assemble.assert_called_once_with(pack)
+            protocol.verify_inventory(books, protocol.EARLIER_SEND, registration=self.registration)
+
+    def test_immediate_backup_waits_for_a_distinguishable_clock_tick_before_contact(self):
+        second = inventory("no_index", at="04:50:05")
+        protocol.record_window([inventory("no_index"), second])
+        checked = datetime.fromisoformat(second["checked_at"])
+        backup = protocol.WINDOW["backup_date"]
+        pack = {"retrieved_at": "2027-01-02T04:50:06+05:30"}
+        with (
+            patch.object(prepare.edition, "PACKS", self.home),
+            patch.object(protocol, "_now", return_value=checked) as clock,
+            patch.object(prepare.time, "sleep") as sleep,
+            patch.object(prepare, "_collect_archive", return_value=pack) as collect,
+            patch.object(prepare, "_assemble", return_value="ready"),
+        ):
+            with self.assertRaisesRegex(ValueError, "clock to advance"):
+                prepare._prepare_day(backup, self.registration)
+            sleep.assert_called_once_with(1.0)
+            collect.assert_not_called()
+            sleep.side_effect = lambda _: setattr(clock, "return_value", checked.replace(second=6))
+            prepare._prepare_day(backup, self.registration)
+            collect.assert_called_once_with(backup, self.registration)
 
     def test_refuse_to_register_after_fetch_or_processing(self):
         cache = self.home / "cache"
@@ -381,9 +488,10 @@ class ProtocolTests(unittest.TestCase):
             "coverage_through": item["checked_at"],
         }
         manifest = {"article_ids": list(range(54)), "pool_digest": item["pool_digest"]}
+        closed = {"retrieved_at": "2027-01-01T13:00:00+05:30"}
         library = SimpleNamespace(
             data=self.home,
-            day=lambda _: SimpleNamespace(pack=pack),
+            day=lambda day: SimpleNamespace(pack=pack if day == item["date"] else closed),
             edition=lambda _: SimpleNamespace(manifest=manifest),
         )
         receipts = {k: {"digest": k} for k in ("training", "audit", "finals")}
