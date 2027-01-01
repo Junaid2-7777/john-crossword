@@ -8,6 +8,7 @@ from news.edition import digest
 from tests import test_player
 from tools import (
     benchmark_study,
+    benchmarks,
     editorial_review,
     history_audit,
     learning_breakdown,
@@ -102,10 +103,16 @@ class StudyLoggingTests(unittest.TestCase):
                 self.assertEqual(len({row["run_id"] for _, _, row in rows}), 2)
                 self.assertEqual({row["tool"] for _, _, row in rows}, {module.__name__.split(".")[-1]})
 
-    def test_ten_day_logs_the_existing_checkpoints_before_finishing(self):
+    def test_ten_day_logs_every_score_before_finishing(self):
         def trial(editions, offset, totals, exceptions):
-            totals.update(actual_plays=3, actual_attempts=12)
-            return [{} for _ in editions], str(offset)
+            totals.update(actual_plays=30, actual_attempts=240)
+            rows = []
+            for i, day in enumerate(ten_day_study.DEVELOPMENT):
+                item = ten_day_study._Observation(
+                    (day, digest([day, offset])), ("PRIVATE",), (5, 6, 6), 24, 0, 0
+                )
+                rows.append(dict.fromkeys("A" if i < 5 else "ABCD", item))
+            return rows, digest(offset)
 
         with (
             patch.object(ten_day_study, "__name__", "__main__"),
@@ -125,12 +132,26 @@ class StudyLoggingTests(unittest.TestCase):
             ten_day_study.main()
         rows = self.events()
         progress = [row for _, event, row in rows if event == "study-progress"]
-        self.assertEqual([row["done"] for row in progress], [1, 8, 16, 17])
-        self.assertEqual([row["actual_attempts"] for row in progress], [12, 96, 192, 204])
+        self.assertEqual([row["done"] for row in progress], list(range(1, 18)))
+        self.assertEqual([row["actual_attempts"] for row in progress], [240 * i for i in range(1, 18)])
+        self.assertNotIn("PRIVATE", json.dumps(progress))
+        self.assertEqual(progress[0]["scores"][9]["D"][1:], [5, 6, 6, 24, 0, 0])
+        self.assertEqual(
+            rows[-1][2]["result"]["score_table_digest"], digest([digest(x["scores"]) for x in progress])
+        )
         self.assertEqual(len({key for key, _, _ in rows}), len(rows))
         self.assertEqual(len({row["run_id"] for _, _, row in rows}), 1)
         self.assertEqual(rows[-1][1], "study")
-        self.assertEqual(rows[-1][2]["result"]["actual_plays"], 51)
+        self.assertEqual(rows[-1][2]["result"]["actual_plays"], 510)
+        states = {}
+        for _, event, data in rows:
+            benchmarks._ten_days(states, event, data)
+        self.assertEqual(states, {})
+        bad = dict(progress[0], actual_attempts=239)
+        with self.assertRaisesRegex(ValueError, "checkpoint"):
+            benchmarks._ten_days({}, "study-progress", bad)
+        with self.assertRaisesRegex(ValueError, "report differs"):
+            benchmarks._ten_days({}, "study", rows[-1][2])
 
     def test_successful_replay_is_verification_and_a_mismatch_fails(self):
         report = {"totals": {"04:30": {"clean": 2}}}

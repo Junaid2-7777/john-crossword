@@ -123,6 +123,7 @@ def _ten_day(report, identity):
         or len(hashes) != n
         or len(set(hashes)) != n
         or any(not re.fullmatch("[0-9a-f]{64}", h) for h in hashes)
+        or not re.fullmatch("[0-9a-f]{64}", report.get("score_table_digest", ""))
         or set(report["by_date"]) != set(DEVELOPMENT)
         or set(report["contrasts"]) != set(ten.CONTRASTS)
     ):

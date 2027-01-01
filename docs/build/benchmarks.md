@@ -84,3 +84,13 @@ For a row `r`, read `r[3][r[2][mask]]`. The five bits in the mask indicate which
 ## Two additional dates
 
 The [transfer comparison](transfer_plan.md) writes one `study-progress` entry per completed date and search offset. For `tool` equal to `transfer_study` and `mode` equal to `write`, the `row` field lists the four chosen IDs and scores by board ID. The cumulative counts include shared plays once per decision. The recovery token binds the pre-play schedule and study implementation. An interrupted comparison can only resume from a consecutive prefix with matching days, offsets, IDs and counters. The final verification runs the same comparison from scratch without claiming any new trials.
+
+## Following the learner for ten days
+
+The [ten-day comparison](scale.md#what-if-the-creator-keeps-learning--1207-ist) records every completed search offset as one `study-progress` event for `ten_day_study` in write mode. The offset is `done - 1`. Each event has ten daily `scores` objects in date order. Days one through five share policy A. On days six through ten A continues, B freezes after five, C restarts and D uses the initial rates.
+
+Each letter maps to an array containing the puzzle fingerprint, the sports, entertainment and current affairs scores, the number of guesses, the number who reached their limit and the number who stopped early. Identical fingerprints within a date and offset represent one set of three plays. `python -B -m tools.benchmarks check` rechecks the possible stop counts, shared scores, cumulative plays and attempts, trial fingerprints and the score table digest. Independent replay with `python -B -m tools.ten_day_study --check` records verification fingerprints without duplicating the scores.
+
+## Final clue ratings
+
+A [masked review](playability_plan.md) records a flag for every item and reviewer in packet order. The recorded digests bind the exact packet and both sets of notes. The review adds no reader plays to the experimental totals.

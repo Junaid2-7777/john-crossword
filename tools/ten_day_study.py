@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from collections import Counter
 from time import monotonic
 from typing import NamedTuple
@@ -10,6 +11,7 @@ from typing import NamedTuple
 from creator import policy
 from creator.validation import WORD_COUNT
 from engine.library import DEVELOPMENT, ROOT, Library
+from engine.stop_counts import validate
 from news.acquire import canonical, save
 from news.edition import digest
 from solver.referee import PERSONAS
@@ -28,6 +30,8 @@ class _Observation(NamedTuple):
     answers: tuple[str, ...]
     solved: tuple[int, ...]
     attempts: int
+    gave_up: int
+    early: int
 
     @property
     def distance(self):
@@ -65,6 +69,8 @@ def _play(edition, manifest, states, step, totals):
                 tuple(sorted(w["answer"] for w in choice["words"])),
                 tuple(p["words_solved"] for p in plays),
                 sum(len(p["attempts"]) for p in plays),
+                sum(p["gave_up"] for p in plays),
+                sum(len(p["attempts"]) < WORD_COUNT for p in plays),
             )
             totals["actual_plays"] += len(plays)
             totals["actual_attempts"] += observations[key].attempts
@@ -178,6 +184,48 @@ def _summarize(days):
     }
 
 
+def _scores_by_day(rows):
+    """Omit the answer set, retain every decision including duplicates."""
+    return [
+        {
+            arm: [item.board[1], *item.solved, item.attempts, item.gave_up, item.early]
+            for arm, item in row.items()
+        }
+        for row in rows
+    ]
+
+
+def trial_counts(table):
+    """Check ten days of eligible outcomes and count each shared play only once."""
+    if not isinstance(table, list) or len(table) != len(DEVELOPMENT):
+        raise ValueError("Expected ten daily score records")
+    plays = attempts = 0
+    for step, row in enumerate(table, 1):
+        if not isinstance(row, dict) or set(row) != ({"A"} if step <= 5 else set(ARMS)):
+            raise ValueError("Wrong policy names for the day")
+        if step == 6 and (row["A"] != row["B"] or row["C"] != row["D"]):
+            raise ValueError("Unexpected split on the first day after the shared history")
+        seen = {}
+        for values in row.values():
+            if (
+                not isinstance(values, list)
+                or len(values) != 7
+                or not isinstance(values[0], str)
+                or not re.fullmatch("[a-f0-9]{64}", values[0])
+            ):
+                raise ValueError("Invalid ten-day choice or outcome")
+            key = values[0]
+            validate(values[1:4], *values[4:])
+            if key in seen:
+                if values != seen[key]:
+                    raise ValueError("Identical choices have different scores")
+            else:
+                seen[key] = values
+                plays += len(PERSONAS)
+                attempts += values[4]
+    return plays, attempts
+
+
 def study(progress=print, *, checkpoint=None):
     start = monotonic()
     if tuple(f"2026-12-{n}" for n in range(11, 21)) != DEVELOPMENT:
@@ -191,15 +239,23 @@ def study(progress=print, *, checkpoint=None):
     editions = [library.edition(day, budget="full") for day in DEVELOPMENT]
     totals = Counter(fallback_pools=0, reused_pools=0)
     days = {day: [] for day in DEVELOPMENT}
-    exceptions, hashes = [], []
+    exceptions, hashes, scores = [], [], []
     for offset in range(TRIALS):
+        prior = totals["actual_plays"], totals["actual_attempts"]
         rows, seal = _trial(editions, offset, totals, exceptions)
+        table = _scores_by_day(rows)
+        played, attempted = trial_counts(table)
+        if prior != (totals["actual_plays"] - played, totals["actual_attempts"] - attempted):
+            raise ValueError("Ten-day scores do not match the number of plays or attempts")
+        scores.append(digest(table))
         hashes.append(seal)
         for day, row in zip(DEVELOPMENT, rows, strict=True):
             days[day].append(row)
+        if checkpoint is not None:
+            checkpoint(
+                offset + 1, TRIALS, totals["actual_plays"], totals["actual_attempts"], seal, table
+            )
         if offset == 0 or (offset + 1) % 8 == 0 or offset + 1 == TRIALS:
-            if checkpoint is not None:
-                checkpoint(offset + 1, TRIALS, totals["actual_plays"], totals["actual_attempts"])
             progress(
                 f"{offset + 1}/{TRIALS} trials  {totals['actual_plays']:,} reader plays  "
                 f"{monotonic() - start:.1f} s"
@@ -214,6 +270,7 @@ def study(progress=print, *, checkpoint=None):
         "settings": {**SEARCH, "budget": "full", "selection_seed": 0, "sample_size": None},
         "arms": ARMS,
         "trial_hashes_by_offset": hashes,
+        "score_table_digest": digest(scores),
         "search_exceptions": exceptions,
         **totals,
         **_summarize(days),
@@ -342,7 +399,7 @@ def main():
     action.add_argument("--check", action="store_true", help="replay and compare both reports")
     args = parser.parse_args()
     with StudyLog("ten_day_study", vars(args), enabled=__name__ == "__main__") as log:
-        log.result = _execute(args, log.progress, log=log)
+        log.result = _execute(args, log.ten_day_trial, log=log)
 
 
 def _execute(args, checkpoint, *, log=None):

@@ -22,7 +22,7 @@ _FIELDS = {
         "block days schedules four_rate_banks five_rate_banks four five comparison prior_decision"
     ),
     "ten_day_study": (
-        "engine identity dates trials settings arms trial_hashes_by_offset search_exceptions "
+        "engine identity dates trials settings arms trial_hashes_by_offset score_table_digest search_exceptions "
         "fallback_pools reused_pools searches layouts combinations nodes actual_plays actual_attempts "
         "unique_puzzles unique_answer_sets shared_1_5 days_6_10 days_7_10 by_date contrasts"
     ),
@@ -213,6 +213,26 @@ class StudyLog:
                 actual_plays=actual_plays,
                 actual_attempts=actual_attempts,
             )
+
+    def ten_day_trial(self, done, total, plays, attempts, seal, table):
+        """One complete offset per event. Verification retains only its fingerprints."""
+        if self.ledger is None:
+            return
+        if self.tool != "ten_day_study" or not re.fullmatch("[a-f0-9]{64}", seal):
+            raise ValueError("Unexpected ten-day checkpoint")
+        from tools.ten_day_study import trial_counts
+
+        trial_counts(table)
+        self._emit(
+            f"{self.family}-progress",
+            done=done,
+            total=total,
+            actual_plays=plays,
+            actual_attempts=attempts,
+            trial_digest=seal,
+            score_digest=digest(table),
+            **({"scores": table} if self.mode == "write" else {}),
+        )
 
     def rate_batch(self, token, done, total, plays, attempts, rows):
         """Durable checkpoints contain numeric score rows and public fingerprints only."""

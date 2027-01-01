@@ -29,7 +29,7 @@ def _ten(identity):
     for i, day in enumerate(DEVELOPMENT):
         arms = "A" if i < 5 else "ABCD"
         daily[day] = [
-            {arm: ten._Observation((day, str(t)), ("WORD",), (5, 6, 4 + t), 24) for arm in arms}
+            {arm: ten._Observation((day, digest(t)), ("WORD",), (5, 6, 4 + t), 24, 0, 0) for arm in arms}
             for t in range(ten.TRIALS)
         ]
     return {
@@ -46,6 +46,9 @@ def _ten(identity):
         "reused_pools": 0,
         "search_exceptions": [],
         "trial_hashes_by_offset": [digest(i) for i in range(ten.TRIALS)],
+        "score_table_digest": digest(
+            [digest(ten._scores_by_day([daily[d][t] for d in DEVELOPMENT])) for t in range(ten.TRIALS)]
+        ),
         **ten._summarize(daily),
     }
 

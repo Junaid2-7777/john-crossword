@@ -12,6 +12,7 @@ from pathlib import Path
 from engine.history import STATUS, _unpack
 from engine.ledger import Ledger
 from engine.recording import _batch, execution_id, sync_file, validate_config, validate_rounds
+from news.edition import digest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,14 +35,56 @@ def _sources(stack, journals):
     return sources
 
 
+def _ten_days(states, event, data):
+    """Verify the scores of each written offset and match a complete set to the study."""
+    if event not in {"study-progress", "study"}:
+        return
+    name = data["run_id"]
+    if event == "study-progress":
+        from tools.ten_day_study import trial_counts
+
+        rows = data["scores"]
+        played, attempted = trial_counts(rows)
+        saved = states.setdefault(
+            name, {"trials": [], "scores": [], "plays": 0, "attempts": 0, "total": data["total"]}
+        )
+        saved["plays"] += played
+        saved["attempts"] += attempted
+        saved["scores"].append(digest(rows))
+        saved["trials"].append(data["trial_digest"])
+        if (
+            not len(saved["scores"]) == data["done"] <= data["total"] == saved["total"]
+            or saved["scores"][-1] != data["score_digest"]
+            or saved["plays"] != data["actual_plays"]
+            or saved["attempts"] != data["actual_attempts"]
+        ):
+            raise ValueError("Ten-day study checkpoint differs from its scores")
+        return
+    result = data["result"]
+    saved = states.pop(name, None)
+    if (
+        not saved
+        or saved["total"] != result["trials"]
+        or saved["total"] != len(saved["scores"])
+        or saved["trials"] != result["trial_hashes_by_offset"]
+        or digest(saved["scores"]) != result["score_table_digest"]
+        or saved["plays"] != result["actual_plays"]
+        or saved["attempts"] != result["actual_attempts"]
+    ):
+        raise ValueError("Ten-day study report differs from the recorded trials")
+
+
 def check(ledger, journals=()):
     """Stream the checksum chain once. Cross-check each supplied SQLite journal in small pages."""
     runs = {}
     events = Counter()
+    ten_days = {}
 
     def visit(item):
         event, data = item["event"], item["data"]
         events[event] += 1
+        if data.get("tool") == "ten_day_study" and data.get("mode") == "write":
+            _ten_days(ten_days, event, data)
         if event not in ("run", "rounds", "state", "stage"):
             return
         uid = data["run"]

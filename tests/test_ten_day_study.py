@@ -3,6 +3,7 @@
 import json
 import unittest
 from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
@@ -32,7 +33,7 @@ class _Scripted:
 
     def select(self, state, *, seed, sample_size):
         return {
-            "id": str(state["round"]),
+            "id": str(state["round"]).zfill(64),
             "words": [{"answer": f"answer-{state['round']}"}],
             "manifest_digest": self.manifest["digest"],
             "pool_digest": "fixed",
@@ -44,13 +45,36 @@ class _Scripted:
         board = int(choice["id"])
         scores = {0: (8, 6, 5), 5: (7, 5, 6), 7: (3, 6, 5), 8: (7, 5, 6)}
         plays = [
-            {"board": board, "words_solved": n, "attempts": [0] * (7 if n == 3 else 8)}
+            {
+                "board": board,
+                "words_solved": n,
+                "attempts": [0] * (7 if n == 3 else 8),
+                "gave_up": n == 3,
+            }
             for n in scores.get(board, (5, 6, 6))
         ]
         return {"puzzle": {"plays": plays}}
 
 
 class TenDayTests(unittest.TestCase):
+    def test_score_table_requires_complete_days_and_reuses_shared_plays(self):
+        saved = ["a" * 64, 3, 6, 5, 23, 1, 1]
+        other = ["b" * 64, 0, 0, 0, 13, 3, 3]
+        table = [{"A": saved} for _ in range(5)]
+        table.extend({"A": saved, "B": saved, "C": other, "D": other} for _ in range(5))
+        self.assertEqual(study.trial_counts(table), (45, 295))
+        for board, key, row in (
+            (0, "C", other),
+            (5, "B", other),
+            (6, "D", ["a" * 64, 6, 5, 5, 24, 0, 0]),
+            (7, "D", ["PRIVATE", 7, 5, 6, 24, 0, 0]),
+            (9, "A", ["c" * 64, 0, 0, 0, 24, 0, 0]),
+        ):
+            changed = deepcopy(table)
+            changed[board][key] = row
+            with self.subTest(board=board), self.assertRaises(ValueError):
+                study.trial_counts(changed)
+
     def test_four_sealed_choices_share_one_real_play_on_an_invented_board(self):
         edition = Edition(*_fixture(), layout_limit=2)
         states = {arm: policy.initial_state() for arm in study.ARMS}
