@@ -18,7 +18,7 @@ from news.edition import digest
 from solver.referee import PERSONAS
 from tests.test_learning_breakdown import _fixture
 from tools import learning_breakdown as breakdown
-from tools import rate_study, study_index
+from tools import order_study, order_table, rate_study, study_index
 from tools import scale_report as scale
 from tools import ten_day_study as ten
 from tools import variant_study as variants
@@ -289,6 +289,36 @@ class StudyTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 study_index.main([mode])
             self.assertEqual(self.index.read_bytes(), b"{}")
+
+    def test_order_report_must_have_the_full_reading_source_and_a_checked_table(self):
+        source = studies._read(self.library, "breakdown.json")["source"]
+        path = self.docs / order_table.REPORT
+        body = {"source": source, "pairs": 8}
+        report = {**body, "digest": digest(body)}
+        path.write_bytes(delivery.pretty(report))
+        with (
+            patch.object(order_study, "verify_table", side_effect=ValueError("bad table")),
+            self.assertRaisesRegex(ValueError, "bad table"),
+        ):
+            study_index.build(self.library)
+        self.assertFalse(self.index.exists())
+        with patch.object(order_study, "verify_table") as verify:
+            study_index.main(["--write"])
+            verify.assert_called_once_with(
+                self.library, source, jobs.read_bundle(self.library, source["run"]), report
+            )
+            study_index.main(["--check"])
+            self.assertEqual(verify.call_count, 2)
+            self.assertEqual(studies.load(self.library, self.rows)["orders"], report)
+            self.assertEqual(verify.call_count, 2)
+        foreign = {**body, "source": {**source, "run": "unrelated"}}
+        for changed in ({**report, "pairs": 1}, {**foreign, "digest": digest(foreign)}):
+            path.write_bytes(delivery.pretty(changed))
+            with self.assertRaisesRegex(ValueError, "order_study"):
+                study_index.build(self.library)
+            self.assertIsNone(studies.load(self.library, self.rows))
+        path.unlink()
+        self.assertIsNone(studies.load(self.library, self.rows))
 
     def test_only_exact_public_experiments_can_supply_evidence(self):
         study_index.main(["--write"])

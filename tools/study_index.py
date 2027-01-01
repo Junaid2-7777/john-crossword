@@ -19,7 +19,7 @@ from tools import variant_study as variants
 from tools.benchmark_study import StudyLog
 
 
-def _archive(library, current, budget, analysis, rates=None):
+def _archive(library, current, budget, analysis, rates=None, orders=None):
     run = current["runs"][budget]
     package = jobs.read_bundle(library, run["id"])
     meta = package["meta"]
@@ -62,9 +62,13 @@ def _archive(library, current, budget, analysis, rates=None):
     if canonical(analysis) != canonical({**expected, "digest": digest(expected)}):
         raise ValueError("Breakdown differs from the full-reading practice archive")
     if rates is not None:
-        from tools.rate_study import verify_table
+        from tools import rate_study
 
-        verify_table(library, expected["source"], package, rates)
+        rate_study.verify_table(library, expected["source"], package, rates)
+    if orders is not None:
+        from tools import order_study
+
+        order_study.verify_table(library, expected["source"], package, orders)
 
 
 def _scores(row, n):
@@ -249,7 +253,14 @@ def build(library):
     _ten_day(reports["ten_day"], current["identity"])
     _fixed_boards(current["runs"], reports["reading_counts"], reports["variant_counts"])
     for budget in BUDGETS:
-        _archive(library, current, budget, reports["breakdown"], reports.get("rate_study"))
+        _archive(
+            library,
+            current,
+            budget,
+            reports["breakdown"],
+            reports.get("rate_study"),
+            reports.get("order_study"),
+        )
     studies._view(index, reports)
     return index
 

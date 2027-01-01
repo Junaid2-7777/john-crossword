@@ -107,6 +107,31 @@ class OrderStudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.compute(write=False)
 
+    def test_public_index_recounts_the_matching_original_table_without_play(self):
+        report, raw = self.compute()
+        self.archive.write_bytes(gzip.compress(raw))
+
+        def recount(report):
+            order_study.verify_table(self.lib, self.source, self.package, report)
+
+        with (
+            patch.object(order_study, "_reconstruct", side_effect=AssertionError),
+            patch.object(order_study, "_fingerprint", side_effect=AssertionError),
+        ):
+            recount(report)
+            altered = deepcopy(report)
+            altered["overall"]["learning"]["order_dependent"] += 1
+            altered.pop("digest")
+            altered["digest"] = digest(altered)
+            with self.assertRaisesRegex(ValueError, "Order study differs"):
+                recount(altered)
+            self.archive.write_bytes(gzip.compress(raw.replace(b"\n", b"\r\n")))
+            with self.assertRaisesRegex(ValueError, "canonical"):
+                recount(report)
+            self.archive.unlink()
+            with self.assertRaises(FileNotFoundError):
+                recount(report)
+
     def test_counterfeits_are_rejected_before_counting(self):
         _, raw = self.compute()
         first = json.loads(raw.splitlines()[0])

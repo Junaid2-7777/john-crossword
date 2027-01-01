@@ -103,15 +103,16 @@ def _read(path):
 def _compute(library, package, source, log, *, write, replay, path, progress=print):
     config = source["config"]
     trials = config["trials"]
-    token = _fingerprint(source)
     if write:
+        token = _fingerprint(source)
         saved = _prefix(log.ledger, token, trials)
         if saved:
             progress(f"Checking {len(saved):,} previously recorded trials")
     elif replay:
         saved = []
     else:
-        saved = _read(path).splitlines()
+        archived = _read(path)
+        saved = archived.splitlines()
         if len(saved) != trials:
             raise ValueError("The archived order table has missing or extra trials")
 
@@ -155,6 +156,8 @@ def _compute(library, package, source, log, *, write, replay, path, progress=pri
     ):
         raise ValueError("Incomplete practice reconstruction")
     raw = data.getvalue()
+    if not write and not replay and raw != archived:
+        raise ValueError("The archived order table is not in its original canonical form")
     report = {
         "source": source,
         "trials": trials,
@@ -170,6 +173,21 @@ def _compute(library, package, source, log, *, write, replay, path, progress=pri
     return {**report, "digest": digest(report)}, raw
 
 
+def verify_table(library, source, package, report):
+    """Recount the archived distributions against every paired header, without playing."""
+    expected, _ = _compute(
+        library,
+        package,
+        source,
+        None,
+        write=False,
+        replay=False,
+        path=studies._path(library, "docs", "build", order_table.TABLE),
+    )
+    if canonical(expected) != canonical(report):
+        raise ValueError("Order study differs from the distributions or full-reading run")
+
+
 def _execute(args, log):
     library = Library(allowed_days=DEVELOPMENT)
     package = jobs.read_bundle(library, rate_scores.RUN)
@@ -179,7 +197,7 @@ def _execute(args, log):
     if args.write or args.replay:
         library.verify_inputs(DEVELOPMENT, rebuild=True)
     docs = library.data.parent / "docs" / "build"
-    path = docs / order_table.TABLE
+    path = studies._path(library, "docs", "build", order_table.TABLE)
     report, raw = _compute(
         library,
         package,

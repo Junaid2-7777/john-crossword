@@ -21,6 +21,7 @@ REPORTS = (
     "reading_counts",
     "variant_counts",
 )
+ATTACHED = {"rate_study": "rates", "order_study": "orders"}
 _LIMIT = 2 * 1024 * 1024
 INVALID = (
     LookupError,
@@ -61,8 +62,9 @@ def _read(library, name):
 def _reports(library):
     # The index can never supply a path, an extra report or an alternate date.
     reports = {name: _read(library, name + ".json") for name in REPORTS}
-    if _path(library, "docs", "build", "rate_study.json").is_file():
-        reports["rate_study"] = _read(library, "rate_study.json")
+    for name in ATTACHED:
+        if _path(library, "docs", "build", name + ".json").is_file():
+            reports[name] = _read(library, name + ".json")
     return reports
 
 
@@ -97,13 +99,15 @@ def _index(library, reports):
         ):
             raise ValueError(f"Changed practice reference {key}")
         runs[key] = ref["digest"]
-    if "rate_study" in reports:
-        rates = reports["rate_study"]
+    for name in ATTACHED:
+        if name not in reports:
+            continue
+        attached = reports[name]
         if (
-            canonical(rates["source"]) != canonical(reports["breakdown"]["source"])
-            or digest({k: v for k, v in rates.items() if k != "digest"}) != rates["digest"]
+            canonical(attached["source"]) != canonical(reports["breakdown"]["source"])
+            or digest({k: v for k, v in attached.items() if k != "digest"}) != attached["digest"]
         ):
-            raise ValueError("The rate study belongs to a different archive")
+            raise ValueError(f"Invalid {name} report or mismatched full-reading archive")
     body = {
         "format": 1,
         "engine": current["engine"],
@@ -161,7 +165,7 @@ def _view(index, reports):
             if k not in {"trial_hashes_by_offset", "search_exceptions"}
         },
         "breakdown": reports["breakdown"],
-        **({"rates": reports["rate_study"]} if "rate_study" in reports else {}),
+        **{key: reports[name] for name, key in ATTACHED.items() if name in reports},
         "variants": example("variant_counts", "headline_gain"),
         "reading": example("reading_counts", "gained"),
     }
