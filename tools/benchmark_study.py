@@ -41,6 +41,7 @@ _FIELDS = {
     "learning_breakdown": "overall dates readers without_date without_date_range forecast digest",
     "study_index": "engine identity digest",
     "editorial_review": "sheet_digest dates slots",
+    "final_review": "finals_digest packet_digest review_digests totals flags",
     "subject_review": "packet_digest tables_digest sampled changed_before changed_after",
     "wording_review": "packet_digest tables_digest original revision distinct",
 }
@@ -50,6 +51,7 @@ _DERIVED = {
     "study_index",
     "transfer_choices",
     "editorial_review",
+    "final_review",
     "subject_review",
     "wording_review",
 }
