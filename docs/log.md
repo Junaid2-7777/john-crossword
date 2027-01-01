@@ -232,3 +232,8 @@ Times use IST. This is the project journal. The assignment's five-entry improvem
 ### 11:58 · Three comparable records
 
 - The report checker now requires the specified engine for each replication, the fixed reader hash, both complete five-day blocks and all pairs across each budget. It preserves the original wording comparison and separates the combined changes in C. Thirteen tests with synthetic records passed. The second full-edition study had passed 41,000 of 50,000 pairs. No training date has been collected.
+
+### 11:59 · Rehearsal and one-page assessment
+
+- A complete isolated rehearsal on ten development dates rebuilt and checked 17 boards, 51 reader sessions and 407 attempts across the three phases. The training comparison tied at 0.417 mean words outside the target. Updated and initial forecasts on identical attempts scored 0.064 and 0.128 mean squared error respectively. These are practice runs only.
+- Added the [offline report printer](build/report.md). The example always uses the earliest changed training decision. It shows measured results in either direction. Five report tests passed. Two renderings of the rehearsal yielded the same bytes. Inspected the one-page A4 image and six links. Kept all rehearsal outputs outside the submission.

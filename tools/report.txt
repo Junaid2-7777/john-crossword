@@ -1,0 +1,6 @@
+# Optional maintainer dependencies for reprinting the PDF, on Python 3.14.
+# The dashboard, full replay and report verifier need none of these packages.
+fonttools==4.66.1
+Brotli==1.2.1
+reportlab==5.0.1
+PyMuPDF==2.2

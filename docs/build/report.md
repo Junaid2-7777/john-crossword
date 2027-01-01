@@ -1,0 +1,22 @@
+# How to verify the one-page assessment
+
+`python run.py verify` checks the saved PDF using only Python 3.11 or newer. The PDF’s Subject field identifies the frozen experiment, the date decision and the three sets of verified plays. The [receipt](report_receipt.json) records the same inputs, the file size and a SHA-256 checksum. The Results view checks these values before offering the PDF or the assignment archive. For a deeper check, `python run.py reproduce` rebuilds the decisions and replays each reader on the original editions.
+
+## What goes on the page
+
+- [The printer](../../tools/one_page.py) chooses the earliest training day on which the two creators chose differently. It highlights a changed clue or a new answer, irrespective of the scores. A change in one entry can affect several guesses through crossings and stopping. The illustration cannot isolate a single clue’s effect.
+- Each rate starts with six prior observations. Only actual guesses, including blanks, contribute to the hits and attempts shown. A skipped clue supplies no evidence. The ending column uses all five updates.
+- The training comparison omits the shared first puzzle. The next two dates compare the two **frozen** creators. Both comparisons count distance outside five or six solves per reader. Forecast error compares rates on the exact same attempted entries of the learning puzzles.
+- The three final puzzles appear in date order. Each cell shows the number solved. Green means five or six. Scores cannot change the page’s choice of example or the final dates.
+- The result language changes with the direction of the observed differences. Two follow-up dates and simulated readers limit any claim about new dates or a human audience.
+
+## Reprint from the original evidence
+
+The maintainer used CPython 3.14 and the versions in [report.txt](../../tools/report.txt) to compose the PDF. If reprinting, install these in a separate environment. The printer takes fonts from the local dashboard bundle. No network call is needed once the packages are installed.
+
+```sh
+python -m pip install -r tools/report.txt
+python -B -m tools.one_page --check
+```
+
+This rebuilds the page in memory, checks the number of pages, required text, dates, result labels, text bounds, repository link and source identifier, then compares the bytes and receipt with the saved pair. The maintainer’s `--write` option creates the pair after [all release steps](release.md) have passed. Different versions of font and PDF software may change the binary. For everyday verification use the standard command above.
