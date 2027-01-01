@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import contextlib
 import http.client
+import os
 import re
+import shlex
 import sys
 import time
 from pathlib import Path
@@ -92,7 +94,20 @@ def log_round(event):
         )
 
 
-def _watch(key, live, status, interrupt):
+def _resume_hint(key, args):
+    """Preserve the exact run location, including a custom journal or export path."""
+
+    def quote(path):
+        if os.name == "nt":
+            return "'" + str(path).replace("'", "''") + "'"
+        return shlex.quote(str(path))
+
+    home = "" if args.home == local.DEFAULT_HOME else f" --home {quote(args.home)}"
+    out = "" if args.out is None else f" --out {quote(args.out)}"
+    return f"python run.py{home} resume {key}{out}"
+
+
+def _watch(key, live, status, interrupt, args):
     print(f"Run {key}   Scores in sports, entertainment, current affairs order", flush=True)
     last, checkpoint = None, 0
     try:
@@ -123,7 +138,7 @@ def _watch(key, live, status, interrupt):
     except KeyboardInterrupt:
         with contextlib.suppress(ValueError, jobs.Busy):
             interrupt()
-        print(f"\nStopped. Continue with python run.py resume {key}")
+        print(f"\nStopped. Continue with {_resume_hint(key, args)}")
         raise
     if saved["status"] != "completed":
         raise ValueError(saved["error"] or f"Experiment {saved['status']}")
@@ -144,7 +159,7 @@ def _run_here(args, spec, library):
             else:
                 key = args.run_id
                 manager.control(key, "resume")
-            _watch(key, manager.live, lambda: store.get(key), manager.close)
+            _watch(key, manager.live, lambda: store.get(key), manager.close, args)
             result = store.get(key, detail=True)
             report = result.pop("report")
             return result, report
@@ -166,6 +181,7 @@ def _run_there(args, spec):
         lambda: client.request("/api/live")["live"],
         lambda: client.request(path),
         lambda: client.request(path + "/cancel", {}),
+        args,
     )
     report = client.request(path + "/report.json") if meta["kind"] != "suite" else None
     return meta, report
@@ -177,7 +193,11 @@ def dispatch(args):
         return
     library = Library()
     if args.command == "verify":
-        delivery.verify(library)
+        from tools import protocol
+
+        receipts = delivery.verify(library)
+        stamp = protocol.verify_delivery(library, receipts)
+        print(f"PASS  Date selection, all three receipts and registered procedure {stamp}")
         return
     if args.command == "reproduce":
         training, finals = delivery.reproduce(library, on_event=log_round)

@@ -23,7 +23,10 @@ def pretty(obj) -> bytes:
 def write(path: Path, content: bytes):
     """Keep previous runs intact even when a caller reuses an export directory."""
     if path.exists():
-        if path.read_bytes().replace(b"\r\n", b"\n") != content:
+        actual = path.read_bytes()
+        if actual == content:
+            return
+        if path.suffix not in {".json", ".md"} or actual.replace(b"\r\n", b"\n") != content:
             raise FileExistsError(f"Refusing to overwrite a different result at {path}")
     else:
         save(path, content)

@@ -6,13 +6,15 @@ import argparse
 import contextlib
 import tempfile
 from pathlib import Path
+from time import monotonic
 
-from engine import delivery, history, jobs, local, suite
+from engine import delivery, followup, formal, history, jobs, local, proof, suite
 from engine.history import History
-from engine.library import DEVELOPMENT, ROOT, Library
+from engine.library import AUDIT, DEVELOPMENT, TRAINING, Library, final_dates
 from news.acquire import save
+from tools import protocol
 
-WORK = ROOT / ".work" / "release"
+WORK = protocol.WORK
 BUDGETS = ("full", "10", "100")
 TRIALS = 10_000
 
@@ -132,8 +134,13 @@ def _publish_data(library: Library, package: dict):
         if staged != package:
             raise ValueError("Encoded result differs from original")
         if target.exists():
-            # Recovery after an interruption between the two atomic writes.
-            if path.read_bytes() != target.read_bytes():
+            # A valid gzip member can have different headers after a restart.
+            # Use the normal bounded reader and verify the complete package.
+            try:
+                recovered = jobs._load_reference(library, key, ref, installing=False)
+            except ValueError as exc:
+                raise FileExistsError(f"Unindexed result already exists at {target}") from exc
+            if recovered != package:
                 raise FileExistsError(f"Unindexed result already exists at {target}")
         else:
             save(target, path.read_bytes())
@@ -146,6 +153,7 @@ def _publish_data(library: Library, package: dict):
 def package_job(library: Library, store: History, key: str, reference: str):
     package = jobs.bundle(store, key, reference)
     if package["meta"]["kind"] == "suite":
+        check_replays(library, package)
         _check_suite(store, key, package)
     _publish_data(library, package)
     print(f"{reference}  {package['digest']}", flush=True)
@@ -185,23 +193,132 @@ def benchmark(store: History, budgets, *, publish=False):
             # A fresh library prevents an edited file from entering the reference.
             fresh = Library(allowed_days=DEVELOPMENT)
             ensure_job(fresh, store, key, config)
-            data = jobs.bundle(store, key, "ref-" + key)
-            check_replays(fresh, data)
-            _check_suite(store, key, data)
-            _publish_data(fresh, data)
-            print(f"Saved {data['meta']['id']}  {data['digest']}", flush=True)
+            package_job(fresh, store, key, "ref-" + key)
 
 
-def main():
+def _evaluation(library: Library, store: History, key: str, config: dict, training: dict):
+    """No new draw on restart. Replaying the prefix must reproduce every saved seal."""
+    kind = config["kind"]
+    if kind not in {"audit", "finals"} or config.get("training_digest") != training["digest"]:
+        raise ValueError("Unrecognized evaluation or mismatched training")
+    job = ensure_job(library, store, key, config)
+    if job["status"] == "completed":
+        return store.get(key, detail=True)["report"]
+    start = monotonic()
+
+    def elapsed():
+        return round(job["elapsed"] + monotonic() - start, 3)
+
+    def log(event):
+        if event["event"] in {"sealed", "completed"}:
+            store.seal(key, event)
+            print(event["event"], event["puzzle_id"], event["date"], flush=True)
+
+    try:
+        editions = [library.edition(d, config["budget"]) for d in config["days"]]
+        store.manifest(key, {e.manifest["date"]: e.manifest for e in editions})
+        store.state(key, "running", elapsed=elapsed())
+        if kind == "audit":
+            report = followup.run(training, editions, on_event=log)
+        else:
+            report = formal.finals(training, editions, send_date=config["send_date"], on_event=log)
+        for i, row in enumerate(report["rounds"], 1):
+            if i <= job["done"]:
+                if store.one(key, i)[0] != history.header(row):
+                    raise ValueError("A saved evaluation result changed during recovery")
+            else:
+                store.add(key, row, elapsed())
+        store.finish(key, elapsed=elapsed(), summary=report["summary"], report=report)
+    except (Exception, KeyboardInterrupt) as exc:
+        status = "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed"
+        store.state(key, status, elapsed=elapsed(), error=str(exc)[:320])
+        raise
+    return report
+
+
+def _configured(kind, registration=None):
+    if registration is None:
+        registration = protocol.verify()
+    if kind == "training":
+        library = Library(allowed_days=TRAINING)
+        config = jobs.configure({"kind": kind}, library)
+        protocol.check_editions(registration, library, TRAINING)
+        return library, config, None
+    if kind not in {"audit", "finals"}:
+        raise ValueError("Unregistered type of experiment")
+    training = protocol.prerequisites(registration, audit=kind == "finals")
+    send = protocol.send_date() if kind == "finals" else None
+    days = final_dates(send) if send else AUDIT
+    library = Library(allowed_days=(*TRAINING, *days))
+    if library.days != (*TRAINING, *days):
+        raise ValueError("Missing registered dates")
+    protocol.check_editions(registration, library, days)
+    config = {
+        "kind": kind,
+        "days": list(days),
+        "budget": "full",
+        "seed": 0,
+        "sample_size": None,
+        "trials": 1,
+        "training_digest": training["digest"],
+    }
+    if send:
+        config["send_date"] = send
+        protocol.verify_inventory(library, send, registration=registration)
+    return library, config, training
+
+
+def official(store: History, kind: str):
+    """Run the registered evaluation, prove it against disk and write only local files."""
+    registration = protocol.verify()
+    print(f"Registered protocol  {registration['digest']}", flush=True)
+    library, config, parent = _configured(kind, registration)
+    key = "official-" + kind
+    if "ref-" + kind in jobs.references(library) and _existing(store, key) is None:
+        raise FileExistsError("This reference exists. Use python run.py reproduce to replay it.")
+    if kind == "training":
+        report = run_job(library, store, key, config)["report"]
+    else:
+        report = _evaluation(library, store, key, config, parent)
+    fresh = Library(allowed_days=library.days)
+    ensure_job(fresh, store, key, config)
+    receipt = proof.verify_sources(
+        report, fresh, training=parent, replay=True, recompile=True, check_wire=True
+    )
+    if registration["digest"] != protocol.verify()["digest"]:
+        raise ValueError("Registered procedure changed during evaluation")
+    package_job(fresh, store, key, "ref-" + kind)
+    checked = delivery._reference(fresh, kind)
+    if checked["digest"] != report["digest"]:
+        raise ValueError("Stored evaluation did not reproduce the original report")
+    if kind in {"training", "finals"}:
+        outputs = (
+            delivery.small_files(report) if kind == "training" else delivery.small_files(parent, report)
+        )
+        for name, content in outputs.items():
+            delivery.write(delivery.SUBMISSION / name, content)
+    # The next stage treats this receipt as the publication checkpoint. An
+    # interruption before all exports land must leave that stage unavailable.
+    delivery.write(fresh.data / "results" / f"proof-{kind}.json", delivery.pretty(receipt))
+    print(f"PASS  {receipt['wire_checks']} puzzles  {receipt['digest']}", flush=True)
+    print(report["summary"]["explanation"])
+    return report
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     bench = actions.add_parser("benchmark", help="Resume the paired practice runs")
     bench.add_argument("--budget", choices=(*BUDGETS, "all"), default="all")
     bench.add_argument("--publish", action="store_true", help="Save checked local reference files")
-    args = parser.parse_args()
+    for kind in ("training", "audit", "finals"):
+        actions.add_parser(kind, help=f"Run or recover the registered {kind} and save the result")
+    args = parser.parse_args(argv)
     with local.owner(WORK), contextlib.closing(History(WORK / "history.sqlite3")) as store:
         if args.action == "benchmark":
             benchmark(store, BUDGETS if args.budget == "all" else [args.budget], publish=args.publish)
+        else:
+            official(store, args.action)
 
 
 if __name__ == "__main__":
