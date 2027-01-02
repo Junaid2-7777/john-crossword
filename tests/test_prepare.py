@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, call, patch
 
 from news import acquire, edition
-from tests.test_news import ARTICLE, DAY, LABEL, ROW, TITLE, URL
+from tests.fixtures.news import ARTICLE, DAY, LABEL, ROW, TITLE, URL
 from tools import prepare, protocol
 
 INDEX = LABEL.format(url=URL, title=TITLE)

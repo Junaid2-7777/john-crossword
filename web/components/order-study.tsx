@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { n, pct, PERSON, target, when } from "@/lib/local";
-import { PEOPLE, type Person } from "@/lib/model";
+import { n, pct, target } from "@/lib/local";
 import type { OrderScope, OrderStudy } from "@/lib/studies";
 import { Slider } from "./range";
-import { Disclosure, Select } from "./ui";
+import { StudyFilter, useStudyScope } from "./study-filter";
+import { Disclosure } from "./ui";
 
 type Side = OrderScope["fixed"];
 const creators = [["fixed", "Fixed"], ["learning", "Learning"]] as const;
@@ -120,19 +120,11 @@ function Details({ scope, individual }: { scope: OrderScope; individual: boolean
 }
 
 export function ClueOrderStudy({ data }: { data: OrderStudy }) {
-  const [filter, set] = useState("all");
-  const individual = PEOPLE.includes(filter as Person);
-  const scope = individual ? data.readers[filter as Person] : data.dates[filter] ?? data.overall;
+  const { scope, individual, filter } = useStudyScope(data);
   return <div className="order-study">
     <h3>Does learning help across clue orders?</h3>
     <div className="between">
-      <Select aria-label="Clue order results for" value={filter} onChange={e => set(e.target.value)}>
-        <option value="all">All readers and dates</option>
-        <optgroup label="Reader">{PEOPLE.map(who =>
-          <option key={who} value={who}>{PERSON[who].name}</option>)}</optgroup>
-        <optgroup label="Practice date">{Object.keys(data.dates).sort().map(date =>
-          <option key={date} value={date}>{when(date)}</option>)}</optgroup>
-      </Select>
+      <StudyFilter label="Clue order results for" {...filter} />
       <span className="quiet">{n(scope.pairs)} pairs · Rounds 2–5</span>
     </div>
     <p role="status">{finding(scope)}</p>

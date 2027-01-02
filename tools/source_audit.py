@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import re
 from collections import Counter
@@ -12,7 +11,7 @@ from engine import delivery, transfer
 from engine.library import AUDIT, DEVELOPMENT, ROOT, TRAINING, Library, group
 from news.acquire import canonical
 from news.edition import digest
-from tools import final_review
+from tools import final_review, report_files
 from tools.benchmark_study import StudyLog
 
 DOCS = ROOT / "docs" / "build"
@@ -332,24 +331,17 @@ def _published():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true")
-    mode.add_argument("--check", action="store_true")
-    args = parser.parse_args(argv)
+    args = report_files.parse_mode(__doc__, argv)
     with StudyLog("source_audit", vars(args), enabled=__name__ == "__main__") as log:
         result = _published()
         log.result = result
-        text = markdown(result).encode()
-        article = REPORT.with_suffix(".md")
-        if args.write:
-            delivery.write(REPORT, delivery.pretty(result))
-            delivery.write(article, text)
-        if (
-            canonical(json.loads(REPORT.read_bytes())) != canonical(result)
-            or article.read_bytes().replace(b"\r\n", b"\n") != text
-        ):
-            raise ValueError("The source audit differs from the original evidence")
+        report_files.verify_pair(
+            REPORT,
+            result,
+            markdown(result),
+            write=args.write,
+            mismatch="The source audit differs from the original evidence",
+        )
         print("PASS", result["digest"])
 
 

@@ -1,8 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import type { Decision } from "../components/decision";
 import type { Feedback } from "../components/feedback";
 import { CELLS, PEOPLE, type Boot, type Replay } from "../lib/model";
+import { accessible, get } from "./helpers";
 
 const test = base.extend<{ calls: string[] }>({
   calls: async ({ baseURL, context }, run) => {
@@ -29,12 +29,6 @@ const test = base.extend<{ calls: string[] }>({
     expect(errors).toEqual([]);
   },
 });
-
-async function get<T>(request: APIRequestContext, url: string): Promise<T> {
-  const response = await request.get(url, { maxRedirects: 0 });
-  expect(response.status(), url).toBe(200);
-  return response.json();
-}
 
 async function practice(request: APIRequestContext, budget: "10" | "full", position: number) {
   const boot = await get<Boot>(request, "/api/bootstrap");
@@ -110,9 +104,7 @@ test("feedback loads only on request and every checkpoint preserves the sample a
   }
   await panel.getByText("See all eight clues", { exact: true }).click();
   await expect(panel.locator(".decision-words li b")).toHaveText(trace.choice.words.map(w => w.answer));
-  const a11y = await new AxeBuilder({ page }).include("dialog[open]")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(a11y.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, "dialog[open]");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 

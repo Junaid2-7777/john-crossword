@@ -1,7 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import type { MatchExplanation } from "../components/ranking";
 import type { Boot, Person, Replay } from "../lib/model";
+import { accessible, get } from "./helpers";
 
 const test = base.extend<{ calls: string[] }>({
   calls: async ({ context, baseURL }, run) => {
@@ -25,12 +25,6 @@ const test = base.extend<{ calls: string[] }>({
     expect(issues).toEqual([]);
   },
 });
-
-async function get<T>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  expect(response.status(), path).toBe(200);
-  return response.json();
-}
 
 async function training(page: Page, request: APIRequestContext, calls: string[],
   who: Person, round: number, step: number, control = false) {
@@ -149,9 +143,7 @@ test("ranked matches explain a blank, a stronger excluded word and the full-text
   await selected(panel, full.candidates[0]);
   await expect(panel.locator(".match-passage")).toContainText("Same article as the clue");
   await panel.getByText("How the reader scored each word", { exact: true }).click();
-  const audit = await new AxeBuilder({ page }).include("dialog[open]")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, "dialog[open]");
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await panel.getByRole("button", { name: /^Entertainment,/ }).click();

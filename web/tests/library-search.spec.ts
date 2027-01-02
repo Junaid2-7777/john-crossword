@@ -1,14 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import type { LibraryPage } from "../components/library-search";
 import type { Boot, Library, RunDetail, Span, Story } from "../lib/model";
+import { accessible, get } from "./helpers";
 
 const n = (count: number) => count.toLocaleString("en-US");
-async function read<T>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  expect(response.status(), path).toBe(200);
-  return response.json();
-}
 
 const test = base.extend<{ readOnly: void }>({
   readOnly: [async ({ baseURL, context }, run) => {
@@ -37,7 +32,7 @@ const test = base.extend<{ readOnly: void }>({
 });
 
 async function library(page: Page, request: APIRequestContext) {
-  const boot = await read<Boot>(request, "/api/bootstrap");
+  const boot = await get<Boot>(request, "/api/bootstrap");
   const run = boot.runs.find(r => r.source === "reference" && r.kind === "suite" && r.config.budget === "10");
   test.skip(!run, "Requires an included 10-per-topic benchmark");
   const mark = run!.id + "/1";
@@ -69,7 +64,7 @@ async function checkDates(page: Page, result: LibraryPage) {
 }
 
 async function passage(page: Page, request: APIRequestContext, day: string, id: string, span: Span) {
-  const { article } = await read<Story>(request, `/api/news/${day}/${id}`);
+  const { article } = await get<Story>(request, `/api/news/${day}/${id}`);
   const dialog = page.getByRole("dialog", { name: /^Article/ });
   const range = dialog.locator("[data-source-range]");
   await expect(dialog.getByRole("heading", { name: article.title })).toBeVisible();
@@ -84,7 +79,7 @@ test("article search groups the full library, then restricts dates and evidence 
   const download = page.getByRole("link", { name: "Download library metadata (JSON)" });
   await expect(download).toHaveAttribute("download");
   await expect(download).toHaveAttribute("href", "/api/news/datasets.json");
-  const catalog = await read<Library>(request, "/api/news/datasets.json");
+  const catalog = await get<Library>(request, "/api/news/datasets.json");
   expect(catalog.editions.map(e => e.date)).toEqual(boot.library.editions.map(e => e.date));
   const results = page.locator(".library-results");
   await expect(results.locator("h3")).toHaveText(n(catalog.totals.articles) + " articles");
@@ -97,8 +92,8 @@ test("article search groups the full library, then restricts dates and evidence 
   await expect(results.locator(".pager")).toContainText("1–15");
   await scope.click();
   await page.getByRole("button", { name: /^Sports/ }).first().click();
-  const data = await read<LibraryPage>(request, `/api/news/search?mode=reports&q=india&topic=sports&run=${id}&limit=15`);
-  const run = await read<RunDetail>(request, "/api/runs/" + id);
+  const data = await get<LibraryPage>(request, `/api/news/search?mode=reports&q=india&topic=sports&run=${id}&limit=15`);
+  const run = await get<RunDetail>(request, "/api/runs/" + id);
   expect(Object.keys(data.dates).sort()).toEqual(Object.keys(run.manifests!).sort());
   await expect(query).toHaveValue("india");
   await expect(results.locator("h3")).toHaveText(n(data.total) + " articles");
@@ -111,9 +106,7 @@ test("article search groups the full library, then restricts dates and evidence 
   await row.click();
   await passage(page, request, item.date, item.id, item.match);
   await expect(row).toBeFocused();
-  const violations = await new AxeBuilder({ page }).include(".page-news")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(violations.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, ".page-news");
   const date = data.items[0].date;
   await results.locator(".result-date").first().press("Enter");
   await expect(page).toHaveURL(url => url.hash === `#news/${mark}/${date}/control`);
@@ -134,7 +127,7 @@ test("clue search retains variants, zero dates, literal punctuation and keyboard
   await query.fill("india");
   await scope.click();
   await page.getByRole("button", { name: /^Sports/ }).first().click();
-  const data = await read<LibraryPage>(request, `/api/news/search?mode=words&q=india&topic=sports&run=${id}&limit=15`);
+  const data = await get<LibraryPage>(request, `/api/news/search?mode=words&q=india&topic=sports&run=${id}&limit=15`);
   await expect(results.locator("h3")).toHaveText(n(data.total) + " possible answers");
   await checkDates(page, data);
   const item = data.items.find(row => "answer" in row && row.variants.length > 1 && row.variants.some(v => /india/i.test(v.clue)));
@@ -164,7 +157,7 @@ test("clue search retains variants, zero dates, literal punctuation and keyboard
 });
 
 test("shared article drawers restore focus and scroll locks through stacked and replacement dialogs", async ({ page, request }) => {
-  const boot = await read<Boot>(request, "/api/bootstrap");
+  const boot = await get<Boot>(request, "/api/bootstrap");
   test.skip(!boot.default_run || !boot.position, "Requires an included replay");
   await page.goto("/");
   await page.getByRole("button", { name: /^Attempt 1 ·/ }).click();

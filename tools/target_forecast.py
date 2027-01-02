@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 
 from engine import delivery, followup, formal
@@ -10,7 +9,7 @@ from engine.library import AUDIT, ROOT, Library
 from engine.target_forecast import evaluate
 from news.acquire import canonical
 from news.edition import digest
-from tools import protocol
+from tools import protocol, report_files
 from tools.benchmark_study import StudyLog
 
 REPORT = ROOT / "docs" / "build" / "target_forecast.json"
@@ -130,24 +129,17 @@ def markdown(result):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--write", action="store_true")
-    group.add_argument("--check", action="store_true")
-    args = parser.parse_args(argv)
+    args = report_files.parse_mode(__doc__, argv)
     with StudyLog("target_forecast", vars(args), enabled=__name__ == "__main__") as log:
         result = _published(Library())
         log.result = result
-        content = markdown(result).encode()
-        article = REPORT.with_suffix(".md")
-        if args.write:
-            delivery.write(REPORT, delivery.pretty(result))
-            delivery.write(article, content)
-        if (
-            canonical(json.loads(REPORT.read_bytes())) != canonical(result)
-            or article.read_bytes().replace(b"\r\n", b"\n") != content
-        ):
-            raise ValueError("Saved target forecasts differ from the checked plays")
+        report_files.verify_pair(
+            REPORT,
+            result,
+            markdown(result),
+            write=args.write,
+            mismatch="Saved target forecasts differ from the checked plays",
+        )
         print("PASS", result["digest"])
 
 

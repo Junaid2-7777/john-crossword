@@ -2,6 +2,8 @@
 
 Start with [one local command](../README.md), then follow the question you want to check. The [brief and starter audit](contract.md) separates the supplied checker’s requirements from the extra checks in this repository.
 
+For code changes, see the [developer guide](development.md) for the source map, test commands and release checks.
+
 ## Follow one decision
 
 1. **What did each reader know?** Open a replay and inspect a guess. The [topic rules](build/topics.md) determine which articles appear in full. The [player](build/player.md) ranks answers from that reading and can use its own confirmed crossing letters. A separate referee holds the key.

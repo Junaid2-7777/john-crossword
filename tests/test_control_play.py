@@ -10,8 +10,8 @@ from engine import jobs, server
 from engine.history import History
 from news.edition import digest
 from solver.referee import PERSONAS, project
+from tests.fixtures.puzzles import fixture
 from tests.test_history import FixtureLibrary
-from tests.test_player import fixture
 
 SPORT = PERSONAS[0]
 

@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +64,29 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(cli.specification(cli.parser().parse_args(["train"])), {"kind": "training"})
         with self.assertRaises(SystemExit):
             cli.parser().parse_args(["train", "--seed", "4"])
+
+    def test_standalone_benchmark_exports_the_completed_journal_summary(self):
+        folder = self.tmp / "saved reports"
+        with patch.object(cli, "Library", return_value=FixtureLibrary()):
+            status = cli.main(
+                [
+                    "--home",
+                    str(self.tmp),
+                    "benchmark",
+                    "--trials",
+                    "1",
+                    "--sample",
+                    "1",
+                    "--out",
+                    str(folder),
+                ]
+            )
+        self.assertEqual(status, 0, self.error.getvalue())
+        saved = json.loads((folder / "summary.json").read_bytes())
+        self.assertEqual(saved["status"], "completed")
+        self.assertEqual(saved["summary"]["pairs"], 5)
+        self.assertEqual(saved["plays"], saved["summary"]["actual_plays"])
+        self.assertIn(str(folder.resolve()), self.output.getvalue())
 
     def test_verify_checks_the_registration_and_fails_closed(self):
         receipts = {"training": {}, "audit": {}, "finals": {}}

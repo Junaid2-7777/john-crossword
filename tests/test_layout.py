@@ -2,7 +2,6 @@
 
 import json
 import random
-import string
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -10,46 +9,7 @@ from pathlib import Path
 from creator.layout import _prepare, _Search, generate, scan
 from creator.validation import CORE_TOPICS, LIMITS, validate
 from init.check_puzzle import check
-
-CHAIN = [
-    "TEAM#####",
-    "I#P#I####",
-    "M#EASY###",
-    "E#X#L#S##",
-    "####ECHO#",
-    "######I##",
-    "#####OPAL",
-    "#########",
-    "#########",
-]
-CHAIN_WORDS = ["TEAM", "TIME", "APEX", "ISLE", "EASY", "SHIP", "ECHO", "OPAL"]
-
-
-def candidates(answers):
-    return [
-        {
-            "answer": answer,
-            "article_id": i,
-            "event_id": f"story-{i}",
-            "topic": CORE_TOPICS[i % 3],
-            "quality": 0.95,
-            "variants": [{"clue": f"Q {i}", "cue": "direct", "quality": 0.95}],
-        }
-        for i, answer in enumerate(answers)
-    ]
-
-
-def synthetic(size, seed=117):
-    """Generate repeatable nonsense strings. Never touches article data."""
-    rng = random.Random(seed)
-    answers = {}
-    while len(answers) < size:
-        answer = "".join(rng.choices(string.ascii_uppercase, k=rng.randint(3, 9)))
-        answers[answer] = None
-    pool = candidates(answers)
-    for entry in pool:
-        entry["quality"] = rng.uniform(0.65, 1)
-    return pool
+from tests.fixtures.puzzles import CHAIN, CHAIN_WORDS, candidates, synthetic
 
 
 def wire(grid, words, index):

@@ -115,4 +115,4 @@ Experiments save a private journal in `.local/`. Console exports go under `runs/
 
 Use the [documentation index](docs/README.md) for the research, alternatives, controls, limitations and code. The [assignment audit](docs/contract.md) maps the engine to the original requirements. The [release procedure](docs/build/release.md) separates practice, the required five updates and the final dates. See the [chronological log](docs/log.md) for every major change.
 
-`python -B -m unittest discover -s tests` runs the Python tests. The prebuilt web bundle ships with the repository. To edit it, use `npm ci`, `npm run check` and `npm run build` in `web/`.
+Run `python -B -m unittest discover -s tests` for the Python suite. The [developer guide](docs/development.md) maps the code, explains which files the release checks by hash, and covers rebuilding and testing the bundled dashboard.

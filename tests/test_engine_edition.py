@@ -10,7 +10,7 @@ from engine.edition import Edition
 from init.check_puzzle import check
 from news.edition import digest
 from solver import referee
-from tests.test_player import fixture
+from tests.fixtures.puzzles import fixture
 
 
 def _fixture(distractors=0):

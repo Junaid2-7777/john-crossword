@@ -5,10 +5,11 @@ import { useState } from "react";
 import { CELL, href, n, pct, PERSON, signed, useApp, when } from "@/lib/local";
 import { PEOPLE, type Budget, type Cell, type Person } from "@/lib/model";
 import type { Arm, Breakdown, Comparison, Impact, RateStudy, Revision, Studies, TenDays } from "@/lib/studies";
-import { Disclosure, External, Fingerprint, ReaderIcon, Select } from "./ui";
+import { Disclosure, External, Fingerprint, ReaderIcon } from "./ui";
 import { RateSettings } from "./rate-settings";
 import { ClueOrderStudy } from "./order-study";
 import { LearningCurve } from "./sequence-study";
+import { StudyFilter, useStudyScope } from "./study-filter";
 
 type Item = { id: string; label: string; delta: number };
 const mean = (x: number) => x.toFixed(3);
@@ -130,11 +131,9 @@ function ImpactStudy({ value }: { value: Breakdown }) {
 
 function ScoreStudy({ data }: { data: RateStudy }) {
   const { show } = useApp();
-  const [filter, limit] = useState("all");
+  const { scope, individual, filter } = useStudyScope(data);
   const [mask, choose] = useState(31);
   const { cells, first_alternative: example } = data;
-  const oneReader = PEOPLE.includes(filter as Person);
-  const scope = oneReader ? data.readers[filter as Person] : data.dates[filter] ?? data.overall;
   const { masks, decisions, plays } = scope;
   const fixed = masks[0], active = masks[mask];
   const change = (active.distance - fixed.distance) / plays;
@@ -148,13 +147,7 @@ function ScoreStudy({ data }: { data: RateStudy }) {
   return <>
     <h3>Which rates changed the scores?</h3>
     <div className="between rate-filter">
-      <Select aria-label="Decisions to compare" value={filter} onChange={e => limit(e.target.value)}>
-        <option value="all">All readers and dates</option>
-        <optgroup label="Reader">{PEOPLE.map(who =>
-          <option key={who} value={who}>{PERSON[who].name}</option>)}</optgroup>
-        <optgroup label="Practice date">{Object.keys(data.dates).sort().map(date =>
-          <option value={date} key={date}>{when(date)}</option>)}</optgroup>
-      </Select>
+      <StudyFilter label="Decisions to compare" {...filter} />
       <span className="quiet">{n(decisions)} decisions</span>
     </div>
     <div className="study-delta" aria-live="polite" aria-atomic>
@@ -188,7 +181,7 @@ function ScoreStudy({ data }: { data: RateStudy }) {
     </div>
     <p className="quiet">Each bar measures the change from off to on with the other four switches as shown.</p>
     <div className="study-detail" aria-live="polite">
-      <h4>{oneReader ? "In range" : "All three in range"} on {n(active.joint)} of {n(decisions)} puzzles</h4>
+      <h4>{individual ? "In range" : "All three in range"} on {n(active.joint)} of {n(decisions)} puzzles</h4>
       <table>
         <thead><tr><th>Scores</th><th>0–4</th><th>5–6</th><th>7–8</th></tr></thead>
         <tbody>{[fixed, active].map((row, i) => <tr key={i}>

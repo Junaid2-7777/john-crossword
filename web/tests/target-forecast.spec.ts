@@ -1,8 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test as base, type APIRequestContext, type Locator } from "@playwright/test";
+import { expect, test as base, type Locator } from "@playwright/test";
 import type { Experiment, Overview } from "../components/results";
 import type { TargetReport } from "../components/target-forecast";
 import { PEOPLE, type Replay } from "../lib/model";
+import { accessible, get } from "./helpers";
 
 const test = base.extend<{ readOnly: void }>({
   readOnly: [async ({ context, baseURL }, run) => {
@@ -23,12 +23,6 @@ const test = base.extend<{ readOnly: void }>({
     expect(issues).toEqual([]);
   }, { auto: true }],
 });
-
-async function read<T>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  expect(response.status(), path).toBe(200);
-  return response.json();
-}
 
 const names = { sports_fan: "Sports", entertainment_fan: "Entertainment", current_affairs_fan: "Current affairs" };
 const date = (iso: string) => new Intl.DateTimeFormat("en-GB", {
@@ -73,7 +67,7 @@ async function checkHeadlines(panel: Locator, item: Experiment, report: TargetRe
 const sections = { training: "Training", audit: "Follow-up", finals: "Final puzzles" };
 for (const kind of ["training", "audit", "finals"] as const) {
   test(sections[kind] + " · joint results and both target forecasts for every saved reader play", async ({ page, request }) => {
-    const overview = await read<Overview>(request, "/api/results");
+    const overview = await get<Overview>(request, "/api/results");
     const item = overview.experiments.find(e => e.kind === kind);
     test.skip(!item?.receipt && !item?.target_forecast, "Requires a published " + sections[kind] + " run");
     const report = item!.target_forecast!;
@@ -95,7 +89,7 @@ for (const kind of ["training", "audit", "finals"] as const) {
     const link = scope.getByRole("link", { name: /^Replay/ });
     let firstTotal = 0, secondTotal = 0;
     for (const [i, day] of report.dates.entries()) {
-      const replay = await read<Replay>(request, "/api/runs/" + item!.id + "/rounds/" + day.position);
+      const replay = await get<Replay>(request, "/api/runs/" + item!.id + "/rounds/" + day.position);
       await dates.nth(i).press("Space");
       await expect(dates.nth(i)).toHaveAttribute("aria-pressed", "true");
       const buttons = scope.getByRole("group", { name: "Reader forecasts for " + date(day.date) + " " + day.date.slice(0, 4) }).getByRole("button");
@@ -140,9 +134,7 @@ for (const kind of ["training", "audit", "finals"] as const) {
     // Only the body of the drawer should scroll. Its title and Close button stay reachable.
     expect(await sheet.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
     await expect(sheet.getByRole("button", { name: "Close", exact: true })).toBeInViewport();
-    const axe = await new AxeBuilder({ page }).include("dialog[open]")
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(axe.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
+    await accessible(page, "dialog[open]");
     const expected = await link.getAttribute("href");
     await link.press("Enter");
     await expect(sheet).toHaveCount(0);

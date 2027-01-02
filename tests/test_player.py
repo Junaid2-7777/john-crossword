@@ -14,56 +14,9 @@ from unittest.mock import patch
 from init.check_puzzle import check
 from solver import reader
 from solver.referee import PERSONAS, play, prepare, project
+from tests.fixtures.puzzles import fixture
 
 SPORT, ARTS, AFFAIRS = PERSONAS
-
-
-def fixture():
-    """Purposefully small, fully checkable crossword with a shared 1A/1D start."""
-    grid = [
-        "TEAM#####",
-        "I#P#I####",
-        "M#EASY###",
-        "E#X#L#S##",
-        "####ECHO#",
-        "######I##",
-        "#####OPAL",
-        "#########",
-        "#########",
-    ]
-    facts = [
-        ("1A", "TEAM", 1, 1, "cedar penalty"),
-        ("1D", "TIME", 1, 1, "midnight release"),
-        ("2D", "APEX", 1, 3, "frost cargo"),
-        ("3D", "ISLE", 2, 5, "balloon launch"),
-        ("4A", "EASY", 3, 3, "holiday rescue"),
-        ("5D", "SHIP", 4, 7, "turning circle"),
-        ("6A", "ECHO", 5, 5, "original series"),
-        ("7A", "OPAL", 7, 6, "rainbow mineral"),
-    ]
-    day = "2026-12-18"
-    puzzle = {"puzzle_id": "practice", "news_date": day, "grid": grid, "words": []}
-    articles = []
-    for key, answer, row, col, clue in facts:
-        source = {
-            "title": f"{answer} {clue}",
-            "published_date": day,
-            "url": f"https://example.invalid/{key}",
-        }
-        articles.append({**source, "topic": "other", "body": "SEALED"})
-        puzzle["words"].append(
-            {
-                "id": key,
-                "direction": "across" if key.endswith("A") else "down",
-                "row": row,
-                "col": col,
-                "clue": clue,
-                "answer": answer,
-                "topic": "other",
-                "source": source,
-            }
-        )
-    return puzzle, articles
 
 
 class ProjectionTests(unittest.TestCase):

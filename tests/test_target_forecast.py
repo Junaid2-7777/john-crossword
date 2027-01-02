@@ -135,6 +135,18 @@ class ForecastTests(unittest.TestCase):
         ):
             report.main(["--write"])
             report.main(["--check"])
+            article = file.with_suffix(".md")
+            original = article.read_bytes()
+            article.write_bytes(original.replace(b"\n", b"\r\n"))
+            report.main(["--check"])
+            article.write_bytes(b"Changed article\n")
+            with self.assertRaisesRegex(ValueError, "Saved target forecasts"):
+                report.main(["--check"])
+            with self.assertRaises(FileExistsError):
+                report.main(["--write"])
+            self.assertEqual(article.read_bytes(), b"Changed article\n")
+            article.write_bytes(original)
+
             file.write_text("{}")
             with self.assertRaisesRegex(ValueError, "saved|Saved"):
                 report.main(["--check"])

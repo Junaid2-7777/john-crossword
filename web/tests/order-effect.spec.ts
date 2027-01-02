@@ -1,16 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
 import { path as slotPath } from "../components/board";
 import type { OrderAnalysis } from "../components/order-effect";
 import type { Boot, Replay } from "../lib/model";
+import { accessible, get } from "./helpers";
 
 const n = (value: number) => value.toLocaleString("en-US");
-
-async function get<T>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  expect(response.status(), path).toBe(200);
-  return response.json();
-}
 
 const test = base.extend<{ orders: string[] }>({
   orders: async ({ context, baseURL }, runTest) => {
@@ -123,9 +117,7 @@ test("all attainable scores replay their example guesses beside the saved attemp
   await toggle.click();
   await toggle.click();
   await expect(slider).toHaveValue("8");
-  const audit = await new AxeBuilder({ page }).include(".order-effect")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, ".order-effect");
   expect(orders).toEqual([endpoint]);
 });
 

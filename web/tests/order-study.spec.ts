@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import type { OrderScope, OrderStudy } from "../lib/studies";
+import { accessible } from "./helpers";
 
 // These invented counts live only in the browser test. No report or replay is opened.
 const permutations = 40_320;
@@ -123,9 +123,7 @@ test("order study compares both directions, expected scores and board-level join
   await expect(panel.getByRole("row", { name: /Gap to maximum/ }).locator("td")).toHaveText(["0", "15,000"]);
   await page.getByText("Check this study", { exact: true }).click();
   await expect(page.getByText("python -B -m tools.order_study --check", { exact: true })).toBeVisible();
-  const audit = await new AxeBuilder({ page }).include("dialog")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, "dialog");
   await page.getByRole("button", { name: "Clue swap", exact: true }).click();
   await expect(panel).toHaveCount(0);
 });

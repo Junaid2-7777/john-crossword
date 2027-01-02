@@ -1,21 +1,15 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Overview } from "../components/results";
 import type { Decision } from "../components/decision";
 import type { ChallengeResult } from "../components/challenge";
 import type { Placement } from "../components/placement";
 import { path as slotPath } from "../components/board";
 import type { Reading } from "../components/reading";
-import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { CELLS, PEOPLE, TOPICS, type Boot, type Game, type Replay, type Run, type RunDetail, type Story } from "../lib/model";
+import { accessible, get } from "./helpers";
 
 type Saved = { run: Run; position: number; mark: string; trace: Replay };
-
-async function get<T>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  expect(response.status(), path).toBe(200);
-  return response.json();
-}
 
 const test = base.extend<{ offlineGuard: void; saved: Saved }>({
   offlineGuard: [async ({ context, baseURL }, runTest) => {
@@ -104,9 +98,7 @@ test("checkpoint plots trace one run and one study to their exact saved entries"
     await expect(raw).toHaveAttribute("href", `/api/benchmarks/${data.items[index - 1].sequence}.json`);
     await checkpoints.getByRole("button", { name: "Next checkpoint" }).click();
     await expect(raw).toHaveAttribute("href", `/api/benchmarks/${sample.sequence}.json`);
-    const a11y = await new AxeBuilder({ page }).include(".checkpoint-panel")
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(a11y.violations.map(issue => [issue.id, issue.nodes[0].failureSummary])).toEqual([]);
+    await accessible(page, ".checkpoint-panel");
     await checkpoints.getByRole("button", { name: "Latest checkpoint" }).click();
     await expect(checkpoints.getByRole("button", { name: "Next checkpoint" })).toBeDisabled();
     if (entry === run) await expect(raw).toHaveAttribute("href", `/api/benchmarks/${entry.latest}.json`);
@@ -279,9 +271,7 @@ test("grid construction puts each word on the exact saved squares in search orde
     await drawer.getByRole("slider", { name: "Adjust placement speed" }).press("End");
     await expect(drawer.getByRole("combobox", { name: "Construction speed" })).toHaveValue("3");
     await drawer.getByText("How the search worked").click();
-    const audit = await new AxeBuilder({ page }).include("dialog")
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+    await accessible(page, "dialog");
     await page.keyboard.press("Escape");
     await expect(drawer).toHaveCount(0);
   }
@@ -535,21 +525,16 @@ test("reader challenge keeps misses, crossings and comparison separate from free
 test("complete a challenge by keyboard, compare all eight and reset this reader", async ({ page, saved }) => {
   const button = (name: string) => page.getByRole("button", { name, exact: !name.startsWith("Play as ") });
   const input = page.getByRole("textbox", { name: /Your guess/ });
-  const audit = async () => {
-    const result = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(result.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
-  };
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/#play/" + saved.mark);
   await button("Reader challenge").click();
   await button("Play as Current affairs fan").waitFor();
-  await audit();
+  await accessible(page);
   await button("Play as Current affairs fan").click();
   await expect(input).toBeFocused();
   await expect(page.locator(".streak")).toContainText("0 / 6");
   await expect(button("Blank")).toBeInViewport({ ratio: 1 });
-  await audit();
+  await accessible(page);
   await button("Blank").press("Enter");
   await expect(button("Count a miss")).toBeFocused();
   await page.keyboard.press("Escape");
@@ -565,7 +550,7 @@ test("complete a challenge by keyboard, compare all eight and reset this reader"
   await expect(page.locator(".duel > div").first()).toContainText("8 / 8");
   await expect(page.locator(".duel-table button .right:first-of-type")).toHaveCount(8);
   await expect(page.locator(".challenge-review")).toContainText("You tried every clue");
-  await audit();
+  await accessible(page);
   await page.reload();
   await expect(page.locator(".duel > div").first()).toContainText("8 / 8");
   await button("Reset").click();
@@ -633,10 +618,7 @@ test("reader news uses only the selected projection while solving", async ({ pag
     await page.setViewportSize({ width, height: 812 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
-  const audit = await new AxeBuilder({ page }).withTags([
-    "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa",
-  ]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+  await accessible(page);
   await panel.getByRole("button", { name: /Return to grid/ }).click();
   await expect(page.locator(".board-input")).toBeFocused();
   await page.keyboard.press("R");
@@ -782,9 +764,7 @@ test("learning shows the recorded counts and per-reader forecast", async ({ page
     await page.getByRole("button", { name: "Actual " + actual, exact: true }).click();
     await expect(bars.nth(actual)).toHaveAttribute("aria-pressed", "true");
   }
-  const audit = await new AxeBuilder({ page }).include(".forecast")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, ".forecast");
 });
 
 test("benchmark sliders preserve exact counts, article budgets and safe input boundaries", async ({ page, request }) => {
@@ -836,9 +816,7 @@ test("benchmark sliders preserve exact counts, article budgets and safe input bo
   await input("Seed").fill(String(rules.max_seed));
   await expect(run).toBeEnabled();
   await expect(run).toBeInViewport({ ratio: 1 });
-  const audit = await new AxeBuilder({ page }).include("dialog[open]")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+  await accessible(page, "dialog[open]");
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
 });
@@ -953,12 +931,7 @@ for (const [view, width, height] of [
     const rect = await board.boundingBox();
     expect(rect!.x).toBeGreaterThanOrEqual(0);
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(width);
-    const assessment = await new AxeBuilder({ page }).withTags([
-      "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa",
-    ]).analyze();
-    expect(assessment.violations.map(({ id, nodes }) => ({
-      id, count: nodes.length, first: nodes[0].target, reason: nodes[0].failureSummary,
-    }))).toEqual([]);
+    await accessible(page);
   });
 }
 
@@ -985,9 +958,7 @@ test("included results match the saved experiments, metrics and verified files",
       expect(await sheet.locator(".sheet-body").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
     }
     await page.setViewportSize({ width: 1366, height: 900 });
-    const check = await new AxeBuilder({ page }).include("dialog")
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    expect(check.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+    await accessible(page, "dialog");
   };
   if (overview.experiments.some(e => e.kind !== "suite")) {
     for (const exp of overview.experiments.filter(e => e.kind !== "suite")) {
@@ -1087,9 +1058,7 @@ test("included results match the saved experiments, metrics and verified files",
       await pick.selectOption("all");
       await panel.getByText("Average across all 120 switch orders").click();
       await expect(panel.locator("details[open] tbody tr")).toHaveCount(5);
-      const audit = await new AxeBuilder({ page }).include("dialog")
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-      expect(audit.violations.map(v => [v.id, v.nodes[0].target])).toEqual([]);
+      await accessible(page, "dialog");
       await tab("Prediction error");
     }
     await expect(panel.locator(".changes button")).toHaveCount(5);

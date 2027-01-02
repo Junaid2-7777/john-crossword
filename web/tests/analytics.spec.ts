@@ -1,18 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, test as base, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 import type { Overview } from "../components/results";
 import { PEOPLE, TOPICS, type Boot, type Row, type Side } from "../lib/model";
 import type { RateScope } from "../lib/studies";
+import { accessible, get } from "./helpers";
 
 const n = (value: number) => value.toLocaleString("en-US");
 const percentage = (value: number) => `${(100 * value).toFixed(1)}%`;
-async function read<T>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  expect(response.status(), path).toBe(200);
-  return response.json();
-}
 
 const test = base.extend<{ readOnly: void }>({
   readOnly: [async ({ baseURL, context }, run) => {
@@ -34,14 +29,8 @@ const test = base.extend<{ readOnly: void }>({
   }, { auto: true }],
 });
 
-async function accessible(page: Page, selector: string) {
-  const result = await new AxeBuilder({ page }).include(selector)
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(result.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
-}
-
 test("paired distance and error on identical attempts stay separate for each creator", async ({ page, request }) => {
-  const { experiments } = await read<Overview>(request, "/api/results");
+  const { experiments } = await get<Overview>(request, "/api/results");
   const references = experiments.filter(e => e.summary.matched && (e.kind !== "suite" || e.config.budget === "full"));
   expect(references.length).toBeGreaterThan(0);
   for (const exp of references) {
@@ -67,7 +56,7 @@ test("paired distance and error on identical attempts stay separate for each cre
 });
 
 test("news volume charts the full archive and fetches an edition only on release", async ({ page, request }) => {
-  const boot = await read<Boot>(request, "/api/bootstrap");
+  const boot = await get<Boot>(request, "/api/bootstrap");
   const days = boot.library.editions;
   test.skip(days.length < 2 || !boot.default_run || !boot.position, "Requires a replay and multiple editions");
   const prefix = `#news/${boot.default_run}/${boot.position}/`;
@@ -111,7 +100,7 @@ test("news volume charts the full archive and fetches an edition only on release
 });
 
 test("observed score counts, pinned buckets and round previews follow the saved pairs", async ({ page, request }) => {
-  const overview = await read<Overview>(request, "/api/results");
+  const overview = await get<Overview>(request, "/api/results");
   const suite = overview.experiments.find(e => e.kind === "suite" && (e.summary.rounds?.length || 0) > 1);
   test.skip(!suite, "Requires a saved benchmark");
   const { id, summary } = suite!;
@@ -153,7 +142,7 @@ test("observed score counts, pinned buckets and round previews follow the saved 
 });
 
 test("calibration plots populated groups from each forecast on the learning puzzles", async ({ page, request }) => {
-  const overview = await read<Overview>(request, "/api/results");
+  const overview = await get<Overview>(request, "/api/results");
   const run = overview.experiments.find(e => e.kind === "suite" && e.summary.calibration?.frozen);
   test.skip(!run, "Requires both forecasts on the recorded attempts");
   await page.goto(`/#learning/${run!.id}/1`);
@@ -192,13 +181,13 @@ test("calibration plots populated groups from each forecast on the learning puzz
 });
 
 test("paired reader scores follow the selected trial and open the exact control replay", async ({ page, request }) => {
-  const boot = await read<Boot>(request, "/api/bootstrap");
+  const boot = await get<Boot>(request, "/api/bootstrap");
   const run = boot.runs.find(r => r.source === "reference" && r.kind === "suite" && r.done >= 10) ??
     boot.runs.find(r => r.source === "reference" && r.kind === "training");
   test.skip(!run, "Requires a paired sequence");
   const id = run!.id;
   const offset = run!.kind === "suite" ? 5 : 0;
-  const { items } = await read<{ items: Row[] }>(request, `/api/runs/${id}/rounds?offset=${offset}&limit=5`);
+  const { items } = await get<{ items: Row[] }>(request, `/api/runs/${id}/rounds?offset=${offset}&limit=5`);
   const first = items[0].position;
   await page.goto(`/#learning/${id}/${first}`);
   await page.getByRole("group", { name: "Learning comparison" }).getByRole("button", { name: "By reader" }).click();
@@ -224,7 +213,7 @@ test("paired reader scores follow the selected trial and open the exact control 
 });
 
 test("reading budgets use the selected round for all three metrics and their links", async ({ page, request }) => {
-  const overview = await read<Overview>(request, "/api/results");
+  const overview = await get<Overview>(request, "/api/results");
   const suites = overview.experiments.filter(exp => exp.kind === "suite");
   test.skip(!suites.length || suites.some(s => !s.summary.rounds?.length), "Requires round aggregates");
   await page.goto("/");
@@ -252,7 +241,7 @@ test("reading budgets use the selected round for all three metrics and their lin
 
 test("all 32 rate settings re-sort correctly for every reader and practice date", async ({ page, request }) => {
   test.setTimeout(90_000);
-  const overview = await read<Overview>(request, "/api/results");
+  const overview = await get<Overview>(request, "/api/results");
   const rates = overview.studies?.rates;
   if (existsSync(resolve("..", "docs", "build", "study_index.json"))) {
     expect(overview.studies?.orders).toBeDefined();

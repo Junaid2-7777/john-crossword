@@ -46,6 +46,22 @@ def _context(row, term):
     return None
 
 
+def reading_ids(book, manifest):
+    """Validate a saved reading list before filtering either a single date or the archive."""
+    if not isinstance(manifest, dict):
+        raise ValueError("The run lacks a reading list for this date")
+    ids = set(manifest["article_ids"])
+    if (
+        manifest["date"] != book.summary["date"]
+        or manifest["edition_digest"] != book.summary["digest"]
+        or manifest["bank_digest"] != book.summary["bank_digest"]
+        or len(ids) != len(manifest["article_ids"])
+        or not ids.issubset(book.articles)
+    ):
+        raise ValueError("This reading list no longer matches its original edition")
+    return ids
+
+
 class Search:
     """Prepare each date on its first search. No background work, raw files or new downloads."""
 
@@ -86,21 +102,6 @@ class Search:
             self._days[day] = (book, reports, answers)
             return self._days[day]
 
-    @staticmethod
-    def _filter(book, manifest):
-        if not isinstance(manifest, dict):
-            raise ValueError("The run lacks a reading list for this date")
-        ids = set(manifest["article_ids"])
-        if (
-            manifest["date"] != book.summary["date"]
-            or manifest["edition_digest"] != book.summary["digest"]
-            or manifest["bank_digest"] != book.summary["bank_digest"]
-            or len(ids) != len(manifest["article_ids"])
-            or not ids.issubset(book.articles)
-        ):
-            raise ValueError("This reading list no longer matches its original edition")
-        return ids
-
     def query(self, days, *, mode="reports", term="", topic="all", manifests=None, offset=0, limit=25):
         if mode not in ("reports", "words") or topic not in ("all", *TOPICS):
             raise ValueError("Choose articles or clues and an existing topic")
@@ -121,7 +122,7 @@ class Search:
         total = 0
         for day in dates:
             book, reports, answers = self._get(day)
-            ids = self._filter(book, manifests[day]) if manifests is not None else None
+            ids = reading_ids(book, manifests[day]) if manifests is not None else None
             if mode == "reports":
                 matches = (
                     _context(row, q) for row in reports if ids is None or row["story"]["id"] in ids

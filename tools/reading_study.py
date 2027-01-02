@@ -20,6 +20,7 @@ from creator import bank, policy, validation
 from engine.edition import Edition, _subset
 from news import edition as news
 from solver import reader, referee
+from tools import report_files
 from tools.benchmark_study import StudyLog
 
 DAYS = tuple(f"2026-12-{n}" for n in range(11, 21))
@@ -369,15 +370,12 @@ def _execute(args, cli, *, log=None):
     result = study(days, timings=timings)
     if log is not None:
         log.result = result
-    data = (json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     if args.check:
-        if json.loads(data) != json.loads(REPORT.read_bytes()):
+        if not report_files.matches_json(REPORT, result):
             raise SystemExit("Reading study differs from the saved report")
         print("Reading study matches")
-    elif args.write:
-        REPORT.write_bytes(data)
     else:
-        sys.stdout.buffer.write(data)
+        report_files.output_json(result, REPORT if args.write else None)
     print("Dates", len(days), "boards", result["totals"]["10"]["boards"]["count"], file=sys.stderr)
     print("Seconds", {k: round(v, 3) for k, v in timings.items()}, file=sys.stderr)
     return result

@@ -14,6 +14,7 @@ from engine.delivery import pretty, write
 from engine.edition import Edition
 from engine.library import DEVELOPMENT, LAYOUTS, Library
 from news.edition import digest
+from tools import report_files
 from tools.benchmark_study import StudyLog
 
 ROOT = Path(__file__).resolve().parents[1] / "docs" / "build"
@@ -217,7 +218,7 @@ def _execute(args, *, log=None):
     print(result["comparison"])
     if args.write:
         write(path, pretty(result))
-    if args.check and result != json.loads(path.read_bytes()):
+    if args.check and not report_files.matches_json(path, result):
         raise ValueError(f"Result differs from {path.name}")
     print(f"Study digest  {digest(result)}")
     return result

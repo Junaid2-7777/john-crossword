@@ -9,8 +9,8 @@ from creator import policy, validation
 from engine.edition import Edition
 from engine.placement import explain
 from news.edition import digest
+from tests.fixtures.puzzles import candidates, synthetic
 from tests.test_engine_edition import _fixture
-from tests.test_layout import candidates, synthetic
 from tests.test_sparse import _example
 
 

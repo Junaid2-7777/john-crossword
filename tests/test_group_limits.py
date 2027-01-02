@@ -4,7 +4,7 @@ import unittest
 
 from creator import layout, policy
 from engine.edition import _construct
-from tests.test_layout import CHAIN_WORDS, candidates, synthetic
+from tests.fixtures.puzzles import CHAIN_WORDS, candidates, synthetic
 
 
 class EditorialPruningTests(unittest.TestCase):

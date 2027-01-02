@@ -100,6 +100,19 @@ class ServerTests(unittest.TestCase):
         for query in ("mode=invalid", "offset=-1", "limit=500", "unexpected=hidden"):
             self.request(search + query, expected=400)
 
+    def test_daily_and_cross_date_search_reject_the_same_stale_reading_lists(self):
+        run = self.request(self.base)
+        day, manifest = next(iter(run["manifests"].items()))
+        for reason, change, status in (
+            ("unavailable", {"unavailable": True}, 404),
+            ("changed edition", {"manifests": {day: {**manifest, "edition_digest": "different"}}}, 400),
+            ("missing article", {"manifests": {day: {**manifest, "article_ids": ["missing"]}}}, 400),
+        ):
+            with patch.object(self.app, "_meta", return_value={**run, **change}):
+                for route in ("search", day):
+                    with self.subTest(route=route, reason=reason):
+                        self.request(f"/api/news/{route}?run={self.key}", expected=status)
+
     def test_feedback_and_download_use_only_the_completed_trial(self):
         base = self.round + "/feedback"
         self.request(base, expected=404)
@@ -191,7 +204,9 @@ class ServerTests(unittest.TestCase):
         trace = self.request(self.round)
         move = trace["audits"]["sports_fan"]["attempts"][0]
         url = self.round + "/ranking/sports_fan/" + move["word"]
-        result = self.request(url)
+        with patch.object(self.app, "_meta", wraps=self.app._meta) as meta:
+            result = self.request(url)
+            meta.assert_called_once_with(self.key)
         self.assertEqual(result["pattern"], move["pattern"])
         self.assertEqual(result["view_hash"], trace["audits"]["sports_fan"]["view_hash"])
         self.assertEqual(result["day"], trace["date"])

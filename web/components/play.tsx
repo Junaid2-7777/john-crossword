@@ -3,9 +3,9 @@ import {
   Keyboard, Printer, RotateCcw, StepForward, Trophy, Undo2,
 } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { Game, Replay } from "@/lib/model";
+import type { BlankSlot, Game, Replay } from "@/lib/model";
 import { href, message, pathFor, post, request, useApp, useData } from "@/lib/local";
-import { Board, cells, longId, path, type BoardCell } from "./board";
+import { arrowMove, Board, cells, longId, path, type BoardCell } from "./board";
 import { GameModes } from "./challenge";
 import { Paper } from "./paper";
 import { PuzzleTitle } from "./puzzle";
@@ -49,11 +49,10 @@ function Solve({ game, url, start }: { game: Game; url: string; start: ReactNode
   const [checks, grade] = useState<CheckResult>();
   const [saved, remember] = useState(true);
   const hidden = useRef<HTMLInputElement>(null);
-  const entry = (id: string) => path(slots.find(w => w.id === id)!).map(k => letters[k] || "").join("");
-  const full = slots.filter(w => entry(w.id).length === w.length);
+  const entry = (slot: BlankSlot) => path(slot).map(k => letters[k] || "").join("");
+  const full = slots.filter(w => entry(w).length === w.length);
   const revealedSet = new Set(revealed);
   const matched = new Set<number>();
-  const wrong = new Set<number>();
   if (checks) {
     for (const s of full) if (checks.matches[s.id]) path(s).forEach(k => matched.add(k));
   }
@@ -117,29 +116,23 @@ function Solve({ game, url, start }: { game: Game; url: string; start: ReactNode
     else if (k === " ") {
       if (info[at].slots.length > 1) pick(info[at]);
       else cycle(1, true);
-    } else if (k.startsWith("Arrow")) {
-      const delta = ({ ArrowDown: 9, ArrowUp: -9, ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[k];
-      if (!delta) return;
-      const along = delta % 9 === 0 ? "D" : "A";
+    } else {
+      const move = arrowMove(info, at, k);
+      if (!move) return;
+      const { along, cell } = move;
       const cross = info[at].slots.find(id => id.endsWith(along));
       if (cross && cross !== slot) activate({ slot: cross, at }, true);
-      else {
-        let next = at + delta;
-        while (info[next] && (along === "D" || info[next].r === info[at].r)) {
-          if (info[next].slots.length) {
-            activate({ slot: info[next].slots.find(id => id.endsWith(along)) || info[next].slots[0], at: next }, true);
-            break;
-          }
-          next += delta;
-        }
+      else if (cell) {
+        const nextSlot = cell.slots.find(id => id.endsWith(along)) || cell.slots[0];
+        activate({ slot: nextSlot, at: cell.index }, true);
       }
-    } else return;
+    }
     e.preventDefault();
   }
   async function check() {
     wait(true); ask(null); warn("");
     try {
-      const entries = Object.fromEntries(full.map(s => [s.id, entry(s.id)]));
+      const entries = Object.fromEntries(full.map(s => [s.id, entry(s)]));
       grade(await post<CheckResult>(boot, url + "/check", { entries }));
     } catch (e) { warn(message(e)); }
     finally { wait(false); }
@@ -177,7 +170,7 @@ function Solve({ game, url, start }: { game: Game; url: string; start: ReactNode
           <IconButton label="Next clue" icon={ChevronRight} onClick={() => cycle(1, true)} />
         </div>
         <div className="board-anchor">
-          <Board info={info} word={slot} letters={letters} bad={wrong} good={matched} revealed={revealedSet} cursor={at}
+          <Board info={info} word={slot} letters={letters} good={matched} revealed={revealedSet} cursor={at}
             description="Crossword grid. Pick a cell and type a letter." onPick={pick} onKey={key} />
           <input ref={hidden} className="board-input" type="text" inputMode="text" autoCapitalize="characters"
             autoCorrect="off" autoComplete="off" spellCheck={false}

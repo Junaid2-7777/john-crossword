@@ -11,10 +11,7 @@ from creator import bank, clips, events, policy, syntax, terms
 from engine.edition import Edition
 from news import edition
 from solver.reader import candidate_spans
-
-
-def reseal(record):
-    record["digest"] = edition.digest({k: v for k, v in record.items() if k != "digest"})
+from tests.fixtures.news import reseal
 
 
 class BankTests(unittest.TestCase):

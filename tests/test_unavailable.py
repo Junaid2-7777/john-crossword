@@ -1,15 +1,14 @@
 """Repeat misses on synthetic archived editions. No network or persistent cache."""
 
 import copy
-import datetime as dt
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from news import acquire, edition
-from tests.test_snapshot import DAY, INDEXED, FakeSite, reseal
+from tests.fixtures.news import acquire_at, reseal
+from tests.fixtures.snapshot import DAY, INDEXED, FakeSite
 
 LATER = "2027-01-06T10:00:00+05:30"
 FIRST = "/news/timely/index.md"
@@ -44,10 +43,7 @@ class UnavailableTests(unittest.TestCase):
 
     def collect(self, responses, archived=True, when=LATER, **kwargs):
         site = Archive(responses)
-        with patch.object(acquire, "dt", wraps=dt) as clock, patch("builtins.print"):
-            clock.datetime.now.return_value = dt.datetime.fromisoformat(when)
-            clock.datetime.fromisoformat.side_effect = dt.datetime.fromisoformat
-            acquire.acquire(site, DAY, cache=self.root, archived=archived, **kwargs)
+        acquire_at(site, DAY, when, cache=self.root, archived=archived, **kwargs)
         return site.calls
 
     def build(self):

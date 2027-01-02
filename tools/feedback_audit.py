@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-import argparse
-import json
 from collections import Counter
 from itertools import pairwise
 
 from creator import policy
 from engine import decision, delivery, feedback, formal, history
 from engine.library import ROOT, Library
-from news.acquire import canonical
 from news.edition import digest
+from tools import report_files
 from tools.benchmark_study import StudyLog
 
 REPORT = ROOT / "docs" / "build" / "feedback_audit.json"
@@ -198,26 +196,19 @@ def markdown(report):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--write", action="store_true")
-    group.add_argument("--check", action="store_true")
-    args = parser.parse_args(argv)
+    args = report_files.parse_mode(__doc__, argv)
     with StudyLog("feedback_audit", vars(args), enabled=__name__ == "__main__") as log:
         library = Library()
         training = delivery._reference(library, "training")
         report = build(library, training)
         log.result = report
-        article = REPORT.with_suffix(".md")
-        content = markdown(report).encode()
-        if args.write:
-            delivery.write(REPORT, delivery.pretty(report))
-            delivery.write(article, content)
-        if (
-            canonical(json.loads(REPORT.read_bytes())) != canonical(report)
-            or article.read_bytes().replace(b"\r\n", b"\n") != content
-        ):
-            raise ValueError("Saved feedback measurements differ from the original decisions")
+        report_files.verify_pair(
+            REPORT,
+            report,
+            markdown(report),
+            write=args.write,
+            mismatch="Saved feedback measurements differ from the original decisions",
+        )
         print("PASS", report["digest"])
 
 

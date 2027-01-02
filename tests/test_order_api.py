@@ -9,8 +9,8 @@ from unittest.mock import patch
 from engine import jobs, server
 from engine.history import History
 from solver import referee
+from tests.fixtures.puzzles import fixture
 from tests.test_history import FixtureLibrary
-from tests.test_player import fixture
 
 
 class SavedOrderTests(unittest.TestCase):

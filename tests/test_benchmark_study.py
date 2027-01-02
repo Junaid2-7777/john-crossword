@@ -197,6 +197,40 @@ class StudyLoggingTests(unittest.TestCase):
                 self.assertEqual(fields["result"], {"totals": {"pairs": 13}})
         self.assertNotIn("PRIVATE", json.dumps(self.events()))
 
+    def test_replays_reject_boolean_counts_even_when_they_equal_an_integer(self):
+        for module in (reading_study, variant_study):
+            report = {
+                "days": {day: {"selected": 1} for day in variant_study.PRACTICE},
+                "totals": {"10": {"boards": {"count": 1}}},
+            }
+            with (
+                self.subTest(module=module.__name__),
+                patch.object(module, "study", return_value=report),
+                patch.object(module, "REPORT") as source,
+                patch("sys.argv", ["tool", "--check"]),
+            ):
+                source.read_bytes.return_value = json.dumps(report).encode()
+                module.main()
+                saved = json.loads(source.read_bytes.return_value)
+                saved["days"][variant_study.PRACTICE[0]]["selected"] = True
+                source.read_bytes.return_value = json.dumps(saved).encode()
+                with self.assertRaisesRegex(SystemExit, "differs"):
+                    module.main()
+
+    def test_learning_replay_rejects_a_boolean_play_count(self):
+        report = {"comparison": {"preferred": "five"}, "plays": 1}
+        with (
+            patch.object(learning_study, "study", return_value=report),
+            patch.object(learning_study, "ROOT") as root,
+            patch("sys.argv", ["tool", "design", "--check"]),
+        ):
+            source = root / "learning_design.json"
+            source.read_bytes.return_value = json.dumps(report).encode()
+            learning_study.main()
+            source.read_bytes.return_value = json.dumps({**report, "plays": True}).encode()
+            with self.assertRaisesRegex(ValueError, "differs"):
+                learning_study.main()
+
     def test_second_export_failure_keeps_all_ten_day_counts(self):
         report = {"actual_plays": 33, "actual_attempts": 244}
         with (

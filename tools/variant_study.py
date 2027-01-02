@@ -18,6 +18,7 @@ from time import perf_counter
 from creator import bank, layout, policy, validation
 from news import edition as news
 from solver import reader, referee
+from tools import report_files
 from tools.benchmark_study import StudyLog
 
 PRACTICE = ("2026-12-18", "2026-12-19", "2026-12-20")
@@ -451,15 +452,12 @@ def _execute(args, cli, *, log=None):
     result = study(all_development=args.all_development)
     if log is not None:
         log.result = result
-    data = (json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode()
     if args.check:
-        if json.loads(data) != json.loads(REPORT.read_bytes()):
+        if not report_files.matches_json(REPORT, result):
             raise SystemExit("Variant study differs from the saved measurement")
         print("Variant study matches")
-    elif args.write:
-        REPORT.write_bytes(data)
     else:
-        sys.stdout.buffer.write(data)
+        report_files.output_json(result, REPORT if args.write else None)
     print("Pairs", sum(v["selected"] for v in result["days"].values()), file=sys.stderr)
     print("Seconds", round(perf_counter() - start, 3), file=sys.stderr)
     return result

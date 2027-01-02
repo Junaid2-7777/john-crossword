@@ -56,20 +56,29 @@ export function Board({ info, word, cursor, letters, bad, good, revealed, onPick
   </div>;
 }
 
+const arrowSteps = new Map([["ArrowUp", -9], ["ArrowDown", 9], ["ArrowLeft", -1], ["ArrowRight", 1]]);
+
+// Skip blocks without wrapping into another row. At an edge, free play can
+// still switch direction on the current crossing even if there is no next tile.
+export function arrowMove(info: BoardCell[], at: number, key: string) {
+  const step = arrowSteps.get(key);
+  if (!step) return;
+  const along = Math.abs(step) === 9 ? "D" : "A";
+  for (let next = at + step; info[next]; next += step) {
+    const cell = info[next];
+    if (along === "A" && cell.r !== info[at].r) break;
+    if (cell.slots.length) return { along, cell };
+  }
+  return { along };
+}
+
 export function directionFocus(event: KeyboardEvent<HTMLDivElement>, info: BoardCell[], pick: (c: BoardCell) => void) {
   const btn = (event.target as HTMLElement).closest("button");
   if (!btn || btn.dataset.index === undefined) return;
-  const at = Number(btn.dataset.index);
-  const step = new Map([["ArrowUp", -9], ["ArrowDown", 9], ["ArrowLeft", -1], ["ArrowRight", 1]]).get(event.key);
-  if (!step) return;
+  const move = arrowMove(info, Number(btn.dataset.index), event.key);
+  if (!move) return;
   event.preventDefault();
-  let next = at + step;
-  while (next >= 0 && next < 81 && (Math.abs(step) === 9 || info[next].r === info[at].r)) {
-    if (info[next].slots.length) {
-      pick(info[next]);
-      event.currentTarget.querySelector<HTMLButtonElement>(`[data-index="${next}"]`)?.focus();
-      return;
-    }
-    next += step;
-  }
+  if (!move.cell) return;
+  pick(move.cell);
+  event.currentTarget.querySelector<HTMLButtonElement>(`[data-index="${move.cell.index}"]`)?.focus();
 }

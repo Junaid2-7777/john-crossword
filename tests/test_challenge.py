@@ -9,8 +9,8 @@ from creator.validation import LIMITS
 from engine import challenge, jobs, server
 from engine.history import History
 from solver.referee import PERSONAS
+from tests.fixtures.puzzles import fixture
 from tests.test_history import FixtureLibrary
-from tests.test_player import fixture
 
 SPORT, ARTS, AFFAIRS = PERSONAS
 

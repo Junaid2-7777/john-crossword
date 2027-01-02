@@ -4,7 +4,7 @@ import unittest
 
 from news.topics import topic
 from solver.referee import PERSONAS, project
-from tests.test_player import fixture
+from tests.fixtures.puzzles import fixture
 
 
 class TopicTests(unittest.TestCase):

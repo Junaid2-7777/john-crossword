@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import type { SequenceRow, SequenceStudy } from "../lib/studies";
+import { accessible } from "./helpers";
 
 // Synthetic schedules exercise improvement, deterioration and ties without using a saved study.
 function curve(schedules: number, tenths: number[], individual = false): SequenceRow[] {
@@ -120,9 +120,7 @@ test("the learning curve compares checkpoints on the same schedules, including w
   await expect(panel.locator(".sequence-order-row b")).toHaveText(["630", "315", "126"]);
   await page.getByText("Check this study", { exact: true }).click();
   await expect(page.getByText("python -B -m tools.sequence_study --check", { exact: true })).toBeVisible();
-  const audit = await new AxeBuilder({ page }).include("dialog")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, "dialog");
   await page.getByRole("button", { name: "Paired scores", exact: true }).click();
   await expect(panel).toHaveCount(0);
 });

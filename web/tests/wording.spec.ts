@@ -1,14 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import type { Overview } from "../components/results";
 import type { WordingEntry, WordingReport } from "../components/wording";
+import { accessible, get } from "./helpers";
 
 const marksPath = "/api/results/wording.json";
-async function read<T>(request: APIRequestContext, path: string): Promise<T> {
-  const response = await request.get(path, { maxRedirects: 0 });
-  expect(response.status(), path).toBe(200);
-  return response.json();
-}
 
 const test = base.extend<{ calls: string[] }>({
   calls: async ({ baseURL, context }, run) => {
@@ -34,7 +29,7 @@ const test = base.extend<{ calls: string[] }>({
 });
 
 async function open(page: Page, request: APIRequestContext) {
-  const data = await read<Overview>(request, "/api/results");
+  const data = await get<Overview>(request, "/api/results");
   test.skip(!data.wording, "Requires the verified wording sheets");
   expect(data.wording).toBe(true);
   await page.goto("/");
@@ -142,9 +137,7 @@ test("first reads count shared prompts once and distinguish one flag from differ
   const exportLink = body.getByRole("link", { name: "Marks JSON" });
   await expect(exportLink).toHaveAttribute("href", marksPath);
   await expect(exportLink).toHaveAttribute("download");
-  const axe = await new AxeBuilder({ page }).include("dialog[open]")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(axe.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, "dialog[open]");
   for (const [name, count] of [[/^Practice edits/, "9"], [/^Practice first reads/, "138"], [/^Practice edits/, "9"]] as const) {
     await body.getByRole("button", { name }).click();
     await expect(slider).toHaveCount(1);
@@ -156,7 +149,7 @@ test("first reads count shared prompts once and distinguish one flag from differ
 });
 
 test("an installation without the wording sheets hides the tab and skips the file", async ({ page, request, calls }) => {
-  const data = await read<Overview>(request, "/api/results");
+  const data = await get<Overview>(request, "/api/results");
   delete data.wording;
   await page.route("/api/results", route => route.fulfill({ json: data }));
   await page.goto("/");

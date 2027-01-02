@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { n, pct, PERSON, signed, when } from "@/lib/local";
-import { PEOPLE, type Person } from "@/lib/model";
+import { n, pct, signed } from "@/lib/local";
 import type { SequenceRow, SequenceStudy } from "@/lib/studies";
 import { Slider } from "./range";
-import { Disclosure, Select } from "./ui";
+import { StudyFilter, useStudyScope } from "./study-filter";
+import { Disclosure } from "./ui";
 
 // Each checkpoint scores the same schedules. Difference the totals before rounding.
 const delta = (row: SequenceRow, before: SequenceRow) =>
@@ -89,23 +89,15 @@ function TrainingOrder({ effect }: { effect: SequenceStudy["order_effect"] }) {
 }
 
 export function LearningCurve({ data }: { data: SequenceStudy }) {
-  const [filter, set] = useState("all");
+  const { scope: rows, individual, filter } = useStudyScope(data);
   const [step, choose] = useState(5);
-  const individual = PEOPLE.includes(filter as Person);
-  const rows = individual ? data.readers[filter as Person] : data.dates[filter] ?? data.overall;
   const diff = delta(rows[5], rows[0]);
   return <div className="sequence-study">
     <h3>How do scores change after each update?</h3>
     <p>Each schedule scores one fixed practice date after 0–5 updates on other dates in any order.
       Formal testing stays chronological.</p>
     <div className="between">
-      <Select aria-label="Learning curve for" value={filter} onChange={event => set(event.target.value)}>
-        <option value="all">All readers and dates</option>
-        <optgroup label="Reader">{PEOPLE.map(who =>
-          <option key={who} value={who}>{PERSON[who].name}</option>)}</optgroup>
-        <optgroup label="Scoring date">{Object.keys(data.dates).sort().map(day =>
-          <option key={day} value={day}>{when(day)}</option>)}</optgroup>
-      </Select>
+      <StudyFilter label="Learning curve for" dateLabel="Scoring date" {...filter} />
       <span className="quiet">{n(rows[0].schedules)} schedules</span>
     </div>
     <div className="study-delta">

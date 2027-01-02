@@ -189,6 +189,48 @@ def _run_there(args, spec, library):
     return meta, report
 
 
+def _reproduce(args, library):
+    with verification.record_check(Ledger(), "reproduce") as checked:
+
+        def observe(event):
+            log_round(event)
+            if event["event"] == "completed":
+                metrics = event["result"]["metrics"]
+                checked.append(
+                    {
+                        "puzzle": event["puzzle_id"],
+                        "date": event["date"],
+                        "scores": metrics["solved"],
+                        "attempts": metrics["attempts"],
+                    }
+                )
+
+        training, finals = delivery.reproduce(library, on_event=observe)
+        checked.append({"training": training["digest"], "finals": finals["digest"]})
+    folder = args.out or ROOT / "runs" / ("replay-" + finals["digest"][:12])
+    delivery.export(training, folder, finals=finals)
+    print("PASS  Both reports match. The three final puzzles passed the original checker.")
+    return folder
+
+
+def _experiment(args, library):
+    spec = specification(args)
+    try:
+        meta, report = _run_here(args, spec, library)
+    except local.InUse:
+        meta, report = _run_there(args, spec, library)
+    folder = args.out or ROOT / "runs" / meta["id"]
+    if report:
+        delivery.export(report, folder)
+        for row in report["rounds"]:
+            print(row["date"], _scores(row["metrics"]["solved"]))
+    else:
+        delivery.write(folder / "summary.json", delivery.pretty(meta))
+    if "explanation" in (meta["summary"] or {}):
+        print(meta["summary"]["explanation"])
+    return folder
+
+
 def dispatch(args):
     if args.command is None:
         local.serve(args.home, port=args.port, browser=not args.no_browser)
@@ -198,41 +240,9 @@ def dispatch(args):
         verification.check_release(library, ledger=Ledger())
         return
     if args.command == "reproduce":
-        with verification.record_check(Ledger(), "reproduce") as checked:
-
-            def observe(event):
-                log_round(event)
-                if event["event"] == "completed":
-                    metrics = event["result"]["metrics"]
-                    checked.append(
-                        {
-                            "puzzle": event["puzzle_id"],
-                            "date": event["date"],
-                            "scores": metrics["solved"],
-                            "attempts": metrics["attempts"],
-                        }
-                    )
-
-            training, finals = delivery.reproduce(library, on_event=observe)
-            checked.append({"training": training["digest"], "finals": finals["digest"]})
-        folder = args.out or ROOT / "runs" / ("replay-" + finals["digest"][:12])
-        delivery.export(training, folder, finals=finals)
-        print("PASS  Both reports match. The three final puzzles passed the original checker.")
+        folder = _reproduce(args, library)
     else:
-        spec = specification(args)
-        try:
-            meta, report = _run_here(args, spec, library)
-        except local.InUse:
-            meta, report = _run_there(args, spec, library)
-        folder = args.out or ROOT / "runs" / meta["id"]
-        if report:
-            delivery.export(report, folder)
-            for row in report["rounds"]:
-                print(row["date"], _scores(row["metrics"]["solved"]))
-        else:
-            delivery.write(folder / "summary.json", delivery.pretty(meta))
-        if "explanation" in (meta["summary"] or {}):
-            print(meta["summary"]["explanation"])
+        folder = _experiment(args, library)
     print("Saved in", folder.resolve())
 
 

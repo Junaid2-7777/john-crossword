@@ -61,10 +61,14 @@ type RateSet = {
 export type RateScope = {
   decisions: number; plays: number; masks: RateSet[]; shares: Record<Cell, number>;
 };
-export type RateStudy = {
+export type StudyScopes<T> = {
+  overall: T;
+  dates: Record<string, T>;
+  readers: PerReader<T>;
+};
+export type RateStudy = StudyScopes<RateScope> & {
   source: { run: string }; cells: Cell[]; first_alternative: number | null;
   actual_plays: number; replayed_plays: number; added_plays: number; added_attempts: number;
-  overall: RateScope; dates: Record<string, RateScope>; readers: PerReader<RateScope>;
 };
 type OrderSide = {
   actual_histogram: number[]; score_histogram: number[]; actual_distance: number; uniform_distance: number;
@@ -78,19 +82,17 @@ export type OrderScope = {
   pairs: number; reader_cases: number; fixed: OrderSide; learning: OrderSide;
   actual_delta: number; uniform_delta: number;
 };
-export type OrderStudy = {
+export type OrderStudy = StudyScopes<OrderScope> & {
   digest: string; trials: number; distinct_boards: number; orders_per_reader: number;
-  overall: OrderScope; dates: Record<string, OrderScope>; readers: PerReader<OrderScope>;
 };
 export type SequenceRow = {
   updates: number; schedules: number; reader_cases: number; distance_sum: number; distance: number;
   joint: number; below: number; in_band: number; above: number; skipped: number;
   changed: number; closer: number; tied: number; worse: number;
 };
-export type SequenceStudy = {
+export type SequenceStudy = StudyScopes<SequenceRow[]> & {
   schedules: number; scored_positions: number; prefix_positions: number;
   actual_plays: number; actual_attempts: number; distinct_boards: number;
-  overall: SequenceRow[]; dates: Record<string, SequenceRow[]>; readers: PerReader<SequenceRow[]>;
   order_effect: {
     groups: number; orders_per_group: number; choice_changed: number; scores_changed: number;
     joint_changed: number; mean_range: number; max_range: number;

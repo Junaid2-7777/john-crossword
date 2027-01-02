@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import csv
-import gzip
 import io
-import json
-import logging
 import mimetypes
 import platform
 import re
@@ -14,14 +11,10 @@ import secrets
 import threading
 import zipfile
 import zlib
-from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
 
 from creator import policy
 from creator.validation import LIMITS
-from news.acquire import canonical
 from news.edition import digest
 from solver.reader import MIN_LEAD, MIN_SCORE
 from solver.referee import PERSONAS, project
@@ -42,6 +35,9 @@ from . import (
 )
 from .delivery import pretty
 from .history import ACTIVE, History
+from .http_server import Handler as Handler
+from .http_server import LocalServer as LocalServer
+from .http_server import Reply
 from .library import ROOT, TRAINING, Library
 
 ASSETS = ROOT / "web" / "dashboard.zip"
@@ -60,18 +56,6 @@ _STATIC_TYPES = {
     ".json": "application/json; charset=utf-8",
     ".txt": "text/plain; charset=utf-8",
 }
-_MAX_BODY = 32_768
-
-
-class Reply:
-    def __init__(
-        self, data, kind="application/json; charset=utf-8", name=None, status=200, *, stream=False
-    ):
-        self.stream = stream
-        self.body = data if stream or isinstance(data, bytes) else canonical(data)
-        self.kind = kind
-        self.name = name
-        self.status = status
 
 
 def _download(data, name):
@@ -175,21 +159,6 @@ def _summary_csv(store, key):
             result.truncate(0)
     if result.tell():
         yield result.getvalue().encode()
-
-
-def _gzip_chunks(chunks):
-    compressor = zlib.compressobj(level=4, wbits=31)
-    for chunk in chunks:
-        yield compressor.compress(chunk) + compressor.flush(zlib.Z_SYNC_FLUSH)
-    yield compressor.flush()
-
-
-def _accepts_gzip(header):
-    for entry in header.lower().split(","):
-        encoding, _, options = entry.partition(";")
-        if encoding.strip() == "gzip":
-            return not re.fullmatch(r"\s*q\s*=\s*0(?:\.0*)?\s*", options)
-    return False
 
 
 def current_runs(library: Library, store: History, included: set[str] | None = None):
@@ -353,9 +322,12 @@ class App:
             },
         }
 
-    def _meta(self, key):
+    def _require_reference(self, key):
         if self.included is not None and key.startswith("ref-") and key not in self.included:
             raise LookupError("This reference is unavailable in the current revision")
+
+    def _meta(self, key):
+        self._require_reference(key)
         meta = self.store.get(key, detail=True)
         days = meta["config"]["days"]
         if not set(days) <= set(self.library.days) or self.library.identity(days) != meta["identity"]:
@@ -394,8 +366,7 @@ class App:
 
     def _play_detail(self, key, number, *, control):
         """Keep the puzzle, reader traces and audits on the requested side of a saved pair."""
-        if self.included is not None and key.startswith("ref-") and key not in self.included:
-            raise LookupError("This reference is unavailable in the current revision")
+        self._require_reference(key)
         detail = jobs.resolve(self.library, self.store, key, number)
         if not control:
             return detail
@@ -420,25 +391,22 @@ class App:
         ids = manifests[day]["article_ids"]
         if not all(item in available for item in ids):
             raise ValueError("The recorded articles are unavailable")
-        view = project(puzzle, [available[item] for item in ids], who)
+        articles = [available[item] for item in ids]
+        view = project(puzzle, articles, who)
         expected = detail["audits"][who]["view_hash"]
         if digest(view) != expected:
             raise ValueError("This edition differs from the recorded reader input")
-        return detail, view
+        return detail, view, articles
 
     def _reading(self, key, number, reader, *, control=False):
         """Give a human exactly one reader's texts, including non-puzzle news."""
-        detail, view = self._reader_view(key, number, reader, control=control)
+        detail, view, _ = self._reader_view(key, number, reader, control=control)
         return Reply({"reading": view["reading"], "view_hash": detail["audits"][reader]["view_hash"]})
 
     def _ranking(self, key, number, who, slot, *, control):
-        detail, view = self._reader_view(key, number, who, control=control)
+        detail, view, articles = self._reader_view(key, number, who, control=control)
         day = detail["puzzle"]["news_date"]
-        articles = self.library.day(day).articles
-        selected = self._meta(key)["manifests"][day]["article_ids"]
-        return Reply(
-            ranking.explain(view, detail["audits"][who], who, slot, day, [articles[k] for k in selected])
-        )
+        return Reply(ranking.explain(view, detail["audits"][who], who, slot, day, articles))
 
     def _order(self, key, number, who, *, control):
         """Analyze a recorded play without changing a live session, challenge or proposal."""
@@ -446,7 +414,7 @@ class App:
 
         from . import order_effect
 
-        detail, view = self._reader_view(key, number, who, control=control)
+        detail, view, _ = self._reader_view(key, number, who, control=control)
         reading = view.pop("reading")
         if digest(view) != detail["audits"][who]["board_hash"]:
             raise ValueError("This board differs from the recorded reader input")
@@ -493,62 +461,14 @@ class App:
         if path == "/api/verification":
             return Reply(self.verification.state())
         if path.startswith("/api/benchmarks"):
-            if self.ledger is None:
-                raise LookupError("No benchmark history is attached to this journal")
-            if path == "/api/benchmarks":
-                return Reply({**self.ledger.overview(), "warning": self.store.recording_error})
-            if path == "/api/benchmarks.json":
-                return Reply(self.ledger.snapshot(), name="benchmarks.json", stream=True)
-            if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})/timeline", path):
-                return Reply(self.ledger.timeline(int(m[1])))
-            if m := re.fullmatch(r"/api/benchmarks/([a-f0-9]{24})/rounds", path):
-                if query.get("replay") == "1":
-                    return Reply(self.store.replay_page(m[1], self.runs(), **_paging(query)))
-                return Reply(self.ledger.rounds(m[1], **_paging(query)))
-            if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})(\.json)?", path):
-                entries = self.ledger.inspect(int(m[1]))
-                if not entries:
-                    raise LookupError("Unknown benchmark event")
-                if m[2]:
-                    return _download(entries[0], f"benchmark-{m[1]}.json")
-                if query.get("format") == "display":
-                    return Reply(_display_numbers(entries[0]))
-                return Reply(entries[0])
+            return self._benchmarks(path, query)
         if path in {
             "/api/results",
             "/api/results/studies.json",
             "/api/results/transfer.json",
             "/api/results/wording.json",
         }:
-            public = (
-                {"experiments": [], "files": []}
-                if self.included == set()
-                else results.overview(self.library, self.store)
-            )
-            verified = self._transfer and {"training", "audit"} <= {
-                r["kind"] for r in public["experiments"]
-            }
-            if path.endswith("/transfer.json"):
-                if not verified:
-                    raise LookupError("The extra-date comparison is unavailable")
-                return _download(self._transfer, "transfer.json")
-            if verified:
-                public["transfer"] = {k: v for k, v in self._transfer.items() if k != "rows"}
-            if path.endswith("/wording.json"):
-                reviews = wording.load(self.library, self.store, public["experiments"])
-                if not reviews:
-                    raise LookupError("Verified wording records are unavailable")
-                return _download(reviews, "wording.json")
-            if path == "/api/results" and wording.available(self.library, public["experiments"]):
-                public["wording"] = True
-            tables = studies.load(self.library, public["experiments"])
-            if tables:
-                public["studies"] = tables
-            if path.endswith("/studies.json"):
-                if not tables:
-                    raise LookupError("Verified study tables are unavailable")
-                return _download(tables, "studies.json")
-            return Reply(public)
+            return self._results(path)
         if m := re.fullmatch(r"/api/results/([a-zA-Z0-9_-]+\.[a-z]+)", path):
             content, mime = results.download(self.library, self.store, m[1])
             return Reply(content, mime, name=m[1])
@@ -556,12 +476,68 @@ class App:
             return Reply({"live": _progress(self.manager.live())})
         if path == "/api/runs":
             return Reply({"items": self.runs(), "live": _progress(self.manager.live())})
-        if (
-            self.included is not None
-            and (m := re.match(r"/api/(?:runs|play)/(ref-[a-z0-9-]+)(?:/|$)", path))
-            and m[1] not in self.included
-        ):
-            raise LookupError("This reference is unavailable in the current revision")
+        if path.startswith(("/api/runs/", "/api/play/")):
+            return self._run_or_play(path, query)
+        if path.startswith(("/api/news/", "/api/bank/")):
+            return self._news(path, query)
+        raise LookupError("Unknown endpoint")
+
+    def _benchmarks(self, path, query):
+        if self.ledger is None:
+            raise LookupError("No benchmark history is attached to this journal")
+        if path == "/api/benchmarks":
+            return Reply({**self.ledger.overview(), "warning": self.store.recording_error})
+        if path == "/api/benchmarks.json":
+            return Reply(self.ledger.snapshot(), name="benchmarks.json", stream=True)
+        if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})/timeline", path):
+            return Reply(self.ledger.timeline(int(m[1])))
+        if m := re.fullmatch(r"/api/benchmarks/([a-f0-9]{24})/rounds", path):
+            if query.get("replay") == "1":
+                return Reply(self.store.replay_page(m[1], self.runs(), **_paging(query)))
+            return Reply(self.ledger.rounds(m[1], **_paging(query)))
+        if m := re.fullmatch(r"/api/benchmarks/([1-9][0-9]{0,8})(\.json)?", path):
+            entries = self.ledger.inspect(int(m[1]))
+            if not entries:
+                raise LookupError("Unknown benchmark event")
+            if m[2]:
+                return _download(entries[0], f"benchmark-{m[1]}.json")
+            if query.get("format") == "display":
+                return Reply(_display_numbers(entries[0]))
+            return Reply(entries[0])
+        raise LookupError("Unknown endpoint")
+
+    def _results(self, path):
+        public = (
+            {"experiments": [], "files": []}
+            if self.included == set()
+            else results.overview(self.library, self.store)
+        )
+        verified = self._transfer and {"training", "audit"} <= {r["kind"] for r in public["experiments"]}
+        if path.endswith("/transfer.json"):
+            if not verified:
+                raise LookupError("The extra-date comparison is unavailable")
+            return _download(self._transfer, "transfer.json")
+        if verified:
+            public["transfer"] = {k: v for k, v in self._transfer.items() if k != "rows"}
+        if path.endswith("/wording.json"):
+            reviews = wording.load(self.library, self.store, public["experiments"])
+            if not reviews:
+                raise LookupError("Verified wording records are unavailable")
+            return _download(reviews, "wording.json")
+        if path == "/api/results" and wording.available(self.library, public["experiments"]):
+            public["wording"] = True
+        tables = studies.load(self.library, public["experiments"])
+        if tables:
+            public["studies"] = tables
+        if path.endswith("/studies.json"):
+            if not tables:
+                raise LookupError("Verified study tables are unavailable")
+            return _download(tables, "studies.json")
+        return Reply(public)
+
+    def _run_or_play(self, path, query):
+        if m := re.match(r"/api/(?:runs|play)/(ref-[a-z0-9-]+)(?:/|$)", path):
+            self._require_reference(m[1])
         if m := re.fullmatch(_PREFIX, path):
             return Reply(self._meta(m[1]))
         if m := re.fullmatch(
@@ -613,17 +589,23 @@ class App:
             return self._reading(m[1], int(m[2]), query["reader"], control=bool(m[3]))
         if m := re.fullmatch(_GAME, path):
             return self._game(m[1], int(m[2]), control=bool(m[3]))
+        raise LookupError("Unknown endpoint")
+
+    def _news_manifests(self, key):
+        if not key:
+            return None
+        run = self._meta(key)
+        if run.get("unavailable") or not run.get("manifests"):
+            raise LookupError("The selected run has no available reading list")
+        return run["manifests"]
+
+    def _news(self, path, query):
         if path == "/api/news/datasets.json":
             return _download(self.catalogue(), "datasets.json")
         if path == "/api/news/search":
             if set(query) - {"mode", "topic", "q", "run", "offset", "limit"}:
                 raise ValueError("Unknown archive filter")
-            manifests = None
-            if query.get("run"):
-                run = self._meta(query["run"])
-                if run.get("unavailable") or not run.get("manifests"):
-                    raise LookupError("The selected run has no available reading list")
-                manifests = run["manifests"]
+            manifests = self._news_manifests(query.get("run"))
             return Reply(
                 self._search.query(
                     [entry["date"] for entry in self.catalogue()["editions"]],
@@ -638,13 +620,12 @@ class App:
             return Reply(self._news_day(m[1]).story(m[2]))
         if m := re.fullmatch("/api/news/" + _DATE, path):
             day = self._news_day(m[1])
+            manifests = self._news_manifests(query.get("run"))
             selected = None
-            if query.get("run"):
-                run = self._meta(query["run"])
-                manifest = (run["manifests"] or {}).get(m[1])
-                if not manifest:
+            if manifests is not None:
+                if m[1] not in manifests:
                     raise LookupError("That run did not read this edition")
-                selected = set(manifest["article_ids"])
+                selected = archive_search.reading_ids(day, manifests[m[1]])
             return Reply(
                 day.query(
                     term=query.get("q", ""),
@@ -696,151 +677,3 @@ class App:
         if m := re.fullmatch(_PREFIX + r"/(pause|resume|cancel)", path):
             return Reply({"live": _progress(self.manager.control(m[1], m[2]))})
         raise LookupError("Unknown endpoint")
-
-
-class LocalServer(ThreadingHTTPServer):
-    daemon_threads = True
-    request_queue_size = 32
-    allow_reuse_address = False
-
-    def __init__(self, app: App, port=0):
-        self.app = app
-        super().__init__(("127.0.0.1", port), Handler)
-        self.hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
-        self.url = f"http://127.0.0.1:{self.server_port}/"
-
-
-class Handler(BaseHTTPRequestHandler):
-    server_version = "John"
-    sys_version = ""
-    protocol_version = "HTTP/1.1"
-
-    def setup(self):
-        super().setup()
-        self.connection.settimeout(12)
-
-    def handle(self):
-        # A closing tab can reset an idle keep-alive socket between requests.
-        try:
-            super().handle()
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-            self.close_connection = True
-
-    def log_message(self, format, *args):
-        pass
-
-    def _check(self):
-        host = self.headers.get("Host")
-        if host not in self.server.hosts or len(self.headers.get_all("Host", [])) != 1:
-            raise PermissionError("Use the local dashboard address")
-        if self.headers.get("Origin") not in (None, "http://" + host):
-            raise PermissionError("Only the local dashboard can reach the engine")
-        if self.headers.get("Sec-Fetch-Site") not in (None, "none", "same-origin"):
-            raise PermissionError("Open this page directly on localhost")
-        if self.command == "POST":
-            token = self.headers.get("X-John-Session", "")
-            if not token.isascii() or not secrets.compare_digest(token, self.server.app.token):
-                raise PermissionError("Reload the dashboard to refresh this session")
-
-    def _reply(self, response):
-        data = response.body
-        chunked = response.stream and self.request_version == "HTTP/1.1"
-        compressed = (
-            (response.stream or len(data) > 2048)
-            and _accepts_gzip(self.headers.get("Accept-Encoding", ""))
-            and (response.kind.startswith(("text/", "application/json", "image/svg")))
-        )
-        if compressed:
-            data = (
-                _gzip_chunks(data) if response.stream else gzip.compress(data, compresslevel=4, mtime=0)
-            )
-        self.send_response(response.status)
-        self.send_header("Content-Type", response.kind)
-        if not response.stream:
-            self.send_header("Content-Length", str(len(data)))
-        elif chunked:
-            self.send_header("Transfer-Encoding", "chunked")
-        else:
-            self.send_header("Connection", "close")
-            self.close_connection = True
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-        self.send_header(
-            "Content-Security-Policy",
-            "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none';"
-            " script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:;"
-            " img-src 'self' data: blob:; connect-src 'self'; form-action 'self'",
-        )
-        if compressed:
-            self.send_header("Content-Encoding", "gzip")
-            self.send_header("Vary", "Accept-Encoding")
-        if response.name:
-            if not re.fullmatch(r"[A-Za-z0-9._-]+", response.name):
-                raise ValueError("Invalid file name")
-            self.send_header("Content-Disposition", f'attachment; filename="{response.name}"')
-        self.end_headers()
-        if self.command == "HEAD":
-            return
-        if not response.stream:
-            self.wfile.write(data)
-            return
-        for chunk in data:
-            if chunk:
-                if chunked:
-                    chunk = f"{len(chunk):X}\r\n".encode() + chunk + b"\r\n"
-                self.wfile.write(chunk)
-        if chunked:
-            self.wfile.write(b"0\r\n\r\n")
-
-    def _route(self):
-        self._check()
-        target = urlsplit(self.path)
-        if target.scheme or target.netloc or len(self.path) > 2048:
-            raise ValueError("Use a local route")
-        path = unquote(target.path)
-        if self.command != "POST":
-            params = parse_qs(target.query, max_num_fields=12)
-            return self.server.app.get(path, {k: v[-1] for k, v in params.items()})
-        if self.headers.get_content_type() != "application/json" or self.headers.get(
-            "Transfer-Encoding"
-        ):
-            raise ValueError("Expected a JSON request")
-        size = int(self.headers.get("Content-Length", "0"))
-        if size <= 0 or size > _MAX_BODY or len(self.headers.get_all("Content-Length", [])) != 1:
-            raise ValueError("Invalid request size")
-        return self.server.app.post(path, json.loads(self.rfile.read(size)))
-
-    def do_GET(self):
-        try:
-            response = self._route()
-        except Exception as exc:
-            if isinstance(exc, PermissionError):
-                status = HTTPStatus.FORBIDDEN
-            elif isinstance(exc, LookupError):
-                status = HTTPStatus.NOT_FOUND
-            elif isinstance(exc, jobs.Busy):
-                status = HTTPStatus.CONFLICT
-            elif isinstance(exc, (TypeError, ValueError)):
-                status = HTTPStatus.BAD_REQUEST
-            else:
-                logging.exception("Local request failed")
-                status = HTTPStatus.INTERNAL_SERVER_ERROR
-            self.close_connection = True
-            message = (
-                str(exc) if status < 500 else "Local engine error. See the Python window for details."
-            )
-            response = Reply({"error": message}, status=status)
-        try:
-            self._reply(response)
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
-            self.close_connection = True
-        except Exception:
-            # Headers are already committed. An incomplete chunked body signals
-            # failure to the client without mixing error text into its download.
-            logging.exception("Local response interrupted")
-            self.close_connection = True
-
-    do_POST = do_GET
-    do_HEAD = do_GET

@@ -1,7 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Decision } from "../components/decision";
 import { PEOPLE, type Boot, type Page, type Row, type Run, type RunDetail } from "../lib/model";
+import { accessible } from "./helpers";
 
 // The Playwright config supplies a disposable home and one worker.
 test("pause, save, resume and inspect a real paired benchmark", async ({ page, request, baseURL }) => {
@@ -89,9 +89,7 @@ test("pause, save, resume and inspect a real paired benchmark", async ({ page, r
   await page.setViewportSize({ width: 360, height: 780 });
   await page.evaluate(() => document.fonts.ready);
   expect(await panel.locator(".sheet-body").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  const a11y = await new AxeBuilder({ page }).include("dialog[open]")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(a11y.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, "dialog[open]");
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Learning" }).click();

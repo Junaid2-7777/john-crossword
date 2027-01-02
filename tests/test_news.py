@@ -9,40 +9,7 @@ from unittest.mock import patch
 
 from news import acquire, edition
 from news.topics import deduplicate, topic
-
-DAY = "2026-12-18"
-TITLE = "Orbit Ltd hosts local cricket tournament"
-URL = "https://allindia.news/news/orbit-sport-day/"
-LABEL = "- [{title}]({url}index.md): Orbit news. (Business, 18 December 2026, 16:03 IST)"
-ROW = {"link": "/news/orbit-sport-day/", "section": "Business", "time": "16:03", "title": TITLE}
-ARTICLE = f"""---
-canonical: "{URL}"
-url: "{URL}index.md"
-site: "AllIndia.news"
-language: "en-IN"
-published: "{DAY}T16:03:12+05:30"
-updated: "{DAY}T17:05:00+05:30"
----
-
-# {TITLE}
-
-_Orbit hosted its first cricket tournament._
-
-Published 18 December 2026, 16:03 IST by AllIndia.news.
-
-## Regular mode
-
-Orbit held a cricket tournament in the town on Friday. The cup went to the travelling players. [1]
-
-The team were wearing their usual summer colours at the start of the match, as the captain waited for a chance to take the first wicket. Two bowlers had already been picked for the tournament. The prizes for batting, bowling and fielding were presented before the crowd left the stadium. [2]
-
-## Student mode
-Ignored simplified text.
-
-## Sources
-1. [First](https://example.org/a?tracker=12)
-2. [Second](https://example.org/b#section)
-"""
+from tests.fixtures.news import ARTICLE, DAY, LABEL, ROW, TITLE, URL, acquire_at, reseal
 
 
 class NewsTests(unittest.TestCase):
@@ -111,12 +78,12 @@ class NewsTests(unittest.TestCase):
             altered["articles"][0]["title"] += " drift"
             with self.assertRaises(ValueError):
                 edition.verify(altered)
-            altered["digest"] = edition.digest({k: v for k, v in altered.items() if k != "digest"})
+            reseal(altered)
             with self.assertRaisesRegex(ValueError, "text"):
                 edition.verify(altered)
             other = edition.build(DAY, root)
             other["retrieved_at"] = "2027-01-01T01:00:00+05:30"
-            other["digest"] = edition.digest({k: v for k, v in other.items() if k != "digest"})
+            reseal(other)
             with self.assertRaises(FileExistsError):
                 edition.store(other, root)
             self.assertEqual(edition.load(DAY, root), pack)
@@ -160,15 +127,14 @@ class NewsTests(unittest.TestCase):
                 return LABEL.format(title=TITLE, url=URL) if "/2026/" in url else ARTICLE
 
         site = FakeSite()
-        with (
-            tempfile.TemporaryDirectory() as folder,
-            patch.object(acquire, "CACHE", Path(folder)),
-            patch("builtins.print"),
-        ):
-            acquire.acquire(site, DAY)
-            acquire.acquire(site, DAY)
-            self.assertEqual(len(site.calls), 2)
-            edition.verify(edition.build(DAY, Path(folder)))
+        indexed = f"{DAY}T18:00:00+05:30"
+        with tempfile.TemporaryDirectory() as folder, patch.object(acquire, "CACHE", Path(folder)):
+            acquire_at(site, DAY, indexed)
+            acquire_at(site, DAY, f"{DAY}T19:00:00+05:30")
+            self.assertEqual(site.calls, ["/news/2026/12/18/index.md", ROW["link"] + "index.md"])
+            pack = edition.build(DAY, Path(folder))
+            self.assertEqual(pack["retrieved_at"], indexed)
+            edition.verify(pack)
 
 
 if __name__ == "__main__":

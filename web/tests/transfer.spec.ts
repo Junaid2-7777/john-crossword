@@ -1,8 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import type { Overview } from "../components/results";
 import type { TransferLog } from "../components/transfer";
 import { PEOPLE } from "../lib/model";
+import { accessible } from "./helpers";
 
 const path = "/api/results/transfer.json";
 const comparisons = ["access", "overall", "fixed"] as const;
@@ -145,9 +145,7 @@ test("reader distribution reuses one transfer request and filters both settings 
   await toggle.click();
   await expect(table).toBeVisible();
   expect(calls).toEqual(["GET"]);
-  const audit = await new AxeBuilder({ page }).include("dialog[open]")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(audit.violations.map(v => [v.id, v.nodes[0].failureSummary])).toEqual([]);
+  await accessible(page, "dialog[open]");
 });
 
 test("a transfer read error and a mismatched file can be retried without losing the selected date", async ({ page, request, calls }) => {

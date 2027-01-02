@@ -1,10 +1,21 @@
+# Local journals, private inputs and exports
 .work/
 .local/
+tmp/
+runs/
+*.gguf
 .env
 .env.*
 !.env.example
-tmp/
-runs/
+
+# Benchmark recovery files. Keep benchmarks.json under version control.
+/.benchmarks.json.lock
+/.benchmarks.json.pending
+/.benchmarks.json.pending.tmp
+/.benchmarks.json.tip
+/.benchmarks.json.tip.tmp
+
+# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -14,28 +25,25 @@ __pycache__/
 .coverage*
 .hypothesis/
 htmlcov/
+
+# Dashboard builds and browser tests
 node_modules/
 .next/
 out/
 *.tsbuildinfo
 playwright-report/
 test-results/
-*.log
-*.gguf
-.DS_Store
-Thumbs.db
-
 web/next-env.d.ts
 web/dashboard.part
 
+# Local design reviews
 .impeccable/review/
 .impeccable/surfaces/
 .impeccable/mocks/
 .impeccable/build/
 .impeccable/config.local.json
 
-/.benchmarks.json.lock
-/.benchmarks.json.pending
-/.benchmarks.json.pending.tmp
-/.benchmarks.json.tip
-/.benchmarks.json.tip.tmp
+# Logs and operating system files
+*.log
+.DS_Store
+Thumbs.db

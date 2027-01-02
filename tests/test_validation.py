@@ -15,6 +15,19 @@ def sample():
 
 
 class ValidationTests(unittest.TestCase):
+    def assert_invalid_fields(self, section, **cases):
+        """Mutate one field per fresh puzzle so failures point to a single change."""
+        for field, values in cases.items():
+            for value in values:
+                with self.subTest(section=section, field=field, value=value):
+                    puzzle = sample()
+                    target = puzzle
+                    for key in section:
+                        target = target[key]
+                    target[field] = value
+                    with self.assertRaises(ValueError):
+                        validate(puzzle)
+
     def test_original_sample(self):
         puzzle = sample()
         self.assertEqual(check(puzzle), [])
@@ -37,19 +50,11 @@ class ValidationTests(unittest.TestCase):
         for i in (1, 2, 3):
             puzzle["puzzle_id"] = f"final-{i}"
             validate(puzzle, final=True)
-        for field, values in (
-            ("puzzle_id", ("", None, "   ", 22)),
-            (
-                "news_date",
-                ("20261230", "2026-W53-3", "2026-02-29", None, True, "2026-12-29"),
-            ),
-        ):
-            for value in values:
-                with (
-                    self.subTest(field=field, value=value),
-                    self.assertRaises(ValueError),
-                ):
-                    validate({**sample(), field: value})
+        self.assert_invalid_fields(
+            (),
+            puzzle_id=("", None, "   ", 22),
+            news_date=("20261230", "2026-W53-3", "2026-02-29", None, True, "2026-12-29"),
+        )
 
     def test_malformed_structures_always_raise_value_error(self):
         for bad in (None, False, [], 1, {}, "text"):
@@ -82,59 +87,39 @@ class ValidationTests(unittest.TestCase):
                 obj[field] = original
 
     def test_word_fields(self):
-        for field, values in (
-            ("id", (None, "2D", "1A", [], "")),
-            ("direction", ("across", "DOWN", [])),
-            ("row", (0, True, 1.0, "1")),
-            ("col", (2, 1.0, "1")),
-            ("answer", ("TRAILERS", "WICKET", "trailer")),
-            (
-                "clue",
-                ("Tr-ail Er", "", "   ", ["trailer"], "Lost trail, erratic route"),
-            ),
-            ("topic", ("weather", [], "SPORTS")),
-            ("source", (False, {}, None)),
-        ):
-            for value in values:
-                puzzle = sample()
-                puzzle["words"][0][field] = value
-                with (
-                    self.subTest(field=field, value=value),
-                    self.assertRaises(ValueError),
-                ):
-                    validate(puzzle)
+        self.assert_invalid_fields(
+            ("words", 0),
+            id=(None, "2D", "1A", [], ""),
+            direction=("across", "DOWN", []),
+            row=(0, True, 1.0, "1"),
+            col=(2, 1.0, "1"),
+            answer=("TRAILERS", "WICKET", "trailer"),
+            clue=("Tr-ail Er", "", "   ", ["trailer"], "Lost trail, erratic route"),
+            topic=("weather", [], "SPORTS"),
+            source=(False, {}, None),
+        )
 
     def test_bad_source_fields(self):
-        for field, values in (
-            ("title", (" ", None)),
-            (
-                "url",
-                (
-                    "http",
-                    "https://",
-                    "https:///story",
-                    [],
-                    "https://a:b",
-                    "ftp://site.org",
-                    "https://site.org:99999",
-                    "https://ab cd",
-                    "https://a@b.com",
-                    "https://foo..org",
-                    "https://[",
-                    "https://-broken.org",
-                    "https://ab\ncd",
-                ),
+        self.assert_invalid_fields(
+            ("words", 0, "source"),
+            title=(" ", None),
+            url=(
+                "http",
+                "https://",
+                "https:///story",
+                [],
+                "https://a:b",
+                "ftp://site.org",
+                "https://site.org:99999",
+                "https://ab cd",
+                "https://a@b.com",
+                "https://foo..org",
+                "https://[",
+                "https://-broken.org",
+                "https://ab\ncd",
             ),
-            ("published_date", ("2026-12-30T03:45:00Z", "2026-12-29", None)),
-        ):
-            for value in values:
-                puzzle = sample()
-                puzzle["words"][0]["source"][field] = value
-                with (
-                    self.subTest(field=field, value=value),
-                    self.assertRaises(ValueError),
-                ):
-                    validate(puzzle)
+            published_date=("2026-12-30T03:45:00Z", "2026-12-29", None),
+        )
 
     def test_stronger_than_starter(self):
         for mutation in ("truncated", "repeated", "empty clue", "invalid URL"):
@@ -154,20 +139,13 @@ class ValidationTests(unittest.TestCase):
                     validate(puzzle)
 
     def test_plays(self):
-        for field, values in (
-            ("persona", ("entertainment_fan", [], "avid_sports_fan")),
-            ("words_solved", (True, 5.0, 4, "5")),
-            ("gave_up", (1, None, False)),
-            ("attempts", (None, [None], [{"word": "9A", "guess": ""}], [])),
-        ):
-            for value in values:
-                puzzle = sample()
-                puzzle["plays"][0][field] = value
-                with (
-                    self.subTest(field=field, value=value),
-                    self.assertRaises(ValueError),
-                ):
-                    validate(puzzle)
+        self.assert_invalid_fields(
+            ("plays", 0),
+            persona=("entertainment_fan", [], "avid_sports_fan"),
+            words_solved=(True, 5.0, 4, "5"),
+            gave_up=(1, None, False),
+            attempts=(None, [None], [{"word": "9A", "guess": ""}], []),
+        )
 
     def test_stopping_policy_and_reset(self):
         answers = {str(i): "NEWS" for i in range(8)}

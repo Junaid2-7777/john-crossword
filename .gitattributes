@@ -1,20 +1,25 @@
 * text=auto
-*.py text eol=lf
-*.css text eol=lf
-*.ts text eol=lf
-*.tsx text eol=lf
-*.json text eol=lf
-*.md text eol=lf
-*.gz binary
-*.zip binary
-*.pdf binary
-*.woff2 binary
-*.png binary
-*.svg text eol=lf
 
-*.mjs text eol=lf
-*.toml text eol=lf
+# Source and reproducible text exports
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.css text eol=lf
 *.html text eol=lf
 *.js text eol=lf
-
+*.json text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.svg text eol=lf
+*.toml text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+web/LICENSES.txt text eol=lf
 benchmarks.json text eol=lf linguist-generated=true
+
+# Saved data, reports and bundled assets
+*.gz binary
+*.pdf binary
+*.png binary
+*.woff2 binary
+*.zip binary
