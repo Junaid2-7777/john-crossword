@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="248" viewBox="0 0 600 248" role="img" aria-labelledby="title description">
+  <title id="title">Mean distance from the target per reader</title>
+  <desc id="description">The average distance was 0.29941 words with learning and 0.79351 words with fixed estimates, a reduction of 62.3 percent.</desc>
+  <style>
+    text { fill: #192232; font: 24px Arial, sans-serif }
+    .stat { fill: #2345c4; font: bold 77px Georgia, 'Times New Roman', serif; letter-spacing: -3px }
+    .caption { font-weight: bold; font-size: 25px }
+    .value { text-anchor: end; font-weight: bold; font-variant-numeric: tabular-nums }
+  </style>
+  <rect width="600" height="248" rx="12" fill="#f6f6f1"/>
+  <g transform="translate(36 0)">
+    <text class="stat" y="91" textLength="218" lengthAdjust="spacingAndGlyphs">62.3%</text>
+    <text class="caption" x="242" y="59">lower mean distance</text>
+    <text class="caption" x="242" y="89">from the target</text>
+    <text y="158">Learning</text>
+    <text y="207">Fixed</text>
+    <rect x="119" y="138" width="108.67" height="22" fill="#294bca"/>
+    <rect x="119" y="187" width="288" height="22" fill="#596273"/>
+    <text class="value" x="523" y="158">0.29941</text>
+    <text class="value" x="523" y="207">0.79351</text>
+  </g>
+</svg>

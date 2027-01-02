@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="252" viewBox="0 0 1200 252" role="img" aria-labelledby="title description">
+  <title id="title">John Crossword</title>
+  <desc id="description">A nine-by-nine grid, eight entries and three readers. The first training crossword shows LONDON crossing ENGLAND and INDIGO.</desc>
+  <defs>
+    <pattern id="squares" width="60" height="60" patternUnits="userSpaceOnUse">
+      <rect width="57" height="57" fill="#263449"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="#192232"/>
+      <stop offset="1" stop-color="#192232" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="paper"><rect width="1200" height="252" rx="12"/></clipPath>
+    <style>
+      .letter { font: 700 34px Arial, sans-serif; text-anchor: middle; fill: #192232 }
+      .number { font: 700 14px Arial, sans-serif; fill: #192232 }
+    </style>
+  </defs>
+  <g clip-path="url(#paper)">
+    <rect width="1200" height="252" fill="#192232"/>
+    <!-- Rows around 6 Across from the 21 December training grid. -->
+    <g transform="rotate(-9 978 126) translate(798 96)">
+      <rect x="-120" y="-180" width="600" height="420" fill="url(#squares)"/>
+      <path fill="#f8f8f4" d="M0-180h57v57H0z M0-120h57v57H0z M60-120h57v57H60z
+        M0-60h57v57H0z M120-60h57v57h-57z M240-60h57v57h-57z
+        M0 60h57v57H0z M120 60h57v57h-57z M240 60h57v57h-57z
+        M0 120h57v57H0z M120 120h57v57h-57z M240 120h57v57h-57z
+        M0 180h57v57H0z M60 180h57v57H60z M120 180h57v57h-57z M180 180h57v57h-57z M240 180h57v57h-57z"/>
+      <path fill="#c3ef72" d="M0 0h57v57H0z M60 0h57v57H60z M120 0h57v57h-57z
+        M180 0h57v57h-57z M240 0h57v57h-57z M300 0h57v57h-57z"/>
+      <rect x="120" width="57" height="57" fill="#365de0"/>
+      <g class="number">
+        <text x="125" y="-45">4</text>
+        <text x="245" y="-45">5</text>
+        <text x="5" y="15">6</text>
+      </g>
+      <g class="letter">
+        <text x="29" y="-78">N</text>
+        <text x="29" y="-19">G</text>
+        <text x="149" y="-17">I</text>
+        <text y="42" x="29 89 149 209 269 329">LO<tspan fill="white">N</tspan>DON</text>
+        <text x="29" y="101">A</text>
+        <text x="149" y="101">D</text>
+        <text x="29" y="161">N</text>
+        <text x="149" y="161">I</text>
+      </g>
+    </g>
+    <rect x="650" width="115" height="252" fill="url(#fade)"/>
+    <g fill="#f8f8f4">
+      <path transform="translate(51 41)" d="M0 0h9v9H0z M12 0h9v9h-9z M24 0h9v9h-9z M24 12h9v9h-9z M12 24h9v9h-9z M24 24h9v9h-9z"/>
+      <rect x="51" y="65" width="9" height="9" fill="#c3ef72"/>
+      <g font-family="Arial, sans-serif" font-weight="bold" font-size="19" letter-spacing="3" fill="#c3ef72">
+        <text x="111" y="65">9×9 GRID</text>
+        <text x="281" y="65">8 ENTRIES</text>
+        <text x="473" y="65">3 READERS</text>
+      </g>
+      <circle cx="249" cy="58" r="3"/>
+      <circle cx="442" cy="58" r="3"/>
+      <text x="46" y="175" font-family="Georgia, 'Times New Roman', serif" font-size="94" letter-spacing="-4" textLength="650" lengthAdjust="spacingAndGlyphs">
+        <tspan font-weight="bold">John </tspan><tspan font-style="italic">Crossword</tspan>
+      </text>
+      <path d="M51 205H690M51 210H690" stroke="#f8f8f4" stroke-width="1.5" opacity=".65"/>
+    </g>
+  </g>
+</svg>

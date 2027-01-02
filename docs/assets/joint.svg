@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="248" viewBox="0 0 600 248" role="img" aria-labelledby="title description">
+  <title id="title">Puzzles with all three readers on target</title>
+  <desc id="description">In 40,000 paired decisions, the readers all reached the target 15,694 times with learning and 3,204 times with fixed estimates.</desc>
+  <style>
+    text { fill: #192232; font: 24px Arial, sans-serif }
+    .stat { fill: #2345c4; font: bold 77px Georgia, 'Times New Roman', serif; letter-spacing: -3px }
+    .caption { font-weight: bold; font-size: 25px }
+    .value { text-anchor: end; font-weight: bold; font-variant-numeric: tabular-nums }
+  </style>
+  <rect width="600" height="248" rx="12" fill="#f6f6f1"/>
+  <g transform="translate(36 0)">
+    <text class="stat" y="91" textLength="206" lengthAdjust="spacingAndGlyphs">4.90×</text>
+    <text class="caption" x="235" y="59">as many puzzles with</text>
+    <text class="caption" x="235" y="89">all three on target</text>
+    <text y="158">Learning</text>
+    <text y="207">Fixed</text>
+    <rect x="119" y="138" width="288" height="22" fill="#294bca"/>
+    <rect x="119" y="187" width="58.80" height="22" fill="#596273"/>
+    <text class="value" x="523" y="158">15,694</text>
+    <text class="value" x="523" y="207">3,204</text>
+  </g>
+</svg>
